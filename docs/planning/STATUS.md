@@ -4,51 +4,74 @@ The current state of the build. Update it when a milestone starts or finishes, s
 
 ## Milestones
 
-| #   | Milestone                      | State                                                             |
-| --- | ------------------------------ | ----------------------------------------------------------------- |
-| 1   | Foundation                     | Built, sign-in not yet verified against real services (see below) |
-| 2   | Schema and first template      | Next                                                              |
-| 3   | Form intake and generation     | Not started                                                       |
-| 4   | Editor                         | Not started                                                       |
-| 5   | Publish                        | Not started                                                       |
-| 6   | CV upload                      | Not started                                                       |
-| 7   | AI interview                   | Not started                                                       |
-| 8   | Templates 2 to 4 and switching | Not started                                                       |
-| 9   | Launch readiness               | Not started                                                       |
+| #   | Milestone                      | State                                                                                           |
+| --- | ------------------------------ | ----------------------------------------------------------------------------------------------- |
+| 1   | Foundation                     | Done. Google and GitHub sign-in not yet tried (no keys)                                         |
+| 2   | Schema and first template      | Done, with two templates (Folio, Console) instead of one                                        |
+| 3   | Form intake and generation     | Intake done (quick form). AI generation not started: needs an Anthropic key                     |
+| 4   | Editor                         | Done except section-level AI rewrite (needs the AI) and the lock/unlock control                 |
+| 5   | Publish                        | Partly done: publish, unpublish, delete, live page, SEO. Slug change history and hold not built |
+| 6   | CV upload                      | Done with rule-based reading. AI extraction and file storage not started                        |
+| 7   | AI interview                   | Screen only (a preview). The conversation needs the AI                                          |
+| 8   | Templates 2 to 4 and switching | Switching done. Two templates exist; two more to design                                         |
+| 9   | Launch readiness               | Not started                                                                                     |
 
-## What exists (17 Nov 2026)
+## Since the last update (17 Nov 2026)
 
-- Monorepo, tooling, CI workflow, git hooks.
-- `@folix/schema`: slug rules, reserved slugs, product limits, with tests.
-- `@folix/db`: client, auth tables, first migration (generated, not yet applied to a database).
-- `@folix/ai`, `@folix/templates`: empty packages, wired into the workspace.
-- `@folix/web`: env validation, auth (Google, GitHub, magic link), design tokens, landing page, login, dashboard shell, health route, error and not-found pages, robots and sitemap.
-- Docs: rules, design system, MVP plan, future features, decisions.
+- **Templates tab:** every template with demo content, a full preview with accent colours, and "Use this template".
+- **Projects reworked:** pointers by default, optional subsections the owner names, and a stack line with an editable label under each project and role. Existing portfolios were upgraded automatically.
+- **State:** Zustand for the editor (with undo and redo), the quick form and the CV flow; TanStack Query for every client-side server call.
+- **Live address check** in the publish panel.
+- **Drafts are per user**, and the CV flow survives a refresh.
 
-Verified: `pnpm check` passes (format, em-dash scan, lint, typecheck, 27 tests). `pnpm build` passes. Landing and login pages were viewed in a browser at desktop and phone width, light and dark.
+Verified in a real browser against Neon: the old-shape portfolio opened in the editor after the upgrade, the template choice carried from the gallery into the form, the quick form restored after a refresh, points, subsections and the stack label saved, undo and redo worked, the reserved and available address checks answered, the public page showed the new structure, and the CV flow survived a refresh. No console errors. `pnpm check` (76 tests) and `pnpm build` pass. Test accounts were deleted.
 
-## To verify (needs real keys, could not be done at build time)
+## What a person can do today (17 Nov 2026)
 
-- [ ] `pnpm db:migrate` against a Neon database.
-- [ ] Magic link sign-in end to end (the link prints to the server console without a Resend key).
+1. Sign in with an email link (printed in the dev server terminal until a Resend key is added).
+2. Create a portfolio by the **quick form** (13 questions, 3 required, a live preview card, a template picker that shows their own page) or by **uploading a CV** (scan animation, found details, questions only for what is missing, a review step).
+3. Edit it **on the page itself**: click any text, add, move and remove projects, roles, highlights, skills, education and links, reorder and hide sections, switch template, pick an accent colour, undo. Everything autosaves to a draft.
+4. **Publish** at `/<address>`, publish changes, unpublish, or delete. The public page changes only on publish.
+5. Change their name in **settings**, switch light and dark.
+6. Up to 2 portfolios per account, enforced on the server.
+
+## What exists
+
+- `@folix/schema`: content model, intake answers and the function that builds a portfolio from them, pure editing operations, slug rules, limits, themes. 51 tests.
+- `@folix/db`: auth tables, `portfolios` table (migration 0001, applied to Neon), queries for create within limit, save with conflict check, publish, unpublish, delete, public read, sitemap.
+- `@folix/ai`: CV file reading (PDF and Word, type checked from file bytes) and rule-based extraction. 9 tests.
+- `@folix/templates`: Folio and Console, five accent colours, the template contract and registry.
+- `@folix/web`: dashboard, new portfolio chooser, quick form, CV upload, interview preview, editor, settings, public `/<slug>` pages with structured data, plus everything from the foundation and redesign.
+
+Verified 17 Nov 2026: `pnpm check` passes (format, em-dash scan, lint, typecheck, 71 tests) and `pnpm build` passes. The whole journey was run in a real browser against the Neon database: sign in, quick form, inline edit and autosave, template switch, publish, public page in both templates, CV upload with three follow-up questions, review, dashboard with two portfolios, settings, dark mode, phone width. No page errors. Test accounts were deleted afterwards.
+
+## To verify (needs real keys)
+
 - [ ] Google and GitHub sign-in end to end.
-- [ ] Signed-out visit to `/app` redirects to `/login`; signed-in visit to `/login` redirects to `/app`.
-- [ ] `/api/health` returns 200 with a database connected.
-- [ ] CI run on GitHub (the workflow has not run yet: nothing has been pushed).
-- [x] Git hooks on a real commit (pre-commit formatting, commit message check). Verified 17 Nov 2026.
+- [ ] CI run on GitHub (nothing has been pushed).
+- [ ] Sign-in emails through Resend. Without a key, production refuses to send sign-in links, by design.
 
-## Before Milestone 2
+## Next, in order
 
-- [ ] Create the Neon project, put `DATABASE_URL` in `apps/web/.env.local`, run `pnpm db:migrate`.
-- [ ] Create the Google and GitHub OAuth apps and add their keys.
-- [ ] Work through "To verify" above.
-- [ ] Decide the first audience (recommendation: developers).
-- [ ] Decide the branch setup: the repo is on a branch named `prod`, and the rules assume `main` as the trunk.
-- [ ] Decide whether to delete the original `plan/` folder, now that the plan lives at `docs/product/PLAN.md`.
+1. **AI generation** (needs an Anthropic key): write the headline, bio and case studies from the intake answers, with gap reporting and lock-aware merging. Then section-level rewrite in the editor.
+2. **Field locks in the editor**: show which fields are locked and let the person unlock one.
+3. **Slug history**: the 30-day redirect and hold when an address changes, and the change limit.
+4. **AI CV extraction** in place of the rules, behind the same screens.
+5. **AI interview**, then templates 3 and 4.
+
+## Decisions waiting on you
+
+- [ ] First audience (recommendation: developers, which the quick form suggestions already lean to).
+- [ ] Branch setup: the repo is on `prod`; the rules assume `main` as the trunk.
+- [ ] Whether to delete the original `plan/` folder, now that the plan lives at `docs/product/PLAN.md`.
+- [ ] Which model to use, and the daily AI allowance (needed for step 1 above).
 
 ## Noticed, not done
 
-- The login page and dashboard have no automated test yet. They need a database, so they are covered from Milestone 2 (integration) and Milestone 5 (end to end).
-- No Open Graph image yet. The landing page shares with a text card until Milestone 5 adds generated images.
-- The wide feature cards on the landing page have spare room for a small illustration each. Worth doing in the Milestone 9 landing pass, with real template screenshots.
-- A manual light and dark toggle is not built: the scheme follows the system.
+- Quick form progress is kept in the browser only. Answers typed on one device do not follow the person to another. Move to `intake_sessions` when the interview needs server sessions.
+- A portfolio stored in the old content shape is upgraded each time it is read until its owner saves it once. Harmless; a one-off backfill can rewrite them if it ever matters.
+- The rule-based CV reader handles common layouts. Two-column PDFs and unusual headings will read less well until AI extraction.
+- The public page has no "report" link or social image yet (Milestones 5 and 9).
+- On Vercel, attach the database pool to the function lifecycle (`attachDatabasePool` from `@vercel/functions`), as the Neon guidance recommends.
+- The `pg` driver warns that `sslmode=require` will change meaning in its next major version. Switch the connection string to `sslmode=verify-full` when updating `pg`.
+- The scroll stack, draggable cards and editor have been tried in Edge at 1440px and 390px, not yet on a real phone or in Safari.

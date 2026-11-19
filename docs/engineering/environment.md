@@ -6,18 +6,29 @@ Local values go in `apps/web/.env.local` (git-ignored). The template is [`apps/w
 
 ## Current variables
 
-| Variable               | Required | Used for                                | Notes                                                                                       |
-| ---------------------- | -------- | --------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_APP_URL`  | Yes      | Absolute URLs, auth callbacks, metadata | No trailing slash. Sent to the browser.                                                     |
-| `DATABASE_URL`         | Yes      | Postgres connection                     | On Neon, use the pooled connection string.                                                  |
-| `BETTER_AUTH_SECRET`   | Yes      | Signing sessions                        | At least 32 characters. `openssl rand -base64 32`. Different per environment.               |
-| `GOOGLE_CLIENT_ID`     | No       | Google sign-in                          | Both Google values are needed for the button to appear.                                     |
-| `GOOGLE_CLIENT_SECRET` | No       | Google sign-in                          | Redirect URI: `<app url>/api/auth/callback/google`                                          |
-| `GITHUB_CLIENT_ID`     | No       | GitHub sign-in                          | Both GitHub values are needed for the button to appear.                                     |
-| `GITHUB_CLIENT_SECRET` | No       | GitHub sign-in                          | Callback URL: `<app url>/api/auth/callback/github`                                          |
-| `RESEND_API_KEY`       | No (dev) | Sending magic link emails               | Without it, links print to the server console in development. Required in production.       |
-| `EMAIL_FROM`           | No       | The sender of emails                    | Defaults to Resend's test sender. Use a verified domain in production.                      |
-| `SKIP_ENV_VALIDATION`  | No       | Skipping validation                     | `true` only for tooling that must load the config without real values. Never in production. |
+| Variable                | Required | Used for                                | Notes                                                                                       |
+| ----------------------- | -------- | --------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_APP_URL`   | Yes      | Absolute URLs, auth callbacks, metadata | No trailing slash. Sent to the browser.                                                     |
+| `DATABASE_URL`          | Yes      | Postgres connection                     | On Neon, use the pooled connection string.                                                  |
+| `DATABASE_URL_UNPOOLED` | No       | Migrations                              | The direct connection. `pnpm db:migrate` prefers it when set.                               |
+| `BETTER_AUTH_SECRET`    | Yes      | Signing sessions                        | At least 32 characters. `openssl rand -base64 32`. Different per environment.               |
+| `GOOGLE_CLIENT_ID`      | No       | Google sign-in                          | Both Google values are needed for the button to appear.                                     |
+| `GOOGLE_CLIENT_SECRET`  | No       | Google sign-in                          | Redirect URI: `<app url>/api/auth/callback/google`                                          |
+| `GITHUB_CLIENT_ID`      | No       | GitHub sign-in                          | Both GitHub values are needed for the button to appear.                                     |
+| `GITHUB_CLIENT_SECRET`  | No       | GitHub sign-in                          | Callback URL: `<app url>/api/auth/callback/github`                                          |
+| `RESEND_API_KEY`        | No (dev) | Sending magic link emails               | Without it, links print to the server console in development. Required in production.       |
+| `EMAIL_FROM`            | No       | The sender of emails                    | Defaults to Resend's test sender. Use a verified domain in production.                      |
+| `SKIP_ENV_VALIDATION`   | No       | Skipping validation                     | `true` only for tooling that must load the config without real values. Never in production. |
+
+## Neon
+
+The repo is linked to the Neon project with the Neon CLI (`neon.ts`, `.neon`). The CLI writes database variables to a root `.env.local`, but Next.js reads `apps/web/.env.local`, so after `neon deploy` or `neon env pull` run:
+
+```powershell
+pnpm env:sync
+```
+
+It copies `DATABASE_URL` and `DATABASE_URL_UNPOOLED` across and leaves every other line alone. Restart `pnpm dev` afterwards: a running dev server keeps its old database connection.
 
 ## Coming with later milestones
 

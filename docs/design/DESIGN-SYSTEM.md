@@ -4,10 +4,11 @@ How the product looks and why. The values live in one file, [`apps/web/src/app/g
 
 ## 1. Direction
 
-Folix sells good writing, so the interface looks like a well-set page: warm paper, ink text, generous space, confident headings, and one colour used on purpose. It should feel edited, not decorated.
+Folix is an editor, so the interface looks like a page that has been edited well: bone paper, ink text, a word struck out, another highlighted, a note in the margin. Those three marks (the strike, the highlighter and the handwriting) are the brand. Use them where they mean something, not as decoration.
 
 - **Calm surface, strong type.** Hierarchy comes from size, weight and space before colour.
-- **One brand colour.** Ultramarine marks the single most important thing on a screen. If everything is blue, nothing is.
+- **One brand colour.** Highlighter lime marks the single most important thing on a screen, the way a highlighter marks one line on a page. If everything is highlighted, nothing is.
+- **The editing marks.** `.highlight` puts a highlighter stroke behind a word. A struck-out word shows what Folix replaces. `.note` is a handwritten margin note. One or two per screen at most.
 - **Mono for labels.** Small uppercase mono text marks metadata: eyebrows, step numbers, counts. It gives the page a quiet technical voice that suits the developer audience.
 - **Real content in illustrations.** Product visuals are built from markup with example content, labelled as an example.
 
@@ -25,7 +26,8 @@ Components use roles, never raw values. Each role has a light and a dark value, 
 | `primary` / `primary-foreground`                   | The default solid button: ink in light, paper in dark                 |
 | `secondary` / `secondary-foreground`               | Lower-emphasis solid controls                                         |
 | `brand` / `brand-foreground`                       | The key action and key emphasis. Use sparingly.                       |
-| `brand-soft`                                       | Tinted background behind a brand-coloured icon                        |
+| `brand-soft`                                       | A quiet tint of the brand colour                                      |
+| `brand-text`                                       | The brand colour as text: dark enough to read on paper                |
 | `success`                                          | Confirmation                                                          |
 | `destructive`                                      | Errors and destructive actions                                        |
 | `border`, `input`, `ring`                          | Lines, field borders, focus rings                                     |
@@ -34,7 +36,7 @@ Components use roles, never raw values. Each role has a light and a dark value, 
 Rules:
 
 - No hex values, no arbitrary colour classes (`bg-[#...]`), no Tailwind palette colours (`bg-blue-600`). Lint blocks the first two.
-- `brand` on a screen: one primary action, plus small accents (an icon, a step number). Never large brand-coloured text blocks except the hero accent and the final call to action.
+- `brand` is a **background**, with `brand-foreground` (ink) text on it: the primary action, a highlight, a pill. Lime is too light to read as text on paper, so never use `text-brand` on a light surface. For brand-coloured text and handwriting use `text-brand-text`.
 - Text on `background` or `card` is `foreground` or `muted-foreground`. Nothing lighter: it fails contrast.
 - Adding a role: add the variable for both schemes, map it in `@theme inline`, check contrast (4.5:1 for text), and add a row here.
 
@@ -45,6 +47,7 @@ Rules:
 | Bricolage Grotesque | `font-display` | Headings, the wordmark, large numbers |
 | Geist               | `font-sans`    | Everything else                       |
 | Geist Mono          | `font-mono`    | Labels, eyebrows, metadata, code      |
+| Caveat              | `font-hand`    | Handwritten margin notes only         |
 
 | Size token                                    | Use for                                  | Notes                                            |
 | --------------------------------------------- | ---------------------------------------- | ------------------------------------------------ |
@@ -68,37 +71,54 @@ Rules:
 - **Scale:** use Tailwind's spacing steps. Common gaps: 4 (16px) between cards, 6 to 8 inside cards, 12 between a heading and its content.
 - **Grid:** content sits on a 12-column feel without a literal grid class. Prefer two clear columns to many small ones.
 - **Mobile first.** Everything stacks at 320px. Side-by-side layouts start at `md` or `lg`.
-- **Radius:** `rounded-2xl` for cards and panels, `rounded-xl` for inner blocks and icon tiles, `rounded-full` for buttons and pills, `rounded-md` for small controls. All derive from `--radius`.
+- **Radius:** `rounded-3xl` for cards and panels, `rounded-2xl` for inner blocks and icon tiles, `rounded-full` for buttons, pills and the header. All derive from `--radius`.
+- **Headers:** the marketing header and the app header are the same floating pill, so the product feels like one place.
 - **Elevation:** borders first. `shadow-soft` on hover or for a raised button, `shadow-lift` for the one floating object on a screen. Never stack shadows.
 
 ## 5. Components
 
-| Component            | Where                                   | Use for                                               |
-| -------------------- | --------------------------------------- | ----------------------------------------------------- |
-| `Button`             | `components/ui/button.tsx`              | Actions: submit, toggle, open                         |
-| `LinkButton`         | `components/shared/link-button.tsx`     | Navigation that looks like a button                   |
-| `Input`, `Label`     | `components/ui/`                        | Form fields. Always paired.                           |
-| `Badge`, `Separator` | `components/ui/`                        | Status pills, dividers                                |
-| `Container`          | `components/layout/container.tsx`       | Page width and gutters                                |
-| `SectionHeading`     | `components/layout/section-heading.tsx` | Eyebrow, title and lead that open a marketing section |
-| `Logo`, `LogoMark`   | `components/brand/logo.tsx`             | The mark and wordmark                                 |
+Every building block is shown live, in both themes, at `/styleguide` (`apps/web/src/app/styleguide/page.tsx`). Build new screens from these blocks. When you create a new block, add it there and to this table.
 
-- Interactive controls are at least 44px tall on touch screens (`h-11`).
+| Component                     | Where                                   | Use for                                                      |
+| ----------------------------- | --------------------------------------- | ------------------------------------------------------------ |
+| `Button`                      | `components/ui/button.tsx`              | Actions: submit, toggle, open                                |
+| `LinkButton`                  | `components/shared/link-button.tsx`     | Navigation that looks like a button                          |
+| `Input`, `Label`              | `components/ui/`                        | Form fields. Always paired.                                  |
+| `Badge`, `Separator`          | `components/ui/`                        | Status pills, dividers                                       |
+| `Container`                   | `components/layout/container.tsx`       | Page width and gutters                                       |
+| `SectionHeading`              | `components/layout/section-heading.tsx` | Eyebrow, title and lead that open a marketing section        |
+| `Logo`, `LogoMark`            | `components/brand/logo.tsx`             | The mark and wordmark                                        |
+| `Panel`                       | `components/shared/panel.tsx`           | The one container shape: card, muted, brand, inverse, dashed |
+| `PageHeader`, `SectionHeader` | `components/shared/page-header.tsx`     | The top of every app screen, and of each section in it       |
+| `Highlight`, `Struck`, `Note` | `components/shared/marks.tsx`           | The three editing marks                                      |
+| `IconTile`                    | `components/shared/icon-tile.tsx`       | An icon in a rounded square, at the top of a panel           |
+| `ThemeToggle`                 | `components/shared/theme-toggle.tsx`    | Light and dark switch. One in every header.                  |
+| `Reveal`                      | `components/shared/reveal.tsx`          | Fades and lifts content in when it scrolls into view         |
+| `DraggableFloat`              | `components/shared/draggable-float.tsx` | A decorative card that bobs, drags and springs back          |
+| `JsonLd`                      | `components/shared/json-ld.tsx`         | Structured data for search engines                           |
+
+- Buttons are pills. `brand` is the one key action on a screen, `default` (ink) is every other solid action. The default size is already 44px tall: do not pass height classes.
+- Do not hand-write a card: use `Panel`. Do not hand-write a page title: use `PageHeader`.
 - Focus is always visible: `focus-visible:ring-3 focus-visible:ring-ring/50`.
 - Icons come from `lucide-react`, 16 to 24px, stroke width 1.75 to 2. Decorative icons carry `aria-hidden`.
 - Add a shadcn primitive with `pnpm dlx shadcn@latest add <name>` from `apps/web`, then restyle with tokens if needed.
 
 ## 6. Motion
 
-- **Purpose only:** motion shows where something came from or that something happened. No decoration that loops.
-- **Entrance:** `animate-rise` (fade and 14px rise, 0.8s, ease-out-expo), staggered by 80ms with `[animation-delay:...]`, used on the hero only.
+- **Two tools.** CSS for entrances and loops (`animate-rise`, `animate-bob`, `animate-marquee`, `animate-sweep`). The `motion` library for what CSS cannot do: drag with spring-back, scroll-linked transforms, in-view reveals.
+- **Entrance:** `animate-rise` on the hero, staggered by 80ms with `[animation-delay:...]`. Below the fold, wrap content in `Reveal`.
+- **Springs, not easings,** for anything the user moves or that follows the scroll. They feel physical.
+- **Scroll-driven sections** (the process stack) pin, animate from scroll position, and always have a plain version for reduced motion and the same content as text for screen readers.
+- **Dragging** is for mouse and trackpad only. On touch screens it would hijack scrolling.
 - **Interaction:** 200ms colour and shadow transitions. Buttons move 1px down on press.
 - Animate `transform` and `opacity` only.
-- `prefers-reduced-motion` switches all of it off globally. Nothing may depend on an animation finishing to become visible or usable.
+- `prefers-reduced-motion` switches CSS motion off globally, and every `motion` component checks `useReducedMotion()`. Nothing important may depend on an animation finishing to become visible or usable.
 
-## 7. Dark mode
+## 7. Light and dark themes
 
-Follows the system setting through `prefers-color-scheme`. No toggle and no script, so there is no flash on load. Components written with roles need no `dark:` classes. Check both schemes for every new screen.
+The theme is the `data-theme` attribute on `<html>`. A small inline script in the root layout sets it before the page paints, from the visitor's saved choice or, without one, the system setting, so there is no flash. `ThemeToggle` switches it and remembers the choice (`src/lib/theme.ts`).
+
+Components written with roles need no `dark:` classes. Use `dark:` only for a real difference in treatment. Check both themes for every new screen. The `inverse` roles are dark in both themes.
 
 ## 8. Voice
 

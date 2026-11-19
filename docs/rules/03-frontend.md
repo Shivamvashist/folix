@@ -39,7 +39,8 @@ The public portfolio page is the product, and the editor is where users decide w
 - **Tailwind utilities and design tokens only.** No CSS modules, no inline `style` except a dynamic value that cannot be a class (a computed width, a user-chosen accent colour).
 - **Colour roles, never raw colours.** `bg-background`, `text-muted-foreground`, `bg-brand`. No hex values and no arbitrary colour classes (`bg-[#123456]`) in components: lint blocks them. No Tailwind palette colours either (`bg-blue-600`, `text-gray-500`): they bypass the theme and break dark mode.
 - **Spacing, radius and type from the scale.** No arbitrary pixel values when a scale step exists. An arbitrary value needs a reason (a specific optical alignment).
-- **Dark mode comes from the tokens.** A component written with roles works in both schemes without `dark:` classes. Use `dark:` only for a real difference in treatment.
+- **Light and dark come from the tokens.** A component written with roles works in both themes without `dark:` classes. Use `dark:` only for a real difference in treatment. The theme is the `data-theme` attribute on `<html>`: never read or set it outside `src/lib/theme.ts`.
+- **The brand colour is a background, not a text colour.** Lime with ink text on it. For brand-coloured text use `text-brand-text`.
 - **Conditional classes go through `cn()`**, never string concatenation.
 - **Mobile first.** Base classes are the phone layout. Add `sm:`, `md:`, `lg:` going up.
 - User-chosen portfolio themes (accent colour, font pair) are applied as CSS variables on the template root, never by generating class names.

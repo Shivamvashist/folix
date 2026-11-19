@@ -160,16 +160,17 @@ type PortfolioContent = {
     endDate: string | null;
     highlights: AiText[];
   }[];
+  // Since content version 2 (17 Nov 2026, decision 99): no fixed problem, approach or outcome.
+  // The live shape is packages/schema/src/content.ts; this sketch is kept for orientation.
   projects: {
     id: string;
     title: AiText;
     role: string;
-    problem: AiText;
-    approach: AiText;
-    outcome: AiText;
-    stack: string[];
-    links: Link[];
-    imageAssetIds: string[];
+    stackLabel: string; // "Stack" by default, renamable
+    stack: string[]; // shown under the title
+    highlights: AiText[]; // the points
+    subsections: { id: string; heading: string; body: AiText }[]; // optional, owner-named
+    url: string;
   }[];
   skills: { group: string; items: string[] }[];
   education: ProfileContent['education'];

@@ -60,15 +60,15 @@ A decision belongs here when it is hard to reverse, when someone would otherwise
 43. A test fails if a top-level app route is not in the reserved slug list, so a portfolio can never shadow an app page.
 44. Slugs are 3 to 30 characters: lowercase letters, digits and single hyphens, not starting or ending with a hyphen.
 45. Security headers are set for all responses from Milestone 1. A Content Security Policy is added before launch, at Milestone 9.
-46. No global client state library. Server data stays on the server, URL state in the URL, and local state in components. Add a store only when a concrete feature needs one.
+46. ~~No global client state library. Server data stays on the server, URL state in the URL, and local state in components. Add a store only when a concrete feature needs one.~~ Replaced by 94 and 95.
 47. No end-to-end tests until Milestone 5, when there is a full journey to test. Integration tests against a real Postgres start at Milestone 2.
 
 ## Design (17 Nov 2026, Milestone 1)
 
 48. UI primitives come from shadcn/ui on Base UI (the CLI's current default), added per component as needed.
-49. The look: warm paper background, ink text, one ultramarine brand colour. Bricolage Grotesque for display, Geist for body, Geist Mono for labels.
+49. ~~The look: warm paper background, ink text, one ultramarine brand colour. Bricolage Grotesque for display, Geist for body, Geist Mono for labels.~~ Replaced by 63 and 64.
 50. Components use colour roles (`bg-brand`, `text-muted-foreground`), never raw colours. Hex values and arbitrary colour classes are a lint error.
-51. Dark mode follows the system setting through CSS only. No toggle and no script, so there is no flash. A manual toggle can be added later.
+51. ~~Dark mode follows the system setting through CSS only. No toggle and no script, so there is no flash. A manual toggle can be added later.~~ Replaced by 65.
 52. Marketing copy lives in `content/marketing.ts` as data. Section components hold layout only.
 53. Marketing copy describes only what the product does. No invented numbers, customers or quotes. Sample content is labelled as an example.
 54. The hero illustration is built from markup, not a screenshot, so it stays sharp, themed and light.
@@ -83,6 +83,62 @@ A decision belongs here when it is hard to reverse, when someone would otherwise
 60. A `reports` table is added to the plan's eight tables, for the report link.
 61. AI output streams over a route handler and is saved once, when a complete and validated result arrives. No background job system in the MVP.
 62. Working defaults until decided otherwise: first audience is developers; 5 generations and 30 rewrites per user per day; 3 slug changes per 30 days; generate-before-sign-up is deferred to the end of Milestone 9.
+
+## Redesign (17 Nov 2026)
+
+63. The visual concept is an edited page: struck-out words, highlighter strokes and handwritten margin notes. Folix is an editor, so the interface looks like good editing.
+64. Colours are ink and bone paper with one highlighter lime as the brand colour, used as a background with ink text on it. Lime is too light to read as text on paper, so text accents use a separate darker role, `brand-text`. Caveat is added as the handwriting font.
+65. Light and dark themes with a manual toggle. The choice is stored in the browser and applied by a small inline script before paint, so there is no flash. Without a saved choice the system setting is used.
+66. Motion uses the `motion` library for what CSS cannot do: drag with spring-back, scroll-linked transforms and in-view reveals. Simple entrances and loops stay in CSS. Everything respects reduced motion.
+67. Decorative draggable cards are draggable only with a mouse or trackpad. On touch screens dragging would hijack page scrolling.
+68. The "how it works" section is a pinned, scroll-driven card stack. With reduced motion it becomes a plain list of the same cards, and the steps are always present as text for screen readers and search engines.
+69. The marketing header and the app header are the same floating pill, so the product feels like one place.
+70. The footer has no social links and no newsletter form until there is something real behind them.
+71. The landing page carries structured data (WebSite, Organization, SoftwareApplication, HowTo), a generated social image and a web manifest.
+
+72. The landing page style is the system for the whole product. It lives in shared blocks (`Panel`, `PageHeader`, `Highlight`, `Struck`, `Note`, `IconTile`, pill `Button`), shown together at `/styleguide`. New screens are built from these, not from one-off markup.
+73. The sample profile in illustrations is named Shivam, and the footer credits the site to Shivam.
+
+## Neon (17 Nov 2026)
+
+74. The database is the Neon project linked through the Neon CLI, on the `production` branch, in Singapore. Only Postgres is switched on.
+75. Neon's hosted auth service stays off. Better Auth runs inside the app with its own tables, as decided in 13.
+76. The Neon CLI writes env to the repo root, the app reads `apps/web/.env.local`, and `pnpm env:sync` copies the database variables across.
+77. App traffic uses the pooled connection. Migrations use the direct connection when it is set.
+
+## Templates, editor and intake (17 Nov 2026)
+
+78. Two templates ship first, deliberately opposite: Folio (editorial, light, serif) and Console (dark, terminal-style). The plan had one; two make template switching real from the start.
+79. A template renders every editable text through a `ui` object it is given. The public page gets plain markup, the editor gets editable fields, so editing happens on the real page and templates contain no editor code.
+80. Templates size themselves with container queries, not the browser width, so the same template looks right in the editor, in the picker preview and on the public page.
+81. Template fonts (Fraunces, JetBrains Mono) load only on pages that show a template.
+82. Portfolio owners pick from five fixed accent colours. Each has a fill, a text-on-fill and a text colour for light and dark pages, so every combination stays readable. No free colour input.
+83. Every intake path (quick form, CV, later the interview) produces the same answers, and one tested function turns them into a portfolio. The server builds the content from the answers, so a client can never send content the answers do not support.
+84. What a person types during intake is stored as theirs but unlocked. Editing a field in the editor locks it against regeneration.
+85. Only name, role and a one-line summary are required. Everything else can be skipped, and empty sections start hidden, so a thin profile still makes a clean page.
+86. Quick form progress is kept in the browser for now, not in `intake_sessions`. Revisit when the interview needs server-side sessions.
+87. An uploaded CV is read in memory and never stored. File storage (R2) waits until images are added. The file type is checked from its first bytes.
+88. Until AI extraction exists, the CV is read with plain rules that only copy text that is there. Phone numbers and street addresses are never read. Whatever is required and missing is asked as a question, and the review step cannot be skipped.
+89. `unpdf` is pinned to 1.9.x, because 2.x needs Node 24 and the development machine runs 22.
+90. The editor autosaves about a second after the last change, never runs two saves at once, and refuses a save if the draft changed elsewhere since it was loaded (compared on `updatedAt`), so no tab silently overwrites another.
+91. Publishing saves the draft first, then freezes content, template and theme into the snapshot, so what goes live is exactly what is on screen.
+92. Public pages are cached per address and refreshed when the owner publishes, unpublishes or deletes.
+93. On phones the app header shows a settings icon instead of the navigation pills.
+
+## State, projects and templates tab (17 Nov 2026)
+
+94. Zustand holds client state that several parts of a screen edit or that must survive a refresh: the editor's working draft with undo and redo, the quick form draft, and the CV flow. One store per screen instance, never a module-level singleton.
+95. TanStack Query handles every call the browser makes to the server: autosave (retried once on a dropped connection), publish, unpublish, delete, create, CV upload, profile save, and the live address check. Page data is still read on the server.
+96. The query provider sits around page content, below the app header. Around the header it broke hydration on every /app page.
+97. Saved drafts in the browser are keyed by the user's id, so two accounts in one browser never see each other's answers.
+98. The quick form draft is kept in local storage. The CV flow is kept in session storage only, so nothing read from a CV outlives the browser tab.
+99. Projects no longer have fixed Problem, Approach and Outcome. A project has a title, a stack line, pointers, and optional subsections the owner names. The plan's "case studies" differentiator becomes "projects told your way": pointers by default, a full story when the owner wants one.
+100.  Projects and roles both have a stack line under their title, with an editable label ("Stack", "Tools", "Built with"). Templates set it apart from the story below it.
+101.  Content is now version 2. Version 1 documents are upgraded when read: Problem, Approach and Outcome become subsections with those headings, so nothing written is lost and locks are kept. A document is saved in the new shape the next time it is saved.
+102.  The quick form asks "What did you do?" (one point per line) and "What changed?" instead of three fixed questions. The outcome becomes the last point.
+103.  New items start empty, with a hint shown only in the editor. Empty points and subsections never reach a public page.
+104.  A Templates tab shows every template with the same demo content, a full preview with accent colours, and "Use this template", which carries the choice through the chosen intake path.
+105.  The publish panel checks an address live while the owner types (`GET /api/slugs/availability`). The unique constraint still decides a race at publish time.
 
 ## Still open
 

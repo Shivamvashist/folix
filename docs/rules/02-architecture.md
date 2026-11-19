@@ -112,16 +112,33 @@ Never store what can be derived. Never copy a truth into a second place: import 
 
 ## 5. Where state lives
 
-| Kind of state                                  | Where                                                      |
-| ---------------------------------------------- | ---------------------------------------------------------- |
-| Saved data                                     | Postgres. Read on the server, passed down as props.        |
-| What is in the URL (tab, step, filter, `next`) | The URL: route params and search params                    |
-| Form input before submit                       | The form (`useActionState`, or `useState` for small forms) |
-| Short-lived UI state (open, hover, pending)    | `useState` in the component                                |
-| State shared by a subtree (editor selection)   | React context scoped to that subtree                       |
-| Server data on the client                      | Not duplicated. Re-read on the server after a mutation.    |
+| Kind of state                                  | Where                                                                |
+| ---------------------------------------------- | -------------------------------------------------------------------- |
+| Saved data                                     | Postgres. Read on the server, passed down as props.                  |
+| What is in the URL (tab, step, filter, `next`) | The URL: route params and search params                              |
+| Form input before submit                       | The form (`useActionState`, or `useState` for small forms)           |
+| Short-lived UI state (open, hover, pending)    | `useState` in the component                                          |
+| State shared by a subtree (editor selection)   | React context scoped to that subtree                                 |
+| A working copy many parts of a screen edit     | A Zustand store, one per screen instance (`src/stores/`)             |
+| A draft that must survive a refresh            | A Zustand store with `persist`, keyed by the user's id               |
+| A call the browser makes to the server         | TanStack Query: `useMutation` for writes, `useQuery` for live checks |
+| Server data on the client                      | Not duplicated. Re-read on the server after a mutation.              |
 
-- **No global client store by default.** Add one (Zustand) only when a concrete feature needs cross-tree client state that context handles badly, and record the decision.
+**Zustand**
+
+- Stores are created per screen instance with `createStore` from `zustand/vanilla`, held in `useState`, and shared through context. Never a module-level store: it would leak between pages, and between users on the server.
+- Read with a selector that picks only what the component uses (`useStore(store, (state) => state.document.templateId)`).
+- Actions live in the store and are plain functions of the current state. Business rules they apply come from `@folix/schema` (`setText`, `addItem`), never written inline.
+- A persisted store uses `skipHydration` and rehydrates after mount, so the first render matches the server. Its `merge` validates the saved copy with Zod and falls back to a fresh state when it does not parse. Its storage key includes the user's id.
+- The editor store is the one place server data is copied into client state on purpose: it is the person's unsaved working draft, and autosave writes it back.
+
+**TanStack Query**
+
+- The provider wraps page content inside the app layout, not the header. Wrapping the header (whose nav reads the URL behind a Suspense boundary) broke hydration on every `/app` page.
+- Page data is still read on the server. Query is for what the browser asks for itself: mutations (save, publish, create, upload) and live checks (address availability).
+- Server actions return expected failures as values. A mutation function turns them into a typed error class, and `retry` skips those: only dropped connections are retried, once.
+- Query keys start with the entity: `['portfolio', id, 'save-draft']`, `['slug-availability', portfolioId, slug]`.
+
 - **Never mirror server data into client state** to "keep it handy". Two copies drift.
 - A user must be able to refresh on any step and land in the same place. If refresh loses the step, the step belongs in the URL or the database.
 
