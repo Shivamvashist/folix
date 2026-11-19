@@ -1,0 +1,240 @@
+import type { SectionId } from '@folix/schema';
+import type { ReactNode } from 'react';
+
+import { getMailto, ProjectLink, toIndexLabel } from '../parts';
+import type { TemplateProps } from '../types';
+import { ConsolePointers, ConsoleStack, ConsoleSubsections } from './blocks';
+
+const DIM = 'text-[oklch(0.62_0.015_250)]';
+const RULE = 'border-[oklch(1_0_0)]/10';
+const BRIGHT = 'text-white';
+
+/** The command each section is the output of. */
+export const CONSOLE_COMMANDS: Record<SectionId, string> = {
+  about: 'cat about.md',
+  projects: 'ls projects/',
+  experience: 'git log --career',
+  skills: 'skills --help',
+  education: 'cat education.txt',
+  contact: 'contact --open',
+};
+
+function About({ content, ui }: TemplateProps) {
+  return (
+    <ui.Text
+      as="p"
+      path="basics.bio"
+      value={content.basics.bio.text}
+      label="About you"
+      placeholder="A short paragraph about you and how you work"
+      isMultiline
+      className="max-w-2xl font-sans text-base leading-relaxed"
+    />
+  );
+}
+
+/** Each project is a file: a header line, the title, the stack line, points, then any named sections. */
+function Projects({ content, ui }: TemplateProps) {
+  return (
+    <div>
+      <ol className="space-y-4">
+        {content.projects.map((project, index) => {
+          const path = `projects.${index}`;
+          return (
+            <li key={project.id} className={`group relative rounded-xl border ${RULE}`}>
+              <ui.ItemActions list="projects" index={index} label="project" />
+              <p className={`flex flex-wrap gap-x-4 border-b px-4 py-2.5 text-xs ${RULE} ${DIM}`}>
+                <span className="text-(--t-accent-text) tabular-nums">{toIndexLabel(index)}</span>
+                <ui.Text path={`${path}.year`} value={project.year} label="Year" placeholder="year" />
+                <ui.Text
+                  path={`${path}.role`}
+                  value={project.role}
+                  label="Your role"
+                  placeholder="your role"
+                />
+              </p>
+              <div className="px-4 py-5 @2xl:px-5">
+                <ui.Text
+                  as="h3"
+                  path={`${path}.title`}
+                  value={project.title.text}
+                  label="Project title"
+                  placeholder="Project title"
+                  className={`font-sans text-2xl leading-tight font-semibold tracking-tight ${BRIGHT}`}
+                />
+                <ConsoleStack ui={ui} path={path} label={project.stackLabel} items={project.stack} />
+                <ConsolePointers ui={ui} path={path} items={project.highlights} className="mt-4" />
+                <ConsoleSubsections ui={ui} path={path} items={project.subsections} />
+                <ProjectLink
+                  ui={ui}
+                  path={`${path}.url`}
+                  url={project.url}
+                  label="open ↗"
+                  className="mt-5 inline-block text-xs text-(--t-accent-text) underline-offset-4 hover:underline"
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <ui.AddItem list="projects" label="Add project" className="mt-5" />
+    </div>
+  );
+}
+
+/** Experience as a commit log: a marker, the period, then the role, its stack and what was done. */
+function Experience({ content, ui }: TemplateProps) {
+  return (
+    <div>
+      <ol className={`border-l ${RULE}`}>
+        {content.experience.map((job, index) => {
+          const path = `experience.${index}`;
+          return (
+            <li key={job.id} className="group relative pb-8 pl-6 last:pb-0">
+              <span
+                aria-hidden="true"
+                className="absolute top-1.5 -left-[5px] size-2.5 rounded-full bg-(--t-accent) ring-4 ring-[oklch(0.165_0.01_250)]"
+              />
+              <ui.ItemActions list="experience" index={index} label="role" />
+              <ui.Text
+                as="p"
+                path={`${path}.period`}
+                value={job.period}
+                label="Period"
+                placeholder="2022 to now"
+                className={`text-xs ${DIM}`}
+              />
+              <h3 className={`mt-1 font-sans text-lg font-semibold ${BRIGHT}`}>
+                <ui.Text path={`${path}.role`} value={job.role} label="Role" placeholder="Your role" />
+                <span className={`font-normal ${DIM}`}> @ </span>
+                <ui.Text path={`${path}.company`} value={job.company} label="Company" placeholder="Company" />
+              </h3>
+              <ConsoleStack ui={ui} path={path} label={job.stackLabel} items={job.stack} />
+              <ConsolePointers ui={ui} path={path} items={job.highlights} className="mt-3" />
+            </li>
+          );
+        })}
+      </ol>
+      <ui.AddItem list="experience" label="Add role" className="mt-6" />
+    </div>
+  );
+}
+
+/** Skills as a help table: the group is the flag, the items are its description. */
+function Skills({ content, ui }: TemplateProps) {
+  return (
+    <div>
+      <dl className={`divide-y rounded-xl border ${RULE} divide-[oklch(1_0_0)]/10`}>
+        {content.skills.map((group, index) => (
+          <div
+            key={group.id}
+            className="group relative grid gap-x-6 gap-y-1 px-4 py-3 @2xl:grid-cols-[10rem_1fr]"
+          >
+            <ui.ItemActions list="skills" index={index} label="skill group" />
+            <dt className="text-(--t-accent-text)">
+              <span aria-hidden="true">--</span>
+              <ui.Text
+                path={`skills.${index}.group`}
+                value={group.group}
+                label="Skill group name"
+                placeholder="group"
+              />
+            </dt>
+            <ui.Text
+              as="dd"
+              path={`skills.${index}.items`}
+              value={group.items.join(', ')}
+              label="Skills, separated by commas"
+              placeholder="skills, separated by commas"
+              className="font-sans"
+            />
+          </div>
+        ))}
+      </dl>
+      <ui.AddItem list="skills" label="Add skill group" className="mt-5" />
+    </div>
+  );
+}
+
+function Education({ content, ui }: TemplateProps) {
+  return (
+    <div>
+      <ol className="space-y-3">
+        {content.education.map((item, index) => (
+          <li key={item.id} className="group relative grid gap-x-6 @2xl:grid-cols-[10rem_1fr]">
+            <ui.ItemActions list="education" index={index} label="entry" />
+            <ui.Text
+              as="p"
+              path={`education.${index}.period`}
+              value={item.period}
+              label="Period"
+              placeholder="2016 to 2020"
+              className={`text-xs leading-6 ${DIM}`}
+            />
+            <p className="font-sans">
+              <ui.Text
+                path={`education.${index}.qualification`}
+                value={item.qualification}
+                label="Qualification"
+                placeholder="Qualification"
+                className={`font-medium ${BRIGHT}`}
+              />
+              <span className={DIM}>, </span>
+              <ui.Text
+                path={`education.${index}.school`}
+                value={item.school}
+                label="School"
+                placeholder="School"
+              />
+            </p>
+          </li>
+        ))}
+      </ol>
+      <ui.AddItem list="education" label="Add education" className="mt-5" />
+    </div>
+  );
+}
+
+function Contact({ content, ui }: TemplateProps) {
+  const mailto = getMailto(content);
+  return (
+    <div>
+      <ui.Text
+        as="p"
+        path="contact.invitation"
+        value={content.contact.invitation}
+        label="Invitation to get in touch"
+        placeholder="Why should someone get in touch?"
+        isMultiline
+        className={`max-w-2xl font-sans text-2xl leading-snug font-semibold tracking-tight @2xl:text-3xl ${BRIGHT}`}
+      />
+      {ui.isEditing ? (
+        <p className="mt-5">
+          <span className={DIM}>email: </span>
+          <ui.Text
+            path="basics.email"
+            value={content.basics.email}
+            label="Email"
+            placeholder="you@example.com"
+          />
+        </p>
+      ) : mailto ? (
+        <a
+          href={mailto}
+          className="mt-6 inline-block rounded-lg bg-(--t-accent) px-5 py-2.5 font-medium text-(--t-on-accent) transition-transform hover:-translate-y-0.5"
+        >
+          [ {content.basics.email} ]
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
+export const CONSOLE_SECTIONS: Record<SectionId, (props: TemplateProps) => ReactNode> = {
+  about: About,
+  projects: Projects,
+  experience: Experience,
+  skills: Skills,
+  education: Education,
+  contact: Contact,
+};

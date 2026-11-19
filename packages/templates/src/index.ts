@@ -1,3 +1,13 @@
-// Public API of @folix/templates: portfolio template components, theme tokens and the registry.
-// Empty until Milestone 2 (schema and first template). Rules: docs/rules/03-frontend.md.
-export {};
+// Public API of @folix/templates: portfolio templates, accents and the registry.
+export { ACCENTS } from './accents';
+export { getTemplate, TEMPLATE_LIST, TEMPLATES } from './registry';
+export { STATIC_UI } from './static-ui';
+export type {
+  AddItemProps,
+  ItemActionsProps,
+  TemplateDefinition,
+  TemplateProps,
+  TemplateUi,
+  TextProps,
+  TextTag,
+} from './types';
