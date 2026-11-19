@@ -9,12 +9,20 @@
   },
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@folix/eslint-config": "workspace:*",
     "@folix/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
     "eslint": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "dependencies": {
+    "@folix/schema": "workspace:*",
+    "mammoth": "^1.13.0",
+    "unpdf": "1.9.1"
   }
 }

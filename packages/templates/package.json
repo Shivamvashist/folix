@@ -11,10 +11,18 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@folix/schema": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
   "devDependencies": {
     "@folix/eslint-config": "workspace:*",
     "@folix/tsconfig": "workspace:*",
+    "@types/react": "^19",
     "eslint": "catalog:",
+    "react": "19.3.0",
     "typescript": "catalog:"
   }
 }

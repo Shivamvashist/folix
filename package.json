@@ -18,6 +18,7 @@
     "format:check": "prettier --check .",
     "check:dashes": "node scripts/check-em-dash.mjs",
     "check": "pnpm format:check && pnpm check:dashes && turbo run lint typecheck test",
+    "env:sync": "node scripts/sync-neon-env.mjs",
     "db:generate": "pnpm --filter @folix/db db:generate",
     "db:migrate": "pnpm --filter @folix/db db:migrate",
     "db:studio": "pnpm --filter @folix/db db:studio",
@@ -34,5 +35,9 @@
   },
   "lint-staged": {
     "*": "prettier --write --ignore-unknown"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.1",
+    "@neon/env": "^2.1.4"
   }
 }

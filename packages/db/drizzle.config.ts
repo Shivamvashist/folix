@@ -18,6 +18,7 @@ export default defineConfig({
   verbose: true,
   dbCredentials: {
     // `generate` works without a database. `migrate` and `studio` need the real URL.
-    url: process.env.DATABASE_URL ?? '',
+    // Migrations use the direct connection when there is one: the pooled connection is for app traffic.
+    url: process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL ?? '',
   },
 });

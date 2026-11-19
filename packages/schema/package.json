@@ -18,6 +18,7 @@
   "devDependencies": {
     "@folix/eslint-config": "workspace:*",
     "@folix/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

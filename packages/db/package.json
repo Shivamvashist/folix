@@ -16,6 +16,7 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
+    "@folix/schema": "workspace:*",
     "drizzle-orm": "catalog:",
     "pg": "^8.16.0"
   },
