@@ -1,0 +1,49 @@
+import { MAX_PORTFOLIOS_PER_USER, templateIdSchema } from '@folix/schema';
+import { getTemplate } from '@folix/templates';
+import { ArrowLeft } from 'lucide-react';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+
+import { TemplatePreview } from '@/components/templates/template-preview';
+import { ROUTES } from '@/config/routes';
+import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
+import { listMyPortfolios } from '@/server/portfolio/portfolio-data';
+
+type PreviewPageProps = PageProps<'/app/templates/[templateId]'>;
+
+export async function generateMetadata({ params }: PreviewPageProps): Promise<Metadata> {
+  const parsed = templateIdSchema.safeParse((await params).templateId);
+  return { title: parsed.success ? `${getTemplate(parsed.data).name} template` : 'Template' };
+}
+
+export default function TemplatePreviewPage({ params }: PreviewPageProps) {
+  return (
+    <>
+      <Link
+        href={ROUTES.templates}
+        className="mb-6 inline-flex items-center gap-2 rounded-full text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        All templates
+      </Link>
+      <Suspense fallback={<div className="h-[80vh] animate-pulse rounded-3xl bg-muted" />}>
+        <Preview params={params} />
+      </Suspense>
+    </>
+  );
+}
+
+async function Preview({ params }: Pick<PreviewPageProps, 'params'>) {
+  const parsed = templateIdSchema.safeParse((await params).templateId);
+  if (!parsed.success) notFound();
+  const portfolios = await listMyPortfolios();
+  return (
+    <TemplatePreview
+      templateId={parsed.data}
+      fontClassName={TEMPLATE_FONT_CLASS}
+      canCreate={portfolios.length < MAX_PORTFOLIOS_PER_USER}
+    />
+  );
+}
