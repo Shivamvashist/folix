@@ -26,7 +26,7 @@ export function SignOutButton() {
   }
 
   return (
-    <Button variant="ghost" className="h-11 gap-2 px-3" disabled={isPending} onClick={handleSignOut}>
+    <Button variant="ghost" className="px-3.5" disabled={isPending} onClick={handleSignOut}>
       <LogOut aria-hidden="true" />
       <span className="hidden sm:inline">{isPending ? 'Signing out...' : 'Sign out'}</span>
       <span className="sr-only sm:hidden">Sign out</span>
