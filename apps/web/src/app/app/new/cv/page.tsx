@@ -1,0 +1,32 @@
+import { MAX_PORTFOLIOS_PER_USER } from '@folix/schema';
+import type { Metadata } from 'next';
+import { Suspense } from 'react';
+
+import { CvFlow } from '@/components/intake/cv/cv-flow';
+import { LimitReached } from '@/components/intake/limit-reached';
+import { parseTemplateParam, TEMPLATE_PARAM } from '@/lib/template-param';
+import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
+import { requireUser } from '@/server/auth/session';
+import { listMyPortfolios } from '@/server/portfolio/portfolio-data';
+
+export const metadata: Metadata = { title: 'CV upload' };
+
+export default function CvUploadPage({ searchParams }: PageProps<'/app/new/cv'>) {
+  return (
+    <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-muted" />}>
+      <CvLoader searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function CvLoader({ searchParams }: Pick<PageProps<'/app/new/cv'>, 'searchParams'>) {
+  const [user, portfolios, params] = await Promise.all([requireUser(), listMyPortfolios(), searchParams]);
+  if (portfolios.length >= MAX_PORTFOLIOS_PER_USER) return <LimitReached />;
+  return (
+    <CvFlow
+      userId={user.id}
+      initialTemplateId={parseTemplateParam(params[TEMPLATE_PARAM])}
+      fontClassName={TEMPLATE_FONT_CLASS}
+    />
+  );
+}
