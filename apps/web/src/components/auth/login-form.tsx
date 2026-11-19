@@ -95,7 +95,7 @@ export function LoginForm({ socialProviders }: LoginFormProps) {
           <span className="font-medium break-all text-foreground">{status.email}</span>. It expires in 10
           minutes.
         </p>
-        <Button variant="ghost" className="mt-4 h-11" onClick={() => setStatus({ kind: 'idle' })}>
+        <Button variant="ghost" className="mt-4" onClick={() => setStatus({ kind: 'idle' })}>
           Use a different email
         </Button>
       </div>
@@ -112,7 +112,7 @@ export function LoginForm({ socialProviders }: LoginFormProps) {
                 key={provider}
                 type="button"
                 variant="outline"
-                className="h-11 w-full gap-2.5 text-sm"
+                className="w-full gap-2.5"
                 disabled={isPending}
                 aria-busy={status.kind === 'pending' && status.method === provider}
                 onClick={() => handleSocialSignIn(provider)}
@@ -145,7 +145,6 @@ export function LoginForm({ socialProviders }: LoginFormProps) {
             autoComplete="email"
             inputMode="email"
             placeholder="you@example.com"
-            className="h-11"
             value={email}
             disabled={isPending}
             aria-invalid={status.kind === 'error'}
@@ -153,7 +152,7 @@ export function LoginForm({ socialProviders }: LoginFormProps) {
             onChange={(event) => setEmail(event.target.value)}
           />
         </div>
-        <Button type="submit" className="h-11 w-full text-sm" disabled={isPending}>
+        <Button type="submit" variant="brand" className="w-full" disabled={isPending}>
           {status.kind === 'pending' && status.method === 'email'
             ? 'Sending link...'
             : 'Email me a sign-in link'}

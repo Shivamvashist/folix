@@ -23,7 +23,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
       <p className="mt-4 max-w-md text-lead text-muted-foreground">
         Your saved work is safe. Try again, and if it keeps happening, come back in a few minutes.
       </p>
-      <Button className="mt-8 h-11 rounded-full px-5" onClick={reset}>
+      <Button className="mt-8" onClick={reset}>
         Try again
       </Button>
     </main>

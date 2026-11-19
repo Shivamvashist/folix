@@ -5,7 +5,9 @@ import { SITE } from '@/config/site';
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: '*', allow: '/', disallow: [ROUTES.dashboard, '/api/', ROUTES.login] }],
+    rules: [
+      { userAgent: '*', allow: '/', disallow: [ROUTES.dashboard, '/api/', ROUTES.login, ROUTES.styleGuide] },
+    ],
     sitemap: `${SITE.url}/sitemap.xml`,
   };
 }

@@ -2,6 +2,9 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
+/* Portfolio templates live in a workspace package: scan it for class names too. */
+@source '../../../../packages/templates/src';
+
 /*
  * Folix design tokens. Full reference: docs/design/DESIGN-SYSTEM.md
  *
@@ -9,8 +12,8 @@
  * values. To restyle the product, change the values in this file and nothing else.
  */
 
-/* Dark mode follows the system setting. No class toggle, so no flash and no script. */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/* The theme is the data-theme attribute on <html>, set before paint by the script in layout.tsx. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme inline {
   /* Fonts (loaded in src/app/layout.tsx) */
@@ -18,14 +21,18 @@
   --font-display: var(--font-bricolage), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-bricolage), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-hand: var(--font-caveat), 'Segoe Print', cursive;
+  /* Template fonts, loaded only on portfolio and editor pages (src/lib/template-fonts.ts) */
+  --font-folio: var(--font-fraunces), Georgia, 'Times New Roman', serif;
+  --font-console: var(--font-jetbrains), var(--font-geist-mono), ui-monospace, monospace;
 
   /* Fluid type for marketing headings. Body text uses the default Tailwind scale. */
-  --text-display: clamp(2.75rem, 5.6vw + 1rem, 5.5rem);
-  --text-display--line-height: 0.98;
-  --text-display--letter-spacing: -0.04em;
-  --text-title: clamp(2rem, 2.6vw + 1.1rem, 3.25rem);
-  --text-title--line-height: 1.04;
-  --text-title--letter-spacing: -0.03em;
+  --text-display: clamp(3rem, 6.2vw, 6rem);
+  --text-display--line-height: 0.92;
+  --text-display--letter-spacing: -0.045em;
+  --text-title: clamp(2.125rem, 3.2vw + 1.1rem, 4rem);
+  --text-title--line-height: 1;
+  --text-title--letter-spacing: -0.035em;
   --text-lead: clamp(1.0625rem, 0.4vw + 0.95rem, 1.25rem);
   --text-lead--line-height: 1.55;
 
@@ -47,6 +54,7 @@
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-text: var(--brand-text);
   --color-success: var(--success);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
@@ -66,88 +74,137 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 
   /* Elevation */
-  --shadow-soft: 0 1px 2px oklch(0.2 0.012 265 / 4%), 0 8px 24px -8px oklch(0.2 0.012 265 / 10%);
-  --shadow-lift: 0 2px 4px oklch(0.2 0.012 265 / 5%), 0 30px 60px -20px oklch(0.2 0.012 265 / 22%);
+  --shadow-soft: 0 1px 2px var(--shadow-color-1), 0 8px 24px -8px var(--shadow-color-2);
+  --shadow-lift: 0 2px 4px var(--shadow-color-1), 0 28px 56px -18px var(--shadow-color-3);
 
   /* Motion */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-rise: rise 0.8s var(--ease-out-expo) both;
+  --animate-rise: rise 0.9s var(--ease-out-expo) both;
+  --animate-bob: bob 6s ease-in-out infinite;
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-sweep: sweep 0.9s var(--ease-out-expo) 0.7s both;
+  --animate-strike: sweep 0.5s var(--ease-out-expo) 0.45s both;
+  --animate-caret: caret 1s steps(1) infinite;
 
   @keyframes rise {
     from {
       opacity: 0;
-      transform: translateY(14px);
+      transform: translateY(18px);
     }
     to {
       opacity: 1;
       transform: translateY(0);
     }
   }
+
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-9px);
+    }
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Draws a line or highlight from left to right. */
+  @keyframes sweep {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
 }
 
-/* Light: warm paper, ink text, one ultramarine brand colour. */
+/* Light: bone paper, ink text, one highlighter-lime brand colour. */
 :root {
-  --radius: 0.75rem;
+  color-scheme: light;
+  --radius: 0.875rem;
 
-  --background: oklch(0.985 0.006 85);
-  --foreground: oklch(0.2 0.012 265);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.012 265);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.012 265);
-  --primary: oklch(0.2 0.012 265);
-  --primary-foreground: oklch(0.985 0.006 85);
-  --secondary: oklch(0.95 0.008 85);
-  --secondary-foreground: oklch(0.2 0.012 265);
-  --muted: oklch(0.955 0.008 85);
-  --muted-foreground: oklch(0.46 0.014 265);
-  --accent: oklch(0.94 0.01 85);
-  --accent-foreground: oklch(0.2 0.012 265);
-  --brand: oklch(0.5 0.22 264);
-  --brand-foreground: oklch(0.99 0 0);
-  --brand-soft: oklch(0.94 0.035 264);
+  --background: oklch(0.972 0.006 95);
+  --foreground: oklch(0.17 0.008 100);
+  --card: oklch(0.995 0.003 95);
+  --card-foreground: oklch(0.17 0.008 100);
+  --popover: oklch(0.995 0.003 95);
+  --popover-foreground: oklch(0.17 0.008 100);
+  --primary: oklch(0.17 0.008 100);
+  --primary-foreground: oklch(0.972 0.006 95);
+  --secondary: oklch(0.93 0.008 95);
+  --secondary-foreground: oklch(0.17 0.008 100);
+  --muted: oklch(0.94 0.008 95);
+  --muted-foreground: oklch(0.45 0.01 100);
+  --accent: oklch(0.92 0.01 95);
+  --accent-foreground: oklch(0.17 0.008 100);
+  --brand: oklch(0.9 0.2 122);
+  --brand-foreground: oklch(0.17 0.008 100);
+  --brand-soft: oklch(0.945 0.1 122);
+  /* The brand colour dark enough to read as text on paper. */
+  --brand-text: oklch(0.43 0.11 128);
   --success: oklch(0.52 0.13 155);
   --destructive: oklch(0.55 0.22 27);
-  --border: oklch(0.9 0.008 85);
-  --input: oklch(0.86 0.008 85);
-  --ring: oklch(0.5 0.22 264);
+  --border: oklch(0.88 0.008 95);
+  --input: oklch(0.82 0.008 95);
+  --ring: oklch(0.55 0.14 128);
 
-  /* The inverted band (principles section, footer): dark in both schemes. */
-  --inverse: oklch(0.2 0.012 265);
-  --inverse-foreground: oklch(0.97 0.006 85);
-  --inverse-muted: oklch(0.74 0.012 265);
+  /* The inverted band (principles, login aside): dark in both themes. */
+  --inverse: oklch(0.17 0.008 100);
+  --inverse-foreground: oklch(0.96 0.006 95);
+  --inverse-muted: oklch(0.72 0.01 100);
+
+  --shadow-color-1: oklch(0.17 0.008 100 / 5%);
+  --shadow-color-2: oklch(0.17 0.008 100 / 10%);
+  --shadow-color-3: oklch(0.17 0.008 100 / 24%);
 }
 
-/* Dark: deep ink, paper text, a lighter ultramarine that keeps contrast. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.165 0.012 265);
-    --foreground: oklch(0.96 0.006 85);
-    --card: oklch(0.205 0.014 265);
-    --card-foreground: oklch(0.96 0.006 85);
-    --popover: oklch(0.205 0.014 265);
-    --popover-foreground: oklch(0.96 0.006 85);
-    --primary: oklch(0.96 0.006 85);
-    --primary-foreground: oklch(0.2 0.012 265);
-    --secondary: oklch(0.25 0.014 265);
-    --secondary-foreground: oklch(0.96 0.006 85);
-    --muted: oklch(0.235 0.014 265);
-    --muted-foreground: oklch(0.74 0.012 265);
-    --accent: oklch(0.27 0.016 265);
-    --accent-foreground: oklch(0.96 0.006 85);
-    --brand: oklch(0.7 0.16 264);
-    --brand-foreground: oklch(0.16 0.02 264);
-    --brand-soft: oklch(0.3 0.08 264);
-    --success: oklch(0.74 0.15 155);
-    --destructive: oklch(0.7 0.19 22);
-    --border: oklch(1 0 0 / 11%);
-    --input: oklch(1 0 0 / 18%);
-    --ring: oklch(0.7 0.16 264);
+/* Dark: warm ink, bone text, the same lime. */
+[data-theme='dark'] {
+  color-scheme: dark;
 
-    --inverse: oklch(0.125 0.012 265);
-    --inverse-foreground: oklch(0.96 0.006 85);
-    --inverse-muted: oklch(0.72 0.012 265);
-  }
+  --background: oklch(0.155 0.006 100);
+  --foreground: oklch(0.95 0.006 95);
+  --card: oklch(0.198 0.007 100);
+  --card-foreground: oklch(0.95 0.006 95);
+  --popover: oklch(0.198 0.007 100);
+  --popover-foreground: oklch(0.95 0.006 95);
+  --primary: oklch(0.95 0.006 95);
+  --primary-foreground: oklch(0.17 0.008 100);
+  --secondary: oklch(0.25 0.008 100);
+  --secondary-foreground: oklch(0.95 0.006 95);
+  --muted: oklch(0.232 0.008 100);
+  --muted-foreground: oklch(0.72 0.01 100);
+  --accent: oklch(0.27 0.01 100);
+  --accent-foreground: oklch(0.95 0.006 95);
+  --brand: oklch(0.9 0.2 122);
+  --brand-foreground: oklch(0.17 0.008 100);
+  --brand-soft: oklch(0.31 0.07 125);
+  --brand-text: oklch(0.88 0.18 122);
+  --success: oklch(0.76 0.15 155);
+  --destructive: oklch(0.7 0.19 22);
+  --border: oklch(1 0 0 / 11%);
+  --input: oklch(1 0 0 / 18%);
+  --ring: oklch(0.9 0.2 122);
+
+  --inverse: oklch(0.115 0.006 100);
+  --inverse-foreground: oklch(0.95 0.006 95);
+  --inverse-muted: oklch(0.7 0.01 100);
+
+  --shadow-color-1: oklch(0 0 0 / 30%);
+  --shadow-color-2: oklch(0 0 0 / 40%);
+  --shadow-color-3: oklch(0 0 0 / 60%);
 }
 
 @layer base {
@@ -157,9 +214,8 @@
 
   html {
     @apply font-sans;
-    color-scheme: light dark;
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 6rem;
     text-rendering: optimizeLegibility;
     -webkit-text-size-adjust: 100%;
   }
@@ -204,15 +260,48 @@
 }
 
 @layer components {
-  /* Small uppercase mono label used above headings and inside the product preview. */
+  /* Small uppercase mono label used above headings and inside product mock-ups. */
   .eyebrow {
-    @apply font-mono text-xs tracking-[0.14em] text-muted-foreground uppercase;
+    @apply font-mono text-xs tracking-[0.16em] text-muted-foreground uppercase;
   }
 
-  /* Faint dot grid behind the hero. Decorative only. */
-  .dot-grid {
-    background-image: radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0);
-    background-size: 22px 22px;
-    mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black 30%, transparent 75%);
+  /* Handwritten margin note, as if an editor wrote on the page. */
+  .note {
+    @apply font-hand text-2xl leading-none font-medium tracking-normal text-brand-text;
+  }
+
+  /* A highlighter stroke behind a word. Put it on an inline-block with the text in a child span. */
+  .highlight {
+    position: relative;
+    display: inline-block;
+    isolation: isolate;
+  }
+
+  .highlight::before {
+    content: '';
+    position: absolute;
+    inset: 12% -0.12em 4% -0.12em;
+    z-index: -1;
+    background: var(--brand);
+    border-radius: 0.14em 0.3em 0.18em 0.34em;
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  .highlight-animated::before {
+    animation: var(--animate-sweep);
+  }
+
+  /* Faint ruled-paper lines behind the hero. Decorative only. */
+  .ruled {
+    background-image: linear-gradient(to bottom, transparent calc(100% - 1px), var(--border) 100%);
+    background-size: 100% 2.75rem;
+    mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, black 20%, transparent 78%);
+  }
+
+  /* Fine film grain over coloured panels. */
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
   }
 }
