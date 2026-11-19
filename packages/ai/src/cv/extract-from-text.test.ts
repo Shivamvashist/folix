@@ -1,0 +1,111 @@
+import { intakeAnswersSchema } from '@folix/schema';
+import { describe, expect, it } from 'vitest';
+
+import { extractFromCvText } from './extract-from-text';
+
+const SAMPLE_CV = `
+Shivam Sharma
+Frontend Engineer
+shivam@example.com | +91 98765 43210 | github.com/shivam | linkedin.com/in/shivam-s
+12 Park Street, Kolkata
+
+Summary
+Frontend engineer who makes slow products feel instant. I work across design and engineering to ship fast, accessible interfaces.
+
+Experience
+Senior Frontend Engineer at Acme Corp   Jan 2023 - Present
+• Cut checkout load time from 3.8s to 1.1s by moving rendering to the server
+• Mentored three engineers
+Frontend Developer | Beta Labs   2020 – 2022
+• Built the design system used by four teams
+
+Skills
+Languages: TypeScript, JavaScript, SQL
+React, Next.js, Tailwind CSS
+
+Projects
+Checkout rebuild
+• Checkout was losing mobile buyers
+• Moved rendering to the server
+
+Education
+B.Tech Computer Science 2016 - 2020
+Indian Institute of Technology Delhi
+`;
+
+describe('extractFromCvText', () => {
+  const { answers, found } = extractFromCvText(SAMPLE_CV, 'account@example.com');
+
+  it('returns valid intake answers', () => {
+    expect(intakeAnswersSchema.safeParse(answers).success).toBe(true);
+  });
+
+  it('finds name, role and contact details', () => {
+    expect(answers.name).toBe('Shivam Sharma');
+    expect(answers.role).toBe('Frontend Engineer');
+    expect(answers.email).toBe('shivam@example.com');
+    expect(answers.links.github).toBe('github.com/shivam');
+    expect(answers.links.linkedin).toBe('linkedin.com/in/shivam-s');
+  });
+
+  it('takes the headline and bio from the summary', () => {
+    expect(answers.headline).toBe('Frontend engineer who makes slow products feel instant.');
+    expect(answers.bio).toContain('accessible interfaces');
+  });
+
+  it('reads jobs from year ranges, with role, company and highlights', () => {
+    expect(answers.experience).toHaveLength(2);
+    expect(answers.experience[0]).toMatchObject({
+      role: 'Senior Frontend Engineer',
+      company: 'Acme Corp',
+      period: 'Jan 2023 to Present',
+    });
+    expect(answers.experience[0]?.highlights).toHaveLength(2);
+    expect(answers.experience[1]).toMatchObject({ role: 'Frontend Developer', company: 'Beta Labs' });
+  });
+
+  it('splits skills and drops their labels', () => {
+    expect(answers.skills).toBe('TypeScript, JavaScript, SQL, React, Next.js, Tailwind CSS');
+  });
+
+  it('reads projects and education', () => {
+    expect(answers.projects[0]).toMatchObject({
+      title: 'Checkout rebuild',
+      work: ['Checkout was losing mobile buyers', 'Moved rendering to the server'].join('\n'),
+    });
+    expect(answers.education[0]).toMatchObject({
+      qualification: 'B.Tech Computer Science',
+      school: 'Indian Institute of Technology Delhi',
+    });
+  });
+
+  it('never reads phone numbers or street addresses', () => {
+    const everything = JSON.stringify(answers);
+    expect(everything).not.toContain('98765');
+    expect(everything).not.toContain('Park Street');
+  });
+
+  it('reports what it found', () => {
+    expect(found).toEqual(
+      expect.arrayContaining([
+        'name',
+        'role',
+        'headline',
+        'email',
+        'links',
+        'skills',
+        'experience',
+        'education',
+        'projects',
+      ]),
+    );
+  });
+
+  it('leaves answers empty rather than guessing', () => {
+    const result = extractFromCvText('just some words without any structure at all, nothing more', 'a@b.co');
+    expect(result.answers.name).toBe('');
+    expect(result.answers.role).toBe('');
+    expect(result.answers.email).toBe('a@b.co');
+    expect(result.found).toEqual([]);
+  });
+});
