@@ -29,6 +29,7 @@ Components use roles, never raw values. Each role has a light and a dark value, 
 | `brand-soft`                                       | A quiet tint of the brand colour                                      |
 | `brand-text`                                       | The brand colour as text: dark enough to read on paper                |
 | `success`                                          | Confirmation                                                          |
+| `chart`                                            | Data marks in charts (bars, lines). Never text                        |
 | `destructive`                                      | Errors and destructive actions                                        |
 | `border`, `input`, `ring`                          | Lines, field borders, focus rings                                     |
 | `inverse` / `inverse-foreground` / `inverse-muted` | The dark band (principles, footer, login aside), dark in both schemes |
@@ -126,4 +127,21 @@ Plain words, short sentences, sentence case. Buttons say what happens. No exclam
 
 ## 9. Portfolio templates
 
-Templates have their own visual identity and do **not** use the app's brand colours. They take a `theme` (an accent and a font pair chosen from fixed sets) and apply it as CSS variables on their root element. The rules for templates are in [../rules/03-frontend.md](../rules/03-frontend.md), section 10. Their token sets will be documented here when Milestone 2 builds the first one.
+Templates have their own visual identity and do **not** use the app's brand colours. They take a `theme` (an accent and a font pair chosen from fixed sets) and apply it as CSS variables on their root element. The rules for templates are in [../rules/03-frontend.md](../rules/03-frontend.md), section 10. Each template keeps its tokens in its own `style.ts`, in oklch, never the app's roles.
+
+| Template | Character                                                                                                      | Type                                   | Motion                                                                                          |
+| -------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Folio    | Editorial and light, a magazine feature                                                                        | Sans display, serif accents            | Little: hover only                                                                              |
+| Console  | Dark and technical, a terminal session                                                                         | Mono                                   | Little: a blinking caret                                                                        |
+| Canvas   | A design file: paper frames on a dark dotted board, labels above frames, sticky notes for skills               | Sans, mono labels, hand-drawn headings | Spring camera (drag with fling, zoom to the pointer, fly to a frame), a drifting owner cursor   |
+| Index    | A typographic catalogue: a numbered list on the left, one open entry on the right, hairlines and lots of paper | Instrument Serif display, mono labels  | Shared-layout marker, blur-in panels, title scramble, a rolling position counter                |
+| Reel     | A film edit at night: graphite panels, a viewfinder, a timeline with story, work, roles and skills tracks      | Archivo expanded display, mono labels  | Playhead scrub and glide, wipe cuts between clips, clip progress bar, rolling timecode          |
+| Deck     | Paper cards on a felt table tinted by the accent, corner marks like playing cards, a rubber stamp              | Young Serif titles, mono labels        | Throw with spring return, cards shuffle up, pointer tilt with a sheen, cards dealt out          |
+| Ink      | One short page of warm paper, a narrow column, roman numeral section marks, a doodle pad near the end          | Newsreader (italic name), small caps   | Ink cursor that names actions, signature stroke, drawn hairlines, rows that open, skills ribbon |
+| Nova     | A mission console in deep space: glass HUD panels with accent brackets, star field, perspective grid           | Oxanium display, mono HUD labels       | Panels power on, bracket lock on hover, radar sweep, holographic debrief, counters, UTC clock   |
+
+Rules the interactive templates (Canvas, Index, Reel, Deck, Ink, Nova) follow:
+
+- **Every word is in the server HTML.** Canvas is a stack of frames and Reel a list of clips on narrow screens; Index and Deck show one item at a time but render all of them.
+- **Keyboard first.** Canvas: arrows pan, plus and minus zoom, 0 fits everything, 1 returns to 100%, and tabbing to a frame off screen flies to it. Index: arrows, Home and End move through entries. Reel: Space or K plays, arrows or J and L step between clips, Home rewinds. Deck: the arrows throw and bring back cards, Escape closes the spread. Every item has its own link (`#work-<id>`) in all four.
+- **Reduced motion** turns camera flights, playhead glides and card throws into jumps, removes the drifting cursor and the tilt, and skips the scramble, blur and wipe.

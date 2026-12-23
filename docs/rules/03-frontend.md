@@ -109,4 +109,6 @@ Route level: every route group has an `error.tsx` path to recover, and `not-foun
 - It renders every field as text. No `dangerouslySetInnerHTML` on user content, ever ([06-security-privacy.md](06-security-privacy.md)).
 - It must render acceptably with thin content: no photo, one project, no experience, a very long name.
 - Every template is responsive from 320px, passes the accessibility rules above, and meets the performance budgets, because the public page is the product.
-- A new template is a new folder plus one registry entry. Nothing else changes.
+- A template may use small client components for interaction (the Canvas camera, the Index list, the Reel playhead, the Deck stack). They take server-rendered nodes as props or children, never functions, and they never fetch. Everything the template shows is in the server HTML, so search engines and visitors without JavaScript get the full content.
+- Motion in a template follows the design system: `motion` for springs and shared layout, `transform` and `opacity` only, and a plain version for reduced motion.
+- A new template is a new folder plus one registry entry, plus its fonts in `template-fonts.ts` if it brings new ones.

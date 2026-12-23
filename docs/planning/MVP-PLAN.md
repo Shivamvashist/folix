@@ -448,9 +448,9 @@ Rules: [../rules/07-testing-quality.md](../rules/07-testing-quality.md).
 | 3   | Generate and preview before sign-up?               | You         | Defer to the end of Milestone 9. It adds anonymous sessions and abuse surface, and needs rate limits first. | Milestone 9 |
 | 4   | Daily AI allowance per user                        | You         | Start at 5 full generations and 30 rewrites per day, then tune from `ai_usage`.                             | Milestone 3 |
 | 5   | Domain and TLD                                     | You         | Buy it before Milestone 5: slugs, OAuth callbacks and email sending all depend on it.                       | Milestone 5 |
-| 6   | Template styles 2 to 4                             | You         | Bold, Editorial, Terminal (the last fits developers).                                                       | Milestone 8 |
+| 6   | Template styles 2 to 4                             | You         | Built: Folio, Console, Canvas, Index, Reel (film edit) and Deck (paper cards). Yours to review.             | Milestone 8 |
 | 7   | Pricing and payments                               | You         | After the MVP. Keep everything free, with limits, until then.                                               | After MVP   |
-| 8   | Slug change limit                                  | You         | 3 changes per 30 days per portfolio.                                                                        | Milestone 5 |
+| 8   | Slug change limit                                  | You         | Built as 3 changes per 30 days per account (decision 109), so a second portfolio cannot double it.          | Milestone 5 |
 
 ## 13. Environments, services and what each milestone needs
 
