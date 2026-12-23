@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
 /**
- * Presentation choices for a portfolio. Fixed sets only: a user picks from them and can
- * never supply a free value, so no custom CSS can reach a public page.
+ * Presentation choices for a portfolio. Fixed sets and bounded numbers only: a user picks from
+ * them and can never supply a free value, so no custom CSS can reach a public page.
  */
 
-export const TEMPLATE_IDS = ['folio', 'console'] as const;
+export const TEMPLATE_IDS = ['folio', 'console', 'canvas', 'index', 'reel', 'deck', 'ink', 'nova'] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 export const DEFAULT_TEMPLATE_ID: TemplateId = 'folio';
 
@@ -14,8 +14,30 @@ export type AccentId = (typeof ACCENT_IDS)[number];
 
 export const templateIdSchema = z.enum(TEMPLATE_IDS);
 
+/** How fast Reel plays a clip left on automatic timing. */
+export const REEL_PACES = ['relaxed', 'natural', 'brisk'] as const;
+export type ReelPace = (typeof REEL_PACES)[number];
+export const DEFAULT_REEL_PACE: ReelPace = 'natural';
+
+/** Bounds for a clip length the owner sets by hand, in seconds. */
+export const REEL_CLIP_SECONDS = { min: 3, max: 60 } as const;
+/** More than any portfolio can have clips (1 + 12 projects + 12 roles + 3), so stale ids never block a save. */
+const MAX_TIMED_CLIPS = 40;
+
+export const reelTimingSchema = z.strictObject({
+  pace: z.enum(REEL_PACES),
+  /** Clip id to seconds. A clip without an entry is timed by its reading length. */
+  seconds: z
+    .record(z.string().min(1).max(60), z.number().int().min(REEL_CLIP_SECONDS.min).max(REEL_CLIP_SECONDS.max))
+    .refine((value) => Object.keys(value).length <= MAX_TIMED_CLIPS, 'Too many clip timings.'),
+});
+
+export type ReelTiming = z.infer<typeof reelTimingSchema>;
+
 export const themeSchema = z.strictObject({
   accent: z.enum(ACCENT_IDS),
+  /** Reel only. Missing means automatic timing at the natural pace. */
+  reel: reelTimingSchema.optional(),
 });
 
 export type Theme = z.infer<typeof themeSchema>;

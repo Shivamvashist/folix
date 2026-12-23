@@ -49,7 +49,32 @@ export {
   type IntakeProject,
   type RequiredIntakeField,
 } from './intake';
-export { MAX_PORTFOLIOS_PER_USER, SLUG_HOLD_DAYS, SLUG_MAX_LENGTH, SLUG_MIN_LENGTH } from './limits';
+export {
+  describeField,
+  getFieldLock,
+  listAiTextFields,
+  listLockedFields,
+  setAllFieldLocks,
+  setFieldLock,
+  type AiTextField,
+  type LockedField,
+} from './locks';
+export { keepLockedFields } from './merge';
+export {
+  MESSAGE_LIMITS,
+  MESSAGE_STATUSES,
+  messageInputSchema,
+  type MessageInput,
+  type MessageStatus,
+} from './message';
+export {
+  MAX_PORTFOLIOS_PER_USER,
+  SLUG_CHANGE_WINDOW_DAYS,
+  SLUG_CHANGES_PER_WINDOW,
+  SLUG_HOLD_DAYS,
+  SLUG_MAX_LENGTH,
+  SLUG_MIN_LENGTH,
+} from './limits';
 export {
   RESERVED_SLUGS,
   SLUG_PATTERN,
@@ -63,12 +88,18 @@ export {
 export { createDemoContent, createStarterContent } from './starter';
 export {
   ACCENT_IDS,
+  DEFAULT_REEL_PACE,
   DEFAULT_TEMPLATE_ID,
   DEFAULT_THEME,
+  REEL_CLIP_SECONDS,
+  REEL_PACES,
+  reelTimingSchema,
   TEMPLATE_IDS,
   templateIdSchema,
   themeSchema,
   type AccentId,
+  type ReelPace,
+  type ReelTiming,
   type TemplateId,
   type Theme,
 } from './theme';

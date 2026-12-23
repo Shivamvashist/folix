@@ -1,9 +1,11 @@
 import type { PortfolioContent, TemplateId, Theme } from '@folix/schema';
-import { and, count, desc, eq, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gt, sql } from 'drizzle-orm';
 
 import type { Database } from '../client';
 import { users } from '../schema/auth';
 import { type PortfolioRow, portfolios, type PublishedSnapshot } from '../schema/portfolios';
+import { slugHistory } from '../schema/slug-history';
+import { countSlugChanges, daysFromNow, isSlugHeld } from './slugs';
 
 /**
  * Storage for portfolios. No business rules here beyond what must be atomic.
@@ -140,40 +142,88 @@ type PublishInput = {
   portfolioId: string;
   slug: string;
   snapshot: PublishedSnapshot;
+  /** How long a released address is held. */
+  holdDays: number;
+  /** How many address changes an account may make in `changeWindowDays`. */
+  maxChanges: number;
+  changeWindowDays: number;
 };
 
+export type PublishFailure = 'notFound' | 'slugTaken' | 'slugHeld' | 'changeLimit';
+
 /**
- * Publishes: claims the slug and stores the snapshot in one statement. The unique constraint
- * on `slug` is what stops two portfolios claiming the same address at once.
+ * Publishes: claims the address and stores the snapshot in one transaction.
+ *
+ * Changing to a new address releases the old one into `slug_history`, where it is held and
+ * redirects for `holdDays`, and counts against the change limit. Taking back an address this
+ * portfolio released ends its hold early (it still counts as a change). The user row is locked while counting, so two changes at
+ * once cannot both pass the limit, and the unique constraint on `slug` still decides a race
+ * between two portfolios for one free address.
  */
 export async function publishPortfolio(
   db: Database,
   input: PublishInput,
 ): Promise<
   | { ok: true; slug: string; publishedAt: Date; previousSlug: string | null }
-  | { ok: false; reason: 'notFound' | 'slugTaken' }
+  | { ok: false; reason: PublishFailure }
 > {
-  const current = await findPortfolioForUser(db, input.userId, input.portfolioId);
-  if (!current) return { ok: false, reason: 'notFound' };
-
   try {
-    const [published] = await db
-      .update(portfolios)
-      .set({
-        slug: input.slug,
-        publishedSnapshot: input.snapshot,
-        status: 'published',
-        publishedAt: sql`now()`,
-      })
-      .where(and(eq(portfolios.id, input.portfolioId), eq(portfolios.userId, input.userId)))
-      .returning({ slug: portfolios.slug, publishedAt: portfolios.publishedAt });
-    if (!published?.slug || !published.publishedAt) return { ok: false, reason: 'notFound' };
-    return {
-      ok: true,
-      slug: published.slug,
-      publishedAt: published.publishedAt,
-      previousSlug: current.slug,
-    };
+    return await db.transaction(async (tx) => {
+      const [current] = await tx
+        .select({ slug: portfolios.slug })
+        .from(portfolios)
+        .where(and(eq(portfolios.id, input.portfolioId), eq(portfolios.userId, input.userId)))
+        .for('update');
+      if (!current) return { ok: false as const, reason: 'notFound' as const };
+
+      if (current.slug !== input.slug) {
+        if (await isSlugHeld(tx, input.slug, input.portfolioId)) {
+          return { ok: false as const, reason: 'slugHeld' as const };
+        }
+        if (current.slug) {
+          await tx.select({ id: users.id }).from(users).where(eq(users.id, input.userId)).for('update');
+          const changes = await countSlugChanges(tx, input.userId, input.changeWindowDays);
+          if (changes >= input.maxChanges) return { ok: false as const, reason: 'changeLimit' as const };
+          await tx.insert(slugHistory).values({
+            slug: current.slug,
+            portfolioId: input.portfolioId,
+            userId: input.userId,
+            holdUntil: daysFromNow(input.holdDays),
+          });
+        }
+        // Taking back an address this portfolio released: its hold ends now. The row stays,
+        // because it still counts as a change.
+        await tx
+          .update(slugHistory)
+          .set({ holdUntil: sql`now()`, updatedAt: sql`now()` })
+          .where(
+            and(
+              eq(slugHistory.slug, input.slug),
+              eq(slugHistory.portfolioId, input.portfolioId),
+              gt(slugHistory.holdUntil, sql`now()`),
+            ),
+          );
+      }
+
+      const [published] = await tx
+        .update(portfolios)
+        .set({
+          slug: input.slug,
+          publishedSnapshot: input.snapshot,
+          status: 'published',
+          publishedAt: sql`now()`,
+        })
+        .where(and(eq(portfolios.id, input.portfolioId), eq(portfolios.userId, input.userId)))
+        .returning({ slug: portfolios.slug, publishedAt: portfolios.publishedAt });
+      if (!published?.slug || !published.publishedAt)
+        return { ok: false as const, reason: 'notFound' as const };
+      return {
+        ok: true as const,
+        slug: published.slug,
+        publishedAt: published.publishedAt,
+        previousSlug: current.slug,
+      };
+    });
   } catch (error) {
     if (isUniqueViolation(error)) return { ok: false, reason: 'slugTaken' };
     throw error;
@@ -194,13 +244,43 @@ export async function unpublishPortfolio(
   return row ?? null;
 }
 
+/**
+ * Deletes a portfolio. Its address, if it had one, is held for `holdDays` so nobody can take
+ * it over straight away and pose as the owner.
+ */
 export async function deletePortfolio(
   db: Database,
   userId: string,
   portfolioId: string,
+  holdDays: number,
+): Promise<{ slug: string | null } | null> {
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({ slug: portfolios.slug })
+      .from(portfolios)
+      .where(and(eq(portfolios.id, portfolioId), eq(portfolios.userId, userId)))
+      .for('update');
+    if (!row) return null;
+    if (row.slug) {
+      await tx
+        .insert(slugHistory)
+        .values({ slug: row.slug, portfolioId, userId, holdUntil: daysFromNow(holdDays) });
+    }
+    await tx.delete(portfolios).where(and(eq(portfolios.id, portfolioId), eq(portfolios.userId, userId)));
+    return { slug: row.slug };
+  });
+}
+
+/** Hides the page from search engines, or shows it again. Returns the address to refresh. */
+export async function setSearchHidden(
+  db: Database,
+  userId: string,
+  portfolioId: string,
+  isSearchHidden: boolean,
 ): Promise<{ slug: string | null } | null> {
   const [row] = await db
-    .delete(portfolios)
+    .update(portfolios)
+    .set({ isSearchHidden })
     .where(and(eq(portfolios.id, portfolioId), eq(portfolios.userId, userId)))
     .returning({ slug: portfolios.slug });
   return row ?? null;
@@ -214,6 +294,7 @@ export async function findPublishedBySlug(
   id: string;
   snapshot: PublishedSnapshot;
   isSearchHidden: boolean;
+  acceptsMessages: boolean;
   publishedAt: Date | null;
 } | null> {
   const [row] = await db
@@ -221,6 +302,7 @@ export async function findPublishedBySlug(
       id: portfolios.id,
       snapshot: portfolios.publishedSnapshot,
       isSearchHidden: portfolios.isSearchHidden,
+      acceptsMessages: portfolios.acceptsMessages,
       publishedAt: portfolios.publishedAt,
     })
     .from(portfolios)
@@ -231,6 +313,7 @@ export async function findPublishedBySlug(
     id: row.id,
     snapshot: row.snapshot,
     isSearchHidden: row.isSearchHidden,
+    acceptsMessages: row.acceptsMessages,
     publishedAt: row.publishedAt,
   };
 }
@@ -245,22 +328,4 @@ export async function listPublishedSlugs(
     .where(and(eq(portfolios.status, 'published'), eq(portfolios.isSearchHidden, false)))
     .limit(5000);
   return rows.flatMap((row) => (row.slug ? [{ slug: row.slug, publishedAt: row.publishedAt }] : []));
-}
-
-/**
- * Who holds an address: nobody, this portfolio, or someone else. Answers the live check in the
- * publish panel. The unique constraint is still what decides a race at publish time.
- */
-export async function getSlugHolder(
-  db: Database,
-  slug: string,
-  portfolioId: string,
-): Promise<'free' | 'self' | 'other'> {
-  const [row] = await db
-    .select({ id: portfolios.id })
-    .from(portfolios)
-    .where(eq(portfolios.slug, slug))
-    .limit(1);
-  if (!row) return 'free';
-  return row.id === portfolioId ? 'self' : 'other';
 }

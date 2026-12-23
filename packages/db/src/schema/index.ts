@@ -1,5 +1,6 @@
 // Every table, one file per domain. drizzle-kit reads this file to generate migrations.
 export { accounts, sessions, users, verifications } from './auth';
+export { messages, type MessageRow, portfolioViews } from './engagement';
 export {
   PORTFOLIO_STATUSES,
   portfolios,
@@ -7,3 +8,5 @@ export {
   type PortfolioStatus,
   type PublishedSnapshot,
 } from './portfolios';
+export { REPORT_REASONS, REPORT_STATUSES, reports, type ReportReason, type ReportStatus } from './reports';
+export { slugHistory, type SlugHistoryRow } from './slug-history';

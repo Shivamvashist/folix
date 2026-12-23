@@ -1,18 +1,41 @@
 // Public API of @folix/db. Storage only: business rules live in the caller.
-export { createDb, type Database } from './client';
+export { createDb, createPool, type Database, type DatabasePool } from './client';
 export { pingDatabase } from './health';
 export {
   createPortfolioWithinLimit,
   deletePortfolio,
   findPortfolioForUser,
   findPublishedBySlug,
-  getSlugHolder,
   listPortfoliosByUser,
   listPublishedSlugs,
   publishPortfolio,
   saveDraft,
+  setSearchHidden,
   unpublishPortfolio,
   type PortfolioSummary,
+  type PublishFailure,
 } from './queries/portfolios';
+export {
+  countUnreadMessages,
+  createMessage,
+  deleteMessages,
+  listDailyViews,
+  listMessages,
+  listTotalViews,
+  recordView,
+  setAcceptsMessages,
+  setMessagesStatus,
+  type CreateMessageResult,
+  type DailyViews,
+  type InboxMessage,
+} from './queries/engagement';
+export { createReport } from './queries/reports';
+export { countSlugChanges, findSlugRedirect, getSlugHolder, type SlugHolder } from './queries/slugs';
 export * as schema from './schema';
-export type { PortfolioRow, PortfolioStatus, PublishedSnapshot } from './schema';
+export {
+  REPORT_REASONS,
+  type PortfolioRow,
+  type PortfolioStatus,
+  type PublishedSnapshot,
+  type ReportReason,
+} from './schema';

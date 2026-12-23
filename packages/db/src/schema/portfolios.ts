@@ -37,6 +37,8 @@ export const portfolios = pgTable(
     status: text().$type<PortfolioStatus>().notNull().default('draft'),
     publishedAt: timestamp({ withTimezone: true }),
     isSearchHidden: boolean().notNull().default(false),
+    /** Whether visitors see a "Send a message" button on the public page. */
+    acceptsMessages: boolean().notNull().default(true),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },

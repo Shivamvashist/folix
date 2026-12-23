@@ -15,6 +15,20 @@
       "when": 1794901871832,
       "tag": "0001_tiresome_nomad",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796933661417,
+      "tag": "0002_freezing_bruce_banner",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796942106562,
+      "tag": "0003_tired_the_stranger",
+      "breakpoints": true
     }
   ]
 }

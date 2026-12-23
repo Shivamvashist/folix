@@ -1,12 +1,12 @@
 import {
   aiText,
-  type AiText,
   DEFAULT_STACK_LABEL,
   LIST_LIMITS as CONTENT_LIST_LIMITS,
   type PortfolioContent,
   type SectionId,
   userText,
 } from './content';
+import { type ContentPath, getAt, isAiText, parsePath, setAt } from './path';
 
 /**
  * Pure editing operations on portfolio content. The editor calls these and saves the result.
@@ -16,52 +16,13 @@ import {
  * `projects.0.stack`. Paths come from the templates, never from user input.
  */
 
-export type ContentPath = string;
+export type { ContentPath } from './path';
 
 /** The lists the editor can add items to, keyed by the last segment of their path. */
 export type ListKind =
   'projects' | 'experience' | 'highlights' | 'subsections' | 'skills' | 'education' | 'links';
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
-
-function isAiText(value: unknown): value is AiText {
-  return (
-    typeof value === 'object' && value !== null && 'text' in value && 'source' in value && 'locked' in value
-  );
-}
-
-function parsePath(path: ContentPath): (string | number)[] {
-  return path.split('.').map((segment) => (/^\d+$/.test(segment) ? Number(segment) : segment));
-}
-
-function getAt(root: unknown, segments: (string | number)[]): unknown {
-  let current: unknown = root;
-  for (const segment of segments) {
-    if (current === null || typeof current !== 'object') return undefined;
-    current = (current as Record<string | number, unknown>)[segment];
-  }
-  return current;
-}
-
-/** Returns a copy of `root` with the value at `segments` replaced. Throws if the path does not exist. */
-function setAt(root: unknown, segments: (string | number)[], value: unknown): unknown {
-  const [head, ...rest] = segments;
-  if (head === undefined) return value;
-  if (root === null || typeof root !== 'object') throw new Error('Content path does not exist.');
-
-  if (Array.isArray(root)) {
-    if (typeof head !== 'number' || head < 0 || head >= root.length) {
-      throw new Error('Content path does not exist.');
-    }
-    const copy = [...root];
-    copy[head] = setAt(root[head], rest, value);
-    return copy;
-  }
-
-  const record = root as Record<string, unknown>;
-  if (typeof head !== 'string' || !(head in record)) throw new Error('Content path does not exist.');
-  return { ...record, [head]: setAt(record[head], rest, value) };
-}
 
 function splitList(text: string): string[] {
   return text
