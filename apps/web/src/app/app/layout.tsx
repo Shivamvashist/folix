@@ -5,7 +5,7 @@ import { Container } from '@/components/layout/container';
 import { QueryProvider } from '@/components/providers/query-provider';
 
 export const metadata: Metadata = {
-  title: { default: 'Dashboard', template: '%s | Folix' },
+  title: { default: 'Portfolios', template: '%s | Folix' },
   robots: { index: false, follow: false },
 };
 

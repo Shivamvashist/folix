@@ -1,6 +1,6 @@
 'use client';
 
-import { addItem, canAddItem, moveItem, removeItem, setText } from '@folix/schema';
+import { addItem, canAddItem, getFieldLock, moveItem, removeItem, setText } from '@folix/schema';
 import type { AddItemProps, ItemActionsProps, TemplateUi, TextProps } from '@folix/templates';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { type KeyboardEvent, useLayoutEffect, useRef } from 'react';
@@ -15,6 +15,10 @@ import { cn } from '@/lib/utils';
 
 const EDITABLE =
   'cursor-text rounded-[0.2em] outline-none transition-[background-color,box-shadow] duration-150 hover:bg-(--t-accent)/15 focus:bg-(--t-accent)/20 focus:shadow-[0_0_0_2px_var(--t-accent)] empty:inline-block empty:min-w-12 empty:before:opacity-40 empty:before:content-[attr(data-placeholder)]';
+
+/** Locked text, outlined only while the owner has asked to see locks (the frame carries `data-show-locks`). */
+const LOCKED =
+  'in-data-show-locks:data-locked:bg-(--t-accent)/12 in-data-show-locks:data-locked:outline-2 in-data-show-locks:data-locked:outline-offset-2 in-data-show-locks:data-locked:outline-(--t-accent) in-data-show-locks:data-locked:outline-dashed';
 
 /**
  * A text field edited in place. The browser owns the text while the user types. React never
@@ -31,6 +35,8 @@ function EditableText({
   isMultiline,
 }: TextProps) {
   const update = useEditorStore((state) => state.updateContent);
+  // Null when the field is not AI-writable text (a name, a date): those have no lock.
+  const isLocked = useEditorStore((state) => getFieldLock(state.document.content, path));
   const ref = useRef<HTMLElement | null>(null);
 
   // Show the stored value whenever it changes from outside (undo, a list reorder).
@@ -74,7 +80,10 @@ function EditableText({
       suppressContentEditableWarning
       spellCheck
       data-placeholder={placeholder}
-      className={cn(EDITABLE, className)}
+      data-field-path={path}
+      data-locked={isLocked || undefined}
+      title={isLocked ? 'Your wording. Locked, so AI rewrites leave it alone.' : undefined}
+      className={cn(EDITABLE, LOCKED, className)}
       onBlur={handleBlur}
       onKeyDown={handleKeyDown}
     />

@@ -1,12 +1,13 @@
 'use client';
 
-import { ACCENT_IDS, moveSection, type SectionId, setSectionVisibility, setShowEmail } from '@folix/schema';
-import { ACCENTS, TEMPLATE_LIST } from '@folix/templates';
-import { ArrowDown, ArrowUp, Check, Eye, EyeOff, Redo2, Undo2 } from 'lucide-react';
+import { Redo2, Undo2 } from 'lucide-react';
+import { type KeyboardEvent, useState } from 'react';
 
+import { ContentPanel } from '@/components/editor/content-panel';
+import { DesignPanel } from '@/components/editor/design-panel';
 import { useEditorStore } from '@/components/editor/editor-context';
+import { MessageSetting } from '@/components/editor/message-setting';
 import { PublishPanel } from '@/components/editor/publish-panel';
-import { SidebarGroup } from '@/components/editor/sidebar-group';
 import { Button } from '@/components/ui/button';
 import type { SaveState } from '@/hooks/use-autosave';
 import { cn } from '@/lib/utils';
@@ -16,6 +17,9 @@ type EditorSidebarProps = {
   portfolioId: string;
   initialSlug: string | null;
   isInitiallyPublished: boolean;
+  isInitiallySearchHidden: boolean;
+  initialAcceptsMessages: boolean;
+  initialChangesLeft: number;
   saveState: SaveState;
   saveMessage: string | null;
   onFlush: () => Promise<boolean>;
@@ -29,43 +33,52 @@ const SAVE_LABELS: Record<SaveState, string> = {
   conflict: 'Changed elsewhere',
 };
 
-const SECTION_LABELS: Record<SectionId, string> = {
-  about: 'About',
-  projects: 'Projects',
-  experience: 'Experience',
-  skills: 'Skills',
-  education: 'Education',
-  contact: 'Contact',
-};
+const TABS = [
+  { id: 'design', label: 'Design' },
+  { id: 'content', label: 'Content' },
+  { id: 'publish', label: 'Publish' },
+] as const;
 
-const ICON_BUTTON =
-  'flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-30 disabled:hover:bg-transparent';
+type TabId = (typeof TABS)[number]['id'];
 
+/**
+ * The editor's side panel: save status and undo on top, then three tabs. Every tab stays
+ * mounted and is only hidden, so a half typed address in Publish survives a look at Design.
+ */
 export function EditorSidebar({
   className,
   portfolioId,
   initialSlug,
   isInitiallyPublished,
+  isInitiallySearchHidden,
+  initialAcceptsMessages,
+  initialChangesLeft,
   saveState,
   saveMessage,
   onFlush,
 }: EditorSidebarProps) {
-  const content = useEditorStore((state) => state.document.content);
-  const templateId = useEditorStore((state) => state.document.templateId);
-  const theme = useEditorStore((state) => state.document.theme);
+  const ownerName = useEditorStore((state) => state.document.content.basics.name);
   const canUndo = useEditorStore((state) => state.past.length > 0);
   const canRedo = useEditorStore((state) => state.future.length > 0);
   // Actions never change identity, so selecting them causes no re-renders.
   const undo = useEditorStore((state) => state.undo);
   const redo = useEditorStore((state) => state.redo);
-  const setTemplate = useEditorStore((state) => state.setTemplate);
-  const setTheme = useEditorStore((state) => state.setTheme);
-  const updateContent = useEditorStore((state) => state.updateContent);
+  const [tab, setTab] = useState<TabId>('design');
   const isTroubled = saveState === 'error' || saveState === 'conflict';
+
+  // Arrow keys move between tabs, as the tabs pattern expects.
+  function handleTabKey(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    event.preventDefault();
+    const index = TABS.findIndex((item) => item.id === tab);
+    const next = TABS[(index + (event.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+    if (!next) return;
+    setTab(next.id);
+    document.getElementById(`editor-tab-${next.id}`)?.focus();
+  }
 
   return (
     <aside aria-label="Portfolio settings" className={cn('space-y-3', className)}>
-      {/* Save status and undo */}
       <div className="flex items-center justify-between gap-3 rounded-3xl border border-border bg-card py-2 pr-2 pl-5">
         <p role="status" className={cn('flex items-center gap-2 text-sm', isTroubled && 'text-destructive')}>
           <span
@@ -108,134 +121,69 @@ export function EditorSidebar({
         </p>
       ) : null}
 
-      <SidebarGroup title="Template">
-        <div role="radiogroup" aria-label="Template" className="grid gap-2">
-          {TEMPLATE_LIST.map((template) => {
-            const isSelected = template.id === templateId;
-            return (
-              <button
-                key={template.id}
-                type="button"
-                role="radio"
-                aria-checked={isSelected}
-                onClick={() => setTemplate(template.id)}
-                className={cn(
-                  'flex items-start gap-3 rounded-2xl border p-3.5 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                  isSelected ? 'border-foreground bg-muted' : 'border-border hover:bg-accent',
-                )}
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border',
-                    isSelected ? 'border-foreground bg-foreground text-background' : 'border-input',
-                  )}
-                >
-                  {isSelected ? <Check className="size-3" strokeWidth={3} /> : null}
-                </span>
-                <span>
-                  <span className="block font-display text-base font-semibold tracking-tight">
-                    {template.name}
-                  </span>
-                  <span className="mt-0.5 block text-sm text-muted-foreground">{template.description}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </SidebarGroup>
+      <div
+        role="tablist"
+        aria-label="Settings"
+        onKeyDown={handleTabKey}
+        className="grid grid-cols-3 gap-1 rounded-full border border-border bg-card p-1"
+      >
+        {TABS.map((item) => (
+          <button
+            key={item.id}
+            id={`editor-tab-${item.id}`}
+            type="button"
+            role="tab"
+            aria-selected={tab === item.id}
+            aria-controls={`editor-panel-${item.id}`}
+            tabIndex={tab === item.id ? 0 : -1}
+            onClick={() => setTab(item.id)}
+            className={cn(
+              'h-9 rounded-full text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+              tab === item.id
+                ? 'bg-foreground text-background'
+                : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+            )}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
 
-      <SidebarGroup title="Accent">
-        <div role="radiogroup" aria-label="Accent colour" className="flex gap-2.5">
-          {ACCENT_IDS.map((accentId) => {
-            const isSelected = accentId === theme.accent;
-            return (
-              <button
-                key={accentId}
-                type="button"
-                role="radio"
-                aria-checked={isSelected}
-                aria-label={ACCENTS[accentId].name}
-                title={ACCENTS[accentId].name}
-                onClick={() => setTheme({ ...theme, accent: accentId })}
-                style={{ backgroundColor: ACCENTS[accentId].solid }}
-                className={cn(
-                  'size-9 rounded-full transition-transform outline-none hover:scale-110 focus-visible:ring-3 focus-visible:ring-ring/60',
-                  isSelected && 'ring-2 ring-foreground ring-offset-2 ring-offset-card',
-                )}
-              />
-            );
-          })}
-        </div>
-      </SidebarGroup>
-
-      <SidebarGroup title="Sections">
-        <ul className="-mx-2">
-          {content.sections.map((section, index) => (
-            <li key={section.id} className="flex items-center gap-1 rounded-xl py-0.5 pr-1 pl-2">
-              <span
-                className={cn(
-                  'flex-1 text-sm font-medium',
-                  !section.isVisible && 'text-muted-foreground line-through',
-                )}
-              >
-                {SECTION_LABELS[section.id]}
-              </span>
-              <button
-                type="button"
-                className={ICON_BUTTON}
-                aria-label={`Move ${SECTION_LABELS[section.id]} up`}
-                disabled={index === 0}
-                onClick={() => updateContent((current) => moveSection(current, section.id, -1))}
-              >
-                <ArrowUp aria-hidden="true" className="size-4" />
-              </button>
-              <button
-                type="button"
-                className={ICON_BUTTON}
-                aria-label={`Move ${SECTION_LABELS[section.id]} down`}
-                disabled={index === content.sections.length - 1}
-                onClick={() => updateContent((current) => moveSection(current, section.id, 1))}
-              >
-                <ArrowDown aria-hidden="true" className="size-4" />
-              </button>
-              <button
-                type="button"
-                className={ICON_BUTTON}
-                aria-pressed={section.isVisible}
-                aria-label={`Show ${SECTION_LABELS[section.id]}`}
-                onClick={() =>
-                  updateContent((current) => setSectionVisibility(current, section.id, !section.isVisible))
-                }
-              >
-                {section.isVisible ? (
-                  <Eye aria-hidden="true" className="size-4" />
-                ) : (
-                  <EyeOff aria-hidden="true" className="size-4" />
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 border-t border-border pt-4 text-sm font-medium">
-          Show my email on the page
-          <input
-            type="checkbox"
-            className="size-5 accent-foreground"
-            checked={content.contact.showEmail}
-            onChange={(event) => updateContent((current) => setShowEmail(current, event.target.checked))}
-          />
-        </label>
-      </SidebarGroup>
-
-      <PublishPanel
-        portfolioId={portfolioId}
-        initialSlug={initialSlug}
-        isInitiallyPublished={isInitiallyPublished}
-        ownerName={content.basics.name}
-        hasUnsavedChanges={saveState !== 'saved'}
-        onFlush={onFlush}
-      />
+      <div
+        id="editor-panel-design"
+        role="tabpanel"
+        aria-labelledby="editor-tab-design"
+        hidden={tab !== 'design'}
+      >
+        <DesignPanel />
+      </div>
+      <div
+        id="editor-panel-content"
+        role="tabpanel"
+        aria-labelledby="editor-tab-content"
+        hidden={tab !== 'content'}
+      >
+        <ContentPanel />
+      </div>
+      <div
+        id="editor-panel-publish"
+        role="tabpanel"
+        aria-labelledby="editor-tab-publish"
+        hidden={tab !== 'publish'}
+        className="space-y-3"
+      >
+        <PublishPanel
+          portfolioId={portfolioId}
+          initialSlug={initialSlug}
+          isInitiallyPublished={isInitiallyPublished}
+          isInitiallySearchHidden={isInitiallySearchHidden}
+          initialChangesLeft={initialChangesLeft}
+          ownerName={ownerName}
+          hasUnsavedChanges={saveState !== 'saved'}
+          onFlush={onFlush}
+        />
+        <MessageSetting portfolioId={portfolioId} initialAcceptsMessages={initialAcceptsMessages} />
+      </div>
     </aside>
   );
 }

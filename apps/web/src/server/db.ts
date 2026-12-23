@@ -1,13 +1,15 @@
 import 'server-only';
 
-import { createDb, type Database } from '@folix/db';
+import { createDb, createPool, type Database, type DatabasePool } from '@folix/db';
 
 import { env } from '@/env';
 
-// Next.js reloads modules in development. Keeping the client on globalThis stops every
-// reload from opening a new connection pool.
-const globalForDb = globalThis as typeof globalThis & { folixDb?: Database };
+// Next.js reloads modules in development. Keeping the pool on globalThis stops every reload
+// from opening new connections. The client is rebuilt on each reload, so a schema change
+// (a new column) is picked up without restarting the server.
+const globalForDb = globalThis as typeof globalThis & { folixPool?: DatabasePool };
 
-export const db: Database = globalForDb.folixDb ?? createDb(env.DATABASE_URL);
+const pool = globalForDb.folixPool ?? createPool(env.DATABASE_URL);
+if (env.NODE_ENV !== 'production') globalForDb.folixPool = pool;
 
-if (env.NODE_ENV !== 'production') globalForDb.folixDb = db;
+export const db: Database = createDb(pool);

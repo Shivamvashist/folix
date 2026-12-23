@@ -14,7 +14,7 @@ export function AppHeader() {
     <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 rounded-full border border-border/70 bg-background/75 pr-1.5 pl-5 shadow-soft backdrop-blur-xl">
         <Link
-          href={ROUTES.dashboard}
+          href={ROUTES.appHome}
           aria-label="Folix dashboard"
           className="rounded-full py-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >

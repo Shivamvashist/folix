@@ -8,7 +8,7 @@ import { PortfolioEditor } from '@/components/editor/portfolio-editor';
 import { ROUTES } from '@/config/routes';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
 import { parseStoredPortfolio } from '@/server/portfolio/parse-stored';
-import { findMyPortfolio } from '@/server/portfolio/portfolio-data';
+import { findMyPortfolio, getMySlugChangesLeft } from '@/server/portfolio/portfolio-data';
 
 export const metadata: Metadata = {
   title: 'Edit portfolio',
@@ -18,11 +18,11 @@ export default function EditPortfolioPage({ params }: PageProps<'/app/portfolios
   return (
     <>
       <Link
-        href={ROUTES.dashboard}
+        href={ROUTES.appHome}
         className="mb-6 inline-flex items-center gap-2 rounded-full text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
-        Dashboard
+        Portfolios
       </Link>
       <Suspense fallback={<EditorSkeleton />}>
         <Editor params={params} />
@@ -48,6 +48,8 @@ async function Editor({ params }: Pick<PageProps<'/app/portfolios/[portfolioId]'
     throw new Error('This portfolio could not be opened.');
   }
 
+  const slugChangesLeft = await getMySlugChangesLeft();
+
   return (
     <PortfolioEditor
       fontClassName={TEMPLATE_FONT_CLASS}
@@ -55,6 +57,9 @@ async function Editor({ params }: Pick<PageProps<'/app/portfolios/[portfolioId]'
         id: portfolio.id,
         slug: portfolio.slug,
         isPublished: portfolio.status === 'published',
+        isSearchHidden: portfolio.isSearchHidden,
+        acceptsMessages: portfolio.acceptsMessages,
+        slugChangesLeft,
         updatedAt: portfolio.updatedAt.toISOString(),
         ...stored,
       }}

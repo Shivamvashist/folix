@@ -1,16 +1,26 @@
+import { listPublishedSlugs } from '@folix/db';
 import { normalizeSlug, SLUG_PATTERN } from '@folix/schema';
 import { getTemplate, STATIC_UI } from '@folix/templates';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
+import { notFound, redirect } from 'next/navigation';
 
+import { PublicPageFooter } from '@/components/public/public-page-footer';
+import { ViewBeacon } from '@/components/public/view-beacon';
 import { JsonLd } from '@/components/shared/json-ld';
 import { getPublicPortfolioRoute } from '@/config/routes';
 import { SITE } from '@/config/site';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
-import { findPublicPortfolio } from '@/server/portfolio/portfolio-data';
+import { db } from '@/server/db';
+import { findPublicPage } from '@/server/portfolio/portfolio-data';
 
 type PublicPageProps = PageProps<'/[slug]'>;
+
+/**
+ * This page reads its slug outside Suspense on purpose, so a missing page is a real 404 and an
+ * old address a real redirect. That blocks navigation until the page is ready, which is fine
+ * for a page people arrive at from outside the app.
+ */
+export const instant = false;
 
 /** Only well-formed slugs reach the database. Everything else is a 404 straight away. */
 function toLookupSlug(raw: string): string | null {
@@ -20,10 +30,10 @@ function toLookupSlug(raw: string): string | null {
 
 export async function generateMetadata({ params }: PublicPageProps): Promise<Metadata> {
   const slug = toLookupSlug((await params).slug);
-  const portfolio = slug ? await findPublicPortfolio(slug) : null;
-  if (!slug || !portfolio) return { title: 'Not found', robots: { index: false } };
+  const page = slug ? await findPublicPage(slug) : null;
+  if (!slug || page?.kind !== 'portfolio') return { title: 'Not found', robots: { index: false } };
 
-  const { basics } = portfolio.snapshot.content;
+  const { basics } = page.snapshot.content;
   const title = basics.role ? `${basics.name}, ${basics.role}` : basics.name;
   const description = basics.headline.text || basics.bio.text.slice(0, 160);
   return {
@@ -31,51 +41,67 @@ export async function generateMetadata({ params }: PublicPageProps): Promise<Met
     title: { absolute: title },
     description,
     alternates: { canonical: getPublicPortfolioRoute(slug) },
-    robots: portfolio.isSearchHidden ? { index: false, follow: false } : { index: true, follow: true },
+    robots: page.isSearchHidden ? { index: false, follow: false } : { index: true, follow: true },
     openGraph: { type: 'profile', title, description, url: getPublicPortfolioRoute(slug) },
-    twitter: { card: 'summary', title, description },
+    twitter: { card: 'summary_large_image', title, description },
   };
 }
 
-export default function PublicPortfolioPage({ params }: PublicPageProps) {
-  return (
-    <Suspense fallback={<div className="min-h-svh" />}>
-      <PublicPortfolio params={params} />
-    </Suspense>
-  );
+/**
+ * Sample addresses for the build. Providing them lets the page read its address before
+ * anything streams, so a missing page answers with a real 404 and an old address with a real
+ * 307, which search engines need. Other addresses render on their first visit and are cached
+ * under the same tags, so publishing refreshes them.
+ */
+export async function generateStaticParams(): Promise<{ slug: string }[]> {
+  try {
+    const published = await listPublishedSlugs(db);
+    if (published.length > 0) return published.slice(0, 50).map(({ slug }) => ({ slug }));
+  } catch (error) {
+    console.error('[public page] could not list addresses for the build', error);
+  }
+  // The build needs at least one sample. A free address renders the not-found page.
+  return [{ slug: 'folix-sample' }];
 }
 
-async function PublicPortfolio({ params }: Pick<PublicPageProps, 'params'>) {
+export default async function PublicPortfolioPage({ params }: PublicPageProps) {
   const slug = toLookupSlug((await params).slug);
   if (!slug) notFound();
-  const portfolio = await findPublicPortfolio(slug);
-  if (!portfolio) notFound();
+  const page = await findPublicPage(slug);
+  if (!page) notFound();
+  // An address given up in the last 30 days. Temporary, not permanent: when the hold ends the
+  // address can belong to someone else, and browsers must not remember this redirect.
+  if (page.kind === 'redirect') redirect(getPublicPortfolioRoute(page.slug));
 
-  const { content, templateId, theme } = portfolio.snapshot;
+  const { content, templateId, theme } = page.snapshot;
   const template = getTemplate(templateId);
   const { basics } = content;
   const sameAs = basics.links.map((link) => link.url).filter((url) => /^https?:\/\//.test(url));
 
   return (
-    <main id="main" className={`flex-1 ${TEMPLATE_FONT_CLASS}`}>
-      <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@type': 'ProfilePage',
-          url: `${SITE.url}${getPublicPortfolioRoute(slug)}`,
-          mainEntity: {
-            '@type': 'Person',
-            name: basics.name,
-            jobTitle: basics.role || undefined,
-            description: basics.headline.text || undefined,
-            address: basics.location
-              ? { '@type': 'PostalAddress', addressLocality: basics.location }
-              : undefined,
-            sameAs: sameAs.length > 0 ? sameAs : undefined,
-          },
-        }}
-      />
-      <template.Component content={content} theme={theme} ui={STATIC_UI} />
-    </main>
+    <>
+      <main id="main" className={`grid flex-1 ${TEMPLATE_FONT_CLASS}`}>
+        <JsonLd
+          data={{
+            '@context': 'https://schema.org',
+            '@type': 'ProfilePage',
+            url: `${SITE.url}${getPublicPortfolioRoute(slug)}`,
+            mainEntity: {
+              '@type': 'Person',
+              name: basics.name,
+              jobTitle: basics.role || undefined,
+              description: basics.headline.text || undefined,
+              address: basics.location
+                ? { '@type': 'PostalAddress', addressLocality: basics.location }
+                : undefined,
+              sameAs: sameAs.length > 0 ? sameAs : undefined,
+            },
+          }}
+        />
+        <template.Component content={content} theme={theme} ui={STATIC_UI} />
+      </main>
+      <PublicPageFooter slug={slug} ownerName={basics.name} acceptsMessages={page.acceptsMessages} />
+      <ViewBeacon slug={slug} />
+    </>
   );
 }

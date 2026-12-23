@@ -8,7 +8,9 @@ import { useStore } from 'zustand';
 import { EDITING_UI } from '@/components/editor/editable-ui';
 import { EditorStoreContext } from '@/components/editor/editor-context';
 import { EditorSidebar } from '@/components/editor/editor-sidebar';
+import { EditorToolbar, type PreviewDevice } from '@/components/editor/editor-toolbar';
 import { useAutosave } from '@/hooks/use-autosave';
+import { cn } from '@/lib/utils';
 import { saveDraftAction } from '@/server/portfolio/save-draft.action';
 import { createEditorStore, type EditorDocument } from '@/stores/editor-store';
 
@@ -16,6 +18,10 @@ export type EditorPortfolio = EditorDocument & {
   id: string;
   slug: string | null;
   isPublished: boolean;
+  isSearchHidden: boolean;
+  acceptsMessages: boolean;
+  /** Address changes the owner has left in the current window. */
+  slugChangesLeft: number;
   updatedAt: string;
 };
 
@@ -40,7 +46,10 @@ export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorPro
     }),
   );
   const document = useStore(store, (state) => state.document);
+  const isShowingLocks = useStore(store, (state) => state.isShowingLocks);
   const baseUpdatedAt = useRef(portfolio.updatedAt);
+  const [device, setDevice] = useState<PreviewDevice>('desktop');
+  const [isPanelOpen, setPanelOpen] = useState(true);
 
   const saveMutation = useMutation({
     mutationKey: ['portfolio', portfolio.id, 'save-draft'],
@@ -94,22 +103,43 @@ export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorPro
 
   return (
     <EditorStoreContext value={store}>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start">
+      <div className={cn('grid gap-5 lg:items-start', isPanelOpen && 'lg:grid-cols-[minmax(0,1fr)_21rem]')}>
         <div className="order-2 min-w-0 lg:order-1">
-          <p className="mb-3 flex items-center gap-2 text-sm text-muted-foreground">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
-            Click any text to edit it. Hover a project, role or point to move or remove it.
-          </p>
-          <div className={`overflow-hidden rounded-3xl border border-border shadow-soft ${fontClassName}`}>
-            <template.Component content={document.content} theme={document.theme} ui={EDITING_UI} />
+          <EditorToolbar
+            device={device}
+            onDeviceChange={setDevice}
+            isPanelOpen={isPanelOpen}
+            onPanelToggle={() => setPanelOpen((open) => !open)}
+            saveState={autosave.state}
+          />
+          <div className={cn(device === 'phone' && 'rounded-[2.5rem] bg-muted px-4 py-8')}>
+            <div
+              data-show-locks={isShowingLocks || undefined}
+              data-preview-device={device}
+              className={cn(
+                'overflow-hidden border border-border shadow-soft',
+                device === 'phone'
+                  ? 'mx-auto w-full max-w-[24.375rem] rounded-[2rem] border-4 border-foreground'
+                  : 'rounded-3xl',
+                fontClassName,
+              )}
+            >
+              <template.Component content={document.content} theme={document.theme} ui={EDITING_UI} />
+            </div>
           </div>
         </div>
 
         <EditorSidebar
-          className="order-1 lg:sticky lg:top-24 lg:order-2"
+          className={cn(
+            'order-1 lg:sticky lg:top-24 lg:order-2 lg:max-h-[calc(100svh-7rem)] lg:overflow-y-auto lg:pb-2',
+            !isPanelOpen && 'lg:hidden',
+          )}
           portfolioId={portfolio.id}
           initialSlug={portfolio.slug}
           isInitiallyPublished={portfolio.isPublished}
+          isInitiallySearchHidden={portfolio.isSearchHidden}
+          initialAcceptsMessages={portfolio.acceptsMessages}
+          initialChangesLeft={portfolio.slugChangesLeft}
           saveState={autosave.state}
           saveMessage={autosave.message}
           onFlush={autosave.flush}

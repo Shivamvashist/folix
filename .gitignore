@@ -42,3 +42,6 @@ Thumbs.db
 # Claude Code local settings
 .claude/settings.local.json
 .neon
+
+# Local-only notes (keys checklist and the like)
+docs-local

@@ -3,11 +3,14 @@ import 'server-only';
 import {
   findPortfolioForUser,
   findPublishedBySlug,
+  countSlugChanges,
+  findSlugRedirect,
   listPortfoliosByUser,
   type PortfolioRow,
   type PortfolioSummary,
   type PublishedSnapshot,
 } from '@folix/db';
+import { SLUG_CHANGE_WINDOW_DAYS, SLUG_CHANGES_PER_WINDOW } from '@folix/schema';
 import { cacheLife, cacheTag } from 'next/cache';
 import { z } from 'zod';
 
@@ -18,6 +21,11 @@ import { parseStoredPortfolio } from '@/server/portfolio/parse-stored';
 /** The cache tag for a public portfolio page. Publishing and unpublishing update it. */
 export function getPortfolioTag(slug: string): string {
   return `portfolio:${slug}`;
+}
+
+/** The cache tag for everything cached about one portfolio, such as redirects from its old addresses. */
+export function getPortfolioIdTag(portfolioId: string): string {
+  return `portfolio-id:${portfolioId}`;
 }
 
 /** The signed-in user's portfolios, for the dashboard. */
@@ -33,27 +41,57 @@ export async function findMyPortfolio(portfolioId: string): Promise<PortfolioRow
   return findPortfolioForUser(db, user.id, portfolioId);
 }
 
+/** How many more times the signed-in user can change an address in the current window. */
+export async function getMySlugChangesLeft(): Promise<number> {
+  const user = await requireUser();
+  const changes = await countSlugChanges(db, user.id, SLUG_CHANGE_WINDOW_DAYS);
+  return Math.max(0, SLUG_CHANGES_PER_WINDOW - changes);
+}
+
 export type PublicPortfolio = {
+  /** Needed for the report link. */
+  portfolioId: string;
   snapshot: PublishedSnapshot;
   isSearchHidden: boolean;
+  acceptsMessages: boolean;
 };
 
+/** What lives at a public address: a portfolio, a redirect from an old address, or nothing. */
+export type PublicPage =
+  ({ kind: 'portfolio' } & PublicPortfolio) | { kind: 'redirect'; slug: string } | null;
+
 /**
- * The published snapshot for a slug, cached until the owner publishes again. A snapshot that
- * no longer matches the content schema is treated as missing and logged, never rendered broken.
+ * What to show at a public address, cached until the owner publishes, unpublishes, deletes or
+ * changes the address again. A snapshot that no longer matches the content schema is treated as
+ * missing and logged, never rendered broken.
  */
-export async function findPublicPortfolio(slug: string): Promise<PublicPortfolio | null> {
+export async function findPublicPage(slug: string): Promise<PublicPage> {
   'use cache';
   cacheTag(getPortfolioTag(slug));
-  cacheLife('days');
 
   const row = await findPublishedBySlug(db, slug);
-  if (!row) return null;
-
-  const snapshot = parseStoredPortfolio(row.snapshot);
-  if (!snapshot) {
-    console.error('[portfolio] published snapshot could not be read', { portfolioId: row.id });
-    return null;
+  if (row) {
+    cacheTag(getPortfolioIdTag(row.id));
+    cacheLife('days');
+    const snapshot = parseStoredPortfolio(row.snapshot);
+    if (!snapshot) {
+      console.error('[portfolio] published snapshot could not be read', { portfolioId: row.id });
+      return null;
+    }
+    return {
+      kind: 'portfolio',
+      portfolioId: row.id,
+      snapshot,
+      isSearchHidden: row.isSearchHidden,
+      acceptsMessages: row.acceptsMessages,
+    };
   }
-  return { snapshot, isSearchHidden: row.isSearchHidden };
+
+  // An address given up in the last 30 days points to where the portfolio lives now. Holds end
+  // on their own, so this answer is kept for hours, not days.
+  cacheLife('hours');
+  const redirect = await findSlugRedirect(db, slug);
+  if (!redirect) return null;
+  cacheTag(getPortfolioIdTag(redirect.portfolioId));
+  return { kind: 'redirect', slug: redirect.slug };
 }

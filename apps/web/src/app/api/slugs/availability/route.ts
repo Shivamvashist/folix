@@ -1,4 +1,4 @@
-import { getSlugHolder } from '@folix/db';
+import { getSlugHolder, type SlugHolder } from '@folix/db';
 import { getSlugIssue, normalizeSlug } from '@folix/schema';
 import { z } from 'zod';
 
@@ -8,6 +8,13 @@ import { getCurrentUser } from '@/server/auth/session';
 import { db } from '@/server/db';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
+
+const HOLDER_ANSWERS: Record<SlugHolder, Omit<SlugAvailability, 'slug'>> = {
+  free: { status: 'available', message: 'Available' },
+  self: { status: 'yours', message: 'This is your address' },
+  other: { status: 'taken', message: 'That address is taken. Try another.' },
+  held: { status: 'held', message: 'That address was recently given up and is on hold. Try another.' },
+};
 
 const querySchema = z.object({
   slug: z.string().max(100),
@@ -44,11 +51,6 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   const holder = await getSlugHolder(db, slug, parsed.data.portfolioId);
-  const body: SlugAvailability =
-    holder === 'free'
-      ? { slug, status: 'available', message: 'Available' }
-      : holder === 'self'
-        ? { slug, status: 'yours', message: 'This is your address' }
-        : { slug, status: 'taken', message: 'That address is taken. Try another.' };
+  const body: SlugAvailability = { slug, ...HOLDER_ANSWERS[holder] };
   return Response.json(body, { headers: NO_STORE });
 }

@@ -25,6 +25,11 @@
   /* Template fonts, loaded only on portfolio and editor pages (src/lib/template-fonts.ts) */
   --font-folio: var(--font-fraunces), Georgia, 'Times New Roman', serif;
   --font-console: var(--font-jetbrains), var(--font-geist-mono), ui-monospace, monospace;
+  --font-index: var(--font-instrument-serif), Georgia, 'Times New Roman', serif;
+  --font-reel: var(--font-archivo), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-deck: var(--font-young-serif), Georgia, 'Times New Roman', serif;
+  --font-ink: var(--font-newsreader), Georgia, 'Times New Roman', serif;
+  --font-nova: var(--font-oxanium), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 
   /* Fluid type for marketing headings. Body text uses the default Tailwind scale. */
   --text-display: clamp(3rem, 6.2vw, 6rem);
@@ -56,6 +61,7 @@
   --color-brand-soft: var(--brand-soft);
   --color-brand-text: var(--brand-text);
   --color-success: var(--success);
+  --color-chart: var(--chart);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
@@ -155,6 +161,8 @@
   /* The brand colour dark enough to read as text on paper. */
   --brand-text: oklch(0.43 0.11 128);
   --success: oklch(0.52 0.13 155);
+  /* Data marks in charts. Validated: 3:1 against the card, inside the lightness band. */
+  --chart: oklch(0.56 0.14 135);
   --destructive: oklch(0.55 0.22 27);
   --border: oklch(0.88 0.008 95);
   --input: oklch(0.82 0.008 95);
@@ -193,6 +201,7 @@
   --brand-soft: oklch(0.31 0.07 125);
   --brand-text: oklch(0.88 0.18 122);
   --success: oklch(0.76 0.15 155);
+  --chart: oklch(0.69 0.16 128);
   --destructive: oklch(0.7 0.19 22);
   --border: oklch(1 0 0 / 11%);
   --input: oklch(1 0 0 / 18%);

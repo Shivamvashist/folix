@@ -32,7 +32,7 @@ async function Dashboard() {
   return (
     <>
       <PageHeader
-        eyebrow="Dashboard"
+        eyebrow="Portfolios"
         title={
           firstName ? (
             <>

@@ -1,11 +1,12 @@
 'use client';
 
-import { getSlugIssue, normalizeSlug } from '@folix/schema';
+import { getSlugIssue, normalizeSlug, SLUG_HOLD_DAYS } from '@folix/schema';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight, Check, LoaderCircle, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useId, useState } from 'react';
 
+import { SearchVisibility } from '@/components/editor/search-visibility';
 import { SidebarGroup } from '@/components/editor/sidebar-group';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,6 +24,9 @@ type PublishPanelProps = {
   portfolioId: string;
   initialSlug: string | null;
   isInitiallyPublished: boolean;
+  isInitiallySearchHidden: boolean;
+  /** Address changes the account has left in the current window. */
+  initialChangesLeft: number;
   /** Used to suggest an address the first time. */
   ownerName: string;
   hasUnsavedChanges: boolean;
@@ -44,6 +48,8 @@ export function PublishPanel({
   portfolioId,
   initialSlug,
   isInitiallyPublished,
+  isInitiallySearchHidden,
+  initialChangesLeft,
   ownerName,
   hasUnsavedChanges,
   onFlush,
@@ -54,6 +60,9 @@ export function PublishPanel({
   const statusId = useId();
   const [slug, setSlug] = useState(() => initialSlug ?? suggestSlug(ownerName));
   const [liveSlug, setLiveSlug] = useState(isInitiallyPublished ? initialSlug : null);
+  // The address this portfolio holds, published or not. Moving off it is a change.
+  const [claimedSlug, setClaimedSlug] = useState(initialSlug);
+  const [changesLeft, setChangesLeft] = useState(initialChangesLeft);
   const [notice, setNotice] = useState<string | null>(null);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
 
@@ -84,6 +93,8 @@ export function PublishPanel({
     onSuccess: (data) => {
       setSlug(data.slug);
       setLiveSlug(data.slug);
+      setClaimedSlug(data.slug);
+      setChangesLeft(data.changesLeft);
       setNotice('Published. Your page is live.');
       void queryClient.invalidateQueries({ queryKey: ['slug-availability', portfolioId] });
     },
@@ -108,7 +119,7 @@ export function PublishPanel({
     },
     retry: (failureCount, error) => !(error instanceof ActionFailure) && failureCount < 1,
     onSuccess: () => {
-      router.replace(ROUTES.dashboard);
+      router.replace(ROUTES.appHome);
       router.refresh();
     },
   });
@@ -131,7 +142,9 @@ export function PublishPanel({
   }
 
   const check = availability.data?.slug === normalized ? availability.data : null;
-  const isTaken = check?.status === 'taken';
+  const isTaken = check?.status === 'taken' || check?.status === 'held';
+  const isChanging = claimedSlug !== null && normalized !== '' && !issue && normalized !== claimedSlug;
+  const isOutOfChanges = isChanging && changesLeft <= 0;
   const status: { tone: 'good' | 'bad' | 'neutral'; text: string } | null = issue
     ? { tone: 'bad', text: SLUG_ISSUE_MESSAGES[issue] }
     : normalized === ''
@@ -140,7 +153,7 @@ export function PublishPanel({
         ? { tone: 'neutral', text: 'Checking...' }
         : check
           ? {
-              tone: check.status === 'taken' || check.status === 'invalid' ? 'bad' : 'good',
+              tone: isTaken || check.status === 'invalid' ? 'bad' : 'good',
               text: check.message,
             }
           : null;
@@ -197,10 +210,23 @@ export function PublishPanel({
           type="submit"
           variant="brand"
           className="w-full"
-          disabled={isBusy || Boolean(issue) || normalized === '' || isTaken}
+          disabled={isBusy || Boolean(issue) || normalized === '' || isTaken || isOutOfChanges}
         >
-          {publish.isPending ? 'Publishing...' : liveSlug ? 'Publish changes' : 'Publish'}
+          {publish.isPending
+            ? 'Publishing...'
+            : isChanging
+              ? 'Change address and publish'
+              : liveSlug
+                ? 'Publish changes'
+                : 'Publish'}
         </Button>
+        {isChanging ? (
+          <p className={cn('text-sm', isOutOfChanges ? 'text-destructive' : 'text-muted-foreground')}>
+            {isOutOfChanges
+              ? 'You have used your address changes for now. Keep your current address, or try again later.'
+              : `folix/${claimedSlug} will redirect here for ${SLUG_HOLD_DAYS} days, and nobody else can take it. ${changesLeft} ${changesLeft === 1 ? 'change' : 'changes'} left for now.`}
+          </p>
+        ) : null}
       </form>
 
       {failureMessage ? (
@@ -237,10 +263,15 @@ export function PublishPanel({
         <p className="mt-3 text-sm text-muted-foreground">Nothing is public until you publish.</p>
       )}
 
+      <SearchVisibility portfolioId={portfolioId} initialIsSearchHidden={isInitiallySearchHidden} />
+
       <div className="mt-4 border-t border-border pt-4">
         {isConfirmingDelete ? (
           <div className="space-y-3">
-            <p className="text-sm">Delete this portfolio and take its page down? This cannot be undone.</p>
+            <p className="text-sm">
+              Delete this portfolio and take its page down? This cannot be undone. Its address stays on hold
+              for {SLUG_HOLD_DAYS} days.
+            </p>
             <div className="flex gap-2">
               <Button variant="destructive" size="sm" disabled={isBusy} onClick={() => remove.mutate()}>
                 {remove.isPending ? 'Deleting...' : 'Yes, delete'}

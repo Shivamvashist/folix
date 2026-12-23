@@ -21,6 +21,8 @@ type EditorState = {
   document: EditorDocument;
   past: EditorDocument[];
   future: EditorDocument[];
+  /** Whether locked text is outlined on the page. A view setting: not saved, not in undo. */
+  isShowingLocks: boolean;
 };
 
 type EditorActions = {
@@ -32,6 +34,7 @@ type EditorActions = {
   setTheme: (theme: Theme) => void;
   undo: () => void;
   redo: () => void;
+  setShowingLocks: (isShowing: boolean) => void;
 };
 
 export type EditorStore = StoreApi<EditorState & EditorActions>;
@@ -43,6 +46,7 @@ export function createEditorStore(initial: EditorDocument): EditorStore {
     document: initial,
     past: [],
     future: [],
+    isShowingLocks: false,
 
     change: (next) => {
       const { document, past } = get();
@@ -79,5 +83,7 @@ export function createEditorStore(initial: EditorDocument): EditorStore {
       if (!next) return;
       set({ document: next, past: [...past, document], future: rest });
     },
+
+    setShowingLocks: (isShowing) => set({ isShowingLocks: isShowing }),
   }));
 }

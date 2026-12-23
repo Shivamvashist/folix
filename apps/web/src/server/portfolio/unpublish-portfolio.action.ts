@@ -1,13 +1,12 @@
 'use server';
 
 import { unpublishPortfolio } from '@folix/db';
-import { updateTag } from 'next/cache';
 import { z } from 'zod';
 
 import { type ActionResult, fail, ok } from '@/lib/action-result';
 import { requireUser } from '@/server/auth/session';
 import { db } from '@/server/db';
-import { getPortfolioTag } from '@/server/portfolio/portfolio-data';
+import { refreshPublicPages } from '@/server/portfolio/public-cache';
 
 const inputSchema = z.strictObject({ portfolioId: z.uuid() });
 
@@ -19,6 +18,6 @@ export async function unpublishPortfolioAction(input: unknown): Promise<ActionRe
 
   const result = await unpublishPortfolio(db, user.id, parsed.data.portfolioId);
   if (!result) return fail('notFound', 'This portfolio no longer exists.');
-  if (result.slug) updateTag(getPortfolioTag(result.slug));
+  refreshPublicPages(parsed.data.portfolioId, [result.slug]);
   return ok();
 }
