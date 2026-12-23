@@ -125,9 +125,6 @@ export function FolioTemplate({ content, theme, ui }: TemplateProps): ReactNode 
                 <ui.AddItem list="basics.links" label="Add link" />
               </li>
             </ul>
-            <a href="/" className={`font-mono text-xs ${FOLIO_MUTED} hover:underline`}>
-              Made with Folix
-            </a>
           </footer>
         </div>
       </div>

@@ -117,3 +117,8 @@ export function visibleSubsections(
     .map((item, index) => ({ item, index }))
     .filter(({ item }) => ui.isEditing || item.heading.trim() !== '' || item.body.text.trim() !== '');
 }
+
+/** A DOM-safe id for a list item (`work-checkout`), so it can be linked to with `#`. */
+export function toAnchorId(prefix: string, id: string): string {
+  return `${prefix}-${id.replace(/[^a-zA-Z0-9-]/g, '')}`;
+}
