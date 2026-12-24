@@ -3,7 +3,8 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    # `prod` is the live branch. `main` is listed for when it becomes the trunk.
+    branches: [prod, main]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -17,8 +18,23 @@ jobs:
     name: Format, lint, typecheck, test, build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      # Empty and thrown away. The build reads published pages from it.
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
-      # Placeholders so env validation passes. CI never talks to a real service.
+      # Placeholders, and the empty database above. CI never talks to a real service.
       NEXT_PUBLIC_APP_URL: http://localhost:3000
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
       BETTER_AUTH_SECRET: ci-only-placeholder-secret-not-used-anywhere-real
@@ -41,6 +57,9 @@ jobs:
         run: |
           pnpm db:generate
           test -z "$(git status --porcelain -- packages/db/migrations)"
+
+      - name: Migrations apply to an empty database
+        run: pnpm db:migrate
 
       - name: Build
         run: pnpm build

@@ -23,6 +23,10 @@ export const env = createEnv({
     // Without a key, magic links are printed to the server console (development only).
     RESEND_API_KEY: z.string().min(1).optional(),
     EMAIL_FROM: z.string().min(1).default('Folix <onboarding@resend.dev>'),
+
+    // Public: shown on the legal pages and to owners of a page that was taken down. Until it is
+    // set, the legal pages say they are a draft and stay out of search engines.
+    CONTACT_EMAIL: z.email().optional(),
   },
   client: {
     NEXT_PUBLIC_APP_URL: z.url(),

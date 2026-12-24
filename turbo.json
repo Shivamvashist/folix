@@ -19,7 +19,8 @@
         "GITHUB_CLIENT_ID",
         "GITHUB_CLIENT_SECRET",
         "RESEND_API_KEY",
-        "EMAIL_FROM"
+        "EMAIL_FROM",
+        "CONTACT_EMAIL"
       ]
     },
     "dev": {
@@ -30,7 +31,8 @@
       "dependsOn": ["transit"]
     },
     "typecheck": {
-      "dependsOn": ["transit"]
+      "dependsOn": ["transit"],
+      "passThroughEnv": ["SKIP_ENV_VALIDATION", "NEXT_PUBLIC_APP_URL", "DATABASE_URL", "BETTER_AUTH_SECRET"]
     },
     "test": {
       "dependsOn": ["transit"]
