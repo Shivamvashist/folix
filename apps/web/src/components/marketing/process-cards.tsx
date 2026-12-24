@@ -1,4 +1,4 @@
-import { Check, FileUp, Lock, MessagesSquare, PencilLine } from 'lucide-react';
+import { Check, CopyPlus, FileUp, PencilLine } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { type ProcessStepId, SAMPLE } from '@/content/marketing';
@@ -14,9 +14,9 @@ const CHIP = 'rounded-full border border-border px-3 py-1.5 text-xs font-medium'
 
 function IntakeCard() {
   const options = [
-    { icon: PencilLine, name: 'Quick form', isSelected: false },
+    { icon: PencilLine, name: 'Quick form', isSelected: true },
     { icon: FileUp, name: 'CV upload', isSelected: false },
-    { icon: MessagesSquare, name: 'AI interview', isSelected: true },
+    { icon: CopyPlus, name: 'A portfolio you have', isSelected: false },
   ];
   return (
     <div className="space-y-2.5">
@@ -41,29 +41,48 @@ function IntakeCard() {
 function GapsCard() {
   return (
     <div>
-      <p className={LABEL}>1 gap found</p>
+      <p className={LABEL}>One thing missing</p>
       <p className="mt-3 font-display text-xl font-semibold tracking-tight">{SAMPLE.project.title}</p>
       <p className="mt-3 rounded-2xl bg-muted px-4 py-3 text-sm leading-relaxed">{SAMPLE.gapQuestion}</p>
       <div className="mt-4 flex gap-2">
         <span className={cn(CHIP, 'border-transparent bg-foreground text-background')}>Answer</span>
-        <span className={CHIP}>Skip for now</span>
+        <span className={CHIP}>Skip</span>
       </div>
     </div>
   );
 }
 
-function GenerateCard() {
+/** Three of the ten templates, by the look of their first screen. */
+const LOOKS = [
+  { name: 'Ink', surface: 'bg-background', line: 'bg-foreground', isSelected: false },
+  { name: 'Pond', surface: 'bg-brand', line: 'bg-brand-foreground', isSelected: true },
+  { name: 'Nova', surface: 'bg-inverse', line: 'bg-inverse-foreground', isSelected: false },
+];
+
+function TemplateCard() {
   return (
     <div>
-      <p className={LABEL}>Writing your portfolio</p>
-      <p className="mt-3 font-display text-2xl leading-tight font-semibold tracking-tight">
-        {SAMPLE.headline}
-        <span className="ml-0.5 inline-block h-[0.9em] w-[3px] translate-y-[0.1em] animate-caret bg-brand-text" />
-      </p>
-      <div className="mt-5 space-y-2.5">
-        <div className="h-2.5 w-full rounded-full bg-muted" />
-        <div className="h-2.5 w-11/12 rounded-full bg-muted" />
-        <div className="h-2.5 w-2/3 rounded-full bg-muted" />
+      <p className={LABEL}>Your page, in each look</p>
+      <div className="mt-4 grid grid-cols-3 gap-3">
+        {LOOKS.map((look) => (
+          <div key={look.name}>
+            <div
+              className={cn(
+                'flex aspect-[4/5] flex-col justify-end gap-1.5 rounded-2xl border border-border p-3',
+                look.surface,
+                look.isSelected && 'ring-2 ring-foreground ring-offset-2 ring-offset-card',
+              )}
+            >
+              <span className={cn('h-2 w-4/5 rounded-full', look.line)} />
+              <span className={cn('h-1.5 w-full rounded-full opacity-30', look.line)} />
+              <span className={cn('h-1.5 w-2/3 rounded-full opacity-30', look.line)} />
+            </div>
+            <p className="mt-2.5 flex items-center gap-1 text-sm font-medium">
+              {look.name}
+              {look.isSelected ? <Check className="size-3.5" /> : null}
+            </p>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -75,18 +94,19 @@ function EditCard() {
       <div className="flex items-center justify-between">
         <p className={LABEL}>Result</p>
         <span className="flex items-center gap-1.5 rounded-full bg-brand px-2.5 py-1 text-[0.65rem] font-semibold text-brand-foreground">
-          <Lock className="size-3" />
-          {SAMPLE.lockLabel}
+          <PencilLine className="size-3" />
+          {SAMPLE.editLabel}
         </span>
       </div>
       <p className="mt-3 text-lg leading-snug font-medium">
         <span className="highlight text-brand-foreground">Load time down to 1.1s.</span> Drop-off down 20%.
+        <span className="ml-0.5 inline-block h-[1em] w-0.5 translate-y-[0.15em] animate-caret bg-brand-text" />
       </p>
-      <p className={cn(LABEL, 'mt-6')}>Rewrite this section</p>
+      <p className={cn(LABEL, 'mt-6')}>Or change the page</p>
       <div className="mt-2.5 flex flex-wrap gap-2">
-        <span className={CHIP}>Shorter</span>
-        <span className={CHIP}>More formal</span>
-        <span className={CHIP}>More technical</span>
+        <span className={CHIP}>Switch template</span>
+        <span className={CHIP}>Change font</span>
+        <span className={CHIP}>Hide a section</span>
       </div>
     </div>
   );
@@ -119,7 +139,7 @@ function PublishCard() {
 export const PROCESS_CARDS: Record<ProcessStepId, () => ReactNode> = {
   intake: IntakeCard,
   gaps: GapsCard,
-  generate: GenerateCard,
+  template: TemplateCard,
   edit: EditCard,
   publish: PublishCard,
 };

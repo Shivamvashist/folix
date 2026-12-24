@@ -1,4 +1,4 @@
-import { FileUp, type LucideIcon, MessagesSquare, PencilLine } from 'lucide-react';
+import { CopyPlus, FileUp, type LucideIcon, PencilLine } from 'lucide-react';
 
 import { Container } from '@/components/layout/container';
 import { SectionHeading } from '@/components/layout/section-heading';
@@ -8,7 +8,7 @@ import { INTAKE, type IntakePathIcon } from '@/content/marketing';
 const ICONS: Record<IntakePathIcon, LucideIcon> = {
   form: PencilLine,
   upload: FileUp,
-  interview: MessagesSquare,
+  reuse: CopyPlus,
 };
 
 export function IntakePaths() {

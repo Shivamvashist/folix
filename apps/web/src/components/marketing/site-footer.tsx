@@ -68,6 +68,24 @@ export function SiteFooter() {
                 </li>
               </ul>
             </nav>
+
+            <nav aria-label="Legal">
+              <p aria-hidden="true" className="font-hand text-xl text-muted-foreground">
+                {FOOTER.columns.legal}
+              </p>
+              <ul className="mt-3 space-y-2.5">
+                <li>
+                  <Link href={ROUTES.privacy} className={LINK}>
+                    {FOOTER.privacy}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={ROUTES.terms} className={LINK}>
+                    {FOOTER.terms}
+                  </Link>
+                </li>
+              </ul>
+            </nav>
           </div>
 
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">

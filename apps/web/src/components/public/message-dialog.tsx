@@ -2,11 +2,13 @@
 
 import { MESSAGE_LIMITS } from '@folix/schema';
 import { CircleCheck, MessageSquare, X } from 'lucide-react';
+import Link from 'next/link';
 import { type FormEvent, useId, useRef, useState, useTransition } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { ROUTES } from '@/config/routes';
 import { sendMessageAction } from '@/server/engagement/send-message.action';
 
 type FieldErrors = Partial<Record<'name' | 'email' | 'body', string>>;
@@ -113,7 +115,10 @@ export function MessageDialog({ slug, ownerName }: { slug: string; ownerName: st
                   Write to {firstName}
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  It goes to their Folix inbox. Your network address is never shown to them.
+                  It goes to their Folix inbox. Your network address is never shown to them.{' '}
+                  <Link href={ROUTES.privacy} target="_blank" className="underline underline-offset-4">
+                    Privacy
+                  </Link>
                 </p>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">

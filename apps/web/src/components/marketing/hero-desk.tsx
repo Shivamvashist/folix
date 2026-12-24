@@ -1,4 +1,4 @@
-import { FileText, Lock, Sparkles } from 'lucide-react';
+import { FileText, PenLine, Sparkles } from 'lucide-react';
 
 import { DraggableFloat } from '@/components/shared/draggable-float';
 import { HERO, SAMPLE } from '@/content/marketing';
@@ -7,7 +7,7 @@ const CARD = 'rounded-2xl border border-border bg-card shadow-lift';
 
 /**
  * A desk of loose cards telling the product story left to right, top to bottom: a vague CV
- * line, the interview answer that fixes it, and the case study written from both. Each card
+ * line, the question that fixes it, and the project as it ends up on the page. Each card
  * can be picked up and springs back. Decorative: the sections below say the same in text.
  */
 export function HeroDesk() {
@@ -32,7 +32,7 @@ export function HeroDesk() {
         </div>
       </DraggableFloat>
 
-      {/* The interview answer */}
+      {/* The question that finds the result */}
       <DraggableFloat
         className="absolute top-14 right-0 z-10 w-64 sm:top-10"
         rotate={5}
@@ -44,16 +44,16 @@ export function HeroDesk() {
             <span className="flex size-6 items-center justify-center rounded-full bg-brand text-brand-foreground">
               <Sparkles className="size-3" />
             </span>
-            Interview
+            {SAMPLE.questionLabel}
           </p>
-          <p className="mt-3 text-sm font-medium">{SAMPLE.interviewQuestion}</p>
+          <p className="mt-3 text-sm font-medium">{SAMPLE.question}</p>
           <p className="mt-2 rounded-xl rounded-tl-sm bg-muted px-3 py-2 text-sm leading-relaxed text-muted-foreground">
-            {SAMPLE.interviewAnswer}
+            {SAMPLE.answer}
           </p>
         </div>
       </DraggableFloat>
 
-      {/* The written result */}
+      {/* The page it becomes */}
       <DraggableFloat
         className="absolute top-52 left-1/2 z-20 -ml-40 w-80 sm:top-48 sm:-ml-44 sm:w-[22rem]"
         rotate={-2}
@@ -66,7 +66,7 @@ export function HeroDesk() {
               {project.label}
             </p>
             <span className="rounded-full bg-brand px-2.5 py-1 text-[0.65rem] font-semibold text-brand-foreground">
-              {SAMPLE.writtenLabel}
+              {SAMPLE.madeLabel}
             </span>
           </div>
           <p className="mt-3 font-display text-xl font-semibold tracking-tight">{project.title}</p>
@@ -94,11 +94,11 @@ export function HeroDesk() {
         </div>
       </DraggableFloat>
 
-      {/* The lock sticker */}
+      {/* The sticker: nobody else rewrites it */}
       <DraggableFloat className="absolute right-3 bottom-8 z-30" rotate={-10} delay={1} bobDelay={-5}>
         <div className="flex items-center gap-2 rounded-full bg-brand py-2.5 pr-4 pl-3 text-xs font-semibold text-brand-foreground shadow-lift">
-          <Lock className="size-3.5" />
-          {SAMPLE.lockLabel}
+          <PenLine className="size-3.5" />
+          {SAMPLE.editLabel}
         </div>
       </DraggableFloat>
 

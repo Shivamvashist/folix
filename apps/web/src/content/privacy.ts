@@ -1,0 +1,128 @@
+import { SLUG_HOLD_DAYS } from '@folix/schema';
+
+import { SITE } from '@/config/site';
+import type { LegalDocument } from '@/content/legal';
+
+/**
+ * The privacy policy. Every statement describes what the code does today. Update it in the same
+ * change as the code when a new detail is stored, a new service is used, or the AI is switched on.
+ */
+export const PRIVACY: LegalDocument = {
+  title: 'Privacy policy',
+  lead: 'What Folix keeps about you, why, and how to take it back.',
+  updated: '2026-12-25',
+  sections: [
+    {
+      id: 'who',
+      title: 'Who we are',
+      short: 'One person runs Folix.',
+      body: [
+        `${SITE.name} is a website for making a portfolio page. It is built and run by ${SITE.author}, who is responsible for the personal details described here. “We” and “us” below mean ${SITE.name}.`,
+      ],
+    },
+    {
+      id: 'account',
+      title: 'Your account',
+      short: 'Your name, your email and how you sign in.',
+      body: [
+        'When you sign in we keep:',
+        [
+          'Your name and email address, and your profile picture if Google or GitHub shares one.',
+          'If you sign in with Google or GitHub, the account number and access keys they give us. We use them only to sign you in.',
+          'A record of each sign-in: when it started, your network (IP) address and your browser type. It keeps you signed in and helps us spot misuse.',
+        ],
+        'We never see or store a password, because Folix does not use them.',
+      ],
+    },
+    {
+      id: 'portfolio',
+      title: 'What you put in a portfolio',
+      short: 'Drafts are private. Publishing makes a page public.',
+      body: [
+        'We keep the details you type, import or edit, such as your work, projects, skills and links, so we can build and show your portfolio. A draft can be seen only by you.',
+        'When you press Publish, that version becomes a public web page. Anyone can visit it, and search engines can list it unless you hide it from them. Your email address is on the page only if you put it there. Copies made by search engines or other people are outside our control.',
+      ],
+    },
+    {
+      id: 'cv',
+      title: 'Your CV',
+      short: 'We read the file, then forget it.',
+      body: [
+        'If you upload a CV, we read its text to fill in your details and do not store the file. What we found stays in your browser until you build the portfolio. Only the details you go ahead with are saved to your account.',
+        'We do not send your CV or your portfolio to any AI service.',
+      ],
+    },
+    {
+      id: 'visitors',
+      title: 'People who visit a portfolio',
+      short: 'We count visits, not people.',
+      body: [
+        'For each public page we keep the number of visits per day. We do not record who visited, from where, or what else they looked at.',
+        'If a visitor writes to a page’s owner, we keep the name, email address and message they enter, and show them to that owner. We also keep a scrambled code made from their network address, used only to stop floods of messages. It cannot be turned back into the address.',
+        'If a visitor reports a page, we keep the reason and the details they write, and nothing about who sent it.',
+      ],
+    },
+    {
+      id: 'browser',
+      title: 'Cookies and your browser',
+      short: 'One cookie, to keep you signed in.',
+      body: [
+        'We use cookies only to sign you in and keep you signed in. There are no advertising or tracking cookies, so there is no cookie banner.',
+        'Your browser itself also remembers your light or dark choice, half-finished forms, and which public pages it has already counted as visited. This stays on your device.',
+      ],
+    },
+    {
+      id: 'sharing',
+      title: 'Who else handles your details',
+      short: 'Only the services that make Folix work. We never sell data.',
+      body: [
+        'We do not sell your details or show ads. These companies process them for us, only to run the site:',
+        [
+          'Vercel, which hosts the website and keeps short technical logs that can include network addresses.',
+          'Neon, which hosts the database.',
+          'Resend, which delivers sign-in emails.',
+          'Google or GitHub, if you choose to sign in with them.',
+        ],
+        'They may handle data in other countries, under their own legal safeguards. We may also share details when the law requires it.',
+      ],
+    },
+    {
+      id: 'keeping',
+      title: 'How long we keep things',
+      short: 'Until you delete them.',
+      body: [
+        'Your account and portfolios stay until you delete them. You can do that yourself in Settings, and it takes effect at once.',
+        `When you delete a portfolio, its visits, messages and reports go with it. When you delete your account, everything in it goes. The only thing left is the web address you used, which we hold for at least ${SLUG_HOLD_DAYS} days with no link to you, so that nobody can take it and pose as you.`,
+        'Database backups can hold deleted details for a short time before they are overwritten.',
+      ],
+    },
+    {
+      id: 'rights',
+      title: 'Your choices and rights',
+      short: 'See it, fix it, download it, delete it.',
+      body: [
+        [
+          'See and correct your details in the editor and in Settings.',
+          'Download everything as a file in Settings.',
+          'Delete a portfolio or your whole account at any time.',
+          'Ask us to stop using your details in a certain way, or ask us anything about them.',
+        ],
+        'We use your details to give you the service you asked for, and to keep it safe and working. If you wrote to someone through their page and want that message removed, tell us. If you think we have handled your details badly, you can also complain to the data protection authority where you live.',
+      ],
+    },
+    {
+      id: 'age',
+      title: 'Age',
+      short: 'Folix is for people aged 16 and over.',
+      body: ['If you believe someone younger has an account, tell us and we will remove it.'],
+    },
+    {
+      id: 'changes',
+      title: 'Changes to this policy',
+      short: 'The date at the top tells you when it last changed.',
+      body: [
+        'If we change what we collect or who handles it, we will update this page first. For a big change, we will also tell people who have an account.',
+      ],
+    },
+  ],
+};

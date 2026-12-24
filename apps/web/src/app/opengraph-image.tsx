@@ -63,7 +63,7 @@ export default function OpengraphImage() {
       </div>
 
       <div style={{ display: 'flex', fontSize: 30, color: MUTED }}>
-        A written, designed portfolio from a form, your CV or a short interview.
+        A designed portfolio from a few questions or your CV.
       </div>
     </div>,
     size,

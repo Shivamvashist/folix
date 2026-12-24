@@ -16,6 +16,10 @@ export const ROUTES = {
   importPortfolio: '/app/new/import',
   settings: '/app/settings',
   templates: '/app/templates',
+  /** Reports and takedowns. Only for accounts with the admin role. */
+  moderation: '/app/moderation',
+  privacy: '/privacy',
+  terms: '/terms',
   styleGuide: '/styleguide',
   /** Developer page of micro interactions. Answers 404 in production. */
   lab: '/lab',
@@ -23,8 +27,12 @@ export const ROUTES = {
     auth: '/api/auth',
     health: '/api/health',
     views: '/api/views',
+    accountExport: '/api/account/export',
   },
 } as const;
+
+/** Added to the sign-in address after an account is deleted, so the page can say so. */
+export const ACCOUNT_DELETED_PARAM = 'deleted';
 
 /** The editor for one portfolio. */
 export function getPortfolioEditorRoute(portfolioId: string) {

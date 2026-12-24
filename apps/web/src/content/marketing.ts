@@ -3,31 +3,32 @@
  * and hold no sentences of their own, so wording changes never touch layout code.
  *
  * Copy rules (docs/rules/03-frontend.md): describe only what the product does, no invented
- * numbers, customers or quotes. Sample content is fictional and labelled as an example.
+ * numbers, customers or quotes. Sample content is fictional and labelled as an example. The AI
+ * (writing, rewriting, the interview) is not built yet, so nothing here mentions it.
  */
 
 export const HERO = {
-  eyebrow: 'AI portfolio builder',
+  eyebrow: 'Portfolio builder',
   titleLead: 'Your career,',
   /** Shown struck out: what most portfolios do. Hidden from screen readers. */
   titleStruck: 'listed.',
   titleAccent: 'written well.',
   struckNote: 'too generic',
   description:
-    'Give Folix your details once, by form, CV or a short interview. Get a written, designed and editable portfolio at your own URL, in minutes.',
+    'Answer a few good questions or upload your CV. Get a designed, editable portfolio at your own address, in minutes.',
   primaryCta: 'Build my portfolio',
   secondaryCta: 'See how it works',
-  footnote: 'Free to start. Your edits are never overwritten.',
+  footnote: 'Free to start. Not a word changes unless you change it.',
   deskHint: 'pick these up',
 } as const;
 
 export const NAV_LINKS = [
-  { label: 'How it works', href: '#how-it-works' },
-  { label: 'Features', href: '#features' },
-  { label: 'Principles', href: '#principles' },
+  { label: 'How it works', href: '/#how-it-works' },
+  { label: 'Features', href: '/#features' },
+  { label: 'Principles', href: '/#principles' },
 ] as const;
 
-/** Who Folix writes for. Scrolls past under the hero. */
+/** Who Folix is for. Scrolls past under the hero. */
 export const MARQUEE_ITEMS = [
   'Frontend engineers',
   'Product designers',
@@ -39,32 +40,33 @@ export const MARQUEE_ITEMS = [
   'Researchers',
 ] as const;
 
-export type IntakePathIcon = 'form' | 'upload' | 'interview';
+export type IntakePathIcon = 'form' | 'upload' | 'reuse';
 
 export const INTAKE = {
   eyebrow: 'Three ways in',
   title: 'Start from whatever you already have.',
-  description: 'Every path ends in the same place: one master profile of facts about your work.',
+  description: 'Every path ends in the same place: your own page, ready to edit and publish.',
   paths: [
     {
       icon: 'form',
       name: 'Quick form',
       time: 'About 5 minutes',
-      description: 'Name, role, experience, projects and links. The fastest route when you know what to say.',
+      description:
+        'One question at a time, in plain words. It asks what changed because of your work, which is what people remember.',
     },
     {
       icon: 'upload',
       name: 'CV upload',
       time: 'About 2 minutes',
       description:
-        'Drop in a PDF or DOCX. Folix extracts the details and shows them to you to confirm before anything is written.',
+        'Drop in a PDF or Word file. Folix picks out your details, asks for what is missing, and shows you everything before it builds.',
     },
     {
-      icon: 'interview',
-      name: 'AI interview',
-      time: '8 to 12 questions',
+      icon: 'reuse',
+      name: 'A portfolio you have',
+      time: 'A few clicks',
       description:
-        'Short questions with follow-ups when an answer is vague, so outcomes and your own role make it onto the page.',
+        'Already made one here? Bring its details along, leave out what does not fit, and shape the new one for someone else.',
     },
   ],
 } as const satisfies {
@@ -74,7 +76,7 @@ export const INTAKE = {
   paths: readonly { icon: IntakePathIcon; name: string; time: string; description: string }[];
 };
 
-export type ProcessStepId = 'intake' | 'gaps' | 'generate' | 'edit' | 'publish';
+export type ProcessStepId = 'intake' | 'gaps' | 'template' | 'edit' | 'publish';
 
 export const PROCESS = {
   eyebrow: 'How it works',
@@ -84,22 +86,23 @@ export const PROCESS = {
     {
       id: 'intake',
       name: 'Intake',
-      description: 'Share your details by form, CV or interview. All three build the same profile.',
+      description: 'Share your details by form or CV, or bring them from a portfolio you already made.',
     },
     {
       id: 'gaps',
-      name: 'Gap check',
-      description: 'Folix lists what is thin or missing, such as a project with no outcome. Answer or skip.',
+      name: 'Fill the gaps',
+      description: 'Folix asks only for what is missing, such as what a project changed. Answer or skip.',
     },
     {
-      id: 'generate',
-      name: 'Generate',
-      description: 'Headline, bio, project write-ups and experience bullets stream into a live preview.',
+      id: 'template',
+      name: 'Pick a look',
+      description: 'Ten templates, from quiet paper to a koi pond. See your own page in each one.',
     },
     {
       id: 'edit',
       name: 'Edit',
-      description: 'Edit text in place, reorder or hide sections, switch template, or ask for a rewrite.',
+      description:
+        'Click any text and change it. Reorder or hide sections, and switch template, font or colour.',
     },
     {
       id: 'publish',
@@ -114,12 +117,12 @@ export const PROCESS = {
   steps: readonly { id: ProcessStepId; name: string; description: string }[];
 };
 
-export type FeatureId = 'caseStudy' | 'audiences' | 'templates' | 'rewrite' | 'share' | 'analytics';
+export type FeatureId = 'caseStudy' | 'audiences' | 'templates' | 'edit' | 'share' | 'analytics';
 
 export const FEATURES = {
   eyebrow: 'Why Folix',
-  title: 'Most builders parse a CV into a template and stop.',
-  description: 'Folix competes on the quality of the writing, and on what one profile can produce.',
+  title: 'Most builders pour a CV into a template and stop.',
+  description: 'Folix asks the questions that make work interesting, then gives it a page worth remembering.',
   items: [
     {
       id: 'caseStudy',
@@ -130,8 +133,8 @@ export const FEATURES = {
     },
     {
       id: 'audiences',
-      name: 'One profile, two audiences',
-      description: 'A second portfolio from the same facts, written for a different role.',
+      name: 'One career, two audiences',
+      description: 'Start a second portfolio from the first, and shape it for a different role.',
       isWide: false,
     },
     {
@@ -141,9 +144,9 @@ export const FEATURES = {
       isWide: false,
     },
     {
-      id: 'rewrite',
-      name: 'Rewrite one section at a time',
-      description: 'Shorter, more formal or more technical. Compare, then accept or discard.',
+      id: 'edit',
+      name: 'Edit on the page itself',
+      description: 'No forms and no guessing. Click a line, change it, undo it. It saves as you go.',
       isWide: false,
     },
     {
@@ -154,8 +157,8 @@ export const FEATURES = {
     },
     {
       id: 'analytics',
-      name: 'See what gets read',
-      description: 'Views, referrers and which project links were clicked, with nothing to set up.',
+      name: 'Know when people visit',
+      description: 'Visits by day, and messages from people who want to reach you, with nothing to set up.',
       isWide: true,
     },
   ],
@@ -170,14 +173,14 @@ export const PRINCIPLES = {
   eyebrow: 'Two rules we do not break',
   items: [
     {
-      title: 'The AI never invents facts.',
+      title: 'We never invent facts.',
       description:
-        'It rewrites, structures and sharpens what you gave it. Where detail is missing, such as an outcome or a number, it asks you or marks a gap for you to fill.',
+        'Everything on your page came from you. Where a detail is missing, such as a result or a number, Folix asks you or leaves it out. It never fills it in for you.',
     },
     {
       title: 'Your edits always win.',
       description:
-        'Anything you have edited is locked against regeneration until you unlock it. Switching template or asking for a rewrite never touches it.',
+        'Switching template, font or colour never changes your wording. And the public page changes only when you press Publish.',
     },
   ],
 } as const;
@@ -186,7 +189,7 @@ export const FINAL_CTA = {
   note: 'your turn',
   titleLead: 'Your work deserves better than',
   titleAccent: 'a bullet list.',
-  description: 'Give Folix your details once and see the first draft in minutes.',
+  description: 'Give Folix your details once and see your page in minutes.',
   cta: 'Build my portfolio',
 } as const;
 
@@ -202,9 +205,12 @@ export const FOOTER = {
   columns: {
     product: 'Product',
     account: 'Account',
+    legal: 'Legal',
   },
   signIn: 'Sign in',
   start: 'Create a portfolio',
+  privacy: 'Privacy policy',
+  terms: 'Terms of use',
 } as const;
 
 /** The sample profile used in illustrations. The work details are invented, shown only as an example. */
@@ -214,10 +220,11 @@ export const SAMPLE = {
   headline: 'Frontend engineer who makes slow products feel instant.',
   cvFileName: 'cv-final-v3.pdf',
   cvLines: ['Responsible for checkout page improvements', 'Worked with the team on performance'],
-  interviewQuestion: 'What changed because of that project?',
-  interviewAnswer: 'Checkout loaded in 1.1s instead of 3.8s, and drop-off fell by a fifth.',
+  questionLabel: 'Quick form',
+  question: 'And what changed because of it?',
+  answer: 'Checkout loaded in 1.1s instead of 3.8s, and drop-off fell by a fifth.',
   project: {
-    label: 'Case study',
+    label: 'Project',
     title: 'Rebuilding checkout for speed',
     sections: [
       { label: 'Problem', text: 'A 3.8s checkout was losing mobile buyers.' },
@@ -226,9 +233,9 @@ export const SAMPLE = {
     ],
     stack: ['React', 'Next.js', 'TypeScript'],
   },
-  gapQuestion: 'This project has no outcome yet. What changed because of it?',
-  lockLabel: 'Your edit, locked',
+  gapQuestion: 'What changed because of it? The result is what readers remember most.',
+  editLabel: 'Your words, always',
   liveLabel: 'Live',
-  writtenLabel: 'Written by Folix',
+  madeLabel: 'Made with Folix',
   exampleLabel: 'Example profile',
 } as const;

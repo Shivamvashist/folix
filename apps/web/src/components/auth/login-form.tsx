@@ -9,7 +9,7 @@ import { GitHubIcon, GoogleIcon } from '@/components/auth/provider-icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { DEFAULT_SIGNED_IN_ROUTE, ROUTES } from '@/config/routes';
+import { ACCOUNT_DELETED_PARAM, DEFAULT_SIGNED_IN_ROUTE, ROUTES } from '@/config/routes';
 import { authClient } from '@/lib/auth-client';
 import { getSafeRedirectPath } from '@/lib/safe-redirect';
 
@@ -18,6 +18,8 @@ type SocialProvider = 'google' | 'github';
 type LoginFormProps = {
   /** Sign-in methods with keys configured on the server. */
   socialProviders: readonly SocialProvider[];
+  /** Whether the server can send sign-in links. */
+  isEmailEnabled: boolean;
 };
 
 type Status =
@@ -34,7 +36,7 @@ const PROVIDER_LABELS: Record<SocialProvider, string> = {
 const GENERIC_ERROR = 'Something went wrong. Please try again.';
 const emailSchema = z.email();
 
-export function LoginForm({ socialProviders }: LoginFormProps) {
+export function LoginForm({ socialProviders, isEmailEnabled }: LoginFormProps) {
   const searchParams = useSearchParams();
   const emailId = useId();
   const errorId = useId();
@@ -104,6 +106,11 @@ export function LoginForm({ socialProviders }: LoginFormProps) {
 
   return (
     <div className="space-y-6">
+      {searchParams.has(ACCOUNT_DELETED_PARAM) ? (
+        <p role="status" className="rounded-2xl bg-muted px-4 py-3.5 text-sm leading-relaxed">
+          Your account and everything in it is deleted. Thank you for trying Folix.
+        </p>
+      ) : null}
       {socialProviders.length > 0 ? (
         <>
           <div className="space-y-3">
@@ -127,37 +134,45 @@ export function LoginForm({ socialProviders }: LoginFormProps) {
             ))}
           </div>
 
-          <div className="flex items-center gap-3" role="separator">
-            <span className="h-px flex-1 bg-border" />
-            <span className="font-mono text-xs tracking-wide text-muted-foreground uppercase">or</span>
-            <span className="h-px flex-1 bg-border" />
-          </div>
+          {isEmailEnabled ? (
+            <div className="flex items-center gap-3" role="separator">
+              <span className="h-px flex-1 bg-border" />
+              <span className="font-mono text-xs tracking-wide text-muted-foreground uppercase">or</span>
+              <span className="h-px flex-1 bg-border" />
+            </div>
+          ) : null}
         </>
       ) : null}
 
-      <form onSubmit={handleEmailSubmit} noValidate className="space-y-3">
-        <div className="space-y-2">
-          <Label htmlFor={emailId}>Email</Label>
-          <Input
-            id={emailId}
-            type="email"
-            name="email"
-            autoComplete="email"
-            inputMode="email"
-            placeholder="you@example.com"
-            value={email}
-            disabled={isPending}
-            aria-invalid={status.kind === 'error'}
-            aria-describedby={status.kind === 'error' ? errorId : undefined}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        </div>
-        <Button type="submit" variant="brand" className="w-full" disabled={isPending}>
-          {status.kind === 'pending' && status.method === 'email'
-            ? 'Sending link...'
-            : 'Email me a sign-in link'}
-        </Button>
-      </form>
+      {isEmailEnabled ? (
+        <form onSubmit={handleEmailSubmit} noValidate className="space-y-3">
+          <div className="space-y-2">
+            <Label htmlFor={emailId}>Email</Label>
+            <Input
+              id={emailId}
+              type="email"
+              name="email"
+              autoComplete="email"
+              inputMode="email"
+              placeholder="you@example.com"
+              value={email}
+              disabled={isPending}
+              aria-invalid={status.kind === 'error'}
+              aria-describedby={status.kind === 'error' ? errorId : undefined}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </div>
+          <Button type="submit" variant="brand" className="w-full" disabled={isPending}>
+            {status.kind === 'pending' && status.method === 'email'
+              ? 'Sending link...'
+              : 'Email me a sign-in link'}
+          </Button>
+        </form>
+      ) : socialProviders.length === 0 ? (
+        <p className="rounded-2xl bg-muted px-4 py-3.5 text-sm">
+          Signing in is not available right now. Please try again later.
+        </p>
+      ) : null}
 
       <p id={errorId} role="alert" aria-live="polite" className="min-h-5 text-sm text-destructive">
         {status.kind === 'error' ? status.message : null}

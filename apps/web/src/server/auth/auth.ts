@@ -52,6 +52,14 @@ export const auth = betterAuth({
 
 export type SocialProvider = 'google' | 'github';
 
+/**
+ * Whether sign-in links can be sent: always in development, where they print to the terminal, and
+ * only with a Resend key in production, where sending would otherwise fail.
+ */
+export function isEmailSignInEnabled(): boolean {
+  return Boolean(env.RESEND_API_KEY) || env.NODE_ENV !== 'production';
+}
+
 /** Sign-in methods that have keys configured. The login page renders only these. */
 export function getEnabledSocialProviders(): SocialProvider[] {
   const providers: SocialProvider[] = [];

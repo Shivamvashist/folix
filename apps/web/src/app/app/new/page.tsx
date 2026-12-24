@@ -80,7 +80,7 @@ async function NewPortfolio({ searchParams }: Pick<PageProps<'/app/new'>, 'searc
             How do you want to <Highlight>start?</Highlight>
           </>
         }
-        description="Every path ends in the same place: a written, designed portfolio you can edit and publish."
+        description="Every path ends in the same place: a designed portfolio you can edit and publish."
       />
 
       <ul className="mt-12 grid gap-4 md:grid-cols-3">

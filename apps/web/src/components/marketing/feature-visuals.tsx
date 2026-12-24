@@ -51,13 +51,12 @@ function TemplatesVisual() {
   );
 }
 
-function RewriteVisual() {
+function EditVisual() {
   return (
-    <div className="flex flex-wrap gap-2">
-      <span className={cn(PILL, 'border-transparent bg-foreground font-sans text-background')}>Shorter</span>
-      <span className={cn(PILL, 'font-sans')}>More formal</span>
-      <span className={cn(PILL, 'font-sans')}>More technical</span>
-    </div>
+    <p className="rounded-xl bg-card px-3.5 py-3 text-sm leading-snug font-medium ring-2 ring-foreground">
+      {SAMPLE.project.sections[2].text}
+      <span className="ml-0.5 inline-block h-[1em] w-0.5 translate-y-[0.15em] animate-caret bg-brand-text" />
+    </p>
   );
 }
 
@@ -96,7 +95,7 @@ export const FEATURE_VISUALS: Record<FeatureId, () => ReactNode> = {
   caseStudy: CaseStudyVisual,
   audiences: AudiencesVisual,
   templates: TemplatesVisual,
-  rewrite: RewriteVisual,
+  edit: EditVisual,
   share: ShareVisual,
   analytics: AnalyticsVisual,
 };
