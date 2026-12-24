@@ -1,10 +1,12 @@
 import {
   Archivo,
   Fraunces,
+  Instrument_Sans,
   Instrument_Serif,
   JetBrains_Mono,
   Newsreader,
   Oxanium,
+  Space_Grotesk,
   Young_Serif,
 } from 'next/font/google';
 
@@ -13,16 +15,17 @@ import {
  * so marketing and app pages never download them. Put `TEMPLATE_FONT_CLASS` on the element
  * that wraps a rendered template.
  *
- * Fonts used by one template only are not preloaded: the browser fetches them when that
- * template's text first needs them, so a page in another template does not pay for them.
+ * None is preloaded: the browser fetches a font when text on the page first needs it, so a
+ * page pays only for the fonts its own template and theme use.
  */
-const fraunces = Fraunces({ variable: '--font-fraunces', subsets: ['latin'] });
-const jetbrainsMono = JetBrains_Mono({ variable: '--font-jetbrains', subsets: ['latin'] });
+const fraunces = Fraunces({ variable: '--font-fraunces', subsets: ['latin'], preload: false });
+const jetbrainsMono = JetBrains_Mono({ variable: '--font-jetbrains', subsets: ['latin'], preload: false });
 const instrumentSerif = Instrument_Serif({
   variable: '--font-instrument-serif',
   subsets: ['latin'],
   weight: '400',
   style: ['normal', 'italic'],
+  preload: false,
 });
 /** Reel: a variable width axis, so titles can run expanded like film credits. */
 const archivo = Archivo({
@@ -47,6 +50,13 @@ const newsreader = Newsreader({
 });
 /** Nova: squared, technical letterforms for the HUD display type. */
 const oxanium = Oxanium({ variable: '--font-oxanium', subsets: ['latin'], preload: false });
+/** Offered to owners as a choice. No template uses these by default. */
+const spaceGrotesk = Space_Grotesk({ variable: '--font-space-grotesk', subsets: ['latin'], preload: false });
+const instrumentSans = Instrument_Sans({
+  variable: '--font-instrument-sans',
+  subsets: ['latin'],
+  preload: false,
+});
 
 export const TEMPLATE_FONT_CLASS = [
   fraunces.variable,
@@ -56,4 +66,6 @@ export const TEMPLATE_FONT_CLASS = [
   youngSerif.variable,
   newsreader.variable,
   oxanium.variable,
+  spaceGrotesk.variable,
+  instrumentSans.variable,
 ].join(' ');

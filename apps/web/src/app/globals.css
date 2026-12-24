@@ -17,19 +17,23 @@
 
 @theme inline {
   /* Fonts (loaded in src/app/layout.tsx) */
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--t-body, var(--font-geist-sans)), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-bricolage), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-bricolage), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-hand: var(--font-caveat), 'Segoe Print', cursive;
-  /* Template fonts, loaded only on portfolio and editor pages (src/lib/template-fonts.ts) */
-  --font-folio: var(--font-fraunces), Georgia, 'Times New Roman', serif;
+  /* Template fonts, loaded only on portfolio and editor pages (src/lib/template-fonts.ts).
+     `--t-heading` and `--t-body` are set by a template root when the owner picked a font. */
+  --font-title: var(--t-heading, var(--font-geist-sans)), ui-sans-serif, system-ui, sans-serif;
+  --font-folio: var(--t-heading, var(--font-fraunces)), Georgia, 'Times New Roman', serif;
   --font-console: var(--font-jetbrains), var(--font-geist-mono), ui-monospace, monospace;
-  --font-index: var(--font-instrument-serif), Georgia, 'Times New Roman', serif;
-  --font-reel: var(--font-archivo), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-deck: var(--font-young-serif), Georgia, 'Times New Roman', serif;
-  --font-ink: var(--font-newsreader), Georgia, 'Times New Roman', serif;
-  --font-nova: var(--font-oxanium), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-index: var(--t-heading, var(--font-instrument-serif)), Georgia, 'Times New Roman', serif;
+  --font-reel:
+    var(--t-heading, var(--font-archivo)), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-deck: var(--t-heading, var(--font-young-serif)), Georgia, 'Times New Roman', serif;
+  --font-ink: var(--t-heading, var(--font-newsreader)), Georgia, 'Times New Roman', serif;
+  --font-nova:
+    var(--t-heading, var(--font-oxanium)), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 
   /* Fluid type for marketing headings. Body text uses the default Tailwind scale. */
   --text-display: clamp(3rem, 6.2vw, 6rem);

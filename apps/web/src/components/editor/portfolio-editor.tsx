@@ -103,7 +103,14 @@ export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorPro
 
   return (
     <EditorStoreContext value={store}>
-      <div className={cn('grid gap-5 lg:items-start', isPanelOpen && 'lg:grid-cols-[minmax(0,1fr)_21rem]')}>
+      {/* The font class covers the panel too: its font picker shows each font in its own letters. */}
+      <div
+        className={cn(
+          'grid gap-5 lg:items-start',
+          isPanelOpen && 'lg:grid-cols-[minmax(0,1fr)_21rem]',
+          fontClassName,
+        )}
+      >
         <div className="order-2 min-w-0 lg:order-1">
           <EditorToolbar
             device={device}
@@ -121,7 +128,6 @@ export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorPro
                 device === 'phone'
                   ? 'mx-auto w-full max-w-[24.375rem] rounded-[2rem] border-4 border-foreground'
                   : 'rounded-3xl',
-                fontClassName,
               )}
             >
               <template.Component content={document.content} theme={document.theme} ui={EDITING_UI} />

@@ -1,13 +1,15 @@
 'use client';
 
-import { ACCENT_IDS, type AccentId, createDemoContent, type TemplateId } from '@folix/schema';
-import { ACCENTS, getTemplate, STATIC_UI, TEMPLATE_LIST } from '@folix/templates';
+import { type AccentId, createDemoContent, type HeadingFontId, type TemplateId } from '@folix/schema';
+import { getTemplate, STATIC_UI, TEMPLATE_COLLECTIONS } from '@folix/templates';
 import { ArrowRight } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 
 import { Note } from '@/components/shared/marks';
+import { AccentDots } from '@/components/templates/accent-dots';
+import { FontCycle } from '@/components/templates/font-cycle';
 import { buttonVariants } from '@/components/ui/button';
 import { getTemplatePreviewRoute, ROUTES } from '@/config/routes';
 import { TEMPLATE_PARAM } from '@/lib/template-param';
@@ -21,19 +23,24 @@ type TemplatePreviewProps = {
 
 /**
  * One template at full size with demo content, and a bar to switch template or try each
- * accent colour. The page below is the real template, exactly as visitors would see it.
+ * accent colour and font. The page below is the real template, exactly as visitors would see it.
  */
 export function TemplatePreview({ templateId, fontClassName, canCreate }: TemplatePreviewProps) {
   const content = useMemo(() => createDemoContent(), []);
   const [accent, setAccent] = useState<AccentId>('lime');
+  const [font, setFont] = useState<HeadingFontId | undefined>();
   const template = getTemplate(templateId);
+  const theme = { accent, ...(font ? { fonts: { heading: font } } : {}) };
 
   return (
-    <div>
-      <div className="sticky top-20 z-30 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-full border border-border bg-background/85 p-1.5 shadow-soft backdrop-blur-xl sm:top-24">
-        <nav aria-label="Templates">
-          <ul className="flex gap-0.5">
-            {TEMPLATE_LIST.map((item) => (
+    <div className={fontClassName}>
+      <div className="z-30 mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-3xl border border-border bg-background/85 p-1.5 shadow-soft backdrop-blur-xl sm:sticky sm:top-24">
+        <nav
+          aria-label="Templates"
+          className="min-w-0 basis-full [scrollbar-width:none] overflow-x-auto overscroll-x-contain xl:grow xl:basis-0"
+        >
+          <ul className="flex w-max gap-0.5 p-0.5">
+            {TEMPLATE_COLLECTIONS.flatMap((collection) => collection.templates).map((item) => (
               <li key={item.id}>
                 <Link
                   href={getTemplatePreviewRoute(item.id) as Route}
@@ -52,23 +59,9 @@ export function TemplatePreview({ templateId, fontClassName, canCreate }: Templa
           </ul>
         </nav>
 
-        <div role="radiogroup" aria-label="Accent colour" className="flex gap-1.5 px-2">
-          {ACCENT_IDS.map((accentId) => (
-            <button
-              key={accentId}
-              type="button"
-              role="radio"
-              aria-checked={accentId === accent}
-              aria-label={ACCENTS[accentId].name}
-              title={ACCENTS[accentId].name}
-              onClick={() => setAccent(accentId)}
-              style={{ backgroundColor: ACCENTS[accentId].solid }}
-              className={cn(
-                'size-7 rounded-full transition-transform outline-none hover:scale-110 focus-visible:ring-3 focus-visible:ring-ring/60',
-                accentId === accent && 'ring-2 ring-foreground ring-offset-2 ring-offset-background',
-              )}
-            />
-          ))}
+        <div className="flex items-center gap-1">
+          <AccentDots value={accent} onChange={setAccent} />
+          <FontCycle value={font} onChange={setFont} />
         </div>
 
         {canCreate ? (
@@ -84,8 +77,8 @@ export function TemplatePreview({ templateId, fontClassName, canCreate }: Templa
 
       <div className="relative">
         <Note className="absolute -top-2 right-6 z-10 rotate-3">example content</Note>
-        <div className={`overflow-hidden rounded-3xl border border-border shadow-lift ${fontClassName}`}>
-          <template.Component content={content} theme={{ accent }} ui={STATIC_UI} />
+        <div className="overflow-hidden rounded-3xl border border-border shadow-lift">
+          <template.Component content={content} theme={theme} ui={STATIC_UI} />
         </div>
       </div>
     </div>
