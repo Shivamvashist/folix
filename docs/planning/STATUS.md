@@ -4,17 +4,17 @@ The current state of the build. Update it when a milestone starts or finishes, s
 
 ## Milestones
 
-| #   | Milestone                      | State                                                                                        |
-| --- | ------------------------------ | -------------------------------------------------------------------------------------------- |
-| 1   | Foundation                     | Done. Google and GitHub sign-in not yet tried (no keys)                                      |
-| 2   | Schema and first template      | Done, with two templates (Folio, Console) instead of one                                     |
-| 3   | Form intake and generation     | Intake done (quick form). AI generation not started: needs an Anthropic key                  |
-| 4   | Editor                         | Done except section-level AI rewrite (needs the AI)                                          |
-| 5   | Publish                        | Done: address history, hold and redirect, change limit, reports, search hiding, share images |
-| 6   | CV upload                      | Done with rule-based reading. AI extraction and file storage not started                     |
-| 7   | AI interview                   | Screen only (a preview). The conversation needs the AI                                       |
-| 8   | Templates 2 to 4 and switching | Done: eight templates (Folio, Console, Canvas, Index, Reel, Deck, Ink, Nova), with switching |
-| 9   | Launch readiness               | Not started                                                                                  |
+| #   | Milestone                      | State                                                                                                    |
+| --- | ------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| 1   | Foundation                     | Done. Google and GitHub sign-in not yet tried (no keys)                                                  |
+| 2   | Schema and first template      | Done, with two templates (Folio, Console) instead of one                                                 |
+| 3   | Form intake and generation     | Intake done (quick form). AI generation not started: needs an Anthropic key                              |
+| 4   | Editor                         | Done except section-level AI rewrite (needs the AI)                                                      |
+| 5   | Publish                        | Done: address history, hold and redirect, change limit, reports, search hiding, share images             |
+| 6   | CV upload                      | Done with rule-based reading. AI extraction and file storage not started                                 |
+| 7   | AI interview                   | Screen only (a preview). The conversation needs the AI                                                   |
+| 8   | Templates 2 to 4 and switching | Done: ten templates (Folio, Console, Canvas, Index, Reel, Deck, Ink, Nova, Alcove, Pond), with switching |
+| 9   | Launch readiness               | Not started                                                                                              |
 
 ## Since the last update (11 Dec 2026)
 
@@ -32,6 +32,11 @@ The current state of the build. Update it when a milestone starts or finishes, s
 - **Visits and messages:** visit counting on public pages, "Send a message" under every public page (switchable per portfolio), and a new **Dashboard** at `/app/dashboard` with a visits chart and an inbox. Migration 0003, applied to Neon.
 - **Template gallery rebuilt** (24 Dec): three collections with a filter, a mood pad, a try-on bar (name, accent, heading font, shuffle) and previews that can be looked through by moving the pointer. The editor and the quick form group templates the same way.
 - **Font choice** (24 Dec): nine heading fonts and four text fonts in the editor's Design tab. Each template keeps its own fonts until the owner picks.
+- **Two more templates** (24 Dec): Alcove (a chalk wall with a movable sun, carved niches and Pip the pebble) and Pond (koi, lily pads, stepping stones). Ten in all, with a fourth collection, Small worlds. **Not committed yet.**
+- **Lab** (24 Dec): `/lab` collects the micro interactions. Development only. **Not committed yet.**
+- **Choosing a template** (24 Dec): in the CV flow and the quick form the tiles scroll through their page like the gallery, Back and Build float in a bar that settles at the end, and Build waits for a pick. Checked in Edge from 320 to 1440px. **Not committed yet.**
+- **Editor round two** (24 Dec): templates tucked behind an animated Switch template button at the end of the Design tab, a full-screen **Preview** (desktop and phone) that is the real page, and a publish key that travels, takes off and rests once everything is live. The three pieces are in `/lab`. **Not committed yet.**
+- **Import from a portfolio** (24 Dec): `/app/new` offers the details of a portfolio the person already has. They check, edit and pick what comes along, choose a template, and build (`/app/new/import/<id>`). Creating is now safe to retry on every path. Replaces the unused `createPortfolioAction`. **Not committed yet.**
 - **Launch list** (24 Dec): [LAUNCH.md](LAUNCH.md), in plain words, what is left before going live.
 - **Keys checklist:** `docs-local/keys-and-accounts.md` (git-ignored) lists every outside service still to set up.
 
@@ -43,7 +48,11 @@ Round of 11 Dec 2026 (night), verified the same way: Ink (cursor label, row open
 
 Round of 24 Dec 2026, verified the same way (19 checks): the mood pad, Show me, the name, accent, font and shuffle on every preview, the collection filter, no sideways scroll on the gallery and preview pages at 1440, 768 and 390px, a font picked in the editor, saved, carried across four templates and shown on the public page. No console errors.
 
-Not verified: the change limit refused by the server itself (only the disabled button was tried); the four new templates on a real phone (touch swipe on Deck) or in Safari.
+Alcove and Pond (24 Dec 2026), verified the same way: published pages at 320, 390, 768, 1024, 1440 and 1920px with normal, extreme (12 projects, 80 character name) and nearly empty content; editing and saving; the sun by pointer and keyboard, Pip, niches, pads by arrow key, drifting words, `#work-<id>` links, every word in the server HTML, reduced motion; the quick form creating a page with Alcove. No console errors. Pond draws at a steady rate in desktop Edge.
+
+Import (24 Dec 2026), verified the same way: the offer and its counts, nothing shown to a first-time user or on the home screen, hidden sections unticked, editing, refresh, a source edited or deleted meanwhile, an older content version, 12 projects, a missing name, a lost reply with a double click (one portfolio), the limit, someone else's id, signed out, keyboard, dark, reduced motion, 320 to 1440px. The source row in the database was unchanged. Not tried on a real phone or in Safari.
+
+Not verified: Alcove and Pond on a real phone or in Safari. The change limit refused by the server itself (only the disabled button was tried); Reel, Deck, Ink and Nova on a real phone (touch swipe on Deck) or in Safari.
 
 ## What a person can do today (11 Dec 2026)
 
@@ -100,6 +109,8 @@ Verified 17 Nov 2026: `pnpm check` passes (format, em-dash scan, lint, typecheck
 - After a schema change the dev server kept an old database client (fixed, decision 130). The server running during this change still holds one idle stale pool until it restarts.
 - In the editor with the panel open (about 730px wide) Reel shows its narrow layout. Full width mode shows the timeline.
 - What is tried on in the gallery (accent, font) is not carried into a new portfolio by "Use this template". Only the template is.
+- In template tiles on a short screen, Canvas leaves a pale strip under its preview, because its height follows the screen and not the frame.
+- Some templates use a skill's text as its React key, so the same skill twice in one group logs a warning in development. Import removes repeats; the editor does not.
 - Canvas measures frames after load, so on a slow phone the first frame position can settle a moment after paint. Acceptable, but worth a look on real devices.
 - On Vercel, attach the database pool to the function lifecycle (`attachDatabasePool` from `@vercel/functions`), as the Neon guidance recommends.
 - The `pg` driver warns that `sslmode=require` will change meaning in its next major version. Switch the connection string to `sslmode=verify-full` when updating `pg`.

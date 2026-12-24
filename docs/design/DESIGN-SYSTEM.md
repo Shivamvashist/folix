@@ -78,25 +78,30 @@ Rules:
 
 ## 5. Components
 
-Every building block is shown live, in both themes, at `/styleguide` (`apps/web/src/app/styleguide/page.tsx`). Build new screens from these blocks. When you create a new block, add it there and to this table.
+Every building block is shown live, in both themes, at `/styleguide` (`apps/web/src/app/styleguide/page.tsx`). Build new screens from these blocks. When you create a new block, add it there and to this table. Small interactive pieces are collected at `/lab` (development only).
 
-| Component                     | Where                                   | Use for                                                      |
-| ----------------------------- | --------------------------------------- | ------------------------------------------------------------ |
-| `Button`                      | `components/ui/button.tsx`              | Actions: submit, toggle, open                                |
-| `LinkButton`                  | `components/shared/link-button.tsx`     | Navigation that looks like a button                          |
-| `Input`, `Label`              | `components/ui/`                        | Form fields. Always paired.                                  |
-| `Badge`, `Separator`          | `components/ui/`                        | Status pills, dividers                                       |
-| `Container`                   | `components/layout/container.tsx`       | Page width and gutters                                       |
-| `SectionHeading`              | `components/layout/section-heading.tsx` | Eyebrow, title and lead that open a marketing section        |
-| `Logo`, `LogoMark`            | `components/brand/logo.tsx`             | The mark and wordmark                                        |
-| `Panel`                       | `components/shared/panel.tsx`           | The one container shape: card, muted, brand, inverse, dashed |
-| `PageHeader`, `SectionHeader` | `components/shared/page-header.tsx`     | The top of every app screen, and of each section in it       |
-| `Highlight`, `Struck`, `Note` | `components/shared/marks.tsx`           | The three editing marks                                      |
-| `IconTile`                    | `components/shared/icon-tile.tsx`       | An icon in a rounded square, at the top of a panel           |
-| `ThemeToggle`                 | `components/shared/theme-toggle.tsx`    | Light and dark switch. One in every header.                  |
-| `Reveal`                      | `components/shared/reveal.tsx`          | Fades and lifts content in when it scrolls into view         |
-| `DraggableFloat`              | `components/shared/draggable-float.tsx` | A decorative card that bobs, drags and springs back          |
-| `JsonLd`                      | `components/shared/json-ld.tsx`         | Structured data for search engines                           |
+| Component                     | Where                                          | Use for                                                      |
+| ----------------------------- | ---------------------------------------------- | ------------------------------------------------------------ |
+| `Button`                      | `components/ui/button.tsx`                     | Actions: submit, toggle, open                                |
+| `LinkButton`                  | `components/shared/link-button.tsx`            | Navigation that looks like a button                          |
+| `Input`, `Label`              | `components/ui/`                               | Form fields. Always paired.                                  |
+| `Badge`, `Separator`          | `components/ui/`                               | Status pills, dividers                                       |
+| `Container`                   | `components/layout/container.tsx`              | Page width and gutters                                       |
+| `SectionHeading`              | `components/layout/section-heading.tsx`        | Eyebrow, title and lead that open a marketing section        |
+| `Logo`, `LogoMark`            | `components/brand/logo.tsx`                    | The mark and wordmark                                        |
+| `Panel`                       | `components/shared/panel.tsx`                  | The one container shape: card, muted, brand, inverse, dashed |
+| `PageHeader`, `SectionHeader` | `components/shared/page-header.tsx`            | The top of every app screen, and of each section in it       |
+| `Highlight`, `Struck`, `Note` | `components/shared/marks.tsx`                  | The three editing marks                                      |
+| `IconTile`                    | `components/shared/icon-tile.tsx`              | An icon in a rounded square, at the top of a panel           |
+| `ThemeToggle`                 | `components/shared/theme-toggle.tsx`           | Light and dark switch. One in every header.                  |
+| `Reveal`                      | `components/shared/reveal.tsx`                 | Fades and lifts content in when it scrolls into view         |
+| `DraggableFloat`              | `components/shared/draggable-float.tsx`        | A decorative card that bobs, drags and springs back          |
+| `PublishButton`               | `components/editor/publish-button.tsx`         | The publish key, driven by a stage and an up-to-date flag    |
+| `SwitchTemplateButton`        | `components/editor/switch-template-button.tsx` | A hand of cards that opens the template list                 |
+| `Checkbox`, `Textarea`        | `components/ui/`                               | A pen-drawn tick, and longer text. Always with a label       |
+| `ReviewGroup`                 | `components/intake/review-group.tsx`           | A titled block on a screen where details are checked         |
+| `FloatingActionBar`           | `components/intake/floating-action-bar.tsx`    | Back and forward on a long screen. Settles at the end        |
+| `JsonLd`                      | `components/shared/json-ld.tsx`                | Structured data for search engines                           |
 
 - Buttons are pills. `brand` is the one key action on a screen, `default` (ink) is every other solid action. The default size is already 44px tall: do not pass height classes.
 - Do not hand-write a card: use `Panel`. Do not hand-write a page title: use `PageHeader`.
@@ -129,21 +134,25 @@ Plain words, short sentences, sentence case. Buttons say what happens. No exclam
 
 Templates have their own visual identity and do **not** use the app's brand colours. They take a `theme` (an accent and a font pair chosen from fixed sets) and apply it as CSS variables on their root element. The rules for templates are in [../rules/03-frontend.md](../rules/03-frontend.md), section 10. Each template keeps its tokens in its own `style.ts`, in oklch, never the app's roles.
 
-| Template | Character                                                                                                      | Type                                   | Motion                                                                                          |
-| -------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Folio    | Editorial and light, a magazine feature                                                                        | Sans display, serif accents            | Little: hover only                                                                              |
-| Console  | Dark and technical, a terminal session                                                                         | Mono                                   | Little: a blinking caret                                                                        |
-| Canvas   | A design file: paper frames on a dark dotted board, labels above frames, sticky notes for skills               | Sans, mono labels, hand-drawn headings | Spring camera (drag with fling, zoom to the pointer, fly to a frame), a drifting owner cursor   |
-| Index    | A typographic catalogue: a numbered list on the left, one open entry on the right, hairlines and lots of paper | Instrument Serif display, mono labels  | Shared-layout marker, blur-in panels, title scramble, a rolling position counter                |
-| Reel     | A film edit at night: graphite panels, a viewfinder, a timeline with story, work, roles and skills tracks      | Archivo expanded display, mono labels  | Playhead scrub and glide, wipe cuts between clips, clip progress bar, rolling timecode          |
-| Deck     | Paper cards on a felt table tinted by the accent, corner marks like playing cards, a rubber stamp              | Young Serif titles, mono labels        | Throw with spring return, cards shuffle up, pointer tilt with a sheen, cards dealt out          |
-| Ink      | One short page of warm paper, a narrow column, roman numeral section marks, a doodle pad near the end          | Newsreader (italic name), small caps   | Ink cursor that names actions, signature stroke, drawn hairlines, rows that open, skills ribbon |
-| Nova     | A mission console in deep space: glass HUD panels with accent brackets, star field, perspective grid           | Oxanium display, mono HUD labels       | Panels power on, bracket lock on hover, radar sweep, holographic debrief, counters, UTC clock   |
+| Template | Character                                                                                                                         | Type                                   | Motion                                                                                            |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Folio    | Editorial and light, a magazine feature                                                                                           | Sans display, serif accents            | Little: hover only                                                                                |
+| Console  | Dark and technical, a terminal session                                                                                            | Mono                                   | Little: a blinking caret                                                                          |
+| Canvas   | A design file: paper frames on a dark dotted board, labels above frames, sticky notes for skills                                  | Sans, mono labels, hand-drawn headings | Spring camera (drag with fling, zoom to the pointer, fly to a frame), a drifting owner cursor     |
+| Index    | A typographic catalogue: a numbered list on the left, one open entry on the right, hairlines and lots of paper                    | Instrument Serif display, mono labels  | Shared-layout marker, blur-in panels, title scramble, a rolling position counter                  |
+| Reel     | A film edit at night: graphite panels, a viewfinder, a timeline with story, work, roles and skills tracks                         | Archivo expanded display, mono labels  | Playhead scrub and glide, wipe cuts between clips, clip progress bar, rolling timecode            |
+| Deck     | Paper cards on a felt table tinted by the accent, corner marks like playing cards, a rubber stamp                                 | Young Serif titles, mono labels        | Throw with spring return, cards shuffle up, pointer tilt with a sheen, cards dealt out            |
+| Ink      | One short page of warm paper, a narrow column, roman numeral section marks, a doodle pad near the end                             | Newsreader (italic name), small caps   | Ink cursor that names actions, signature stroke, drawn hairlines, rows that open, skills ribbon   |
+| Nova     | A mission console in deep space: glass HUD panels with accent brackets, star field, perspective grid                              | Oxanium display, mono HUD labels       | Panels power on, bracket lock on hover, radar sweep, holographic debrief, counters, UTC clock     |
+| Alcove   | A chalk wall in daylight: things are carved into it or set on it, and one movable sun lights them all. Pip, a pebble, lives there | Gabarito titles                        | Shadows turn with the sun, paper layers slide, niches open and make room, keys and steps press in |
+| Pond     | Pale water that deepens down the page: koi and their shadows below, lily pads, stepping stones, a fishing float                   | Hedvig Letters Serif titles            | Swimming koi, rings, letters that bob, pads that flower, words that drift apart                   |
 
 The **Type** column is the default. Owners can replace the heading font and the text font from fixed lists (decision 133): write `font-<template>` or `font-title` for headings and `font-sans` for running text, and the choice applies by itself. Mono labels stay mono.
 
-Rules the interactive templates (Canvas, Index, Reel, Deck, Ink, Nova) follow:
+Rules the interactive templates (Canvas, Index, Reel, Deck, Ink, Nova, Alcove, Pond) follow:
 
 - **Every word is in the server HTML.** Canvas is a stack of frames and Reel a list of clips on narrow screens; Index and Deck show one item at a time but render all of them.
 - **Keyboard first.** Canvas: arrows pan, plus and minus zoom, 0 fits everything, 1 returns to 100%, and tabbing to a frame off screen flies to it. Index: arrows, Home and End move through entries. Reel: Space or K plays, arrows or J and L step between clips, Home rewinds. Deck: the arrows throw and bring back cards, Escape closes the spread. Every item has its own link (`#work-<id>`) in all four.
+- **Alcove and Pond:** the sun is a native slider, pads are tabs (arrows, Home, End), niches are buttons, and "Feed the fish" does what tapping the water does. Decorative pieces are hidden from screen readers. With reduced motion the koi are one still picture and Pip only sits.
+- **Do not export class strings from a `'use client'` file** for a server component to use: on the public page they arrive as references, not text. Put them in `style.ts`.
 - **Reduced motion** turns camera flights, playhead glides and card throws into jumps, removes the drifting cursor and the tilt, and skips the scramble, blur and wipe.
