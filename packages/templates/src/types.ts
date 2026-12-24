@@ -58,7 +58,7 @@ export type TemplateProps = {
 };
 
 /** The groups the template gallery and the editor show. Details live in collections.ts. */
-export type CollectionId = 'quiet' | 'touch' | 'dark';
+export type CollectionId = 'quiet' | 'touch' | 'worlds' | 'dark';
 
 export type TemplateDefinition = {
   id: TemplateId;

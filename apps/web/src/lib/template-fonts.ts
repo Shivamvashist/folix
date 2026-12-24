@@ -1,6 +1,8 @@
 import {
   Archivo,
   Fraunces,
+  Gabarito,
+  Hedvig_Letters_Serif,
   Instrument_Sans,
   Instrument_Serif,
   JetBrains_Mono,
@@ -50,6 +52,16 @@ const newsreader = Newsreader({
 });
 /** Nova: squared, technical letterforms for the HUD display type. */
 const oxanium = Oxanium({ variable: '--font-oxanium', subsets: ['latin'], preload: false });
+/** Alcove: a round, friendly grotesque that looks good carved. */
+const gabarito = Gabarito({ variable: '--font-gabarito', subsets: ['latin'], preload: false });
+/** Pond: a calm serif with a little wobble in it. */
+const hedvig = Hedvig_Letters_Serif({
+  variable: '--font-hedvig',
+  subsets: ['latin'],
+  weight: '400',
+  preload: false,
+});
+
 /** Offered to owners as a choice. No template uses these by default. */
 const spaceGrotesk = Space_Grotesk({ variable: '--font-space-grotesk', subsets: ['latin'], preload: false });
 const instrumentSans = Instrument_Sans({
@@ -66,6 +78,8 @@ export const TEMPLATE_FONT_CLASS = [
   youngSerif.variable,
   newsreader.variable,
   oxanium.variable,
+  gabarito.variable,
+  hedvig.variable,
   spaceGrotesk.variable,
   instrumentSans.variable,
 ].join(' ');

@@ -32,6 +32,9 @@
     var(--t-heading, var(--font-archivo)), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-deck: var(--t-heading, var(--font-young-serif)), Georgia, 'Times New Roman', serif;
   --font-ink: var(--t-heading, var(--font-newsreader)), Georgia, 'Times New Roman', serif;
+  --font-alcove:
+    var(--t-heading, var(--font-gabarito)), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-pond: var(--t-heading, var(--font-hedvig)), Georgia, 'Times New Roman', serif;
   --font-nova:
     var(--t-heading, var(--font-oxanium)), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 
@@ -95,6 +98,7 @@
   --animate-sweep: sweep 0.9s var(--ease-out-expo) 0.7s both;
   --animate-strike: sweep 0.5s var(--ease-out-expo) 0.45s both;
   --animate-caret: caret 1s steps(1) infinite;
+  --animate-blink: blink 0.45s ease-in-out;
 
   @keyframes rise {
     from {
@@ -130,6 +134,13 @@
     }
     to {
       transform: scaleX(1);
+    }
+  }
+
+  /* An eye closing and opening once. */
+  @keyframes blink {
+    50% {
+      transform: scaleY(0.1);
     }
   }
 
@@ -303,6 +314,22 @@
 
   .highlight-animated::before {
     animation: var(--animate-sweep);
+  }
+
+  /*
+   * A pen line through text that is being left out. It draws across, and lifts again when
+   * `data-struck` goes. A background, so it follows the text over several lines.
+   */
+  .strike-line {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 58%;
+    background-size: 0% 1.5px;
+    background-repeat: no-repeat;
+    transition: background-size 0.45s var(--ease-out-expo);
+  }
+
+  .strike-line[data-struck] {
+    background-size: 100% 1.5px;
   }
 
   /* Faint ruled-paper lines behind the hero. Decorative only. */

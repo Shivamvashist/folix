@@ -1,5 +1,6 @@
 import { DEFAULT_TEMPLATE_ID, TEMPLATE_IDS, type TemplateId } from '@folix/schema';
 
+import { AlcoveTemplate } from './alcove/alcove';
 import { CanvasTemplate } from './canvas/canvas';
 import { ConsoleTemplate } from './console/console';
 import { DeckTemplate } from './deck/deck';
@@ -7,6 +8,7 @@ import { FolioTemplate } from './folio/folio';
 import { IndexTemplate } from './index-template/index-template';
 import { InkTemplate } from './ink/ink';
 import { NovaTemplate } from './nova/nova';
+import { PondTemplate } from './pond/pond';
 import { ReelTemplate } from './reel/reel';
 import type { TemplateDefinition } from './types';
 
@@ -96,6 +98,28 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     mark: '\u2726',
     mood: { energy: 0.88, tech: 0.9 },
     Component: NovaTemplate,
+  },
+  alcove: {
+    id: 'alcove',
+    name: 'Alcove',
+    description:
+      'A chalk wall in daylight. Projects sit in carved niches, visitors can move the sun, and a pebble named Pip keeps watch.',
+    tone: 'light',
+    collection: 'worlds',
+    mark: '\u2229',
+    mood: { energy: 0.58, tech: 0.38 },
+    Component: AlcoveTemplate,
+  },
+  pond: {
+    id: 'pond',
+    name: 'Pond',
+    description:
+      'Words afloat on still water, with koi underneath to feed. Projects are lily pads, roles are stepping stones.',
+    tone: 'light',
+    collection: 'worlds',
+    mark: '~',
+    mood: { energy: 0.57, tech: 0.06 },
+    Component: PondTemplate,
   },
 };
 

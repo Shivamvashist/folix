@@ -13,12 +13,14 @@ const MONO = 'ui-monospace, monospace';
 export const HEADING_FONTS: Record<HeadingFontId, FontOption> = {
   bricolage: { name: 'Bricolage', family: `var(--font-bricolage), ${SANS}` },
   'space-grotesk': { name: 'Space Grotesk', family: `var(--font-space-grotesk), ${SANS}` },
+  gabarito: { name: 'Gabarito', family: `var(--font-gabarito), ${SANS}` },
   archivo: { name: 'Archivo', family: `var(--font-archivo), ${SANS}` },
   oxanium: { name: 'Oxanium', family: `var(--font-oxanium), ${SANS}` },
   fraunces: { name: 'Fraunces', family: `var(--font-fraunces), ${SERIF}` },
   'instrument-serif': { name: 'Instrument Serif', family: `var(--font-instrument-serif), ${SERIF}` },
   newsreader: { name: 'Newsreader', family: `var(--font-newsreader), ${SERIF}` },
   'young-serif': { name: 'Young Serif', family: `var(--font-young-serif), ${SERIF}` },
+  hedvig: { name: 'Hedvig', family: `var(--font-hedvig), ${SERIF}` },
   jetbrains: { name: 'JetBrains Mono', family: `var(--font-jetbrains), ${MONO}` },
 };
 
