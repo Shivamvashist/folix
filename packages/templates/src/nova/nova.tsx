@@ -1,7 +1,7 @@
 import type { PortfolioContent, SectionId } from '@folix/schema';
 import type { ReactNode } from 'react';
 
-import { getAccentStyle } from '../accents';
+import { getThemeStyle } from '../theme-style';
 import { ScrambleText } from '../index-template/scramble-text';
 import { getVisibleSections, toAnchorId } from '../parts';
 import type { TemplateProps, TemplateUi } from '../types';
@@ -38,7 +38,7 @@ export function NovaTemplate({ content, theme, ui }: TemplateProps): ReactNode {
   return (
     <div className="@container min-h-full">
       <div
-        style={getAccentStyle(theme, 'dark')}
+        style={getThemeStyle(theme, 'dark')}
         className={`${SPACE} relative min-h-full overflow-hidden font-sans antialiased selection:bg-(--t-accent) selection:text-(--t-on-accent)`}
       >
         <Backdrop />

@@ -24,6 +24,13 @@ describe('themeSchema', () => {
     expect(themeSchema.safeParse({ accent: 'sky', css: 'body{}' }).success).toBe(false);
   });
 
+  it('accepts either font on its own, and rejects a font that is not offered', () => {
+    expect(themeSchema.safeParse({ accent: 'sky', fonts: { heading: 'fraunces' } }).success).toBe(true);
+    expect(themeSchema.safeParse({ accent: 'sky', fonts: { body: 'newsreader' } }).success).toBe(true);
+    expect(themeSchema.safeParse({ accent: 'sky', fonts: {} }).success).toBe(true);
+    expect(themeSchema.safeParse({ accent: 'sky', fonts: { heading: 'Comic Sans' } }).success).toBe(false);
+  });
+
   it('rejects more clip timings than any portfolio can have', () => {
     const seconds = Object.fromEntries(Array.from({ length: 41 }, (_, index) => [`clip-${index}`, 5]));
     expect(themeSchema.safeParse({ accent: 'sky', reel: { pace: 'natural', seconds } }).success).toBe(false);

@@ -1,7 +1,7 @@
 import type { SectionId } from '@folix/schema';
 import type { ReactNode } from 'react';
 
-import { getAccentStyle } from '../accents';
+import { getThemeStyle } from '../theme-style';
 import { EditableLink, getVisibleSections, toIndexLabel } from '../parts';
 import type { TemplateProps } from '../types';
 import { FOLIO_SECTIONS, SECTION_TITLES } from './sections';
@@ -27,7 +27,7 @@ export function FolioTemplate({ content, theme, ui }: TemplateProps): ReactNode 
   return (
     // Container queries inside the template respond to this element, not the browser window.
     <div className="@container min-h-full">
-      <div style={getAccentStyle(theme, 'light')} className={`${PAPER} min-h-full font-sans antialiased`}>
+      <div style={getThemeStyle(theme, 'light')} className={`${PAPER} min-h-full font-sans antialiased`}>
         <div className="mx-auto max-w-6xl px-5 @2xl:px-10">
           {/* Masthead */}
           <header

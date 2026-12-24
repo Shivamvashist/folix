@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 
-import { getAccentStyle } from '../accents';
+import { getThemeStyle } from '../theme-style';
 import { getVisibleSections, toIndexLabel } from '../parts';
 import type { TemplateProps } from '../types';
 import { AboutFrame, AddFrame, ContactFrame, EducationFrame, IntroFrame, SkillsFrame } from './frames';
@@ -88,7 +88,7 @@ export function CanvasTemplate({ content, theme, ui }: TemplateProps): ReactNode
 
   return (
     <div className="@container min-h-full">
-      <div style={getAccentStyle(theme, 'light')} className="min-h-full font-sans antialiased">
+      <div style={getThemeStyle(theme, 'light')} className="min-h-full font-sans antialiased">
         <CanvasStage frames={labels} ownerName={content.basics.name} isEditing={ui.isEditing}>
           {planColumns(frames).map((column) => (
             <div

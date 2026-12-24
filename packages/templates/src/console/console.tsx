@@ -1,7 +1,7 @@
 import type { SectionId } from '@folix/schema';
 import type { ReactNode } from 'react';
 
-import { getAccentStyle } from '../accents';
+import { getThemeStyle } from '../theme-style';
 import { EditableLink, getVisibleSections } from '../parts';
 import type { TemplateProps } from '../types';
 import { CONSOLE_COMMANDS, CONSOLE_SECTIONS } from './sections';
@@ -28,7 +28,7 @@ export function ConsoleTemplate({ content, theme, ui }: TemplateProps): ReactNod
     // Container queries inside the template respond to this element, not the browser window.
     <div className="@container min-h-full">
       <div
-        style={getAccentStyle(theme, 'dark')}
+        style={getThemeStyle(theme, 'dark')}
         className={`${SCREEN} min-h-full px-3 py-6 font-console text-[0.9rem] leading-relaxed antialiased @2xl:px-6 @2xl:py-12`}
       >
         <div className={`mx-auto max-w-4xl overflow-hidden rounded-2xl border shadow-2xl ${WINDOW}`}>
@@ -62,7 +62,7 @@ export function ConsoleTemplate({ content, theme, ui }: TemplateProps): ReactNod
                 value={basics.name}
                 label="Name"
                 placeholder="Your name"
-                className="mt-4 font-sans text-[clamp(2.5rem,8cqi,5rem)] leading-none font-semibold tracking-[-0.04em] text-white"
+                className="mt-4 font-title text-[clamp(2.5rem,8cqi,5rem)] leading-none font-semibold tracking-[-0.04em] text-white"
               />
               <span id="console-name" className="sr-only">
                 {basics.name}

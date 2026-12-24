@@ -20,6 +20,9 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     name: 'Folio',
     description: 'Editorial and light. Reads like a magazine feature.',
     tone: 'light',
+    collection: 'quiet',
+    mark: 'Aa',
+    mood: { energy: 0.1, tech: 0.3 },
     Component: FolioTemplate,
   },
   console: {
@@ -27,6 +30,9 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     name: 'Console',
     description: 'Dark and technical. Reads like a terminal session.',
     tone: 'dark',
+    collection: 'dark',
+    mark: '>_',
+    mood: { energy: 0.32, tech: 0.88 },
     Component: ConsoleTemplate,
   },
   canvas: {
@@ -34,6 +40,9 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     name: 'Canvas',
     description: 'A working canvas. Visitors drag, zoom and fly between your frames.',
     tone: 'dark',
+    collection: 'touch',
+    mark: '+',
+    mood: { energy: 0.86, tech: 0.46 },
     Component: CanvasTemplate,
   },
   index: {
@@ -41,6 +50,9 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     name: 'Index',
     description: 'Minimal and typographic. A catalogue of your work, one entry at a time.',
     tone: 'light',
+    collection: 'quiet',
+    mark: '01',
+    mood: { energy: 0.3, tech: 0.58 },
     Component: IndexTemplate,
   },
   reel: {
@@ -48,6 +60,9 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     name: 'Reel',
     description: 'Your work as a film edit. Scrub the timeline or press play to watch it at reading pace.',
     tone: 'dark',
+    collection: 'dark',
+    mark: '00:',
+    mood: { energy: 0.6, tech: 0.72 },
     Component: ReelTemplate,
   },
   deck: {
@@ -55,6 +70,9 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     name: 'Deck',
     description: 'A stack of paper cards on a table. Throw one aside to see the next, or spread them all.',
     tone: 'light',
+    collection: 'touch',
+    mark: '\u2660',
+    mood: { energy: 0.78, tech: 0.14 },
     Component: DeckTemplate,
   },
   ink: {
@@ -63,6 +81,9 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     description:
       'One quiet page of warm paper. Small touches: an ink cursor, a signed name, a margin to doodle in.',
     tone: 'light',
+    collection: 'quiet',
+    mark: 'i.',
+    mood: { energy: 0.36, tech: 0.12 },
     Component: InkTemplate,
   },
   nova: {
@@ -71,6 +92,9 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     description:
       'A mission console in deep space. Glass HUD panels, a skills radar and holographic project debriefs.',
     tone: 'dark',
+    collection: 'dark',
+    mark: '\u2726',
+    mood: { energy: 0.88, tech: 0.9 },
     Component: NovaTemplate,
   },
 };

@@ -12,6 +12,32 @@ export const DEFAULT_TEMPLATE_ID: TemplateId = 'folio';
 export const ACCENT_IDS = ['lime', 'coral', 'sky', 'violet', 'amber'] as const;
 export type AccentId = (typeof ACCENT_IDS)[number];
 
+/**
+ * Fonts an owner can pick for headings and for running text. Every template has fonts of its
+ * own, used until the owner picks: a missing value always means "the template's own font".
+ */
+export const HEADING_FONT_IDS = [
+  'bricolage',
+  'space-grotesk',
+  'archivo',
+  'oxanium',
+  'fraunces',
+  'instrument-serif',
+  'newsreader',
+  'young-serif',
+  'jetbrains',
+] as const;
+export type HeadingFontId = (typeof HEADING_FONT_IDS)[number];
+
+export const BODY_FONT_IDS = ['geist', 'instrument-sans', 'newsreader', 'jetbrains'] as const;
+export type BodyFontId = (typeof BODY_FONT_IDS)[number];
+
+export const fontChoiceSchema = z.strictObject({
+  heading: z.enum(HEADING_FONT_IDS).optional(),
+  body: z.enum(BODY_FONT_IDS).optional(),
+});
+export type FontChoice = z.infer<typeof fontChoiceSchema>;
+
 export const templateIdSchema = z.enum(TEMPLATE_IDS);
 
 /** How fast Reel plays a clip left on automatic timing. */
@@ -36,6 +62,8 @@ export type ReelTiming = z.infer<typeof reelTimingSchema>;
 
 export const themeSchema = z.strictObject({
   accent: z.enum(ACCENT_IDS),
+  /** Missing means the template's own fonts. */
+  fonts: fontChoiceSchema.optional(),
   /** Reel only. Missing means automatic timing at the natural pace. */
   reel: reelTimingSchema.optional(),
 });

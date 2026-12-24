@@ -1,7 +1,7 @@
 import type { PortfolioContent } from '@folix/schema';
 import type { ReactNode } from 'react';
 
-import { getAccentStyle } from '../accents';
+import { getThemeStyle } from '../theme-style';
 import { getVisibleSections, toAnchorId, toIndexLabel } from '../parts';
 import type { TemplateProps, TemplateUi } from '../types';
 import { DeckShell } from './deck-shell';
@@ -25,7 +25,7 @@ export function DeckTemplate({ content, theme, ui }: TemplateProps): ReactNode {
   return (
     <div className="@container min-h-full">
       <div
-        style={getAccentStyle(theme, 'light')}
+        style={getThemeStyle(theme, 'light')}
         className={`${TABLE} ${INK} relative flex min-h-full flex-col overflow-x-clip font-sans antialiased`}
       >
         <div

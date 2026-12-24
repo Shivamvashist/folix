@@ -1,7 +1,7 @@
 import type { PortfolioContent } from '@folix/schema';
 import type { ReactNode } from 'react';
 
-import { getAccentStyle } from '../accents';
+import { getThemeStyle } from '../theme-style';
 import type { TemplateProps, TemplateUi } from '../types';
 import { placeClips } from './clips';
 import { ContactPanel, EducationPanel, IntroPanel, SkillsPanel } from './panels';
@@ -27,7 +27,7 @@ export function ReelTemplate({ content, theme, ui }: TemplateProps): ReactNode {
   return (
     <div className="@container min-h-full">
       <div
-        style={getAccentStyle(theme, 'dark')}
+        style={getThemeStyle(theme, 'dark')}
         className={`${SURFACE} flex min-h-full flex-col font-sans antialiased`}
       >
         <ReelShell

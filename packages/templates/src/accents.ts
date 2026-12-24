@@ -1,5 +1,4 @@
-import type { AccentId, Theme } from '@folix/schema';
-import type { CSSProperties } from 'react';
+import type { AccentId } from '@folix/schema';
 
 /**
  * The accent colours a portfolio owner can pick. Each has four values so it stays readable
@@ -51,13 +50,3 @@ export const ACCENTS: Record<AccentId, Accent> = {
     textOnDark: 'oklch(0.87 0.14 84)',
   },
 };
-
-/** CSS variables a template root sets so its classes can use the chosen accent. */
-export function getAccentStyle(theme: Theme, tone: 'light' | 'dark'): CSSProperties {
-  const accent = ACCENTS[theme.accent];
-  return {
-    '--t-accent': accent.solid,
-    '--t-on-accent': accent.onSolid,
-    '--t-accent-text': tone === 'light' ? accent.textOnLight : accent.textOnDark,
-  } as CSSProperties;
-}

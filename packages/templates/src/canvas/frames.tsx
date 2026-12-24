@@ -50,7 +50,7 @@ export function IntroFrame({ content, ui }: FrameContentProps) {
         value={basics.name}
         label="Name"
         placeholder="Your name"
-        className="mt-4 block text-[clamp(3rem,13cqi,6.25rem)] leading-[0.88] font-semibold tracking-[-0.055em] @3xl:text-[6.25rem]"
+        className="mt-4 block font-title text-[clamp(3rem,13cqi,6.25rem)] leading-[0.88] font-semibold tracking-[-0.055em] @3xl:text-[6.25rem]"
       />
       <ui.Text
         as="p"
@@ -156,7 +156,7 @@ export function EducationFrame({ content, ui }: FrameContentProps) {
               value={item.qualification}
               label="Qualification"
               placeholder="Qualification"
-              className="mt-1.5 text-xl font-semibold tracking-tight"
+              className="mt-1.5 font-title text-xl font-semibold tracking-tight"
             />
             <ui.Text
               as="p"
@@ -186,7 +186,7 @@ export function ContactFrame({ content, ui }: FrameContentProps) {
         label="Invitation to get in touch"
         placeholder="Why should someone get in touch?"
         isMultiline
-        className="mt-4 text-[2.4rem] leading-[1.05] font-semibold tracking-[-0.035em] text-balance"
+        className="mt-4 font-title text-[2.4rem] leading-[1.05] font-semibold tracking-[-0.035em] text-balance"
       />
       {ui.isEditing ? (
         <p className="mt-8 text-lg">

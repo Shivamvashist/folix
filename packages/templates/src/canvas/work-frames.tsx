@@ -110,7 +110,7 @@ export function ProjectFrame({ ui, project, index }: { ui: TemplateUi; project: 
           value={project.title.text}
           label="Project title"
           placeholder="Project title"
-          className="mt-6 block text-[2rem] leading-[1.05] font-semibold tracking-[-0.035em] text-balance"
+          className="mt-6 block font-title text-[2rem] leading-[1.05] font-semibold tracking-[-0.035em] text-balance"
         />
         <StackPills ui={ui} path={path} label={project.stackLabel} items={project.stack} />
         <Points ui={ui} path={path} items={project.highlights} />
@@ -185,7 +185,7 @@ export function ExperienceFrame({ content, ui }: { content: PortfolioContent; ui
                 placeholder="2022 to now"
                 className={`${MONO_LABEL} ${INK_MUTED}`}
               />
-              <h3 className="mt-1.5 text-xl font-semibold tracking-tight">
+              <h3 className="mt-1.5 font-title text-xl font-semibold tracking-tight">
                 <ui.Text path={`${path}.role`} value={job.role} label="Role" placeholder="Your role" />
                 <span className={`font-normal ${INK_MUTED}`}> at </span>
                 <ui.Text path={`${path}.company`} value={job.company} label="Company" placeholder="Company" />

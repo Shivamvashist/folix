@@ -1,7 +1,7 @@
 import type { PortfolioContent } from '@folix/schema';
 import type { ReactNode } from 'react';
 
-import { getAccentStyle } from '../accents';
+import { getThemeStyle } from '../theme-style';
 import { getVisibleSections, toAnchorId, toIndexLabel } from '../parts';
 import type { TemplateProps, TemplateUi } from '../types';
 import { SignatureStroke } from './flourish';
@@ -34,7 +34,7 @@ export function InkTemplate({ content, theme, ui }: TemplateProps): ReactNode {
   return (
     <div className="@container min-h-full">
       <div
-        style={getAccentStyle(theme, 'light')}
+        style={getThemeStyle(theme, 'light')}
         className={`${PAPER} relative min-h-full font-sans antialiased selection:bg-[color-mix(in_oklch,var(--t-accent)_45%,transparent)] [&[data-ink-cursor]]:cursor-none [&[data-ink-cursor]_*]:cursor-none`}
       >
         {ui.isEditing ? null : <InkCursor />}

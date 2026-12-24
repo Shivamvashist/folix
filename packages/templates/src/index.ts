@@ -1,5 +1,7 @@
 // Public API of @folix/templates: portfolio templates, accents and the registry.
 export { ACCENTS } from './accents';
+export { TEMPLATE_COLLECTIONS, type TemplateCollection } from './collections';
+export { BODY_FONTS, HEADING_FONTS } from './fonts';
 export { getTemplate, TEMPLATE_LIST, TEMPLATES } from './registry';
 export {
   type ClipPlan as ReelClipPlan,
@@ -9,6 +11,7 @@ export {
 export { STATIC_UI } from './static-ui';
 export type {
   AddItemProps,
+  CollectionId,
   ItemActionsProps,
   TemplateDefinition,
   TemplateProps,

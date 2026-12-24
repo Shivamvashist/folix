@@ -57,6 +57,9 @@ export type TemplateProps = {
   ui: TemplateUi;
 };
 
+/** The groups the template gallery and the editor show. Details live in collections.ts. */
+export type CollectionId = 'quiet' | 'touch' | 'dark';
+
 export type TemplateDefinition = {
   id: TemplateId;
   name: string;
@@ -64,5 +67,14 @@ export type TemplateDefinition = {
   description: string;
   /** Whether the template is light or dark, so the editor can frame it. */
   tone: 'light' | 'dark';
+  /** The one collection it belongs to. */
+  collection: CollectionId;
+  /** One to three characters that stand for the template where a picture does not fit. */
+  mark: string;
+  /**
+   * How it feels, each 0 to 1. `energy` runs from still to playful, `tech` from warm paper to
+   * technical. The gallery uses it to suggest a match, so spread the values out.
+   */
+  mood: { energy: number; tech: number };
   Component: ComponentType<TemplateProps>;
 };

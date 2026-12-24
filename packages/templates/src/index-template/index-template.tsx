@@ -1,7 +1,7 @@
 import type { PortfolioContent } from '@folix/schema';
 import type { ReactNode } from 'react';
 
-import { getAccentStyle } from '../accents';
+import { getThemeStyle } from '../theme-style';
 import { EditableLink, getVisibleSections } from '../parts';
 import type { TemplateProps, TemplateUi } from '../types';
 import { type IndexItem, IndexShell } from './index-shell';
@@ -19,7 +19,7 @@ export function IndexTemplate({ content, theme, ui }: TemplateProps): ReactNode 
   return (
     <div className="@container min-h-full">
       <div
-        style={getAccentStyle(theme, 'light')}
+        style={getThemeStyle(theme, 'light')}
         className={`${PAPER} flex min-h-full flex-col font-sans antialiased`}
       >
         <div className="mx-auto flex w-full max-w-[88rem] flex-1 flex-col px-5 @2xl:px-10">

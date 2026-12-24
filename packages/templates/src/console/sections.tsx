@@ -60,7 +60,7 @@ function Projects({ content, ui }: TemplateProps) {
                   value={project.title.text}
                   label="Project title"
                   placeholder="Project title"
-                  className={`font-sans text-2xl leading-tight font-semibold tracking-tight ${BRIGHT}`}
+                  className={`font-title text-2xl leading-tight font-semibold tracking-tight ${BRIGHT}`}
                 />
                 <ConsoleStack ui={ui} path={path} label={project.stackLabel} items={project.stack} />
                 <ConsolePointers ui={ui} path={path} items={project.highlights} className="mt-4" />
@@ -104,7 +104,7 @@ function Experience({ content, ui }: TemplateProps) {
                 placeholder="2022 to now"
                 className={`text-xs ${DIM}`}
               />
-              <h3 className={`mt-1 font-sans text-lg font-semibold ${BRIGHT}`}>
+              <h3 className={`mt-1 font-title text-lg font-semibold ${BRIGHT}`}>
                 <ui.Text path={`${path}.role`} value={job.role} label="Role" placeholder="Your role" />
                 <span className={`font-normal ${DIM}`}> @ </span>
                 <ui.Text path={`${path}.company`} value={job.company} label="Company" placeholder="Company" />
@@ -206,7 +206,7 @@ function Contact({ content, ui }: TemplateProps) {
         label="Invitation to get in touch"
         placeholder="Why should someone get in touch?"
         isMultiline
-        className={`max-w-2xl font-sans text-2xl leading-snug font-semibold tracking-tight @2xl:text-3xl ${BRIGHT}`}
+        className={`max-w-2xl font-title text-2xl leading-snug font-semibold tracking-tight @2xl:text-3xl ${BRIGHT}`}
       />
       {ui.isEditing ? (
         <p className="mt-5">
