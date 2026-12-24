@@ -2,10 +2,10 @@
 
 ## 1. Branches
 
-- **`main` is the trunk** and is always releasable. Production deploys from `main`.
-- Work happens on short-lived branches cut from `main`: `<type>/<short-kebab-description>`, for example `feat/form-intake`, `fix/slug-redirect-loop`, `docs/rules`.
+- **`prod` is the trunk** and is always releasable. Production deploys from `prod`.
+- Work happens on short-lived branches cut from `prod`: `<type>/<short-kebab-description>`, for example `feat/form-intake`, `fix/slug-redirect-loop`, `docs/rules`.
 - One branch does one thing. A milestone is several small branches, not one large one.
-- Rebase on `main` to stay current. Never force-push a branch someone else is working on, and never force-push `main`.
+- Rebase on `prod` to stay current. Never force-push a branch someone else is working on, and never force-push `prod`.
 - Every branch gets a Vercel preview deploy. Check the preview before asking for review.
 
 ## 2. Commits
@@ -51,12 +51,12 @@ build(deps): Update drizzle-orm to 0.46
 - Small: aim for under about 400 changed lines, not counting generated files and lockfiles.
 - Fill in the template: what and why, how to check it, the checklist.
 - CI must be green. Review comments are resolved or answered before merging.
-- **Squash merge** into `main`, with a Conventional Commits title. The branch is deleted after merge.
+- **Squash merge** into `prod`, with a Conventional Commits title. The branch is deleted after merge.
 - A PR that changes the schema includes the migration. A PR that takes a major decision includes the DECISIONS.md line.
 
 ## 4. Releases and deploys
 
-- Every merge to `main` deploys to production through Vercel. Migrations run in the deploy pipeline before the new code serves traffic, and are backward compatible with the previous code ([04-backend.md](04-backend.md)).
+- Every merge to `prod` deploys to production through Vercel. Migrations run in the deploy pipeline before the new code serves traffic, and are backward compatible with the previous code ([04-backend.md](04-backend.md)).
 - Risky features ship behind an environment flag and are switched on separately from the deploy.
 - **Rollback** is a redeploy of the previous build in Vercel. Because migrations are backward compatible, a rollback never needs a database rollback.
 - From launch (Milestone 9), tag releases `vMAJOR.MINOR.PATCH` and keep a short changelog: MINOR for features, PATCH for fixes.

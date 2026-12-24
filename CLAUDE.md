@@ -97,6 +97,7 @@ pnpm test             # tests only
 pnpm db:generate      # create a migration after editing packages/db/src/schema
 pnpm db:migrate       # apply migrations to DATABASE_URL
 pnpm db:studio        # browse the database
+pnpm admin:grant <email>   # give the admin role (admin:revoke takes it away)
 pnpm dlx shadcn@latest add <name>   # add a UI primitive (run from apps/web)
 pnpm add <pkg> --filter @folix/web  # add a dependency to one workspace
 ```
