@@ -9,7 +9,8 @@ import { portfolios } from './portfolios';
  * published) and nobody else can claim it. After that it is free again.
  *
  * Rows also count address changes for the change limit, so they are kept per user, not per
- * portfolio: deleting a portfolio does not reset the count.
+ * portfolio: deleting a portfolio does not reset the count. Deleting the account clears the
+ * user from its rows but keeps the hold, so nobody can take the address and pose as them.
  */
 export const slugHistory = pgTable(
   'slug_history',
@@ -18,9 +19,8 @@ export const slugHistory = pgTable(
     slug: text().notNull(),
     /** Null once the portfolio is deleted: the hold stays, the redirect ends. */
     portfolioId: uuid().references(() => portfolios.id, { onDelete: 'set null' }),
-    userId: text()
-      .notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
+    /** Null once the account is deleted: only the address and the end of its hold remain. */
+    userId: text().references(() => users.id, { onDelete: 'set null' }),
     releasedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     holdUntil: timestamp({ withTimezone: true }).notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

@@ -29,6 +29,13 @@
       "when": 1796942106562,
       "tag": "0003_tired_the_stranger",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798144273753,
+      "tag": "0004_moderation_and_account_deletion",
+      "breakpoints": true
     }
   ]
 }

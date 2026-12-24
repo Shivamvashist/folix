@@ -1,0 +1,157 @@
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+
+import type { Database } from '../client';
+import { portfolios, type PortfolioStatus } from '../schema/portfolios';
+import type { ReportReason } from '../schema/report-reasons';
+import { reports } from '../schema/reports';
+
+/**
+ * Storage for moderation: reading reports, taking pages down, putting them back. Nothing here
+ * filters by owner, so every caller must have checked that the user is an admin first.
+ */
+
+export type OpenReport = {
+  id: string;
+  portfolioId: string;
+  /** The address that was reported. */
+  reportedSlug: string;
+  reason: ReportReason;
+  details: string;
+  createdAt: Date;
+  page: { slug: string | null; name: string | null; status: PortfolioStatus };
+};
+
+const pageName = sql<string | null>`${portfolios.draftContent}->'basics'->>'name'`;
+
+/** Reports nobody has dealt with, oldest first so none is left waiting. */
+export async function listOpenReports(db: Database, limit = 500): Promise<OpenReport[]> {
+  return db
+    .select({
+      id: reports.id,
+      portfolioId: reports.portfolioId,
+      reportedSlug: reports.slug,
+      reason: reports.reason,
+      details: reports.details,
+      createdAt: reports.createdAt,
+      page: { slug: portfolios.slug, name: pageName, status: portfolios.status },
+    })
+    .from(reports)
+    .innerJoin(portfolios, eq(portfolios.id, reports.portfolioId))
+    .where(eq(reports.status, 'open'))
+    .orderBy(reports.createdAt, reports.id)
+    .limit(limit);
+}
+
+/** How many pages have open reports. */
+export async function countReportedPages(db: Database): Promise<number> {
+  const [row] = await db
+    .select({ total: sql<number>`count(distinct ${reports.portfolioId})::int` })
+    .from(reports)
+    .where(eq(reports.status, 'open'));
+  return row?.total ?? 0;
+}
+
+export type TakenDownPage = {
+  portfolioId: string;
+  slug: string | null;
+  name: string | null;
+  reason: ReportReason | null;
+  takenDownAt: Date | null;
+  /** False when nothing was published, so there is no page to put back online. */
+  canGoLive: boolean;
+};
+
+/** Pages that are down, the latest first. */
+export async function listTakenDownPages(db: Database, limit = 100): Promise<TakenDownPage[]> {
+  return db
+    .select({
+      portfolioId: portfolios.id,
+      slug: portfolios.slug,
+      name: pageName,
+      reason: portfolios.takedownReason,
+      takenDownAt: portfolios.takenDownAt,
+      canGoLive: sql<boolean>`${portfolios.publishedSnapshot} is not null and ${portfolios.slug} is not null`,
+    })
+    .from(portfolios)
+    .where(eq(portfolios.status, 'takenDown'))
+    .orderBy(desc(portfolios.takenDownAt), portfolios.id)
+    .limit(limit);
+}
+
+/** The portfolio at an address right now, whatever its status. */
+export async function findPortfolioIdBySlug(db: Database, slug: string): Promise<string | null> {
+  const [row] = await db.select({ id: portfolios.id }).from(portfolios).where(eq(portfolios.slug, slug));
+  return row?.id ?? null;
+}
+
+/**
+ * Takes a page down and closes its open reports, together. Taking down a page that is already
+ * down changes nothing but still closes reports that arrived since. Returns the address to
+ * refresh, or null when the portfolio is gone.
+ */
+export async function takeDownPortfolio(
+  db: Database,
+  portfolioId: string,
+  reason: ReportReason,
+): Promise<{ slug: string | null } | null> {
+  return db.transaction(async (tx) => {
+    const [page] = await tx
+      .select({ slug: portfolios.slug, status: portfolios.status })
+      .from(portfolios)
+      .where(eq(portfolios.id, portfolioId))
+      .for('update');
+    if (!page) return null;
+    if (page.status !== 'takenDown') {
+      await tx
+        .update(portfolios)
+        .set({ status: 'takenDown', takedownReason: reason, takenDownAt: sql`now()` })
+        .where(eq(portfolios.id, portfolioId));
+    }
+    await tx
+      .update(reports)
+      .set({ status: 'reviewed', updatedAt: sql`now()` })
+      .where(and(eq(reports.portfolioId, portfolioId), eq(reports.status, 'open')));
+    return { slug: page.slug };
+  });
+}
+
+/**
+ * Ends a takedown. `live` puts the same page back online, for a takedown that was a mistake.
+ * `unpublished` drops the old page and lets the owner publish again, for one they have fixed.
+ * Returns null when the page is not taken down (any more).
+ */
+export async function endTakedown(
+  db: Database,
+  portfolioId: string,
+  outcome: 'live' | 'unpublished',
+): Promise<{ slug: string | null; isLive: boolean } | null> {
+  const [row] = await db
+    .update(portfolios)
+    .set({
+      // Without a snapshot and an address there is nothing to show, so it can only be unpublished.
+      status:
+        outcome === 'live'
+          ? sql`case when ${portfolios.publishedSnapshot} is null or ${portfolios.slug} is null then 'unpublished' else 'published' end`
+          : 'unpublished',
+      ...(outcome === 'unpublished' ? { publishedSnapshot: null } : {}),
+      takedownReason: null,
+      takenDownAt: null,
+    })
+    .where(and(eq(portfolios.id, portfolioId), eq(portfolios.status, 'takenDown')))
+    .returning({ slug: portfolios.slug, status: portfolios.status });
+  return row ? { slug: row.slug, isLive: row.status === 'published' } : null;
+}
+
+/**
+ * Closes reports that need no action. Takes the reports that were on screen, not the page, so
+ * one that arrives a moment later is not closed unread. Returns how many were closed.
+ */
+export async function dismissReports(db: Database, reportIds: string[]): Promise<number> {
+  if (reportIds.length === 0) return 0;
+  const rows = await db
+    .update(reports)
+    .set({ status: 'dismissed', updatedAt: sql`now()` })
+    .where(and(inArray(reports.id, reportIds), eq(reports.status, 'open')))
+    .returning({ id: reports.id });
+  return rows.length;
+}

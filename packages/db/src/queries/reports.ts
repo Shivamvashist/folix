@@ -1,7 +1,8 @@
 import { and, count, eq } from 'drizzle-orm';
 
 import type { Database } from '../client';
-import { type ReportReason, reports } from '../schema/reports';
+import type { ReportReason } from '../schema/report-reasons';
+import { reports } from '../schema/reports';
 
 type CreateReportInput = {
   portfolioId: string;

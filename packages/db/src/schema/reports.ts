@@ -2,16 +2,14 @@ import { sql } from 'drizzle-orm';
 import { check, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 import { portfolios } from './portfolios';
-
-export const REPORT_REASONS = ['spam', 'impersonation', 'scam', 'offensive', 'other'] as const;
-export type ReportReason = (typeof REPORT_REASONS)[number];
+import type { ReportReason } from './report-reasons';
 
 export const REPORT_STATUSES = ['open', 'reviewed', 'dismissed'] as const;
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
 
 /**
  * A visitor's report about a public page. No reporter identity is stored: not their IP, not
- * an account. Reviewing is done by hand for now (docs/planning/STATUS.md explains how).
+ * an account. Admins review them at /app/moderation.
  */
 export const reports = pgTable(
   'reports',

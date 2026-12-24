@@ -1,5 +1,5 @@
 import type { PortfolioContent, TemplateId, Theme } from '@folix/schema';
-import { and, count, desc, eq, gt, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gt, ne, sql } from 'drizzle-orm';
 
 import type { Database } from '../client';
 import { users } from '../schema/auth';
@@ -173,7 +173,7 @@ type PublishInput = {
   changeWindowDays: number;
 };
 
-export type PublishFailure = 'notFound' | 'slugTaken' | 'slugHeld' | 'changeLimit';
+export type PublishFailure = 'notFound' | 'takenDown' | 'slugTaken' | 'slugHeld' | 'changeLimit';
 
 /**
  * Publishes: claims the address and stores the snapshot in one transaction.
@@ -183,6 +183,8 @@ export type PublishFailure = 'notFound' | 'slugTaken' | 'slugHeld' | 'changeLimi
  * portfolio released ends its hold early (it still counts as a change). The user row is locked while counting, so two changes at
  * once cannot both pass the limit, and the unique constraint on `slug` still decides a race
  * between two portfolios for one free address.
+ *
+ * A page an admin took down cannot be published again until an admin allows it.
  */
 export async function publishPortfolio(
   db: Database,
@@ -194,11 +196,12 @@ export async function publishPortfolio(
   try {
     return await db.transaction(async (tx) => {
       const [current] = await tx
-        .select({ slug: portfolios.slug })
+        .select({ slug: portfolios.slug, status: portfolios.status })
         .from(portfolios)
         .where(and(eq(portfolios.id, input.portfolioId), eq(portfolios.userId, input.userId)))
         .for('update');
       if (!current) return { ok: false as const, reason: 'notFound' as const };
+      if (current.status === 'takenDown') return { ok: false as const, reason: 'takenDown' as const };
 
       if (current.slug !== input.slug) {
         if (await isSlugHeld(tx, input.slug, input.portfolioId)) {
@@ -254,7 +257,10 @@ export async function publishPortfolio(
   }
 }
 
-/** Takes the public page down. The slug stays with the portfolio. */
+/**
+ * Takes the public page down at its owner's request. The slug stays with the portfolio. A page an
+ * admin took down keeps that status, or unpublishing would be a way round the takedown.
+ */
 export async function unpublishPortfolio(
   db: Database,
   userId: string,
@@ -263,7 +269,9 @@ export async function unpublishPortfolio(
   const [row] = await db
     .update(portfolios)
     .set({ status: 'unpublished', publishedSnapshot: null })
-    .where(and(eq(portfolios.id, portfolioId), eq(portfolios.userId, userId)))
+    .where(
+      and(eq(portfolios.id, portfolioId), eq(portfolios.userId, userId), ne(portfolios.status, 'takenDown')),
+    )
     .returning({ slug: portfolios.slug });
   return row ?? null;
 }

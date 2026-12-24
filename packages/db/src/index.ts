@@ -1,6 +1,7 @@
 // Public API of @folix/db. Storage only: business rules live in the caller.
 export { createDb, createPool, type Database, type DatabasePool } from './client';
 export { pingDatabase } from './health';
+export { type AccountExport, deleteAccount, findUserRole, getAccountExport } from './queries/account';
 export {
   createPortfolioWithinLimit,
   deletePortfolio,
@@ -31,6 +32,17 @@ export {
   type DailyViews,
   type InboxMessage,
 } from './queries/engagement';
+export {
+  countReportedPages,
+  dismissReports,
+  endTakedown,
+  findPortfolioIdBySlug,
+  listOpenReports,
+  listTakenDownPages,
+  type OpenReport,
+  takeDownPortfolio,
+  type TakenDownPage,
+} from './queries/moderation';
 export { createReport } from './queries/reports';
 export { countSlugChanges, findSlugRedirect, getSlugHolder, type SlugHolder } from './queries/slugs';
 export * as schema from './schema';
@@ -40,4 +52,5 @@ export {
   type PortfolioStatus,
   type PublishedSnapshot,
   type ReportReason,
+  type UserRole,
 } from './schema';

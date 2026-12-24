@@ -1,4 +1,5 @@
-import { boolean, index, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { boolean, check, index, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 
 /**
  * Tables owned by the auth library (Better Auth). Their columns follow its core schema:
@@ -15,14 +16,26 @@ const timestamps = {
     .$onUpdate(() => new Date()),
 };
 
-export const users = pgTable('users', {
-  id: text().primaryKey(),
-  name: text().notNull(),
-  email: text().notNull().unique(),
-  emailVerified: boolean().notNull().default(false),
-  image: text(),
-  ...timestamps,
-});
+export const USER_ROLES = ['user', 'admin'] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
+export const users = pgTable(
+  'users',
+  {
+    id: text().primaryKey(),
+    name: text().notNull(),
+    email: text().notNull().unique(),
+    emailVerified: boolean().notNull().default(false),
+    image: text(),
+    /**
+     * Ours, not the auth library's, which is not told about it: no sign-up or profile request
+     * can set it. Granted only with `pnpm admin:grant`.
+     */
+    role: text().$type<UserRole>().notNull().default('user'),
+    ...timestamps,
+  },
+  (table) => [check('users_role_check', sql`${table.role} in ('user', 'admin')`)],
+);
 
 export const sessions = pgTable(
   'sessions',

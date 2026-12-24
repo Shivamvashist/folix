@@ -22,6 +22,8 @@
     "db:generate": "pnpm --filter @folix/db db:generate",
     "db:migrate": "pnpm --filter @folix/db db:migrate",
     "db:studio": "pnpm --filter @folix/db db:studio",
+    "admin:grant": "pnpm --filter @folix/db run admin grant",
+    "admin:revoke": "pnpm --filter @folix/db run admin revoke",
     "prepare": "husky"
   },
   "devDependencies": {

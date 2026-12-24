@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import { boolean, check, index, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 import { users } from './auth';
+import type { ReportReason } from './report-reasons';
 
 /** What the public sees: content, template and theme frozen together at publish time. */
 export type PublishedSnapshot = {
@@ -36,6 +37,9 @@ export const portfolios = pgTable(
     publishedSnapshot: jsonb().$type<PublishedSnapshot>(),
     status: text().$type<PortfolioStatus>().notNull().default('draft'),
     publishedAt: timestamp({ withTimezone: true }),
+    /** Set while `status` is `takenDown`. The snapshot is kept, so a mistake can be put back. */
+    takenDownAt: timestamp({ withTimezone: true }),
+    takedownReason: text().$type<ReportReason>(),
     isSearchHidden: boolean().notNull().default(false),
     /** Whether visitors see a "Send a message" button on the public page. */
     acceptsMessages: boolean().notNull().default(true),
@@ -47,6 +51,10 @@ export const portfolios = pgTable(
     check(
       'portfolios_status_check',
       sql`${table.status} in ('draft', 'published', 'unpublished', 'takenDown')`,
+    ),
+    check(
+      'portfolios_takedown_reason_check',
+      sql`${table.takedownReason} in ('spam', 'impersonation', 'scam', 'offensive', 'other')`,
     ),
   ],
 );

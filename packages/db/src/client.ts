@@ -5,9 +5,26 @@ import * as schema from './schema';
 
 export type DatabasePool = Pool;
 
-/** A connection pool. It connects lazily, so creating one does not need a reachable database. */
+/**
+ * A connection pool. It connects lazily, so creating one does not need a reachable database.
+ *
+ * Idle connections close after a few seconds: a serverless instance that is about to sleep must
+ * not leave them open, and Neon closes them itself when the database scales to zero.
+ */
 export function createPool(connectionString: string): DatabasePool {
-  return new Pool({ connectionString, max: 10 });
+  const pool = new Pool({
+    connectionString,
+    max: 10,
+    idleTimeoutMillis: 5_000,
+    // Long enough for a sleeping Neon database to wake, short enough not to hang a request.
+    connectionTimeoutMillis: 15_000,
+  });
+  // The server can drop an idle connection at any time. The pool replaces it on the next query,
+  // but without a listener Node treats the event as a crash.
+  pool.on('error', (error) => {
+    console.error('[db] an idle connection was closed', error.message);
+  });
+  return pool;
 }
 
 /**
