@@ -3,27 +3,32 @@
 import { getSlugIssue, normalizeSlug, SLUG_HOLD_DAYS } from '@folix/schema';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight, Check, LoaderCircle, X } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { type FormEvent, useId, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { type FormEvent, use, useId, useRef, useState } from 'react';
 
+import { DeletePortfolio } from '@/components/editor/delete-portfolio';
+import { EditorStoreContext, useEditorStore } from '@/components/editor/editor-context';
+import { PublishButton } from '@/components/editor/publish-button';
 import { SearchVisibility } from '@/components/editor/search-visibility';
 import { SidebarGroup } from '@/components/editor/sidebar-group';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { getPublicPortfolioRoute, ROUTES } from '@/config/routes';
+import { getPublicPortfolioRoute } from '@/config/routes';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { usePublishPortfolio } from '@/hooks/use-publish-portfolio';
+import { ActionFailure, retryUnlessActionFailure, toFailureMessage } from '@/lib/action-failure';
 import type { SlugAvailability } from '@/lib/slug-availability';
 import { SLUG_ISSUE_MESSAGES, suggestSlug } from '@/lib/slug-messages';
 import { cn } from '@/lib/utils';
-import { deletePortfolioAction } from '@/server/portfolio/delete-portfolio.action';
-import { publishPortfolioAction } from '@/server/portfolio/publish-portfolio.action';
 import { unpublishPortfolioAction } from '@/server/portfolio/unpublish-portfolio.action';
 
 type PublishPanelProps = {
   portfolioId: string;
   initialSlug: string | null;
   isInitiallyPublished: boolean;
+  /** The live page matched the draft when the editor opened. */
+  isInitiallyUpToDate: boolean;
   isInitiallySearchHidden: boolean;
   /** Address changes the account has left in the current window. */
   initialChangesLeft: number;
@@ -33,9 +38,6 @@ type PublishPanelProps = {
   /** Saves the draft now. Publishing waits for it, so what goes live is what is on screen. */
   onFlush: () => Promise<boolean>;
 };
-
-/** Thrown for a failure the person can act on, so a mutation's error carries a readable message. */
-class ActionFailure extends Error {}
 
 async function fetchSlugAvailability(slug: string, portfolioId: string): Promise<SlugAvailability> {
   const params = new URLSearchParams({ slug, portfolioId });
@@ -48,13 +50,17 @@ export function PublishPanel({
   portfolioId,
   initialSlug,
   isInitiallyPublished,
+  isInitiallyUpToDate,
   isInitiallySearchHidden,
   initialChangesLeft,
   ownerName,
   hasUnsavedChanges,
   onFlush,
 }: PublishPanelProps) {
-  const router = useRouter();
+  const store = use(EditorStoreContext);
+  if (!store) throw new Error('PublishPanel must be used inside the portfolio editor.');
+  const document = useEditorStore((state) => state.document);
+  const shouldReduceMotion = useReducedMotion();
   const queryClient = useQueryClient();
   const slugId = useId();
   const statusId = useId();
@@ -64,7 +70,9 @@ export function PublishPanel({
   const [claimedSlug, setClaimedSlug] = useState(initialSlug);
   const [changesLeft, setChangesLeft] = useState(initialChangesLeft);
   const [notice, setNotice] = useState<string | null>(null);
-  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+  // The exact document that is live, when known. Undoing back to it counts as up to date again.
+  const [liveDocument, setLiveDocument] = useState(isInitiallyUpToDate ? document : null);
+  const sentDocument = useRef(document);
 
   const normalized = normalizeSlug(slug);
   const issue = normalized === '' ? null : getSlugIssue(normalized);
@@ -79,22 +87,20 @@ export function PublishPanel({
   });
   const isChecking = normalized !== debouncedSlug || availability.isFetching;
 
-  const publish = useMutation({
-    mutationFn: async (address: string) => {
+  const publish = usePublishPortfolio({
+    portfolioId,
+    onFlush: async () => {
       const isSaved = await onFlush();
-      if (!isSaved)
-        throw new ActionFailure('Your latest changes could not be saved, so nothing was published.');
-      const result = await publishPortfolioAction({ portfolioId, slug: address });
-      if (!result.ok) throw new ActionFailure(result.error.message);
-      return result.data;
+      // What is on screen as the save finishes is what the server copies.
+      sentDocument.current = store.getState().document;
+      return isSaved;
     },
-    // A failure the person can act on is not worth retrying.
-    retry: (failureCount, error) => !(error instanceof ActionFailure) && failureCount < 1,
-    onSuccess: (data) => {
-      setSlug(data.slug);
-      setLiveSlug(data.slug);
-      setClaimedSlug(data.slug);
-      setChangesLeft(data.changesLeft);
+    onPublished: (result) => {
+      setSlug(result.slug);
+      setLiveSlug(result.slug);
+      setClaimedSlug(result.slug);
+      setChangesLeft(result.changesLeft);
+      setLiveDocument(sentDocument.current);
       setNotice('Published. Your page is live.');
       void queryClient.invalidateQueries({ queryKey: ['slug-availability', portfolioId] });
     },
@@ -105,46 +111,31 @@ export function PublishPanel({
       const result = await unpublishPortfolioAction({ portfolioId });
       if (!result.ok) throw new ActionFailure(result.error.message);
     },
-    retry: (failureCount, error) => !(error instanceof ActionFailure) && failureCount < 1,
+    retry: retryUnlessActionFailure,
     onSuccess: () => {
       setLiveSlug(null);
+      setLiveDocument(null);
       setNotice('Unpublished. Your page is no longer public.');
     },
   });
 
-  const remove = useMutation({
-    mutationFn: async () => {
-      const result = await deletePortfolioAction({ portfolioId });
-      if (!result.ok) throw new ActionFailure(result.error.message);
-    },
-    retry: (failureCount, error) => !(error instanceof ActionFailure) && failureCount < 1,
-    onSuccess: () => {
-      router.replace(ROUTES.appHome);
-      router.refresh();
-    },
-  });
-
-  const isBusy = publish.isPending || unpublish.isPending || remove.isPending;
-  const failure = publish.error ?? unpublish.error ?? remove.error;
-  const failureMessage = failure
-    ? failure instanceof ActionFailure
-      ? failure.message
-      : 'Something went wrong. Check your connection and try again.'
-    : null;
+  const isBusy = publish.isPending || unpublish.isPending;
+  const failureMessage = toFailureMessage(publish.error ?? unpublish.error);
 
   function handlePublish(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isBusy) return;
+    if (isBusy || publish.stage === 'done' || isUpToDate) return;
     setNotice(null);
     unpublish.reset();
     if (normalized === '' || issue) return;
-    publish.mutate(normalized);
+    publish.publish(normalized);
   }
 
   const check = availability.data?.slug === normalized ? availability.data : null;
   const isTaken = check?.status === 'taken' || check?.status === 'held';
   const isChanging = claimedSlug !== null && normalized !== '' && !issue && normalized !== claimedSlug;
   const isOutOfChanges = isChanging && changesLeft <= 0;
+  const isUpToDate = liveSlug !== null && document === liveDocument && !isChanging;
   const status: { tone: 'good' | 'bad' | 'neutral'; text: string } | null = issue
     ? { tone: 'bad', text: SLUG_ISSUE_MESSAGES[issue] }
     : normalized === ''
@@ -206,20 +197,20 @@ export function PublishPanel({
           </p>
         </div>
 
-        <Button
-          type="submit"
-          variant="brand"
-          className="w-full"
-          disabled={isBusy || Boolean(issue) || normalized === '' || isTaken || isOutOfChanges}
-        >
-          {publish.isPending
-            ? 'Publishing...'
-            : isChanging
+        <PublishButton
+          stage={publish.stage}
+          label={
+            isChanging
               ? 'Change address and publish'
-              : liveSlug
-                ? 'Publish changes'
-                : 'Publish'}
-        </Button>
+              : isUpToDate
+                ? 'Everything is live'
+                : liveSlug
+                  ? 'Publish changes'
+                  : 'Publish'
+          }
+          isUpToDate={isUpToDate}
+          isDisabled={unpublish.isPending || Boolean(issue) || normalized === '' || isTaken || isOutOfChanges}
+        />
         {isChanging ? (
           <p className={cn('text-sm', isOutOfChanges ? 'text-destructive' : 'text-muted-foreground')}>
             {isOutOfChanges
@@ -245,15 +236,26 @@ export function PublishPanel({
             href={getPublicPortfolioRoute(liveSlug)}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between gap-2 rounded-xl bg-muted px-3.5 py-2.5 font-mono text-sm transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="relative flex items-center justify-between gap-2 overflow-hidden rounded-xl bg-muted px-3.5 py-2.5 font-mono text-sm transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            folix/{liveSlug}
-            <ArrowUpRight aria-hidden="true" className="size-4" />
+            {publish.stage === 'done' && !shouldReduceMotion ? (
+              <motion.span
+                aria-hidden="true"
+                initial={{ scaleX: 0, opacity: 1 }}
+                animate={{ scaleX: 1, opacity: [1, 1, 0] }}
+                transition={{ duration: 1.8, delay: 0.35, scaleX: { duration: 0.6, delay: 0.35 } }}
+                className="absolute inset-0 origin-left bg-brand-soft"
+              />
+            ) : null}
+            <span className="relative">folix/{liveSlug}</span>
+            <ArrowUpRight aria-hidden="true" className="relative size-4" />
           </a>
           <p className="text-sm text-muted-foreground">
-            {hasUnsavedChanges
-              ? 'The live page shows your last published version.'
-              : 'Edits stay in your draft until you publish again.'}
+            {isUpToDate
+              ? 'Visitors see exactly what you see here.'
+              : hasUnsavedChanges
+                ? 'The live page shows your last published version.'
+                : 'Edits stay in your draft until you publish again.'}
           </p>
           <Button variant="ghost" size="sm" disabled={isBusy} onClick={() => unpublish.mutate()}>
             {unpublish.isPending ? 'Unpublishing...' : 'Unpublish'}
@@ -266,36 +268,7 @@ export function PublishPanel({
       <SearchVisibility portfolioId={portfolioId} initialIsSearchHidden={isInitiallySearchHidden} />
 
       <div className="mt-4 border-t border-border pt-4">
-        {isConfirmingDelete ? (
-          <div className="space-y-3">
-            <p className="text-sm">
-              Delete this portfolio and take its page down? This cannot be undone. Its address stays on hold
-              for {SLUG_HOLD_DAYS} days.
-            </p>
-            <div className="flex gap-2">
-              <Button variant="destructive" size="sm" disabled={isBusy} onClick={() => remove.mutate()}>
-                {remove.isPending ? 'Deleting...' : 'Yes, delete'}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={isBusy}
-                onClick={() => setIsConfirmingDelete(false)}
-              >
-                Keep it
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-destructive"
-            onClick={() => setIsConfirmingDelete(true)}
-          >
-            Delete portfolio
-          </Button>
-        )}
+        <DeletePortfolio portfolioId={portfolioId} isDisabled={isBusy} />
       </div>
     </SidebarGroup>
   );

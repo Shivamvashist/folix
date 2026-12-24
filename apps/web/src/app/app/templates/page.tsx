@@ -1,5 +1,5 @@
 import { MAX_PORTFOLIOS_PER_USER } from '@folix/schema';
-import { TEMPLATE_LIST } from '@folix/templates';
+import { TEMPLATE_COLLECTIONS, TEMPLATE_LIST } from '@folix/templates';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
@@ -7,7 +7,6 @@ import { Highlight } from '@/components/shared/marks';
 import { PageHeader } from '@/components/shared/page-header';
 import { TemplateGallery } from '@/components/templates/template-gallery';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
-import { requireUser } from '@/server/auth/session';
 import { listMyPortfolios } from '@/server/portfolio/portfolio-data';
 
 export const metadata: Metadata = { title: 'Templates' };
@@ -22,7 +21,7 @@ export default function TemplatesPage() {
             Same words, <Highlight>different look.</Highlight>
           </>
         }
-        description={`${TEMPLATE_LIST.length} live templates in three collections. Try your name, a colour and a font on all of them at once. Switch any time without losing a word.`}
+        description={`${TEMPLATE_LIST.length} live templates in ${TEMPLATE_COLLECTIONS.length} collections. Try your name, a colour and a font on all of them at once. Switch any time without losing a word.`}
       />
       <div className="mt-12">
         <Suspense fallback={<GallerySkeleton />}>
@@ -34,12 +33,10 @@ export default function TemplatesPage() {
 }
 
 async function Gallery() {
-  const user = await requireUser();
   const portfolios = await listMyPortfolios();
   return (
     <TemplateGallery
       fontClassName={TEMPLATE_FONT_CLASS}
-      ownerName={user.name}
       canCreate={portfolios.length < MAX_PORTFOLIOS_PER_USER}
     />
   );

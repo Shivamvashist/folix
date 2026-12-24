@@ -8,7 +8,9 @@ import { useStore } from 'zustand';
 import { EDITING_UI } from '@/components/editor/editable-ui';
 import { EditorStoreContext } from '@/components/editor/editor-context';
 import { EditorSidebar } from '@/components/editor/editor-sidebar';
-import { EditorToolbar, type PreviewDevice } from '@/components/editor/editor-toolbar';
+import type { PreviewDevice } from '@/components/editor/device-toggle';
+import { EditorToolbar } from '@/components/editor/editor-toolbar';
+import { PreviewDialog } from '@/components/editor/preview-dialog';
 import { useAutosave } from '@/hooks/use-autosave';
 import { cn } from '@/lib/utils';
 import { saveDraftAction } from '@/server/portfolio/save-draft.action';
@@ -18,6 +20,8 @@ export type EditorPortfolio = EditorDocument & {
   id: string;
   slug: string | null;
   isPublished: boolean;
+  /** The live page is the same as the draft. */
+  isUpToDate: boolean;
   isSearchHidden: boolean;
   acceptsMessages: boolean;
   /** Address changes the owner has left in the current window. */
@@ -50,6 +54,7 @@ export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorPro
   const baseUpdatedAt = useRef(portfolio.updatedAt);
   const [device, setDevice] = useState<PreviewDevice>('desktop');
   const [isPanelOpen, setPanelOpen] = useState(true);
+  const [isPreviewing, setIsPreviewing] = useState(false);
 
   const saveMutation = useMutation({
     mutationKey: ['portfolio', portfolio.id, 'save-draft'],
@@ -118,13 +123,14 @@ export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorPro
             isPanelOpen={isPanelOpen}
             onPanelToggle={() => setPanelOpen((open) => !open)}
             saveState={autosave.state}
+            onPreview={() => setIsPreviewing(true)}
           />
           <div className={cn(device === 'phone' && 'rounded-[2.5rem] bg-muted px-4 py-8')}>
             <div
               data-show-locks={isShowingLocks || undefined}
               data-preview-device={device}
               className={cn(
-                'overflow-hidden border border-border shadow-soft',
+                'overflow-clip border border-border shadow-soft',
                 device === 'phone'
                   ? 'mx-auto w-full max-w-[24.375rem] rounded-[2rem] border-4 border-foreground'
                   : 'rounded-3xl',
@@ -143,14 +149,23 @@ export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorPro
           portfolioId={portfolio.id}
           initialSlug={portfolio.slug}
           isInitiallyPublished={portfolio.isPublished}
+          isInitiallyUpToDate={portfolio.isUpToDate}
           isInitiallySearchHidden={portfolio.isSearchHidden}
           initialAcceptsMessages={portfolio.acceptsMessages}
           initialChangesLeft={portfolio.slugChangesLeft}
           saveState={autosave.state}
           saveMessage={autosave.message}
           onFlush={autosave.flush}
+          onPreview={() => setIsPreviewing(true)}
         />
       </div>
+      {isPreviewing ? (
+        <PreviewDialog
+          portfolioId={portfolio.id}
+          onFlush={autosave.flush}
+          onClose={() => setIsPreviewing(false)}
+        />
+      ) : null}
     </EditorStoreContext>
   );
 }

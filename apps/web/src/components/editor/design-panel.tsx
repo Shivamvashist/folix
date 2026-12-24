@@ -1,28 +1,37 @@
 'use client';
 
 import { ACCENT_IDS } from '@folix/schema';
-import { ACCENTS } from '@folix/templates';
+import { ACCENTS, getTemplate } from '@folix/templates';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { useEditorStore } from '@/components/editor/editor-context';
 import { FontPicker } from '@/components/editor/font-picker';
 import { ReelTiming } from '@/components/editor/reel-timing';
 import { SidebarGroup } from '@/components/editor/sidebar-group';
+import { SwitchTemplateButton } from '@/components/editor/switch-template-button';
 import { TemplatePicker } from '@/components/editor/template-picker';
 import { cn } from '@/lib/utils';
 
 /**
- * The Design tab: which template, which accent and fonts, and settings that belong to one template
- * (Reel's timing). Every change is an undoable edit that autosaves with the draft.
+ * The Design tab: accent, fonts and settings that belong to one template (Reel's timing), then
+ * the way to another template. The list of templates stays away until it is asked for. Every
+ * change is an undoable edit that autosaves with the draft.
  */
 export function DesignPanel() {
   const templateId = useEditorStore((state) => state.document.templateId);
   const theme = useEditorStore((state) => state.document.theme);
   const setTheme = useEditorStore((state) => state.setTheme);
+  const [isSwitching, setIsSwitching] = useState(false);
+  const pickerId = useId();
+  const switcherRef = useRef<HTMLDivElement>(null);
+
+  // The list opens below the fold of the panel, so bring it up.
+  useEffect(() => {
+    if (isSwitching) switcherRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [isSwitching]);
 
   return (
     <div className="space-y-3">
-      <TemplatePicker />
-
       <SidebarGroup title="Accent">
         <div role="radiogroup" aria-label="Accent colour" className="flex flex-wrap gap-2.5">
           {ACCENT_IDS.map((accentId) => {
@@ -50,6 +59,16 @@ export function DesignPanel() {
       <FontPicker />
 
       {templateId === 'reel' ? <ReelTiming /> : null}
+
+      <div ref={switcherRef} className="space-y-3">
+        <SwitchTemplateButton
+          current={getTemplate(templateId)}
+          isOpen={isSwitching}
+          onToggle={() => setIsSwitching((open) => !open)}
+          controls={pickerId}
+        />
+        {isSwitching ? <TemplatePicker id={pickerId} /> : null}
+      </div>
     </div>
   );
 }

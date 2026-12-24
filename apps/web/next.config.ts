@@ -30,7 +30,11 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: '/(.*)', headers: SECURITY_HEADERS }];
+    return [
+      { source: '/(.*)', headers: SECURITY_HEADERS },
+      // The editor shows the owner's draft in a frame. Same site only, and only this page.
+      { source: '/preview/:path*', headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
+    ];
   },
 };
 

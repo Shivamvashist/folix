@@ -12,8 +12,6 @@ import { type Look, TryOnBar } from '@/components/templates/try-on-bar';
 
 type TemplateGalleryProps = {
   fontClassName: string;
-  /** The visitor's own name, already on every preview when they arrive. */
-  ownerName: string;
   /** False when both portfolio slots are used: "Use this template" is then hidden. */
   canCreate: boolean;
 };
@@ -25,9 +23,9 @@ const FOUND_MS = 1800;
  * Every template as a live page, grouped into collections. A name, accent and font can be
  * tried on all of them at once, and the mood pad suggests one by feeling.
  */
-export function TemplateGallery({ fontClassName, ownerName, canCreate }: TemplateGalleryProps) {
+export function TemplateGallery({ fontClassName, canCreate }: TemplateGalleryProps) {
   const [choice, setChoice] = useState<CollectionChoice>('all');
-  const [look, setLook] = useState<Look>({ name: ownerName, accent: 'lime', font: undefined });
+  const [look, setLook] = useState<Look>({ name: '', accent: 'lime', font: undefined });
   const [found, setFound] = useState<TemplateId | null>(null);
 
   // The controls answer at once and the pages catch up: ten whole templates re-render per change.

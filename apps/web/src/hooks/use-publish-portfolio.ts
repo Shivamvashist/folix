@@ -1,0 +1,66 @@
+'use client';
+
+import { useMutation } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+
+import type { PublishStage } from '@/components/editor/publish-button';
+import { ActionFailure, retryUnlessActionFailure } from '@/lib/action-failure';
+import { publishPortfolioAction, type PublishResult } from '@/server/portfolio/publish-portfolio.action';
+
+/** Going live always takes at least this long, so it reads as something happening, not a flicker. */
+const MIN_PUBLISH_MS = 1300;
+
+/** How long the button says "It is live" before it rests. */
+const DONE_MS = 2600;
+
+type UsePublishOptions = {
+  portfolioId: string;
+  /** Saves the draft now. Publishing waits for it, so what goes live is what is on screen. */
+  onFlush: () => Promise<boolean>;
+  onPublished: (result: PublishResult) => void;
+};
+
+/** Publishes the draft, and reports which part of the work is under way for the button to show. */
+export function usePublishPortfolio({ portfolioId, onFlush, onPublished }: UsePublishOptions) {
+  const [stage, setStage] = useState<PublishStage>('idle');
+
+  const mutation = useMutation({
+    mutationKey: ['portfolio', portfolioId, 'publish'],
+    mutationFn: async (address: string) => {
+      setStage('saving');
+      const isSaved = await onFlush();
+      if (!isSaved)
+        throw new ActionFailure('Your latest changes could not be saved, so nothing was published.');
+      setStage('publishing');
+      const [result] = await Promise.all([
+        publishPortfolioAction({ portfolioId, slug: address }),
+        new Promise((resolve) => setTimeout(resolve, MIN_PUBLISH_MS)),
+      ]);
+      if (!result.ok) throw new ActionFailure(result.error.message);
+      return result.data;
+    },
+    retry: retryUnlessActionFailure,
+    onSuccess: (result) => {
+      setStage('done');
+      onPublished(result);
+    },
+    onError: () => setStage('failed'),
+  });
+
+  useEffect(() => {
+    if (stage !== 'done') return;
+    const timer = setTimeout(() => setStage('idle'), DONE_MS);
+    return () => clearTimeout(timer);
+  }, [stage]);
+
+  return {
+    stage,
+    publish: mutation.mutate,
+    isPending: mutation.isPending,
+    error: mutation.error,
+    reset: () => {
+      mutation.reset();
+      setStage((current) => (current === 'failed' ? 'idle' : current));
+    },
+  };
+}

@@ -1,0 +1,65 @@
+import { getTemplate, STATIC_UI } from '@folix/templates';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+
+import { PublicPageFooter } from '@/components/public/public-page-footer';
+import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
+import { parseStoredPortfolio } from '@/server/portfolio/parse-stored';
+import { findMyPortfolio } from '@/server/portfolio/portfolio-data';
+
+export const metadata: Metadata = {
+  title: 'Preview',
+  robots: { index: false, follow: false },
+};
+
+type PreviewPageProps = PageProps<'/preview/[portfolioId]'>;
+
+/**
+ * The saved draft, laid out exactly like the public page (`[slug]/page.tsx`): keep the two in
+ * step. Only the owner can open it. The editor shows it in a frame, which is why it sits
+ * outside /app and its header. Visits are not counted here.
+ */
+export default function PortfolioPreviewPage({ params }: PreviewPageProps) {
+  return (
+    <Suspense
+      fallback={<div aria-busy="true" aria-label="Opening your page" className="flex-1 bg-background" />}
+    >
+      <Preview params={params} />
+    </Suspense>
+  );
+}
+
+async function Preview({ params }: Pick<PreviewPageProps, 'params'>) {
+  const { portfolioId } = await params;
+  const portfolio = await findMyPortfolio(portfolioId);
+  if (!portfolio) notFound();
+
+  const stored = parseStoredPortfolio({
+    content: portfolio.draftContent,
+    templateId: portfolio.templateId,
+    theme: portfolio.theme,
+  });
+  if (!stored) {
+    console.error('[preview] draft could not be read', { portfolioId: portfolio.id });
+    throw new Error('This portfolio could not be opened.');
+  }
+
+  const template = getTemplate(stored.templateId);
+
+  return (
+    <>
+      <main id="main" className={`grid flex-1 ${TEMPLATE_FONT_CLASS}`}>
+        <template.Component content={stored.content} theme={stored.theme} ui={STATIC_UI} />
+      </main>
+      {/* Shown for the full picture, but messages and reports need a published page. */}
+      <div inert>
+        <PublicPageFooter
+          slug={portfolio.slug ?? portfolio.id}
+          ownerName={stored.content.basics.name}
+          acceptsMessages={portfolio.acceptsMessages}
+        />
+      </div>
+    </>
+  );
+}

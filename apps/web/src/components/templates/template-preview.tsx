@@ -5,7 +5,7 @@ import { getTemplate, STATIC_UI, TEMPLATE_COLLECTIONS } from '@folix/templates';
 import { ArrowRight } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Note } from '@/components/shared/marks';
 import { AccentDots } from '@/components/templates/accent-dots';
@@ -30,14 +30,25 @@ export function TemplatePreview({ templateId, fontClassName, canCreate }: Templa
   const [accent, setAccent] = useState<AccentId>('lime');
   const [font, setFont] = useState<HeadingFontId | undefined>();
   const template = getTemplate(templateId);
+  const namesRef = useRef<HTMLElement>(null);
+
+  // The list of names scrolls sideways: start with the current one in view.
+  useEffect(() => {
+    const names = namesRef.current;
+    const current = names?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (names && current)
+      names.scrollLeft = current.offsetLeft - names.clientWidth / 2 + current.offsetWidth / 2;
+  }, [templateId]);
+
   const theme = { accent, ...(font ? { fonts: { heading: font } } : {}) };
 
   return (
     <div className={fontClassName}>
       <div className="z-30 mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-3xl border border-border bg-background/85 p-1.5 shadow-soft backdrop-blur-xl sm:sticky sm:top-24">
         <nav
+          ref={namesRef}
           aria-label="Templates"
-          className="min-w-0 basis-full [scrollbar-width:none] overflow-x-auto overscroll-x-contain xl:grow xl:basis-0"
+          className="relative min-w-0 basis-full [scrollbar-width:none] overflow-x-auto overscroll-x-contain [mask-image:linear-gradient(90deg,transparent,black_1rem,black_calc(100%-1.5rem),transparent)] xl:grow xl:basis-0"
         >
           <ul className="flex w-max gap-0.5 p-0.5">
             {TEMPLATE_COLLECTIONS.flatMap((collection) => collection.templates).map((item) => (
@@ -59,7 +70,7 @@ export function TemplatePreview({ templateId, fontClassName, canCreate }: Templa
           </ul>
         </nav>
 
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           <AccentDots value={accent} onChange={setAccent} />
           <FontCycle value={font} onChange={setFont} />
         </div>
@@ -77,7 +88,7 @@ export function TemplatePreview({ templateId, fontClassName, canCreate }: Templa
 
       <div className="relative">
         <Note className="absolute -top-2 right-6 z-10 rotate-3">example content</Note>
-        <div className="overflow-hidden rounded-3xl border border-border shadow-lift">
+        <div className="overflow-clip rounded-3xl border border-border shadow-lift">
           <template.Component content={content} theme={theme} ui={STATIC_UI} />
         </div>
       </div>

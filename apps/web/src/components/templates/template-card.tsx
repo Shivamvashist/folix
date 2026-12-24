@@ -3,11 +3,10 @@
 import type { PortfolioContent, Theme } from '@folix/schema';
 import { STATIC_UI, type TemplateDefinition } from '@folix/templates';
 import { ArrowRight, Eye } from 'lucide-react';
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
 import type { Route } from 'next';
 import Link from 'next/link';
-import type { PointerEvent } from 'react';
 
+import { PeekMeter, usePreviewPeek } from '@/components/templates/preview-peek';
 import { ScaledPreview } from '@/components/templates/scaled-preview';
 import { buttonVariants } from '@/components/ui/button';
 import { getTemplatePreviewRoute, ROUTES } from '@/config/routes';
@@ -35,17 +34,7 @@ export function toCardId(templateId: string) {
  * whole design can be seen without leaving the gallery.
  */
 export function TemplateCard({ template, content, theme, canCreate, isWide, isFound }: TemplateCardProps) {
-  const shouldReduceMotion = useReducedMotion();
-  const target = useMotionValue(0);
-  const progress = useSpring(target, { stiffness: 70, damping: 20, mass: 0.6 });
-
-  function handlePeek(event: PointerEvent<HTMLElement>) {
-    if (shouldReduceMotion || event.pointerType !== 'mouse') return;
-    const box = event.currentTarget.getBoundingClientRect();
-    // The first and last 15% are a resting zone, so the top and the end are easy to reach.
-    const at = (event.clientY - box.top) / box.height;
-    target.set(Math.min(1, Math.max(0, (at - 0.15) / 0.7)));
-  }
+  const { progress, handlers } = usePreviewPeek();
 
   return (
     <article
@@ -67,19 +56,10 @@ export function TemplateCard({ template, content, theme, canCreate, isWide, isFo
         <Link
           href={getTemplatePreviewRoute(template.id) as Route}
           aria-label={`Preview ${template.name}`}
-          onPointerMove={handlePeek}
-          onPointerLeave={() => target.set(0)}
+          {...handlers}
           className="absolute inset-0 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          <span
-            aria-hidden="true"
-            className="absolute top-1/2 right-2.5 h-20 w-1 -translate-y-1/2 overflow-hidden rounded-full bg-foreground/20 opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:hidden"
-          >
-            <motion.span
-              style={{ scaleY: progress }}
-              className="block size-full origin-top rounded-full bg-brand"
-            />
-          </span>
+          <PeekMeter progress={progress} />
         </Link>
       </div>
 

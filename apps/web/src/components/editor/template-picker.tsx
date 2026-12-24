@@ -2,19 +2,29 @@
 
 import { getTemplate, TEMPLATE_COLLECTIONS } from '@folix/templates';
 import { Check } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 
 import { useEditorStore } from '@/components/editor/editor-context';
 import { SidebarGroup } from '@/components/editor/sidebar-group';
 import { cn } from '@/lib/utils';
 
+/** The place of each template in the whole list, so the tiles are dealt one after another. */
+const DEAL_ORDER = new Map(
+  TEMPLATE_COLLECTIONS.flatMap((collection) => collection.templates).map((template, index) => [
+    template.id,
+    index,
+  ]),
+);
+
 /** Every template as a small tile, grouped by collection, with the chosen one described below. */
-export function TemplatePicker() {
+export function TemplatePicker({ id }: { id: string }) {
+  const shouldReduceMotion = useReducedMotion();
   const templateId = useEditorStore((state) => state.document.templateId);
   const setTemplate = useEditorStore((state) => state.setTemplate);
   const selected = getTemplate(templateId);
 
   return (
-    <SidebarGroup title="Template">
+    <SidebarGroup title="Template" id={id}>
       <div role="radiogroup" aria-label="Template" className="space-y-4">
         {TEMPLATE_COLLECTIONS.map((collection) => (
           <div key={collection.id} role="group" aria-label={collection.name}>
@@ -25,7 +35,15 @@ export function TemplatePicker() {
               {collection.templates.map((template) => {
                 const isSelected = template.id === templateId;
                 return (
-                  <button
+                  <motion.button
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: -18, rotate: -4 }}
+                    animate={{ opacity: 1, y: 0, rotate: 0 }}
+                    transition={{
+                      type: 'spring',
+                      stiffness: 300,
+                      damping: 22,
+                      delay: (DEAL_ORDER.get(template.id) ?? 0) * 0.035,
+                    }}
                     key={template.id}
                     type="button"
                     role="radio"
@@ -52,7 +70,7 @@ export function TemplatePicker() {
                     <span className="truncate font-display text-sm font-semibold tracking-tight">
                       {template.name}
                     </span>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>

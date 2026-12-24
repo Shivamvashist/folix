@@ -54,7 +54,7 @@ export function TryOnBar({ look, onChange }: TryOnBarProps) {
           className="w-full min-w-0 bg-transparent font-medium outline-none placeholder:text-muted-foreground sm:w-36"
         />
       </label>
-      <div className="order-last flex basis-full items-center gap-1 sm:order-none sm:basis-auto">
+      <div className="order-last flex basis-full flex-wrap items-center gap-1 sm:order-none sm:basis-auto">
         <AccentDots value={look.accent} onChange={(accent) => onChange({ ...look, accent })} />
         <FontCycle value={look.font} onChange={(font) => onChange({ ...look, font })} />
       </div>

@@ -49,6 +49,10 @@ async function Editor({ params }: Pick<PageProps<'/app/portfolios/[portfolioId]'
   }
 
   const slugChangesLeft = await getMySlugChangesLeft();
+  const live =
+    portfolio.status === 'published' && portfolio.publishedSnapshot
+      ? parseStoredPortfolio(portfolio.publishedSnapshot)
+      : null;
 
   return (
     <PortfolioEditor
@@ -57,6 +61,8 @@ async function Editor({ params }: Pick<PageProps<'/app/portfolios/[portfolioId]'
         id: portfolio.id,
         slug: portfolio.slug,
         isPublished: portfolio.status === 'published',
+        // Both sides come from the database through the same schema, so their keys are in order.
+        isUpToDate: JSON.stringify(live) === JSON.stringify(stored),
         isSearchHidden: portfolio.isSearchHidden,
         acceptsMessages: portfolio.acceptsMessages,
         slugChangesLeft,

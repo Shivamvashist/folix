@@ -7,6 +7,7 @@ import { ContentPanel } from '@/components/editor/content-panel';
 import { DesignPanel } from '@/components/editor/design-panel';
 import { useEditorStore } from '@/components/editor/editor-context';
 import { MessageSetting } from '@/components/editor/message-setting';
+import { PreviewButton } from '@/components/editor/preview-button';
 import { PublishPanel } from '@/components/editor/publish-panel';
 import { Button } from '@/components/ui/button';
 import type { SaveState } from '@/hooks/use-autosave';
@@ -17,20 +18,22 @@ type EditorSidebarProps = {
   portfolioId: string;
   initialSlug: string | null;
   isInitiallyPublished: boolean;
+  isInitiallyUpToDate: boolean;
   isInitiallySearchHidden: boolean;
   initialAcceptsMessages: boolean;
   initialChangesLeft: number;
   saveState: SaveState;
   saveMessage: string | null;
   onFlush: () => Promise<boolean>;
+  onPreview: () => void;
 };
 
 const SAVE_LABELS: Record<SaveState, string> = {
-  saved: 'All changes saved',
-  unsaved: 'Unsaved changes',
+  saved: 'Saved',
+  unsaved: 'Unsaved',
   saving: 'Saving',
   error: 'Not saved',
-  conflict: 'Changed elsewhere',
+  conflict: 'Conflict',
 };
 
 const TABS = [
@@ -42,7 +45,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]['id'];
 
 /**
- * The editor's side panel: save status and undo on top, then three tabs. Every tab stays
+ * The editor's side panel: save status, undo and preview on top, then three tabs. Every tab stays
  * mounted and is only hidden, so a half typed address in Publish survives a look at Design.
  */
 export function EditorSidebar({
@@ -50,12 +53,14 @@ export function EditorSidebar({
   portfolioId,
   initialSlug,
   isInitiallyPublished,
+  isInitiallyUpToDate,
   isInitiallySearchHidden,
   initialAcceptsMessages,
   initialChangesLeft,
   saveState,
   saveMessage,
   onFlush,
+  onPreview,
 }: EditorSidebarProps) {
   const ownerName = useEditorStore((state) => state.document.content.basics.name);
   const canUndo = useEditorStore((state) => state.past.length > 0);
@@ -92,7 +97,7 @@ export function EditorSidebar({
           />
           {SAVE_LABELS[saveState]}
         </p>
-        <div className="flex">
+        <div className="flex items-center">
           <Button
             variant="ghost"
             size="icon-sm"
@@ -113,6 +118,7 @@ export function EditorSidebar({
           >
             <Redo2 aria-hidden="true" />
           </Button>
+          <PreviewButton onClick={onPreview} className="ml-1.5 h-9" />
         </div>
       </div>
       {isTroubled && saveMessage ? (
@@ -176,6 +182,7 @@ export function EditorSidebar({
           portfolioId={portfolioId}
           initialSlug={initialSlug}
           isInitiallyPublished={isInitiallyPublished}
+          isInitiallyUpToDate={isInitiallyUpToDate}
           isInitiallySearchHidden={isInitiallySearchHidden}
           initialChangesLeft={initialChangesLeft}
           ownerName={ownerName}

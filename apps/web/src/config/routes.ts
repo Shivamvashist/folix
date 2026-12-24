@@ -13,9 +13,12 @@ export const ROUTES = {
   quickForm: '/app/new/form',
   cvUpload: '/app/new/cv',
   interview: '/app/new/interview',
+  importPortfolio: '/app/new/import',
   settings: '/app/settings',
   templates: '/app/templates',
   styleGuide: '/styleguide',
+  /** Developer page of micro interactions. Answers 404 in production. */
+  lab: '/lab',
   api: {
     auth: '/api/auth',
     health: '/api/health',
@@ -26,6 +29,19 @@ export const ROUTES = {
 /** The editor for one portfolio. */
 export function getPortfolioEditorRoute(portfolioId: string) {
   return `/app/portfolios/${portfolioId}` as const;
+}
+
+/** Starting a new portfolio from the details in one the person already has. */
+export function getImportRoute(portfolioId: string) {
+  return `${ROUTES.importPortfolio}/${portfolioId}` as const;
+}
+
+/**
+ * The owner's draft exactly as visitors will get it. Shown in a frame by the editor, and the
+ * only page that allows a frame (next.config.ts).
+ */
+export function getPortfolioPreviewRoute(portfolioId: string) {
+  return `/preview/${portfolioId}` as const;
 }
 
 /** The full-size preview of one template, with demo content. */
