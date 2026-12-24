@@ -4,13 +4,15 @@ import type { Metadata, Route } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
+import { ImportOffer } from '@/components/intake/import/import-offer';
 import { LimitReached } from '@/components/intake/limit-reached';
 import { Highlight } from '@/components/shared/marks';
 import { PageHeader } from '@/components/shared/page-header';
 import { Reveal } from '@/components/shared/reveal';
-import { ROUTES } from '@/config/routes';
-import { parseTemplateParam, TEMPLATE_PARAM } from '@/lib/template-param';
+import { getImportRoute, ROUTES } from '@/config/routes';
+import { parseTemplateParam, TEMPLATE_PARAM, withTemplateParam } from '@/lib/template-param';
 import { cn } from '@/lib/utils';
+import { listMyImportSources } from '@/server/intake/import-data';
 import { listMyPortfolios } from '@/server/portfolio/portfolio-data';
 
 export const metadata: Metadata = { title: 'New portfolio' };
@@ -60,12 +62,14 @@ export default function NewPortfolioPage({ searchParams }: PageProps<'/app/new'>
 }
 
 async function NewPortfolio({ searchParams }: Pick<PageProps<'/app/new'>, 'searchParams'>) {
-  const [portfolios, params] = await Promise.all([listMyPortfolios(), searchParams]);
+  const [portfolios, importSources, params] = await Promise.all([
+    listMyPortfolios(),
+    listMyImportSources(),
+    searchParams,
+  ]);
   if (portfolios.length >= MAX_PORTFOLIOS_PER_USER) return <LimitReached />;
   // A template picked in the gallery travels on to whichever path is chosen.
   const templateId = parseTemplateParam(params[TEMPLATE_PARAM]);
-  const withTemplate = (href: Route): Route =>
-    (templateId ? `${href}?${TEMPLATE_PARAM}=${templateId}` : href) as Route;
 
   return (
     <>
@@ -83,7 +87,7 @@ async function NewPortfolio({ searchParams }: Pick<PageProps<'/app/new'>, 'searc
         {PATHS.map((path, index) => (
           <Reveal as="li" key={path.name} delay={index * 0.08} className="h-full">
             <Link
-              href={withTemplate(path.href)}
+              href={withTemplateParam(path.href, templateId)}
               className={cn(
                 'group relative flex h-full min-h-80 flex-col rounded-3xl p-7 transition-[transform,box-shadow] duration-300 outline-none hover:-translate-y-1.5 hover:shadow-lift focus-visible:ring-3 focus-visible:ring-ring/50',
                 path.isFeatured ? 'bg-brand text-brand-foreground' : 'border border-border bg-card',
@@ -130,6 +134,19 @@ async function NewPortfolio({ searchParams }: Pick<PageProps<'/app/new'>, 'searc
           </Reveal>
         ))}
       </ul>
+
+      {importSources.length > 0 ? (
+        <ul className="mt-4 space-y-4" aria-label="Start from a portfolio you have">
+          {importSources.map((source) => (
+            <Reveal as="li" key={source.portfolioId} delay={PATHS.length * 0.08}>
+              <ImportOffer
+                source={source}
+                href={withTemplateParam(getImportRoute(source.portfolioId), templateId)}
+              />
+            </Reveal>
+          ))}
+        </ul>
+      ) : null}
     </>
   );
 }

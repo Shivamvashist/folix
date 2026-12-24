@@ -2,7 +2,6 @@ import {
   createEmptyAnswers,
   createEmptyExperience,
   createEmptyProject,
-  DEFAULT_TEMPLATE_ID,
   type IntakeAnswers,
   intakeAnswersSchema,
   type TemplateId,
@@ -23,7 +22,8 @@ import { writeAnswer } from '@/components/intake/answers-path';
 const draftSchema = z.object({
   answers: intakeAnswersSchema,
   stepIndex: z.number().int().min(0).max(40),
-  templateId: templateIdSchema,
+  /** Null until a template is picked. */
+  templateId: templateIdSchema.nullable(),
 });
 
 type QuickFormDraft = z.infer<typeof draftSchema>;
@@ -60,7 +60,7 @@ function createInitialDraft({
   // The form asks about one project and one job. The editor adds more.
   answers.projects = [createEmptyProject()];
   answers.experience = [createEmptyExperience()];
-  return { answers, stepIndex: 0, templateId: initialTemplateId ?? DEFAULT_TEMPLATE_ID };
+  return { answers, stepIndex: 0, templateId: initialTemplateId ?? null };
 }
 
 export function getQuickFormStorageKey(userId: string): string {
@@ -82,7 +82,9 @@ export function createQuickFormStore(input: QuickFormStoreInput): QuickFormStore
       }),
       {
         name: getQuickFormStorageKey(input.userId),
-        version: 2,
+        version: 3,
+        // Version 2 chose a template for the person. Keep the answers and let them pick.
+        migrate: (saved) => draftSchema.parse({ ...(saved as object), templateId: null }),
         storage: createJSONStorage(() => localStorage),
         // Read after mount, so the server and the browser render the same first frame.
         skipHydration: true,

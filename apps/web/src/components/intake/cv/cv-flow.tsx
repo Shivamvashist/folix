@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  buildContentFromAnswers,
   createEmptyProject,
   getMissingRequiredFields,
   type IntakeAnswers,
@@ -8,7 +9,7 @@ import {
   type TemplateId,
 } from '@folix/schema';
 import { useMutation } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
+import { ArrowRight, RotateCcw } from 'lucide-react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import Link from 'next/link';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -24,11 +25,12 @@ import { IntakeProgress } from '@/components/intake/intake-progress';
 import type { IntakeStep } from '@/components/intake/intake-types';
 import { QuestionStep } from '@/components/intake/question-step';
 import { QUICK_FORM_STEPS } from '@/components/intake/quick-form-steps';
-import { TemplateChoice } from '@/components/intake/template-choice';
+import { TemplateStep } from '@/components/intake/template-step';
 import { Highlight } from '@/components/shared/marks';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes';
 import { useCreatePortfolio } from '@/hooks/use-create-portfolio';
+import { createFromAnswersAction } from '@/server/intake/create-from-answers.action';
 import { createCvFlowStore, CV_PHASES, type CvPhase, FOUND_FIELDS } from '@/stores/cv-flow-store';
 
 type CvFlowProps = {
@@ -90,7 +92,11 @@ export function CvFlow({ userId, initialTemplateId, fontClassName }: CvFlowProps
   const questionIndex = useStore(store, (state) => state.questionIndex);
   const templateId = useStore(store, (state) => state.templateId);
   const [error, setError] = useState<string | null>(null);
-  const { create, isCreating, errorMessage } = useCreatePortfolio({
+  const { create, isCreating, errorMessage } = useCreatePortfolio<{
+    answers: IntakeAnswers;
+    templateId: TemplateId;
+  }>({
+    action: createFromAnswersAction,
     onCreated: () => store.persist.clearStorage(),
   });
 
@@ -181,10 +187,10 @@ export function CvFlow({ userId, initialTemplateId, fontClassName }: CvFlowProps
     setPhase('template');
   }
 
-  function handleCreate() {
+  function handleCreate(chosenId: TemplateId) {
     if (!answers || isCreating) return;
     setError(null);
-    create({ answers, templateId });
+    create({ answers, templateId: chosenId });
   }
 
   const step = followUps[questionIndex];
@@ -319,29 +325,18 @@ export function CvFlow({ userId, initialTemplateId, fontClassName }: CvFlowProps
                     Your page is ready to <Highlight>wear something.</Highlight>
                   </>
                 }
-                description="Both are built from your CV. You can switch any time without losing a word."
+                description="Every one is built from your CV. You can switch any time without losing a word."
               >
-                <TemplateChoice
-                  answers={answers}
+                <TemplateStep
+                  content={buildContentFromAnswers(answers)}
                   value={templateId}
                   onChange={setTemplateId}
                   fontClassName={fontClassName}
+                  isCreating={isCreating}
+                  errorMessage={errorMessage}
+                  onBack={() => setPhase('review')}
+                  onCreate={handleCreate}
                 />
-                {errorMessage ? (
-                  <p role="alert" className="mt-5 text-sm text-destructive">
-                    {errorMessage}
-                  </p>
-                ) : null}
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-                  <Button variant="ghost" onClick={() => setPhase('review')} disabled={isCreating}>
-                    <ArrowLeft aria-hidden="true" />
-                    Back
-                  </Button>
-                  <Button variant="brand" size="lg" onClick={handleCreate} disabled={isCreating}>
-                    {isCreating ? 'Building your portfolio...' : 'Build my portfolio'}
-                    <ArrowRight aria-hidden="true" />
-                  </Button>
-                </div>
               </Screen>
             ) : null}
           </motion.div>

@@ -5,9 +5,11 @@ import { Plus, Trash2 } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 
 import { readAnswer, writeAnswer } from '@/components/intake/answers-path';
+import { ReviewGroup as Group } from '@/components/intake/review-group';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 
 type CvReviewProps = {
   answers: IntakeAnswers;
@@ -137,18 +139,6 @@ export function CvReview({ answers, onChange }: CvReviewProps) {
   );
 }
 
-function Group({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
-  return (
-    <section className="space-y-4 rounded-3xl border border-border bg-card p-6">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-xl font-semibold tracking-tight">{title}</h2>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-}
-
 function Entry({ label, onRemove, children }: { label: string; onRemove: () => void; children: ReactNode }) {
   return (
     <div className="space-y-4 rounded-2xl bg-muted/60 p-4">
@@ -202,13 +192,7 @@ function Field({
         {isRequired ? <span className="text-destructive"> *</span> : null}
       </Label>
       {isLong ? (
-        <textarea
-          id={id}
-          value={value}
-          rows={3}
-          onChange={(event) => onChange(path, event.target.value)}
-          className="w-full resize-y rounded-xl border border-input bg-card px-3.5 py-2.5 text-sm leading-relaxed outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
-        />
+        <Textarea id={id} value={value} rows={3} onChange={(event) => onChange(path, event.target.value)} />
       ) : (
         <Input
           id={id}

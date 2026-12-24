@@ -1,10 +1,4 @@
-import {
-  DEFAULT_TEMPLATE_ID,
-  type IntakeAnswers,
-  intakeAnswersSchema,
-  type TemplateId,
-  templateIdSchema,
-} from '@folix/schema';
+import { type IntakeAnswers, intakeAnswersSchema, type TemplateId, templateIdSchema } from '@folix/schema';
 import { z } from 'zod';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { createStore, type Mutate, type StoreApi } from 'zustand/vanilla';
@@ -40,7 +34,8 @@ const stateSchema = z.object({
   /** Ids of the quick form steps to ask, in order. */
   followUpIds: z.array(z.string().max(40)).max(20),
   questionIndex: z.number().int().min(0),
-  templateId: templateIdSchema,
+  /** Null until a template is picked. */
+  templateId: templateIdSchema.nullable(),
 });
 
 type CvFlowState = z.infer<typeof stateSchema>;
@@ -62,7 +57,7 @@ function createInitialState(initialTemplateId?: TemplateId): CvFlowState {
     found: [],
     followUpIds: [],
     questionIndex: 0,
-    templateId: initialTemplateId ?? DEFAULT_TEMPLATE_ID,
+    templateId: initialTemplateId ?? null,
   };
 }
 
@@ -83,7 +78,9 @@ export function createCvFlowStore({
       }),
       {
         name: `folix:cv-flow:${userId}`,
-        version: 1,
+        version: 2,
+        // Version 1 chose a template for the person. Keep the rest and let them pick.
+        migrate: (saved) => stateSchema.parse({ ...(saved as object), templateId: null }),
         storage: createJSONStorage(() => sessionStorage),
         skipHydration: true,
         partialize: (state) => stateSchema.parse(state),
@@ -92,7 +89,7 @@ export function createCvFlowStore({
           if (!parsed.success) return current;
           // A scan cut short by a refresh cannot resume: the file is gone. Start again.
           if (parsed.data.phase === 'scanning' || !parsed.data.answers) return current;
-          return { ...current, ...parsed.data };
+          return { ...current, ...parsed.data, templateId: parsed.data.templateId ?? current.templateId };
         },
       },
     ),

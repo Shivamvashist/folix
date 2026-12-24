@@ -1,6 +1,6 @@
 'use client';
 
-import type { TemplateId } from '@folix/schema';
+import { buildContentFromAnswers, type IntakeAnswers, type TemplateId } from '@folix/schema';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useEffect, useState } from 'react';
@@ -11,10 +11,11 @@ import { IntakeProgress } from '@/components/intake/intake-progress';
 import { ProfileCard } from '@/components/intake/profile-card';
 import { QuestionStep } from '@/components/intake/question-step';
 import { QUICK_FORM_STEPS } from '@/components/intake/quick-form-steps';
-import { TemplateChoice } from '@/components/intake/template-choice';
+import { TemplateStep } from '@/components/intake/template-step';
 import { Highlight } from '@/components/shared/marks';
 import { Button } from '@/components/ui/button';
 import { useCreatePortfolio } from '@/hooks/use-create-portfolio';
+import { createFromAnswersAction } from '@/server/intake/create-from-answers.action';
 import { createQuickFormStore } from '@/stores/quick-form-store';
 
 type QuickFormProps = {
@@ -53,7 +54,11 @@ export function QuickForm({
   const templateId = useStore(store, (state) => state.templateId);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [error, setError] = useState<string | null>(null);
-  const { create, isCreating, errorMessage } = useCreatePortfolio({
+  const { create, isCreating, errorMessage } = useCreatePortfolio<{
+    answers: IntakeAnswers;
+    templateId: TemplateId;
+  }>({
+    action: createFromAnswersAction,
     onCreated: () => store.persist.clearStorage(),
   });
 
@@ -95,9 +100,9 @@ export function QuickForm({
     goTo(stepIndex + 1);
   }
 
-  function handleCreate() {
+  function handleCreate(chosenId: TemplateId) {
     if (isCreating) return;
-    create({ answers, templateId });
+    create({ answers, templateId: chosenId });
   }
 
   if (!isRestored) {
@@ -136,14 +141,18 @@ export function QuickForm({
                       Your page is ready to <Highlight>wear something.</Highlight>
                     </h1>
                     <p className="mt-4 max-w-xl text-lead text-muted-foreground">
-                      Both are built from your answers. You can switch any time without losing a word.
+                      Every one is built from your answers. You can switch any time without losing a word.
                     </p>
                     <div className="mt-10">
-                      <TemplateChoice
-                        answers={answers}
+                      <TemplateStep
+                        content={buildContentFromAnswers(answers)}
                         value={templateId}
+                        onChange={(next) => store.getState().setTemplate(next)}
                         fontClassName={fontClassName}
-                        onChange={(next: TemplateId) => store.getState().setTemplate(next)}
+                        isCreating={isCreating}
+                        errorMessage={errorMessage}
+                        onBack={() => goTo(stepIndex - 1)}
+                        onCreate={handleCreate}
                       />
                     </div>
                   </section>
@@ -159,38 +168,27 @@ export function QuickForm({
               </motion.div>
             </AnimatePresence>
 
-            {isTemplateStep && errorMessage ? (
-              <p role="alert" className="mt-6 text-sm text-destructive">
-                {errorMessage}
-              </p>
-            ) : null}
-
-            <div className="mt-10 flex flex-wrap items-center gap-3">
-              {stepIndex > 0 ? (
-                <Button variant="ghost" onClick={() => goTo(stepIndex - 1)} disabled={isCreating}>
-                  <ArrowLeft aria-hidden="true" />
-                  Back
-                </Button>
-              ) : null}
-              <div className="ml-auto flex items-center gap-2">
-                {step?.isOptional ? (
-                  <Button variant="ghost" onClick={handleSkip}>
-                    Skip
+            {isTemplateStep ? null : (
+              <div className="mt-10 flex flex-wrap items-center gap-3">
+                {stepIndex > 0 ? (
+                  <Button variant="ghost" onClick={() => goTo(stepIndex - 1)}>
+                    <ArrowLeft aria-hidden="true" />
+                    Back
                   </Button>
                 ) : null}
-                {isTemplateStep ? (
-                  <Button variant="brand" size="lg" onClick={handleCreate} disabled={isCreating}>
-                    {isCreating ? 'Building your portfolio...' : 'Build my portfolio'}
-                    <ArrowRight aria-hidden="true" />
-                  </Button>
-                ) : (
+                <div className="ml-auto flex items-center gap-2">
+                  {step?.isOptional ? (
+                    <Button variant="ghost" onClick={handleSkip}>
+                      Skip
+                    </Button>
+                  ) : null}
                   <Button size="lg" onClick={handleContinue}>
                     Continue
                     <ArrowRight aria-hidden="true" />
                   </Button>
-                )}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {isTemplateStep ? null : <ProfileCard answers={answers} className="hidden lg:block lg:pt-6" />}

@@ -1,39 +1,57 @@
 'use client';
 
-import type { IntakeAnswers, TemplateId } from '@folix/schema';
+import type { TemplateId } from '@folix/schema';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
+import { useLayoutEffect, useRef } from 'react';
 
 import { getPortfolioEditorRoute } from '@/config/routes';
-import { createFromAnswersAction } from '@/server/intake/create-from-answers.action';
+import { ActionFailure, retryUnlessActionFailure } from '@/lib/action-failure';
+import type { ActionResult } from '@/lib/action-result';
+import { createId } from '@/lib/create-id';
 
-/** A failure the person can act on, carrying the server's message. Never retried. */
-export class CreatePortfolioFailure extends Error {}
-
-type CreateInput = { answers: IntakeAnswers; templateId: TemplateId };
+type UseCreatePortfolioInput = {
+  /** The server action for this intake path. */
+  action: (input: unknown) => Promise<ActionResult<{ portfolioId: string }>>;
+  /** Clears what the flow saved in the browser. */
+  onCreated: () => void;
+};
 
 /**
- * Creates a portfolio from intake answers and opens it in the editor. Shared by every intake
+ * Creates a portfolio at the end of an intake path and opens it in the editor. Shared by every
  * path, so they all behave the same while creating and on failure.
+ *
+ * The new portfolio's id is made here and kept until one is created. If the reply gets lost and
+ * the request is sent again, the server recognises it and does not create a second portfolio.
  */
-export function useCreatePortfolio({ onCreated }: { onCreated?: () => void } = {}) {
+export function useCreatePortfolio<TInput extends { templateId: TemplateId }>({
+  action,
+  onCreated,
+}: UseCreatePortfolioInput) {
   const router = useRouter();
+  const nextId = useRef<string | null>(null);
   const mutation = useMutation({
-    mutationKey: ['portfolio', 'create-from-answers'],
-    mutationFn: async (input: CreateInput) => {
-      const result = await createFromAnswersAction(input);
-      if (!result.ok) throw new CreatePortfolioFailure(result.error.message);
+    mutationKey: ['portfolio', 'create'],
+    mutationFn: async (input: TInput) => {
+      nextId.current ??= createId();
+      const result = await action({ ...input, portfolioId: nextId.current });
+      if (!result.ok) throw new ActionFailure(result.error.message);
       return result.data;
     },
-    retry: (failureCount, error) => !(error instanceof CreatePortfolioFailure) && failureCount < 1,
+    retry: retryUnlessActionFailure,
     onSuccess: ({ portfolioId }) => {
-      onCreated?.();
+      nextId.current = null;
+      onCreated();
       router.push(getPortfolioEditorRoute(portfolioId));
     },
   });
 
+  // Next keeps this screen alive after leaving it. Coming back must not find it still "Building".
+  const { reset } = mutation;
+  useLayoutEffect(() => () => reset(), [reset]);
+
   const errorMessage = mutation.error
-    ? mutation.error instanceof CreatePortfolioFailure
+    ? mutation.error instanceof ActionFailure
       ? mutation.error.message
       : 'Your portfolio could not be created. Check your connection and try again.'
     : null;
@@ -42,6 +60,5 @@ export function useCreatePortfolio({ onCreated }: { onCreated?: () => void } = {
     create: mutation.mutate,
     isCreating: mutation.isPending || mutation.isSuccess,
     errorMessage,
-    reset: mutation.reset,
   };
 }
