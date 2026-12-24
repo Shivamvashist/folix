@@ -27,6 +27,8 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   'templates',
   'examples',
   'styleguide',
+  'lab',
+  'preview',
   'blog',
   'docs',
   'help',
@@ -85,7 +87,7 @@ export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export type SlugIssue = 'tooShort' | 'tooLong' | 'invalidCharacters' | 'reserved';
 
-/** Lowercases and trims user input so `Jane-Doe ` and `jane-doe` are the same slug. */
+/** Lowercases and trims user input so `Shivam-V ` and `shivam-v` are the same slug. */
 export function normalizeSlug(input: string): string {
   return input.trim().toLowerCase();
 }

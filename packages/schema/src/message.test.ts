@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { MESSAGE_LIMITS, messageInputSchema } from './message';
 
-const valid = { slug: 'shivam', name: 'Asha', email: '', body: 'Loved the checkout story.', website: '' };
+const valid = { slug: 'shivam', name: 'Shivam', email: '', body: 'Loved the checkout story.', website: '' };
 
 describe('messageInputSchema', () => {
   it('accepts a message without an email', () => {
@@ -10,8 +10,8 @@ describe('messageInputSchema', () => {
   });
 
   it('trims fields before checking them', () => {
-    const parsed = messageInputSchema.parse({ ...valid, name: '  Asha  ', body: `  ${valid.body}  ` });
-    expect(parsed.name).toBe('Asha');
+    const parsed = messageInputSchema.parse({ ...valid, name: '  Shivam  ', body: `  ${valid.body}  ` });
+    expect(parsed.name).toBe('Shivam');
     expect(parsed.body).toBe(valid.body);
   });
 

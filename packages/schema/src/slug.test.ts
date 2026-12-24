@@ -5,14 +5,14 @@ import { getSlugIssue, isReservedSlug, normalizeSlug, slugSchema } from './slug'
 
 describe('normalizeSlug', () => {
   it('lowercases and trims', () => {
-    expect(normalizeSlug('  Jane-Doe ')).toBe('jane-doe');
+    expect(normalizeSlug('  Shivam-V ')).toBe('shivam-v');
   });
 });
 
 describe('getSlugIssue', () => {
   it('accepts letters, digits and single hyphens', () => {
-    expect(getSlugIssue('jane-doe')).toBeNull();
-    expect(getSlugIssue('jane2')).toBeNull();
+    expect(getSlugIssue('shivam-v')).toBeNull();
+    expect(getSlugIssue('shivam2')).toBeNull();
     expect(getSlugIssue('a-b-c')).toBeNull();
   });
 
@@ -23,12 +23,19 @@ describe('getSlugIssue', () => {
     expect(getSlugIssue('a'.repeat(SLUG_MAX_LENGTH + 1))).toBe('tooLong');
   });
 
-  it.each(['-jane', 'jane-', 'jane--doe', 'jane_doe', 'jane.doe', 'jane doe', 'Jane', 'jané', 'jane/doe'])(
-    'rejects %s',
-    (slug) => {
-      expect(getSlugIssue(slug)).toBe('invalidCharacters');
-    },
-  );
+  it.each([
+    '-shivam',
+    'shivam-',
+    'shivam--doe',
+    'shivam_doe',
+    'shivam.doe',
+    'shivam doe',
+    'Shivam',
+    'shivám',
+    'shivam/doe',
+  ])('rejects %s', (slug) => {
+    expect(getSlugIssue(slug)).toBe('invalidCharacters');
+  });
 
   it('rejects reserved slugs', () => {
     expect(getSlugIssue('admin')).toBe('reserved');
@@ -47,7 +54,7 @@ describe('isReservedSlug', () => {
 
 describe('slugSchema', () => {
   it('returns the normalised slug', () => {
-    expect(slugSchema.parse(' Jane-Doe ')).toBe('jane-doe');
+    expect(slugSchema.parse(' Shivam-V ')).toBe('shivam-v');
   });
 
   it('reports the issue code as the message', () => {

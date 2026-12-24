@@ -14,6 +14,8 @@ export const TEXT_LIMITS = {
   line: 240,
   paragraph: 900,
   url: 400,
+  /** One skill or one tool in a stack line. */
+  listItem: 40,
 } as const;
 
 /**
@@ -53,12 +55,13 @@ export const LIST_LIMITS = {
   highlights: 8,
   subsections: 6,
   stack: 12,
+  skillItems: 20,
 } as const;
 
 /** The tools line that sits under a project or role title. Its label is editable. */
 const stackFields = {
   stackLabel: z.string().max(40),
-  stack: z.array(z.string().max(40)).max(LIST_LIMITS.stack),
+  stack: z.array(z.string().max(TEXT_LIMITS.listItem)).max(LIST_LIMITS.stack),
 };
 
 export const experienceSchema = z.strictObject({
@@ -96,7 +99,7 @@ export const projectSchema = z.strictObject({
 export const skillGroupSchema = z.strictObject({
   id: idSchema,
   group: z.string().max(TEXT_LIMITS.short),
-  items: z.array(z.string().max(40)).max(20),
+  items: z.array(z.string().max(TEXT_LIMITS.listItem)).max(LIST_LIMITS.skillItems),
 });
 
 export const educationSchema = z.strictObject({

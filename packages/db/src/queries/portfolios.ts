@@ -47,6 +47,22 @@ export async function listPortfoliosByUser(db: Database, userId: string): Promis
     .limit(10);
 }
 
+export type PortfolioDraft = Pick<PortfolioRow, 'id' | 'updatedAt' | 'draftContent'>;
+
+/** The user's portfolios with their draft content, most recently edited first. */
+export async function listPortfolioDraftsByUser(db: Database, userId: string): Promise<PortfolioDraft[]> {
+  return db
+    .select({
+      id: portfolios.id,
+      updatedAt: portfolios.updatedAt,
+      draftContent: portfolios.draftContent,
+    })
+    .from(portfolios)
+    .where(eq(portfolios.userId, userId))
+    .orderBy(desc(portfolios.updatedAt))
+    .limit(10);
+}
+
 export async function findPortfolioForUser(
   db: Database,
   userId: string,
@@ -61,6 +77,8 @@ export async function findPortfolioForUser(
 }
 
 type CreatePortfolioInput = {
+  /** The new portfolio's id, made by the caller so that a repeated request is recognised. */
+  portfolioId: string;
   userId: string;
   maxPerUser: number;
   templateId: TemplateId;
@@ -71,6 +89,9 @@ type CreatePortfolioInput = {
 /**
  * Creates a portfolio unless the user already has `maxPerUser`. The user row is locked for
  * the length of the transaction, so two requests at once cannot both pass the count.
+ *
+ * The same request arriving twice (a retry after the reply was lost) creates one portfolio:
+ * the second finds the first by its id and reports success, even at the limit.
  */
 export async function createPortfolioWithinLimit(
   db: Database,
@@ -79,23 +100,26 @@ export async function createPortfolioWithinLimit(
   return db.transaction(async (tx) => {
     await tx.select({ id: users.id }).from(users).where(eq(users.id, input.userId)).for('update');
 
+    const [created] = await tx
+      .select({ id: portfolios.id })
+      .from(portfolios)
+      .where(and(eq(portfolios.id, input.portfolioId), eq(portfolios.userId, input.userId)));
+    if (created) return { ok: true, portfolioId: created.id };
+
     const [existing] = await tx
       .select({ total: count() })
       .from(portfolios)
       .where(eq(portfolios.userId, input.userId));
     if ((existing?.total ?? 0) >= input.maxPerUser) return { ok: false, reason: 'limitReached' };
 
-    const [created] = await tx
-      .insert(portfolios)
-      .values({
-        userId: input.userId,
-        templateId: input.templateId,
-        theme: input.theme,
-        draftContent: input.content,
-      })
-      .returning({ id: portfolios.id });
-    if (!created) throw new Error('Portfolio insert returned no row.');
-    return { ok: true, portfolioId: created.id };
+    await tx.insert(portfolios).values({
+      id: input.portfolioId,
+      userId: input.userId,
+      templateId: input.templateId,
+      theme: input.theme,
+      draftContent: input.content,
+    });
+    return { ok: true, portfolioId: input.portfolioId };
   });
 }
 

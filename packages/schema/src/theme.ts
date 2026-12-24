@@ -5,7 +5,18 @@ import { z } from 'zod';
  * them and can never supply a free value, so no custom CSS can reach a public page.
  */
 
-export const TEMPLATE_IDS = ['folio', 'console', 'canvas', 'index', 'reel', 'deck', 'ink', 'nova'] as const;
+export const TEMPLATE_IDS = [
+  'folio',
+  'console',
+  'canvas',
+  'index',
+  'reel',
+  'deck',
+  'ink',
+  'nova',
+  'alcove',
+  'pond',
+] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 export const DEFAULT_TEMPLATE_ID: TemplateId = 'folio';
 
@@ -19,12 +30,14 @@ export type AccentId = (typeof ACCENT_IDS)[number];
 export const HEADING_FONT_IDS = [
   'bricolage',
   'space-grotesk',
+  'gabarito',
   'archivo',
   'oxanium',
   'fraunces',
   'instrument-serif',
   'newsreader',
   'young-serif',
+  'hedvig',
   'jetbrains',
 ] as const;
 export type HeadingFontId = (typeof HEADING_FONT_IDS)[number];
