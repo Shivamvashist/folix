@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReportReason } from '@folix/db';
 import { Redo2, Undo2 } from 'lucide-react';
 import { type KeyboardEvent, useState } from 'react';
 
@@ -9,6 +10,7 @@ import { useEditorStore } from '@/components/editor/editor-context';
 import { MessageSetting } from '@/components/editor/message-setting';
 import { PreviewButton } from '@/components/editor/preview-button';
 import { PublishPanel } from '@/components/editor/publish-panel';
+import { TakedownNotice } from '@/components/editor/takedown-notice';
 import { Button } from '@/components/ui/button';
 import type { SaveState } from '@/hooks/use-autosave';
 import { cn } from '@/lib/utils';
@@ -22,6 +24,8 @@ type EditorSidebarProps = {
   isInitiallySearchHidden: boolean;
   initialAcceptsMessages: boolean;
   initialChangesLeft: number;
+  /** Set while an admin has the page taken down. */
+  takedown: { reason: ReportReason | null; contactEmail: string | null } | null;
   saveState: SaveState;
   saveMessage: string | null;
   onFlush: () => Promise<boolean>;
@@ -57,6 +61,7 @@ export function EditorSidebar({
   isInitiallySearchHidden,
   initialAcceptsMessages,
   initialChangesLeft,
+  takedown,
   saveState,
   saveMessage,
   onFlush,
@@ -68,7 +73,8 @@ export function EditorSidebar({
   // Actions never change identity, so selecting them causes no re-renders.
   const undo = useEditorStore((state) => state.undo);
   const redo = useEditorStore((state) => state.redo);
-  const [tab, setTab] = useState<TabId>('design');
+  // A page that was taken down opens on the reason, not on colours.
+  const [tab, setTab] = useState<TabId>(takedown ? 'publish' : 'design');
   const isTroubled = saveState === 'error' || saveState === 'conflict';
 
   // Arrow keys move between tabs, as the tabs pattern expects.
@@ -178,18 +184,24 @@ export function EditorSidebar({
         hidden={tab !== 'publish'}
         className="space-y-3"
       >
-        <PublishPanel
-          portfolioId={portfolioId}
-          initialSlug={initialSlug}
-          isInitiallyPublished={isInitiallyPublished}
-          isInitiallyUpToDate={isInitiallyUpToDate}
-          isInitiallySearchHidden={isInitiallySearchHidden}
-          initialChangesLeft={initialChangesLeft}
-          ownerName={ownerName}
-          hasUnsavedChanges={saveState !== 'saved'}
-          onFlush={onFlush}
-        />
-        <MessageSetting portfolioId={portfolioId} initialAcceptsMessages={initialAcceptsMessages} />
+        {takedown ? (
+          <TakedownNotice portfolioId={portfolioId} {...takedown} />
+        ) : (
+          <>
+            <PublishPanel
+              portfolioId={portfolioId}
+              initialSlug={initialSlug}
+              isInitiallyPublished={isInitiallyPublished}
+              isInitiallyUpToDate={isInitiallyUpToDate}
+              isInitiallySearchHidden={isInitiallySearchHidden}
+              initialChangesLeft={initialChangesLeft}
+              ownerName={ownerName}
+              hasUnsavedChanges={saveState !== 'saved'}
+              onFlush={onFlush}
+            />
+            <MessageSetting portfolioId={portfolioId} initialAcceptsMessages={initialAcceptsMessages} />
+          </>
+        )}
       </div>
     </aside>
   );

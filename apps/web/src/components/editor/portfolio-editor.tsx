@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReportReason } from '@folix/db';
 import { getTemplate } from '@folix/templates';
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -26,6 +27,8 @@ export type EditorPortfolio = EditorDocument & {
   acceptsMessages: boolean;
   /** Address changes the owner has left in the current window. */
   slugChangesLeft: number;
+  /** Set while an admin has the page taken down. */
+  takedown: { reason: ReportReason | null; contactEmail: string | null } | null;
   updatedAt: string;
 };
 
@@ -153,6 +156,7 @@ export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorPro
           isInitiallySearchHidden={portfolio.isSearchHidden}
           initialAcceptsMessages={portfolio.acceptsMessages}
           initialChangesLeft={portfolio.slugChangesLeft}
+          takedown={portfolio.takedown}
           saveState={autosave.state}
           saveMessage={autosave.message}
           onFlush={autosave.flush}

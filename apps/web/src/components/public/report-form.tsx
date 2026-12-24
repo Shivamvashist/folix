@@ -9,15 +9,16 @@ import { type FormEvent, useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { getPublicPortfolioRoute } from '@/config/routes';
+import { REPORT_REASON_LABELS } from '@/lib/report-reasons';
 import { cn } from '@/lib/utils';
 import { submitReportAction } from '@/server/report/submit-report.action';
 
-const REASONS: { id: ReportReason; label: string; hint: string }[] = [
-  { id: 'impersonation', label: 'Pretends to be someone', hint: 'Uses another person’s name or work' },
-  { id: 'scam', label: 'Scam or phishing', hint: 'Asks for money, passwords or personal details' },
-  { id: 'spam', label: 'Spam', hint: 'Advertising or links that are not a portfolio' },
-  { id: 'offensive', label: 'Hateful or offensive', hint: 'Abuse, harassment or graphic content' },
-  { id: 'other', label: 'Something else', hint: 'Tell us below' },
+const REASONS: { id: ReportReason; hint: string }[] = [
+  { id: 'impersonation', hint: 'Uses another person’s name or work' },
+  { id: 'scam', hint: 'Asks for money, passwords or personal details' },
+  { id: 'spam', hint: 'Advertising or links that are not a portfolio' },
+  { id: 'offensive', hint: 'Abuse, harassment or graphic content' },
+  { id: 'other', hint: 'Tell us below' },
 ];
 
 class ReportFailure extends Error {}
@@ -102,7 +103,7 @@ export function ReportForm({ slug }: { slug: string }) {
                   {isSelected ? <Check className="size-3" strokeWidth={3} /> : null}
                 </span>
                 <span>
-                  <span className="block font-medium">{item.label}</span>
+                  <span className="block font-medium">{REPORT_REASON_LABELS[item.id]}</span>
                   <span className="mt-0.5 block text-sm text-muted-foreground">{item.hint}</span>
                 </span>
               </button>

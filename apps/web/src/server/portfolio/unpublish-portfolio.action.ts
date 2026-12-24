@@ -17,7 +17,7 @@ export async function unpublishPortfolioAction(input: unknown): Promise<ActionRe
   if (!parsed.success) return fail('validation', 'That portfolio is not valid.');
 
   const result = await unpublishPortfolio(db, user.id, parsed.data.portfolioId);
-  if (!result) return fail('notFound', 'This portfolio no longer exists.');
+  if (!result) return fail('notFound', 'This page is not public any more. Reload to see the latest.');
   refreshPublicPages(parsed.data.portfolioId, [result.slug]);
   return ok();
 }

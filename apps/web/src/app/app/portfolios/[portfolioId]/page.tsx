@@ -6,6 +6,7 @@ import { Suspense } from 'react';
 
 import { PortfolioEditor } from '@/components/editor/portfolio-editor';
 import { ROUTES } from '@/config/routes';
+import { env } from '@/env';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
 import { parseStoredPortfolio } from '@/server/portfolio/parse-stored';
 import { findMyPortfolio, getMySlugChangesLeft } from '@/server/portfolio/portfolio-data';
@@ -66,6 +67,10 @@ async function Editor({ params }: Pick<PageProps<'/app/portfolios/[portfolioId]'
         isSearchHidden: portfolio.isSearchHidden,
         acceptsMessages: portfolio.acceptsMessages,
         slugChangesLeft,
+        takedown:
+          portfolio.status === 'takenDown'
+            ? { reason: portfolio.takedownReason, contactEmail: env.CONTACT_EMAIL ?? null }
+            : null,
         updatedAt: portfolio.updatedAt.toISOString(),
         ...stored,
       }}

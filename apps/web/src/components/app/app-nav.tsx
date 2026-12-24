@@ -16,7 +16,11 @@ const ITEMS: readonly { href: Route; label: string; isActive: (path: string) => 
   },
   { href: ROUTES.dashboard, label: 'Dashboard', isActive: (path) => path.startsWith(ROUTES.dashboard) },
   { href: ROUTES.templates, label: 'Templates', isActive: (path) => path.startsWith(ROUTES.templates) },
-  { href: ROUTES.settings, label: 'Settings', isActive: (path) => path.startsWith(ROUTES.settings) },
+  {
+    href: ROUTES.settings,
+    label: 'Settings',
+    isActive: (path) => path.startsWith(ROUTES.settings) || path.startsWith(ROUTES.moderation),
+  },
 ];
 
 /** The signed-in navigation. The current page is marked for sight and for screen readers. */

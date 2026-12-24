@@ -24,8 +24,12 @@ const inputSchema = z.strictObject({
 
 const FAILURES: Record<
   Exclude<PublishFailure, 'notFound'>,
-  { code: 'conflict' | 'limitReached'; message: string }
+  { code: 'conflict' | 'limitReached' | 'forbidden'; message: string }
 > = {
+  takenDown: {
+    code: 'forbidden',
+    message: 'This page was taken down for breaking the rules, so it cannot be published.',
+  },
   slugTaken: { code: 'conflict', message: 'That address is taken. Try another.' },
   slugHeld: {
     code: 'conflict',

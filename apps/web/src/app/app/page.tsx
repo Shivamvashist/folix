@@ -128,6 +128,7 @@ const DATE_FORMAT = new Intl.DateTimeFormat('en', {
 function PortfolioCard({ portfolio }: { portfolio: PortfolioSummary }) {
   const template = getTemplate(portfolio.templateId);
   const isLive = portfolio.status === 'published' && portfolio.slug;
+  const isTakenDown = portfolio.status === 'takenDown';
 
   return (
     <Panel isInteractive className="relative flex h-full min-h-64 flex-col">
@@ -135,14 +136,15 @@ function PortfolioCard({ portfolio }: { portfolio: PortfolioSummary }) {
         <span
           className={cn(
             'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold',
-            isLive ? 'bg-brand text-brand-foreground' : 'bg-muted text-muted-foreground',
+            isLive
+              ? 'bg-brand text-brand-foreground'
+              : isTakenDown
+                ? 'bg-destructive/10 text-destructive'
+                : 'bg-muted text-muted-foreground',
           )}
         >
-          <span
-            aria-hidden="true"
-            className={cn('size-1.5 rounded-full', isLive ? 'bg-brand-foreground' : 'bg-muted-foreground')}
-          />
-          {isLive ? 'Live' : 'Draft'}
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+          {isLive ? 'Live' : isTakenDown ? 'Taken down' : 'Draft'}
         </span>
         <span className="font-mono text-xs text-muted-foreground">{template.name}</span>
       </div>
@@ -165,7 +167,7 @@ function PortfolioCard({ portfolio }: { portfolio: PortfolioSummary }) {
           className="inline-flex items-center gap-2 text-sm font-medium outline-none after:absolute after:inset-0 after:rounded-3xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
         >
           <PenLine aria-hidden="true" className="size-4" />
-          Edit
+          {isTakenDown ? 'See why' : 'Edit'}
           <ArrowRight
             aria-hidden="true"
             className="size-4 transition-transform group-hover:translate-x-0.5"
