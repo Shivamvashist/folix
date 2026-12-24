@@ -22,6 +22,13 @@ type PublicPageProps = PageProps<'/[slug]'>;
  */
 export const instant = false;
 
+/**
+ * The first visit to an address waits for its finished page. Without this, production answers it
+ * with an empty shell and a 200 whatever the page turns out to be, so an address that is missing
+ * or taken down would look alive. `next dev` does not show the difference: check `next start`.
+ */
+export const ensureStatic = 'navigation';
+
 /** Only well-formed slugs reach the database. Everything else is a 404 straight away. */
 function toLookupSlug(raw: string): string | null {
   const slug = normalizeSlug(decodeURIComponent(raw));
