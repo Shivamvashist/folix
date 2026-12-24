@@ -140,6 +140,8 @@ Templates have their own visual identity and do **not** use the app's brand colo
 | Ink      | One short page of warm paper, a narrow column, roman numeral section marks, a doodle pad near the end          | Newsreader (italic name), small caps   | Ink cursor that names actions, signature stroke, drawn hairlines, rows that open, skills ribbon |
 | Nova     | A mission console in deep space: glass HUD panels with accent brackets, star field, perspective grid           | Oxanium display, mono HUD labels       | Panels power on, bracket lock on hover, radar sweep, holographic debrief, counters, UTC clock   |
 
+The **Type** column is the default. Owners can replace the heading font and the text font from fixed lists (decision 133): write `font-<template>` or `font-title` for headings and `font-sans` for running text, and the choice applies by itself. Mono labels stay mono.
+
 Rules the interactive templates (Canvas, Index, Reel, Deck, Ink, Nova) follow:
 
 - **Every word is in the server HTML.** Canvas is a stack of frames and Reel a list of clips on narrow screens; Index and Deck show one item at a time but render all of them.

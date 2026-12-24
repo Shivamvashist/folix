@@ -165,6 +165,10 @@ A decision belongs here when it is hard to reverse, when someone would otherwise
 128.  A Dashboard at `/app/dashboard` shows visits (last 30 days against the 30 before, all time, a daily column chart with a table view, filterable by page) and the inbox (read, unread, archive, restore, delete, reply by email). The home at `/app` is unchanged and its route key is now `ROUTES.appHome`; `ROUTES.dashboard` is the new page.
 129.  A `chart` colour role for data marks, validated with the dataviz checks: 3:1 against the card and inside the lightness band, in both schemes.
 130.  In development only the database pool is kept on `globalThis`; the drizzle client is rebuilt on each reload. A client kept across reloads caches column names, so a new column failed until the server restarted.
+131.  Templates are grouped into collections: **Quiet pages** (Folio, Index, Ink), **Made to touch** (Canvas, Deck), **After dark** (Console, Reel, Nova). Each template is in exactly one. The group, a short mark and a mood position live in the registry, and the gallery, the editor and the intake picker all read them from there.
+132.  The template gallery is a place to try things, not a list: a mood pad (drag a dot between still and playful, warm and technical, and the closest template is named), a try-on bar that puts a name, accent and heading font on every live preview at once, a shuffle button, and cards that show further down the page as the pointer moves down them. Nothing tried on is saved. Previews mount only when they are near the screen.
+133.  Owners can choose a heading font (nine) and a text font (four). The choice is `theme.fonts`, optional, from fixed lists in `packages/schema`. Missing means the template's own font, so existing portfolios look the same and a new template can bring its own default. The template root sets `--t-heading` and `--t-body`, and the font tokens in `globals.css` read those first.
+134.  No template font is preloaded. A page downloads only the fonts its text uses.
 
 ## Still open
 

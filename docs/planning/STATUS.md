@@ -30,6 +30,9 @@ The current state of the build. Update it when a milestone starts or finishes, s
 - **Editor:** Design, Content and Publish tabs; a toolbar with Desktop and Phone preview and a Full width mode that hides the panel.
 - **Two more templates:** Ink (minimal paper page, ink cursor, doodle pad) and Nova (sci-fi HUD, radar, holographic project debriefs). Eight templates in all.
 - **Visits and messages:** visit counting on public pages, "Send a message" under every public page (switchable per portfolio), and a new **Dashboard** at `/app/dashboard` with a visits chart and an inbox. Migration 0003, applied to Neon.
+- **Template gallery rebuilt** (24 Dec): three collections with a filter, a mood pad, a try-on bar (name, accent, heading font, shuffle) and previews that can be looked through by moving the pointer. The editor and the quick form group templates the same way.
+- **Font choice** (24 Dec): nine heading fonts and four text fonts in the editor's Design tab. Each template keeps its own fonts until the owner picks.
+- **Launch list** (24 Dec): [LAUNCH.md](LAUNCH.md), in plain words, what is left before going live.
 - **Keys checklist:** `docs-local/keys-and-accounts.md` (git-ignored) lists every outside service still to set up.
 
 Verified in a real browser against Neon (11 Dec 2026), 23 checks for locks and publishing and 22 for the templates: locking on edit, unlock surviving a reload, Lock all and undo, the address change notice, the 307 from an old address, a held address refused to another portfolio, the fourth change blocked, noindex, a stored report, the share image, 404 after delete; both new templates in the gallery, preview, editor and public page, Canvas drag, Ctrl+wheel zoom, "See everything" and "Get in touch", Index click, arrow keys, hash links, no sideways scroll at 390px, reduced motion. No console errors. `pnpm check` (88 tests) and `pnpm build` pass. Test accounts were deleted.
@@ -37,6 +40,8 @@ Verified in a real browser against Neon (11 Dec 2026), 23 checks for locks and p
 Reel and Deck, verified the same way (21 checks): the gallery, preview and editor, Play advancing the timecode, a clip click, arrow keys, scrubbing, a card thrown by dragging, next and previous, the spread and picking from it, editing a project title in each and its save, publishing, no sideways scroll at 390px, reduced motion. No console errors.
 
 Round of 11 Dec 2026 (night), verified the same way: Ink (cursor label, row open, copy email, doodle pad), Nova (debrief open, arrow keys, hash, Escape), the Reel timing panel (a longer clip changes the runtime, pace and length saved to the draft), Phone and Full width preview, the three tabs, both new templates edited and published, public pages at 1440px and 390px (16 checks). Visits and messages (24 checks): a first visit counted, a reload not, a second visitor counted, the owner and a bot not; empty form errors, three messages sent, the fourth in an hour refused, the address stored only as a hash; the Dashboard numbers, chart tooltip and table, mark read, archive, delete; turning messages off hides the link. No console errors.
+
+Round of 24 Dec 2026, verified the same way (19 checks): the mood pad, Show me, the name, accent, font and shuffle on every preview, the collection filter, no sideways scroll on the gallery and preview pages at 1440, 768 and 390px, a font picked in the editor, saved, carried across four templates and shown on the public page. No console errors.
 
 Not verified: the change limit refused by the server itself (only the disabled button was tried); the four new templates on a real phone (touch swipe on Deck) or in Safari.
 
@@ -94,7 +99,7 @@ Verified 17 Nov 2026: `pnpm check` passes (format, em-dash scan, lint, typecheck
 - Nova imports `ScrambleText` from the Index template's folder. Move it to a shared place if a third template uses it.
 - After a schema change the dev server kept an old database client (fixed, decision 130). The server running during this change still holds one idle stale pool until it restarts.
 - In the editor with the panel open (about 730px wide) Reel shows its narrow layout. Full width mode shows the timeline.
-- Every portfolio page declares all seven template fonts. The two newest are not preloaded; the older three still are, whichever template the page uses. Loading only the page's own template fonts would trim that.
+- What is tried on in the gallery (accent, font) is not carried into a new portfolio by "Use this template". Only the template is.
 - Canvas measures frames after load, so on a slow phone the first frame position can settle a moment after paint. Acceptable, but worth a look on real devices.
 - On Vercel, attach the database pool to the function lifecycle (`attachDatabasePool` from `@vercel/functions`), as the Neon guidance recommends.
 - The `pg` driver warns that `sslmode=require` will change meaning in its next major version. Switch the connection string to `sslmode=verify-full` when updating `pg`.
