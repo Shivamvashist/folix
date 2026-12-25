@@ -97,6 +97,7 @@ export {
   SLUG_MAX_LENGTH,
   SLUG_MIN_LENGTH,
 } from './limits';
+export { toPublicContent, type PublicContent } from './public';
 export {
   RESERVED_SLUGS,
   SLUG_PATTERN,
