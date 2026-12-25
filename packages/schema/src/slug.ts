@@ -62,6 +62,7 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   'cdn',
   'img',
   'images',
+  'avatars',
   'fonts',
   '_next',
   'favicon',

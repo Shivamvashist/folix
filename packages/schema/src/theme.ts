@@ -18,6 +18,7 @@ export const TEMPLATE_IDS = [
   'pond',
   'loupe',
   'weft',
+  'cameo',
 ] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 export const DEFAULT_TEMPLATE_ID: TemplateId = 'folio';
@@ -36,6 +37,8 @@ export const HEADING_FONT_IDS = [
   'archivo',
   'atkinson',
   'special-gothic',
+  'jost',
+  'anybody',
   'oxanium',
   'fraunces',
   'instrument-serif',
@@ -77,12 +80,34 @@ export const reelTimingSchema = z.strictObject({
 
 export type ReelTiming = z.infer<typeof reelTimingSchema>;
 
+/** The characters an owner can pick to stand for them in Cameo. */
+export const AVATAR_IDS = [
+  'bucket',
+  'shades',
+  'quiff',
+  'curls',
+  'bun',
+  'beanie',
+  'bob',
+  'turban',
+  'scarf',
+  'silver',
+  'robot',
+  'cat',
+] as const;
+export type AvatarId = (typeof AVATAR_IDS)[number];
+export const DEFAULT_AVATAR_ID: AvatarId = 'quiff';
+/** Who stands in for Shivam, whose name the example content uses. */
+export const DEMO_AVATAR_ID: AvatarId = 'bucket';
+
 export const themeSchema = z.strictObject({
   accent: z.enum(ACCENT_IDS),
   /** Missing means the template's own fonts. */
   fonts: fontChoiceSchema.optional(),
   /** Reel only. Missing means automatic timing at the natural pace. */
   reel: reelTimingSchema.optional(),
+  /** Cameo only. Missing means `DEFAULT_AVATAR_ID`. */
+  avatar: z.enum(AVATAR_IDS).optional(),
 });
 
 export type Theme = z.infer<typeof themeSchema>;

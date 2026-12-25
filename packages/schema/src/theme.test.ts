@@ -31,6 +31,11 @@ describe('themeSchema', () => {
     expect(themeSchema.safeParse({ accent: 'sky', fonts: { heading: 'Comic Sans' } }).success).toBe(false);
   });
 
+  it('accepts a character from the list, and nothing else', () => {
+    expect(themeSchema.safeParse({ accent: 'sky', avatar: 'shades' }).success).toBe(true);
+    expect(themeSchema.safeParse({ accent: 'sky', avatar: '../secret' }).success).toBe(false);
+  });
+
   it('rejects more clip timings than any portfolio can have', () => {
     const seconds = Object.fromEntries(Array.from({ length: 41 }, (_, index) => [`clip-${index}`, 5]));
     expect(themeSchema.safeParse({ accent: 'sky', reel: { pace: 'natural', seconds } }).success).toBe(false);

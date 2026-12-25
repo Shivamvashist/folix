@@ -111,6 +111,9 @@ export {
 export { createDemoContent, createStarterContent } from './starter';
 export {
   ACCENT_IDS,
+  AVATAR_IDS,
+  DEFAULT_AVATAR_ID,
+  DEMO_AVATAR_ID,
   DEFAULT_REEL_PACE,
   DEFAULT_TEMPLATE_ID,
   DEFAULT_THEME,
@@ -124,6 +127,7 @@ export {
   templateIdSchema,
   themeSchema,
   type AccentId,
+  type AvatarId,
   type BodyFontId,
   type FontChoice,
   type HeadingFontId,
