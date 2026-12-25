@@ -88,7 +88,8 @@ export function TemplatePreview({ templateId, fontClassName, canCreate }: Templa
 
       <div className="relative">
         <Note className="absolute -top-2 right-6 z-10 rotate-3">example content</Note>
-        <div className="overflow-clip rounded-3xl border border-border shadow-lift">
+        {/* `--page-top`: the app header, and from `sm` up the bar above, which needs two rows below `xl`. */}
+        <div className="overflow-clip rounded-3xl border border-border shadow-lift [--page-top:4.75rem] sm:[--page-top:12.5rem] xl:[--page-top:9.75rem]">
           <template.Component content={content} theme={theme} ui={STATIC_UI} />
         </div>
       </div>

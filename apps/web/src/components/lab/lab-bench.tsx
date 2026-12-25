@@ -26,7 +26,9 @@ import { ACCENTS } from '@folix/templates';
 import { useState } from 'react';
 
 import { EditorBench } from '@/components/lab/editor-bench';
+import { LoupeBench } from '@/components/lab/loupe-bench';
 import { Specimen } from '@/components/lab/specimen';
+import { WeftBench } from '@/components/lab/weft-bench';
 import { AccentDots } from '@/components/templates/accent-dots';
 import { type CollectionChoice, CollectionFilter } from '@/components/templates/collection-filter';
 import { FontCycle } from '@/components/templates/font-cycle';
@@ -50,6 +52,8 @@ export function LabBench({ fontClassName }: { fontClassName: string }) {
       <div className="sticky top-4 z-30 w-fit rounded-full border border-border bg-background/85 p-2 shadow-soft backdrop-blur-xl">
         <AccentDots value={accent} onChange={setAccent} />
       </div>
+      <LoupeBench accent={accent} className={BENCH} titleClassName={TITLE} />
+      <WeftBench accent={accent} className={BENCH} titleClassName={TITLE} />
       <AlcoveBench accent={accent} />
       <PondBench accent={accent} />
       <GalleryBench />

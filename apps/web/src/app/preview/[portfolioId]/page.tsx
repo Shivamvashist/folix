@@ -1,9 +1,10 @@
-import { getTemplate, STATIC_UI } from '@folix/templates';
+import { toPublicContent } from '@folix/schema';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { PublicPageFooter } from '@/components/public/public-page-footer';
+import { PublicTemplate } from '@/components/public/public-template';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
 import { parseStoredPortfolio } from '@/server/portfolio/parse-stored';
 import { findMyPortfolio } from '@/server/portfolio/portfolio-data';
@@ -45,12 +46,14 @@ async function Preview({ params }: Pick<PreviewPageProps, 'params'>) {
     throw new Error('This portfolio could not be opened.');
   }
 
-  const template = getTemplate(stored.templateId);
-
   return (
     <>
       <main id="main" className={`grid flex-1 ${TEMPLATE_FONT_CLASS}`}>
-        <template.Component content={stored.content} theme={stored.theme} ui={STATIC_UI} />
+        <PublicTemplate
+          templateId={stored.templateId}
+          content={toPublicContent(stored.content)}
+          theme={stored.theme}
+        />
       </main>
       {/* Shown for the full picture, but messages and reports need a published page. */}
       <div inert>

@@ -1,10 +1,10 @@
 import { listPublishedSlugs } from '@folix/db';
-import { normalizeSlug, SLUG_PATTERN } from '@folix/schema';
-import { getTemplate, STATIC_UI } from '@folix/templates';
+import { normalizeSlug, SLUG_PATTERN, toPublicContent } from '@folix/schema';
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 
 import { PublicPageFooter } from '@/components/public/public-page-footer';
+import { PublicTemplate } from '@/components/public/public-template';
 import { ViewBeacon } from '@/components/public/view-beacon';
 import { JsonLd } from '@/components/shared/json-ld';
 import { getPublicPortfolioRoute } from '@/config/routes';
@@ -81,7 +81,6 @@ export default async function PublicPortfolioPage({ params }: PublicPageProps) {
   if (page.kind === 'redirect') redirect(getPublicPortfolioRoute(page.slug));
 
   const { content, templateId, theme } = page.snapshot;
-  const template = getTemplate(templateId);
   const { basics } = content;
   const sameAs = basics.links.map((link) => link.url).filter((url) => /^https?:\/\//.test(url));
 
@@ -105,7 +104,7 @@ export default async function PublicPortfolioPage({ params }: PublicPageProps) {
             },
           }}
         />
-        <template.Component content={content} theme={theme} ui={STATIC_UI} />
+        <PublicTemplate templateId={templateId} content={toPublicContent(content)} theme={theme} />
       </main>
       <PublicPageFooter slug={slug} ownerName={basics.name} acceptsMessages={page.acceptsMessages} />
       <ViewBeacon slug={slug} />

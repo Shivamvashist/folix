@@ -52,7 +52,7 @@ function GapsCard() {
   );
 }
 
-/** Three of the ten templates, by the look of their first screen. */
+/** Three of the templates, by the look of their first screen. */
 const LOOKS = [
   { name: 'Ink', surface: 'bg-background', line: 'bg-foreground', isSelected: false },
   { name: 'Pond', surface: 'bg-brand', line: 'bg-brand-foreground', isSelected: true },

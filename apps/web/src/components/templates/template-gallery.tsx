@@ -28,7 +28,7 @@ export function TemplateGallery({ fontClassName, canCreate }: TemplateGalleryPro
   const [look, setLook] = useState<Look>({ name: '', accent: 'lime', font: undefined });
   const [found, setFound] = useState<TemplateId | null>(null);
 
-  // The controls answer at once and the pages catch up: ten whole templates re-render per change.
+  // The controls answer at once and the pages catch up: every template re-renders per change.
   const worn = useDeferredValue(look);
   const content = useMemo(() => {
     const demo = createDemoContent();

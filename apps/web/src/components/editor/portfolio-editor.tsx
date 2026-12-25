@@ -133,7 +133,7 @@ export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorPro
               data-show-locks={isShowingLocks || undefined}
               data-preview-device={device}
               className={cn(
-                'overflow-clip border border-border shadow-soft',
+                'overflow-clip border border-border shadow-soft [--page-top:4.75rem]',
                 device === 'phone'
                   ? 'mx-auto w-full max-w-[24.375rem] rounded-[2rem] border-4 border-foreground'
                   : 'rounded-3xl',

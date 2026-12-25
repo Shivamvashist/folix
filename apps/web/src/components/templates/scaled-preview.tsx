@@ -3,6 +3,7 @@
 import { motion, type MotionValue, useMotionValue, useTransform } from 'motion/react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
+import { useStickyInPreview } from '@/components/templates/use-sticky-in-preview';
 import { cn } from '@/lib/utils';
 
 type ScaledPreviewProps = {
@@ -47,6 +48,7 @@ export function ScaledPreview({
   const still = useMotionValue(0);
   const depth = progress ?? still;
   const y = useTransform([depth, hidden], ([at = 0, below = 0]: number[]) => -at * below);
+  useStickyInPreview(pageRef, y, scale);
 
   useEffect(() => {
     const frame = frameRef.current;
