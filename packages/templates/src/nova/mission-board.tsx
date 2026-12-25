@@ -125,6 +125,8 @@ export function MissionBoard({ missions, isEditing }: { missions: Mission[]; isE
                 Open ▸
               </span>
             </button>
+            {/* The whole story is in the page from the start, so search engines find it. */}
+            <div hidden>{mission.detail}</div>
           </li>
         ))}
       </ol>
@@ -152,7 +154,7 @@ export function MissionBoard({ missions, isEditing }: { missions: Mission[]; isE
             >
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,oklch(1_0_0/0.025)_0px,oklch(1_0_0/0.025)_1px,transparent_1px,transparent_4px)]"
+                className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg_in_srgb,oklch(1_0_0/0.025)_0px,oklch(1_0_0/0.025)_1px,transparent_1px,transparent_4px)]"
               />
               <div className={`flex items-center justify-between gap-3 border-b px-5 py-3 ${LINE}`}>
                 <p className={`${HUD} ${GLOW}`}>Debrief / {open.code}</p>

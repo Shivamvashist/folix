@@ -194,7 +194,7 @@ export function IndexShell({ items, isEditing }: { items: IndexItem[]; isEditing
                   }
                   animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                   transition={{ duration: 0.55, ease: EASE }}
-                  className="py-8 @4xl:sticky @4xl:top-8 @4xl:py-0"
+                  className="py-8 @4xl:sticky @4xl:top-[calc(var(--page-top,0px)+2rem)] @4xl:py-0"
                 >
                   {item.panel}
                 </motion.div>

@@ -33,7 +33,7 @@ export function NovaTemplate({ content, theme, ui }: TemplateProps): ReactNode {
   const { basics } = content;
   const isAboutVisible = content.sections.some((section) => section.id === 'about' && section.isVisible);
   const sections = getVisibleSections(content).filter((id): id is Section => id !== 'about');
-  const skillCount = content.skills.reduce((sum, group) => sum + group.items.length, 0);
+  const counts = countShown(content, sections).filter(({ value }) => ui.isEditing || value > 0);
 
   return (
     <div className="@container min-h-full">
@@ -120,13 +120,7 @@ export function NovaTemplate({ content, theme, ui }: TemplateProps): ReactNode {
                     />
                   ) : null}
                 </div>
-                <Readouts
-                  items={[
-                    { label: 'Missions', value: content.projects.length },
-                    { label: 'Roles', value: content.experience.length },
-                    { label: 'Skills', value: skillCount },
-                  ]}
-                />
+                {counts.length > 0 ? <Readouts items={counts} /> : null}
               </div>
             </Panel>
 
@@ -150,6 +144,16 @@ export function NovaTemplate({ content, theme, ui }: TemplateProps): ReactNode {
       </div>
     </div>
   );
+}
+
+/** The counters in the profile panel. Only for what the page shows, never for a hidden section. */
+function countShown(content: PortfolioContent, sections: readonly Section[]) {
+  const skills = content.skills.reduce((sum, group) => sum + group.items.length, 0);
+  return [
+    { section: 'projects' as const, label: 'Missions', value: content.projects.length },
+    { section: 'experience' as const, label: 'Roles', value: content.experience.length },
+    { section: 'skills' as const, label: 'Skills', value: skills },
+  ].filter(({ section }) => sections.includes(section));
 }
 
 function renderSection(sectionId: Section, content: PortfolioContent, ui: TemplateUi): ReactNode {

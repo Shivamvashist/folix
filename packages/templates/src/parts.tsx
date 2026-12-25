@@ -94,10 +94,11 @@ export function toIndexLabel(index: number): string {
   return String(index + 1).padStart(2, '0');
 }
 
-/** The address a contact button points to, or null when the owner hides their email. */
+/** The address a contact button points to, or null when the owner hides their email or Contact. */
 export function getMailto(content: PortfolioContent): string | null {
   const email = content.basics.email.trim();
-  if (!content.contact.showEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  const isShown = content.contact.showEmail && getVisibleSections(content).includes('contact');
+  if (!isShown || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
   return `mailto:${email}`;
 }
 

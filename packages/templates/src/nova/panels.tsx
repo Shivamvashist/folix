@@ -233,15 +233,18 @@ export function Comms({ content, ui }: PanelProps) {
             />
           </p>
         ) : mailto ? (
-          <a
-            href={mailto}
-            className="group/send mt-8 inline-flex items-center gap-3 bg-(--t-accent) px-5 py-3 font-mono text-xs font-semibold tracking-[0.22em] text-(--t-on-accent) uppercase shadow-[0_0_30px_-6px_var(--t-accent)] transition-shadow hover:shadow-[0_0_44px_-4px_var(--t-accent)]"
-          >
-            Transmit
-            <span aria-hidden="true" className="transition-transform group-hover/send:translate-x-1">
-              ▸
-            </span>
-          </a>
+          <>
+            <a
+              href={mailto}
+              className="group/send mt-8 inline-flex items-center gap-3 bg-(--t-accent) px-5 py-3 font-mono text-xs font-semibold tracking-[0.22em] text-(--t-on-accent) uppercase shadow-[0_0_30px_-6px_var(--t-accent)] transition-shadow hover:shadow-[0_0_44px_-4px_var(--t-accent)]"
+            >
+              Transmit
+              <span aria-hidden="true" className="transition-transform group-hover/send:translate-x-1">
+                ▸
+              </span>
+            </a>
+            <p className={`mt-4 font-mono text-sm break-all ${MUTED}`}>{content.basics.email}</p>
+          </>
         ) : null}
       </div>
       <ul className="space-y-2">

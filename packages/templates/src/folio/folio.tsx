@@ -146,7 +146,7 @@ function FolioSection({ id, index, children }: FolioSectionProps) {
       aria-labelledby={`${id}-title`}
       className={`grid scroll-mt-8 gap-8 border-t py-14 @2xl:py-20 @5xl:grid-cols-[11rem_1fr] @5xl:gap-12 ${FOLIO_LINE}`}
     >
-      <div className="@5xl:sticky @5xl:top-8 @5xl:self-start">
+      <div className="@5xl:sticky @5xl:top-[calc(var(--page-top,0px)+2rem)] @5xl:self-start">
         <p className={`font-mono text-xs tabular-nums ${FOLIO_MUTED}`}>{toIndexLabel(index)}</p>
         <h2 id={`${id}-title`} className="mt-2 font-folio text-3xl tracking-tight">
           {SECTION_TITLES[id]}

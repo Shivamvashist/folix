@@ -10,7 +10,7 @@ function Nothing() {
   return null;
 }
 
-/** The `ui` for the public page: no editing, no extra markup, no client JavaScript. */
+/** The `ui` for the public page: no editing and no extra markup. */
 export const STATIC_UI: TemplateUi = {
   isEditing: false,
   Text: StaticText,
