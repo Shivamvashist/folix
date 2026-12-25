@@ -16,6 +16,8 @@ export const TEMPLATE_IDS = [
   'nova',
   'alcove',
   'pond',
+  'loupe',
+  'weft',
 ] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 export const DEFAULT_TEMPLATE_ID: TemplateId = 'folio';
@@ -32,6 +34,8 @@ export const HEADING_FONT_IDS = [
   'space-grotesk',
   'gabarito',
   'archivo',
+  'atkinson',
+  'special-gothic',
   'oxanium',
   'fraunces',
   'instrument-serif',
@@ -42,7 +46,7 @@ export const HEADING_FONT_IDS = [
 ] as const;
 export type HeadingFontId = (typeof HEADING_FONT_IDS)[number];
 
-export const BODY_FONT_IDS = ['geist', 'instrument-sans', 'newsreader', 'jetbrains'] as const;
+export const BODY_FONT_IDS = ['geist', 'instrument-sans', 'atkinson', 'newsreader', 'jetbrains'] as const;
 export type BodyFontId = (typeof BODY_FONT_IDS)[number];
 
 export const fontChoiceSchema = z.strictObject({

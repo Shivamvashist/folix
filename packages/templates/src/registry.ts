@@ -7,14 +7,18 @@ import { DeckTemplate } from './deck/deck';
 import { FolioTemplate } from './folio/folio';
 import { IndexTemplate } from './index-template/index-template';
 import { InkTemplate } from './ink/ink';
+import { LoupeTemplate } from './loupe/loupe';
 import { NovaTemplate } from './nova/nova';
 import { PondTemplate } from './pond/pond';
 import { ReelTemplate } from './reel/reel';
 import type { TemplateDefinition } from './types';
+import { WeftTemplate } from './weft/weft';
 
 /**
- * Every template, by id. Adding a template is a new folder, a new id in @folix/schema and
- * one entry here. Nothing else changes.
+ * Every template, by id. Adding a template is a new folder, a new id in @folix/schema, one entry
+ * here, and an entry point of its own in package.json, which the app's `public-template.tsx`
+ * loads so that a visitor downloads one template and not all of them. The compiler reports
+ * whatever is missing.
  */
 export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
   folio: {
@@ -120,6 +124,28 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     mark: '~',
     mood: { energy: 0.57, tech: 0.06 },
     Component: PondTemplate,
+  },
+  loupe: {
+    id: 'loupe',
+    name: 'Loupe',
+    description:
+      'Everything you have done on one sheet of microfilm, with a glass to read it by. The full text runs alongside.',
+    tone: 'light',
+    collection: 'glance',
+    mark: '24x',
+    mood: { energy: 0.14, tech: 0.76 },
+    Component: LoupeTemplate,
+  },
+  weft: {
+    id: 'weft',
+    name: 'Weft',
+    description:
+      'Your name woven into cloth that gives under a hand. Every project is a fabric made from its own tools.',
+    tone: 'light',
+    collection: 'glance',
+    mark: '#',
+    mood: { energy: 0.44, tech: 0.27 },
+    Component: WeftTemplate,
   },
 };
 

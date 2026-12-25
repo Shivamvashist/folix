@@ -9,6 +9,10 @@ import type { ComponentType } from 'react';
  * `ui.ItemActions`. On the public page those render plain markup. In the editor they render
  * the same markup, made editable. That is why editing happens on the real page and why a
  * template needs no editor code of its own.
+ *
+ * Inside the app, bars of the app's own cover the top of the window. The page around a template
+ * says how much in the CSS variable `--page-top`, so whatever sticks to the window adds it to
+ * its `top`. On a published page nothing sets it: write `var(--page-top, 0px)`.
  */
 
 export type TextTag = 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'div' | 'li' | 'dd';
@@ -58,7 +62,7 @@ export type TemplateProps = {
 };
 
 /** The groups the template gallery and the editor show. Details live in collections.ts. */
-export type CollectionId = 'quiet' | 'touch' | 'worlds' | 'dark';
+export type CollectionId = 'quiet' | 'glance' | 'touch' | 'worlds' | 'dark';
 
 export type TemplateDefinition = {
   id: TemplateId;

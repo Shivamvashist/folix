@@ -35,6 +35,12 @@
   --font-alcove:
     var(--t-heading, var(--font-gabarito)), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-pond: var(--t-heading, var(--font-hedvig)), Georgia, 'Times New Roman', serif;
+  --font-loupe:
+    var(--t-heading, var(--font-atkinson)), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-loupe-text:
+    var(--t-body, var(--font-atkinson)), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-weft:
+    var(--t-heading, var(--font-special-gothic)), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-nova:
     var(--t-heading, var(--font-oxanium)), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 

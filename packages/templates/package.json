@@ -6,11 +6,24 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
-    "./lab": "./src/lab.ts"
+    "./lab": "./src/lab.ts",
+    "./folio": "./src/folio/folio.tsx",
+    "./console": "./src/console/console.tsx",
+    "./canvas": "./src/canvas/canvas.tsx",
+    "./index": "./src/index-template/index-template.tsx",
+    "./reel": "./src/reel/reel.tsx",
+    "./deck": "./src/deck/deck.tsx",
+    "./ink": "./src/ink/ink.tsx",
+    "./nova": "./src/nova/nova.tsx",
+    "./alcove": "./src/alcove/alcove.tsx",
+    "./pond": "./src/pond/pond.tsx",
+    "./loupe": "./src/loupe/loupe.tsx",
+    "./weft": "./src/weft/weft.tsx"
   },
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@folix/schema": "workspace:*",
@@ -24,8 +37,11 @@
     "@folix/eslint-config": "workspace:*",
     "@folix/tsconfig": "workspace:*",
     "@types/react": "^19",
+    "@types/react-dom": "^19.3.0",
     "eslint": "catalog:",
     "react": "19.3.0",
-    "typescript": "catalog:"
+    "react-dom": "19.3.0",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

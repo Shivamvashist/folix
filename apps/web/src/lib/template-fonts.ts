@@ -1,5 +1,6 @@
 import {
   Archivo,
+  Atkinson_Hyperlegible_Next,
   Fraunces,
   Gabarito,
   Hedvig_Letters_Serif,
@@ -9,6 +10,7 @@ import {
   Newsreader,
   Oxanium,
   Space_Grotesk,
+  Special_Gothic_Expanded_One,
   Young_Serif,
 } from 'next/font/google';
 
@@ -62,6 +64,23 @@ const hedvig = Hedvig_Letters_Serif({
   preload: false,
 });
 
+/** Loupe: drawn by the Braille Institute so that no two letters look alike, even very small. */
+const atkinson = Atkinson_Hyperlegible_Next({
+  variable: '--font-atkinson',
+  subsets: ['latin'],
+  preload: false,
+  // Next has no measurements for this font to size a stand-in with, so it is named here.
+  fallback: ['Arial', 'sans-serif'],
+});
+/** Weft: wide and heavy, so a name still reads when it is made of threads. */
+const specialGothic = Special_Gothic_Expanded_One({
+  variable: '--font-special-gothic',
+  subsets: ['latin'],
+  weight: '400',
+  preload: false,
+  fallback: ['Arial', 'sans-serif'],
+});
+
 /** Offered to owners as a choice. No template uses these by default. */
 const spaceGrotesk = Space_Grotesk({ variable: '--font-space-grotesk', subsets: ['latin'], preload: false });
 const instrumentSans = Instrument_Sans({
@@ -80,6 +99,8 @@ export const TEMPLATE_FONT_CLASS = [
   oxanium.variable,
   gabarito.variable,
   hedvig.variable,
+  atkinson.variable,
+  specialGothic.variable,
   spaceGrotesk.variable,
   instrumentSans.variable,
 ].join(' ');
