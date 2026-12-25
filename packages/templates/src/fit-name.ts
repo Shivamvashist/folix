@@ -12,7 +12,7 @@ const SPACE = 0.3;
 const measure = (text: string) => [...text].reduce((sum, letter) => sum + toWidth(letter), 0);
 
 /** Splits words over `count` lines so that the longest line is as short as it can be. */
-function breakLines(words: readonly string[], count: number): string[] {
+export function breakLines(words: readonly string[], count: number): string[] {
   const [first = '', ...rest] = words;
   if (count <= 1 || rest.length === 0) return [words.join(' ')];
   let best: string[] = [words.join(' ')];

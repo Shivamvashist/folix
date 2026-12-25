@@ -1,241 +1,158 @@
-import type { PortfolioContent, SectionId } from '@folix/schema';
-import type { ReactNode } from 'react';
+import type { SectionId } from '@folix/schema';
+import type { CSSProperties, ReactNode } from 'react';
 
-import { getThemeStyle } from '../theme-style';
-import { ScrambleText } from '../index-template/scramble-text';
-import { getVisibleSections, toAnchorId } from '../parts';
-import type { TemplateProps, TemplateUi } from '../types';
-import { Backdrop } from './backdrop';
-import { Panel } from './hud';
-import { type Mission, MissionBoard } from './mission-board';
-import { Comms, MissionDetail, ServiceRecord, Training } from './panels';
-import { Radar } from './radar';
-import { DISPLAY, FAINT, GLOW, HUD, LINE, MUTED, SPACE, toCode } from './style';
-import { Readouts, SignalBars, UtcClock } from './telemetry';
+import { ACCENTS } from '../accents';
+import { fitName } from '../fit-name';
+import { getVisibleSections } from '../parts';
+import { getHeadingWidth, getThemeStyle } from '../theme-style';
+import type { TemplateProps } from '../types';
+import { NovaStar } from './nova-star';
+import { Contact, Education, NovaSection, Roles, type SectionProps, Skills, Work } from './sections';
+import { NightSky } from './sky';
+import { buildSky } from './sky-data';
+import { Stage } from './stage';
+import { DAWN_INK, DAWN_MUTED, getDawn, INK, MUTED, NIGHT, SCROLL_TOP, TITLE } from './style';
 
-type Section = Exclude<SectionId, 'about'>;
-
-const PANELS: Record<Section, { title: string; span: string }> = {
-  projects: { title: 'Missions', span: '@4xl:col-span-4' },
-  skills: { title: 'Capabilities', span: '@4xl:col-span-2' },
-  experience: { title: 'Service record', span: '@4xl:col-span-3' },
-  education: { title: 'Training', span: '@4xl:col-span-3' },
-  contact: { title: 'Comms', span: '@4xl:col-span-6' },
+const TITLES: Record<Exclude<SectionId, 'about'>, string> = {
+  projects: 'Work',
+  experience: 'Experience',
+  skills: 'Skills',
+  education: 'Education',
+  contact: 'Contact',
 };
 
+const PAGE = 'mx-auto w-full max-w-[96rem] px-6 @4xl:px-12';
+/** The sky keeps the right side of a wide page to itself. */
+const COLUMN = 'max-w-[46rem]';
+
 /**
- * Nova: a mission console in deep space. A status bar with a live clock, then a grid of glass
- * HUD panels that power on as they arrive: a profile with counters, missions that open as a
- * holographic debrief, a radar of skills, a service record and a comms panel. Light by
- * design: the whole backdrop is gradients, and every motion is a transform or an opacity.
+ * Nova: a career as a long exposure. Leave a camera open under the night sky and every star draws
+ * a line as long as it was watched. Here every line is a role or a project from the owner's own
+ * years, turning around one star that stands still. The page is one night, and ends at dawn.
  */
 export function NovaTemplate({ content, theme, ui }: TemplateProps): ReactNode {
   const { basics } = content;
-  const isAboutVisible = content.sections.some((section) => section.id === 'about' && section.isVisible);
-  const sections = getVisibleSections(content).filter((id): id is Section => id !== 'about');
-  const counts = countShown(content, sections).filter(({ value }) => ui.isEditing || value > 0);
+  const sections = getVisibleSections(content);
+  const sky = buildSky(content);
+  // The night ends with the way to get in touch, unless the owner put something after it.
+  const hasDawn = sections.at(-1) === 'contact';
+  const letter = getHeadingWidth(theme, 'jost');
+  const narrow = fitName(basics.name || 'Your name', { width: 84, height: 40, smallest: 9, letter });
+  const wide = fitName(basics.name || 'Your name', { width: 46, height: 22, smallest: 3.6, letter });
+  const sizes = {
+    ...getThemeStyle(theme, 'dark'),
+    '--narrow': `${narrow.size}cqi`,
+    '--wide': `${wide.size}cqi`,
+  } as CSSProperties;
 
   return (
-    <div className="@container min-h-full">
-      <div
-        style={getThemeStyle(theme, 'dark')}
-        className={`${SPACE} relative min-h-full overflow-hidden font-sans antialiased selection:bg-(--t-accent) selection:text-(--t-on-accent)`}
+    <div style={sizes} className="@container min-h-full">
+      <NightSky
+        sky={sky}
+        accent={ACCENTS[theme.accent].solid}
+        isStill={ui.isEditing}
+        className={`min-h-full ${NIGHT} ${INK}`}
       >
-        <Backdrop />
-        <div className="relative mx-auto max-w-[76rem] px-4 pb-24 @2xl:px-8">
-          <header
-            className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b py-4 ${LINE} ${HUD} ${MUTED}`}
+        <div className="font-sans antialiased selection:bg-(--t-accent) selection:text-(--t-on-accent)">
+          <Stage
+            hasDial={!ui.isEditing && sky !== null}
+            className="relative flex min-h-[calc(100svh-var(--page-top,0px))] flex-col justify-between"
           >
-            <p className="flex items-center gap-3">
-              <span className={`${DISPLAY} text-sm font-bold tracking-[0.3em] ${GLOW}`}>NOVA</span>
-              <span aria-hidden="true" className={FAINT}>
-                //
-              </span>
-              <ui.Text path="basics.name" value={basics.name} label="Name" placeholder="Your name" />
-            </p>
-            <p className="flex flex-wrap items-center gap-x-5 gap-y-1">
-              <span className="flex items-center gap-2">
-                <span className={FAINT}>Sector</span>
+            <div className={`${PAGE} flex flex-wrap justify-between gap-x-8 gap-y-1 pt-7 @4xl:pt-9`}>
+              <p data-words className="flex flex-wrap gap-x-5">
+                <ui.Text path="basics.role" value={basics.role} label="Role" placeholder="Your role" />
                 <ui.Text
                   path="basics.location"
                   value={basics.location}
                   label="Location"
                   placeholder="Your city"
+                  className={MUTED}
                 />
-              </span>
-              <span className="flex items-center gap-2">
-                <SignalBars />
+              </p>
+              <ui.Text
+                as="p"
+                path="basics.availability"
+                value={basics.availability}
+                label="Availability"
+                placeholder="Open to new work"
+                className={MUTED}
+              />
+            </div>
+            <div className={`${PAGE} pt-[min(120cqi,58svh)] pb-9 @4xl:pt-40 @4xl:pb-12`}>
+              <div data-words className="w-fit max-w-full @4xl:max-w-[54cqi]">
                 <ui.Text
-                  path="basics.availability"
-                  value={basics.availability}
-                  label="Availability"
-                  placeholder="Open to new work"
+                  as="h1"
+                  path="basics.name"
+                  value={basics.name}
+                  label="Name"
+                  placeholder="Your name"
+                  className={`-ml-[0.05em] text-[length:min(var(--narrow),7rem)] leading-[0.92] text-balance break-words @4xl:text-[length:min(var(--wide),13rem)] ${TITLE} tracking-[-0.045em]`}
                 />
-              </span>
-              <span className={`hidden @3xl:inline ${FAINT}`}>
-                <UtcClock />
-              </span>
-            </p>
-          </header>
-
-          <div className="mt-6 grid grid-flow-row-dense gap-4 @4xl:grid-cols-6">
-            <Panel
-              id="profile"
-              title="Profile"
-              code="ID-00"
-              order={0}
-              isEditing={ui.isEditing}
-              className="@4xl:col-span-6"
-            >
-              <div className="grid gap-8 @4xl:grid-cols-[1.6fr_1fr] @4xl:items-end">
-                <div>
-                  <p className={`${HUD} ${FAINT}`}>
-                    <ui.Text path="basics.role" value={basics.role} label="Role" placeholder="Your role" />
-                  </p>
-                  {ui.isEditing ? (
-                    <ui.Text
-                      as="h1"
-                      path="basics.headline"
-                      value={basics.headline.text}
-                      label="Headline"
-                      placeholder="One sentence about what you do"
-                      className={`${DISPLAY} mt-3 text-[clamp(2rem,5.4cqi,3.6rem)] leading-[1.02] font-semibold text-balance`}
-                    />
-                  ) : (
-                    <ScrambleText
-                      as="h1"
-                      text={basics.headline.text}
-                      className={`${DISPLAY} mt-3 text-[clamp(2rem,5.4cqi,3.6rem)] leading-[1.02] font-semibold text-balance`}
-                    />
-                  )}
-                  {isAboutVisible ? (
-                    <ui.Text
-                      as="p"
-                      path="basics.bio"
-                      value={basics.bio.text}
-                      label="About you"
-                      placeholder="A short paragraph about you and how you work"
-                      isMultiline
-                      className={`mt-5 max-w-2xl leading-relaxed ${MUTED}`}
-                    />
-                  ) : null}
-                </div>
-                {counts.length > 0 ? <Readouts items={counts} /> : null}
+                <ui.Text
+                  as="p"
+                  path="basics.headline"
+                  value={basics.headline.text}
+                  label="Headline"
+                  placeholder="One sentence about what you do"
+                  className={`mt-5 max-w-[34ch] text-[clamp(1.3rem,2.2cqi,1.9rem)] leading-snug text-pretty @4xl:mt-7 ${TITLE}`}
+                />
               </div>
-            </Panel>
+            </div>
+          </Stage>
 
-            {sections.map((sectionId, index) => (
-              <Panel
-                key={sectionId}
-                id={sectionId}
-                title={PANELS[sectionId].title}
-                code={`SYS-${String(index + 1).padStart(2, '0')}`}
-                order={index + 1}
-                isEditing={ui.isEditing}
-                className={PANELS[sectionId].span}
-              >
-                {renderSection(sectionId, content, ui)}
-              </Panel>
-            ))}
+          <div className={`${PAGE} pb-28 @3xl:pb-40`}>
+            <div className={COLUMN}>
+              {sections.includes('about') ? (
+                <ui.Text
+                  as="p"
+                  path="basics.bio"
+                  value={basics.bio.text}
+                  label="About you"
+                  placeholder="A short paragraph about you and how you work"
+                  isMultiline
+                  className={`pt-20 text-[clamp(1.35rem,2.5cqi,2rem)] leading-[1.38] text-pretty @3xl:pt-28 ${TITLE}`}
+                />
+              ) : null}
+              {sections.map((id) =>
+                id === 'about' || (id === 'contact' && hasDawn) ? null : (
+                  <NovaSection key={id} id={id} title={TITLES[id]}>
+                    {renderSection(id, { content, ui, sky })}
+                  </NovaSection>
+                ),
+              )}
+            </div>
           </div>
 
-          <p className={`mt-10 text-center ${HUD} ${FAINT}`}>End of transmission</p>
+          {hasDawn ? (
+            <section
+              id="contact"
+              aria-label="Contact"
+              style={{ ...getThemeStyle(theme, 'light'), backgroundImage: getDawn() }}
+              className={`relative pt-[30rem] pb-14 @3xl:pt-[42rem] ${DAWN_INK} ${SCROLL_TOP}`}
+            >
+              {ui.isEditing ? null : <NovaStar />}
+              <div className={`relative ${PAGE}`}>
+                <Contact content={content} ui={ui} muted={DAWN_MUTED} />
+              </div>
+            </section>
+          ) : null}
         </div>
-      </div>
+      </NightSky>
     </div>
   );
 }
 
-/** The counters in the profile panel. Only for what the page shows, never for a hidden section. */
-function countShown(content: PortfolioContent, sections: readonly Section[]) {
-  const skills = content.skills.reduce((sum, group) => sum + group.items.length, 0);
-  return [
-    { section: 'projects' as const, label: 'Missions', value: content.projects.length },
-    { section: 'experience' as const, label: 'Roles', value: content.experience.length },
-    { section: 'skills' as const, label: 'Skills', value: skills },
-  ].filter(({ section }) => sections.includes(section));
-}
-
-function renderSection(sectionId: Section, content: PortfolioContent, ui: TemplateUi): ReactNode {
-  switch (sectionId) {
+function renderSection(id: Exclude<SectionId, 'about'>, props: SectionProps): ReactNode {
+  switch (id) {
     case 'projects':
-      return (
-        <>
-          <MissionBoard missions={buildMissions(content, ui)} isEditing={ui.isEditing} />
-          <ui.AddItem list="projects" label="Add project" className="mt-4" />
-        </>
-      );
-    case 'skills':
-      return <Capabilities content={content} ui={ui} />;
+      return <Work {...props} />;
     case 'experience':
-      return <ServiceRecord content={content} ui={ui} />;
+      return <Roles {...props} />;
+    case 'skills':
+      return <Skills {...props} />;
     case 'education':
-      return <Training content={content} ui={ui} />;
+      return <Education {...props} />;
     case 'contact':
-      return <Comms content={content} ui={ui} />;
+      return <Contact content={props.content} ui={props.ui} muted={MUTED} />;
   }
-}
-
-function Capabilities({ content, ui }: { content: PortfolioContent; ui: TemplateUi }) {
-  return (
-    <div>
-      <Radar blips={content.skills.map((group) => ({ label: group.group, size: group.items.length }))} />
-      <dl className="mt-6 space-y-4">
-        {content.skills.map((group, index) => (
-          <div key={group.id} className="group relative">
-            <ui.ItemActions list="skills" index={index} label="skill group" />
-            <ui.Text
-              as="div"
-              path={`skills.${index}.group`}
-              value={group.group}
-              label="Skill group name"
-              placeholder="Group name"
-              className={`${HUD} ${GLOW}`}
-            />
-            <ui.Text
-              as="dd"
-              path={`skills.${index}.items`}
-              value={group.items.join(ui.isEditing ? ', ' : ' · ')}
-              label="Skills, separated by commas"
-              placeholder="Skills, separated by commas"
-              className={`mt-1 text-sm leading-relaxed ${MUTED}`}
-            />
-          </div>
-        ))}
-      </dl>
-      <ui.AddItem list="skills" label="Add skill group" className="mt-4" />
-    </div>
-  );
-}
-
-function buildMissions(content: PortfolioContent, ui: TemplateUi): Mission[] {
-  return content.projects.map((project, index) => {
-    const path = `projects.${index}`;
-    return {
-      anchorId: toAnchorId('work', project.id),
-      code: toCode('M', index),
-      title: project.title.text.trim() || 'Untitled mission',
-      year: project.year,
-      brief: project.highlights.find((point) => point.text.trim() !== '')?.text ?? '',
-      head: (
-        <div>
-          <p className={`flex flex-wrap gap-x-3 ${HUD} ${FAINT}`}>
-            <span>{toCode('M', index)}</span>
-            <ui.Text path={`${path}.role`} value={project.role} label="Your role" placeholder="Your role" />
-            <ui.Text path={`${path}.year`} value={project.year} label="Year" placeholder="Year" />
-          </p>
-          <ui.Text
-            as="h3"
-            path={`${path}.title`}
-            value={project.title.text}
-            label="Project title"
-            placeholder="Project title"
-            className={`${DISPLAY} mt-1 text-xl font-semibold`}
-          />
-        </div>
-      ),
-      detail: <MissionDetail ui={ui} project={project} index={index} />,
-      actions: <ui.ItemActions list="projects" index={index} label="project" />,
-    };
-  });
 }

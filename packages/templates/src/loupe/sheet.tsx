@@ -3,7 +3,8 @@
 import { type KeyboardEvent, type ReactNode, useRef, useState } from 'react';
 
 import type { FittedName } from '../fit-name';
-import { type Frame, toGrid, type Years } from './frames';
+import type { Years } from '../years';
+import { type Frame, toGrid } from './frames';
 import { Glass } from './glass';
 import { useTable } from './light-table';
 import { Exposure, SheetFace, toFrameNumber } from './sheet-face';

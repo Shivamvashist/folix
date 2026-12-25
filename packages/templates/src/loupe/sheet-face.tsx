@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
-import type { Frame, Years } from './frames';
+import type { Years } from '../years';
+import type { Frame } from './frames';
 import { EXPOSURE, FILM, LIGHT } from './style';
 
 /**

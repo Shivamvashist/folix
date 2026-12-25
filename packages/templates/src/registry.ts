@@ -1,6 +1,7 @@
 import { DEFAULT_TEMPLATE_ID, TEMPLATE_IDS, type TemplateId } from '@folix/schema';
 
 import { AlcoveTemplate } from './alcove/alcove';
+import { CameoTemplate } from './cameo/cameo';
 import { CanvasTemplate } from './canvas/canvas';
 import { ConsoleTemplate } from './console/console';
 import { DeckTemplate } from './deck/deck';
@@ -96,11 +97,11 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     id: 'nova',
     name: 'Nova',
     description:
-      'A mission console in deep space. Glass HUD panels, a skills radar and holographic project debriefs.',
+      'Your career as a long exposure of the night sky: a line for every role and project, turning around one star. It ends at dawn.',
     tone: 'dark',
     collection: 'dark',
     mark: '\u2726',
-    mood: { energy: 0.88, tech: 0.9 },
+    mood: { energy: 0.45, tech: 0.52 },
     Component: NovaTemplate,
   },
   alcove: {
@@ -146,6 +147,17 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     mark: '#',
     mood: { energy: 0.44, tech: 0.27 },
     Component: WeftTemplate,
+  },
+  cameo: {
+    id: 'cameo',
+    name: 'Cameo',
+    description:
+      'A character you choose says hello for you, then turns up all over the page. Bold type, stacked projects, small doodles.',
+    tone: 'dark',
+    collection: 'worlds',
+    mark: 'Hi',
+    mood: { energy: 0.72, tech: 0.3 },
+    Component: CameoTemplate,
   },
 };
 

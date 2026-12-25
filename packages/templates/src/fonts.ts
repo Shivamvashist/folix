@@ -24,6 +24,8 @@ export const HEADING_FONTS: Record<HeadingFontId, HeadingFontOption> = {
   archivo: { name: 'Archivo', family: `var(--font-archivo), ${SANS}`, letter: 0.84 },
   atkinson: { name: 'Atkinson', family: `var(--font-atkinson), ${SANS}`, letter: 0.84 },
   'special-gothic': { name: 'Special Gothic', family: `var(--font-special-gothic), ${SANS}`, letter: 1 },
+  jost: { name: 'Jost', family: `var(--font-jost), ${SANS}`, letter: 0.8 },
+  anybody: { name: 'Anybody', family: `var(--font-anybody), ${SANS}`, letter: 1.16 },
   oxanium: { name: 'Oxanium', family: `var(--font-oxanium), ${SANS}`, letter: 0.84 },
   fraunces: { name: 'Fraunces', family: `var(--font-fraunces), ${SERIF}`, letter: 0.88 },
   'instrument-serif': {

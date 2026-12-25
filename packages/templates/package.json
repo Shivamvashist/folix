@@ -18,7 +18,8 @@
     "./alcove": "./src/alcove/alcove.tsx",
     "./pond": "./src/pond/pond.tsx",
     "./loupe": "./src/loupe/loupe.tsx",
-    "./weft": "./src/weft/weft.tsx"
+    "./weft": "./src/weft/weft.tsx",
+    "./cameo": "./src/cameo/cameo.tsx"
   },
   "scripts": {
     "lint": "eslint .",
