@@ -96,7 +96,7 @@ export const PROCESS = {
     {
       id: 'template',
       name: 'Pick a look',
-      description: 'Twelve templates, from quiet paper to a koi pond. See your own page in each one.',
+      description: 'Thirteen templates, from quiet paper to a koi pond. See your own page in each one.',
     },
     {
       id: 'edit',

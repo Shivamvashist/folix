@@ -1,6 +1,13 @@
 'use client';
 
-import { type AccentId, createDemoContent, type HeadingFontId, type TemplateId } from '@folix/schema';
+import {
+  type AccentId,
+  type AvatarId,
+  createDemoContent,
+  DEMO_AVATAR_ID,
+  type HeadingFontId,
+  type TemplateId,
+} from '@folix/schema';
 import { getTemplate, STATIC_UI, TEMPLATE_COLLECTIONS } from '@folix/templates';
 import { ArrowRight } from 'lucide-react';
 import type { Route } from 'next';
@@ -9,6 +16,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Note } from '@/components/shared/marks';
 import { AccentDots } from '@/components/templates/accent-dots';
+import { AvatarCycle } from '@/components/templates/avatar-cycle';
 import { FontCycle } from '@/components/templates/font-cycle';
 import { buttonVariants } from '@/components/ui/button';
 import { getTemplatePreviewRoute, ROUTES } from '@/config/routes';
@@ -29,6 +37,7 @@ export function TemplatePreview({ templateId, fontClassName, canCreate }: Templa
   const content = useMemo(() => createDemoContent(), []);
   const [accent, setAccent] = useState<AccentId>('lime');
   const [font, setFont] = useState<HeadingFontId | undefined>();
+  const [avatar, setAvatar] = useState<AvatarId>(DEMO_AVATAR_ID);
   const template = getTemplate(templateId);
   const namesRef = useRef<HTMLElement>(null);
 
@@ -40,7 +49,7 @@ export function TemplatePreview({ templateId, fontClassName, canCreate }: Templa
       names.scrollLeft = current.offsetLeft - names.clientWidth / 2 + current.offsetWidth / 2;
   }, [templateId]);
 
-  const theme = { accent, ...(font ? { fonts: { heading: font } } : {}) };
+  const theme = { accent, avatar, ...(font ? { fonts: { heading: font } } : {}) };
 
   return (
     <div className={fontClassName}>
@@ -73,6 +82,7 @@ export function TemplatePreview({ templateId, fontClassName, canCreate }: Templa
         <div className="flex flex-wrap items-center gap-1">
           <AccentDots value={accent} onChange={setAccent} />
           <FontCycle value={font} onChange={setFont} />
+          {templateId === 'cameo' ? <AvatarCycle value={avatar} onChange={setAvatar} /> : null}
         </div>
 
         {canCreate ? (

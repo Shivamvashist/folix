@@ -4,6 +4,7 @@ import { ACCENT_IDS } from '@folix/schema';
 import { ACCENTS, getTemplate } from '@folix/templates';
 import { useEffect, useId, useRef, useState } from 'react';
 
+import { AvatarPicker } from '@/components/editor/avatar-picker';
 import { useEditorStore } from '@/components/editor/editor-context';
 import { FontPicker } from '@/components/editor/font-picker';
 import { ReelTiming } from '@/components/editor/reel-timing';
@@ -13,7 +14,8 @@ import { TemplatePicker } from '@/components/editor/template-picker';
 import { cn } from '@/lib/utils';
 
 /**
- * The Design tab: accent, fonts and settings that belong to one template (Reel's timing), then
+ * The Design tab: accent, fonts and settings that belong to one template (Cameo's
+ * character, Reel's timing), then
  * the way to another template. The list of templates stays away until it is asked for. Every
  * change is an undoable edit that autosaves with the draft.
  */
@@ -32,6 +34,7 @@ export function DesignPanel() {
 
   return (
     <div className="space-y-3">
+      {templateId === 'cameo' ? <AvatarPicker /> : null}
       <SidebarGroup title="Accent">
         <div role="radiogroup" aria-label="Accent colour" className="flex flex-wrap gap-2.5">
           {ACCENT_IDS.map((accentId) => {

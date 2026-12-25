@@ -24,6 +24,7 @@ const TEMPLATES: Record<TemplateId, ComponentType<TemplateProps>> = {
   pond: dynamic(() => import('@folix/templates/pond').then((module) => module.PondTemplate)),
   loupe: dynamic(() => import('@folix/templates/loupe').then((module) => module.LoupeTemplate)),
   weft: dynamic(() => import('@folix/templates/weft').then((module) => module.WeftTemplate)),
+  cameo: dynamic(() => import('@folix/templates/cameo').then((module) => module.CameoTemplate)),
 };
 
 type PublicTemplateProps = {

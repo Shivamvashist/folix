@@ -1,6 +1,6 @@
 'use client';
 
-import { createDemoContent, type TemplateId, type Theme } from '@folix/schema';
+import { createDemoContent, DEMO_AVATAR_ID, type TemplateId, type Theme } from '@folix/schema';
 import { TEMPLATE_COLLECTIONS } from '@folix/templates';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 
@@ -36,7 +36,11 @@ export function TemplateGallery({ fontClassName, canCreate }: TemplateGalleryPro
     return { ...demo, basics: { ...demo.basics, name } };
   }, [worn.name]);
   const theme = useMemo<Theme>(
-    () => ({ accent: worn.accent, ...(worn.font ? { fonts: { heading: worn.font } } : {}) }),
+    () => ({
+      accent: worn.accent,
+      avatar: DEMO_AVATAR_ID,
+      ...(worn.font ? { fonts: { heading: worn.font } } : {}),
+    }),
     [worn.accent, worn.font],
   );
 

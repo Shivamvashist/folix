@@ -1,4 +1,5 @@
 import {
+  Anybody,
   Archivo,
   Atkinson_Hyperlegible_Next,
   Fraunces,
@@ -7,6 +8,7 @@ import {
   Instrument_Sans,
   Instrument_Serif,
   JetBrains_Mono,
+  Jost,
   Newsreader,
   Oxanium,
   Space_Grotesk,
@@ -52,8 +54,8 @@ const newsreader = Newsreader({
   axes: ['opsz'],
   preload: false,
 });
-/** Nova: squared, technical letterforms for the HUD display type. */
-const oxanium = Oxanium({ variable: '--font-oxanium', subsets: ['latin'], preload: false });
+/** Nova: the geometry of Futura, which went to the Moon on a plaque. Drawn from circles, like the sky. */
+const jost = Jost({ variable: '--font-jost', subsets: ['latin'], preload: false });
 /** Alcove: a round, friendly grotesque that looks good carved. */
 const gabarito = Gabarito({ variable: '--font-gabarito', subsets: ['latin'], preload: false });
 /** Pond: a calm serif with a little wobble in it. */
@@ -80,9 +82,12 @@ const specialGothic = Special_Gothic_Expanded_One({
   preload: false,
   fallback: ['Arial', 'sans-serif'],
 });
+/** Cameo: every letter can be narrow or very wide, so any name fills its line and gives under a pointer. */
+const anybody = Anybody({ variable: '--font-anybody', subsets: ['latin'], axes: ['wdth'], preload: false });
 
 /** Offered to owners as a choice. No template uses these by default. */
 const spaceGrotesk = Space_Grotesk({ variable: '--font-space-grotesk', subsets: ['latin'], preload: false });
+const oxanium = Oxanium({ variable: '--font-oxanium', subsets: ['latin'], preload: false });
 const instrumentSans = Instrument_Sans({
   variable: '--font-instrument-sans',
   subsets: ['latin'],
@@ -96,6 +101,8 @@ export const TEMPLATE_FONT_CLASS = [
   archivo.variable,
   youngSerif.variable,
   newsreader.variable,
+  jost.variable,
+  anybody.variable,
   oxanium.variable,
   gabarito.variable,
   hedvig.variable,
