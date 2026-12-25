@@ -1,6 +1,6 @@
 # Micro-interactions
 
-What we follow when something on a page answers a pointer, a finger or a scroll, and what we build it with. Written from the research done for the Loupe and Weft templates (December 2026). The rules for the app itself are in [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md), section 6.
+What we follow when something on a page answers a pointer, a finger or a scroll, and what we build it with. Written from the research done for the Loupe and Weft templates (December 2026), and added to with Nova and Cameo. The rules for the app itself are in [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md), section 6.
 
 ## Rules
 
@@ -13,6 +13,7 @@ What we follow when something on a page answers a pointer, a finger or a scroll,
 7. **Rest is the normal state.** Nothing draws while it is off the screen, in a hidden tab or lying still. No idle loops in these two templates.
 8. **A finger covers what it touches.** On touch the glass is dragged from anywhere on it and tapped to open, and the frame under it is always a plain link.
 9. **Nothing depends on it.** Every word is in the page's HTML, every action has a keyboard route, and with reduced motion each piece is simply shown finished.
+10. **Nothing moves away from the hand.** What was just pressed stays where it was, and what is under the pointer does not slide out from under it. Alcove's work list and Weft's table of tools both broke this once.
 
 ## What we build with
 
@@ -22,6 +23,9 @@ What we follow when something on a page answers a pointer, a finger or a scroll,
 | [Motion](https://motion.dev/docs/react-upgrade-guide) | Springs, drag, scroll-linked movement                             | Installed. `useScroll` runs on the browser's own scroll timeline where it can                                                                                          |
 | [NumberFlow](https://number-flow.barvian.me/)         | Counters that roll                                                | Installed                                                                                                                                                              |
 | View transitions                                      | One large change of the whole page, such as the lamp              | [In every major browser](https://web.dev/blog/same-document-view-transitions-are-now-baseline-newly-available). Always check it exists, and change the page either way |
+| CSS `position: sticky`                                | Sections that slide over one another, cards that pile up          | Cameo's whole opening and ending. No scroll listener, so nothing can lag. Take care that focus never lands under the paper                                             |
+| A variable font's width axis                          | Letters that grow while the line keeps its length                 | Only a linear axis works (Anybody). Set the width on the server so nothing jumps                                                                                       |
+| A depth map in a small shader                         | A picture that turns like a solid head                            | Cameo. Blur the map at hard edges, or they tear when turned                                                                                                            |
 | A small WebGL shader                                  | Cloth                                                             | One shared context for the whole page: [browsers cap how many can be live](https://groups.google.com/a/chromium.org/g/graphics-dev/c/fmNedEEAYpA) and drop the oldest  |
 | Container units (`cqw`)                               | A drawing that is exactly the same at two sizes (sheet and glass) | Not `em`: Chrome will not set relative sizes below 6 px                                                                                                                |
 
