@@ -22,6 +22,7 @@ Folix stores CVs, publishes pages on a shared domain and spends money per AI cal
 - **Links are sanitised before saving and before rendering:** only `https:`, `http:` and `mailto:` schemes. `javascript:`, `data:` and anything else is rejected. External links open with `rel="noopener noreferrer"`, and links on public portfolios add `nofollow ugc`.
 - Structured data (JSON-LD) is built with `JSON.stringify` and escaped for `<` so content cannot close the script tag.
 - Server responses never include fields the client does not need: no password hashes, tokens, internal flags or other users' data.
+- **A portfolio reaches a visitor's browser only through `toPublicContent()`.** What the owner hides (a section, the email address) and who wrote what stay on the server. Data in a page can be read even when nothing on the page shows it.
 
 ## 4. Secrets
 

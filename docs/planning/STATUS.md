@@ -4,17 +4,17 @@ The current state of the build. Update it when a milestone starts or finishes, s
 
 ## Milestones
 
-| #   | Milestone                      | State                                                                                                      |
-| --- | ------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| 1   | Foundation                     | Done. Google and GitHub sign-in not yet tried (no keys)                                                    |
-| 2   | Schema and first template      | Done, with two templates (Folio, Console) instead of one                                                   |
-| 3   | Form intake and generation     | Intake done (quick form). AI generation not started: needs an Anthropic key                                |
-| 4   | Editor                         | Done except section-level AI rewrite (needs the AI)                                                        |
-| 5   | Publish                        | Done: address history, hold and redirect, change limit, reports, search hiding, share images               |
-| 6   | CV upload                      | Done with rule-based reading. AI extraction and file storage not started                                   |
-| 7   | AI interview                   | Screen only (a preview). The conversation needs the AI                                                     |
-| 8   | Templates 2 to 4 and switching | Done: ten templates (Folio, Console, Canvas, Index, Reel, Deck, Ink, Nova, Alcove, Pond), with switching   |
-| 9   | Launch readiness               | Started: legal pages, account deletion, moderation, checks and Vercel setup done. Rate limits need Upstash |
+| #   | Milestone                      | State                                                                                                                    |
+| --- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Foundation                     | Done. Google and GitHub sign-in not yet tried (no keys)                                                                  |
+| 2   | Schema and first template      | Done, with two templates (Folio, Console) instead of one                                                                 |
+| 3   | Form intake and generation     | Intake done (quick form). AI generation not started: needs an Anthropic key                                              |
+| 4   | Editor                         | Done except section-level AI rewrite (needs the AI)                                                                      |
+| 5   | Publish                        | Done: address history, hold and redirect, change limit, reports, search hiding, share images                             |
+| 6   | CV upload                      | Done with rule-based reading. AI extraction and file storage not started                                                 |
+| 7   | AI interview                   | Screen only (a preview). The conversation needs the AI                                                                   |
+| 8   | Templates 2 to 4 and switching | Done: twelve templates (Folio, Console, Canvas, Index, Reel, Deck, Ink, Nova, Alcove, Pond, Loupe, Weft), with switching |
+| 9   | Launch readiness               | Started: legal pages, account deletion, moderation, checks and Vercel setup done. Rate limits need Upstash               |
 
 ## Since the last update (11 Dec 2026)
 
@@ -46,6 +46,10 @@ The current state of the build. Update it when a milestone starts or finishes, s
   - **Vercel:** build with migrations for production, database pool attached to the function lifecycle, checks on `prod` with a real Postgres.
   - **Fixed:** on a production build, the first visit to a missing, taken down or moved address answered 200. It is now 404 or 307 (decision 155).
   - Migration 0004, applied to the development database.
+- **Two more templates** (25 Dec): Loupe (a whole career on one sheet of film, a glass to read it by, the full text alongside) and Weft (the name woven in cloth, a cloth per project made from its tools). Twelve in all, with a fifth collection, At a glance. How they move, what they are built with and what was ruled out: [MICRO-INTERACTIONS.md](../design/MICRO-INTERACTIONS.md). Their pieces are in `/lab`.
+- **For every template** (25 Dec): sticky parts stay below the app's bars in the editor and on preview pages, sticky columns follow in gallery tiles, names are fitted with the real width of the chosen font (Loupe and Weft), and a render test covers all twelve.
+- **Lighter public pages** (25 Dec): a visitor downloads the one template on the page, not all twelve (355 KB of script before, 224 to 329 KB now), and only what the owner shows leaves the server (decisions 164 and 165).
+- **Fixed in Nova** (25 Dec): the debrief text and the email address were missing from the page's HTML, the counters counted hidden sections, and the page could jump while the headline's letters settled (Index too).
 - **Keys checklist:** `docs-local/keys-and-accounts.md` (git-ignored) lists every outside service still to set up.
 
 Verified in a real browser against Neon (11 Dec 2026), 23 checks for locks and publishing and 22 for the templates: locking on edit, unlock surviving a reload, Lock all and undo, the address change notice, the 307 from an old address, a held address refused to another portfolio, the fourth change blocked, noindex, a stored report, the share image, 404 after delete; both new templates in the gallery, preview, editor and public page, Canvas drag, Ctrl+wheel zoom, "See everything" and "Get in touch", Index click, arrow keys, hash links, no sideways scroll at 390px, reduced motion. No console errors. `pnpm check` (88 tests) and `pnpm build` pass. Test accounts were deleted.
@@ -60,9 +64,13 @@ Alcove and Pond (24 Dec 2026), verified the same way: published pages at 320, 39
 
 Import (24 Dec 2026), verified the same way: the offer and its counts, nothing shown to a first-time user or on the home screen, hidden sections unticked, editing, refresh, a source edited or deleted meanwhile, an older content version, 12 projects, a missing name, a lost reply with a double click (one portfolio), the limit, someone else's id, signed out, keyboard, dark, reduced motion, 320 to 1440px. The source row in the database was unchanged. Not tried on a real phone or in Safari.
 
-Launch readiness (25 Dec 2026): moderation (23 checks: an ordinary account sees nothing, order, text shown as text, a report arriving meanwhile, 404 at once, the owner cannot undo it, both ways back, losing the role), download and deletion (24 checks, including a lost reply), landing, legal and login pages from 320 to 1440px (21 checks). On a production build: status codes on the first visit, all ten templates, old addresses, share image, security headers, sitemap. The GitHub checks were rehearsed on a clean copy with an empty Postgres, and so was the Vercel build command. Not run on GitHub or Vercel themselves.
+Launch readiness (25 Dec 2026): moderation (23 checks: an ordinary account sees nothing, order, text shown as text, a report arriving meanwhile, 404 at once, the owner cannot undo it, both ways back, losing the role), download and deletion (24 checks, including a lost reply), landing, legal and login pages from 320 to 1440px (21 checks). On a production build: status codes on the first visit, all ten templates, old addresses, share image, security headers, sitemap. The GitHub checks were rehearsed on a clean copy with an empty Postgres, and so was the Vercel build command. The checks have since passed on GitHub too. Not run on Vercel itself.
 
-Not verified: Alcove and Pond on a real phone or in Safari. The change limit refused by the server itself (only the disabled button was tried); Reel, Deck, Ink and Nova on a real phone (touch swipe on Deck) or in Safari.
+Loupe and Weft (25 Dec 2026), verified in Edge, and used by hand in WebKit (Safari's engine) and Firefox: published pages at 320, 390, 768, 1024, 1440 and 1920px with ordinary, extreme (12 projects, 12 roles, 80 character name) and nearly empty content, and with everything hidden; all five accents; six font choices; editing and saving; the three ways to create a portfolio; gallery tiles, preview pages and the lab; mouse, touch and keyboard; links to a project and Back; reduced motion; no JavaScript; no WebGL. No console errors.
+
+All twelve on a production build with an empty database (25 Dec 2026): 19 checks of status codes, redirects, headers and the sitemap; every word there with and without JavaScript and with reduced motion; nothing hidden in the page's source, looked for in 24 pages; layout shift under 0.03; links to a project land where they did before the split. Opened in WebKit and Firefox as well.
+
+Not verified: Loupe, Weft, Alcove and Pond on a real phone or in Safari itself. The change limit refused by the server itself (only the disabled button was tried); Reel, Deck, Ink and Nova on a real phone (touch swipe on Deck) or in Safari.
 
 ## What a person can do today (11 Dec 2026)
 
@@ -76,10 +84,10 @@ Not verified: Alcove and Pond on a real phone or in Safari. The change limit ref
 
 ## What exists
 
-- `@folix/schema`: content model, intake answers and the function that builds a portfolio from them, pure editing operations, field locks and the lock-keeping merge, slug rules, limits, themes. 68 tests.
+- `@folix/schema`: content model, intake answers and the function that builds a portfolio from them, pure editing operations, field locks and the lock-keeping merge, what may reach a visitor, slug rules, limits, themes. 110 tests.
 - `@folix/db`: auth tables, `portfolios`, `slug_history` and `reports` tables (migrations 0001 and 0002, applied to Neon), queries for create within limit, save with conflict check, publish, unpublish, delete, public read, sitemap.
 - `@folix/ai`: CV file reading (PDF and Word, type checked from file bytes) and rule-based extraction. 9 tests.
-- `@folix/templates`: Folio, Console, Canvas, Index, Reel and Deck, five accent colours, the template contract and registry.
+- `@folix/templates`: twelve templates in five collections, five accent colours, the font choices, the template contract and registry. 167 tests.
 - `@folix/web`: dashboard, new portfolio chooser, quick form, CV upload, interview preview, editor, settings, public `/<slug>` pages with structured data, plus everything from the foundation and redesign.
 
 Verified 17 Nov 2026: `pnpm check` passes (format, em-dash scan, lint, typecheck, 71 tests) and `pnpm build` passes. The whole journey was run in a real browser against the Neon database: sign in, quick form, inline edit and autosave, template switch, publish, public page in both templates, CV upload with three follow-up questions, review, dashboard with two portfolios, settings, dark mode, phone width. No page errors. Test accounts were deleted afterwards.
@@ -87,7 +95,7 @@ Verified 17 Nov 2026: `pnpm check` passes (format, em-dash scan, lint, typecheck
 ## To verify (needs real keys)
 
 - [ ] Google and GitHub sign-in end to end.
-- [ ] CI run on GitHub. It has never run there: it was set to `main`, which does not exist. It runs on the next push to `prod`.
+- [x] CI run on GitHub: passed on 25 Dec 2026, on the push of `3055b2c` to `prod`.
 - [ ] Sign-in emails through Resend. Without a key, production refuses to send sign-in links, by design.
 
 ## Next, in order
@@ -123,4 +131,8 @@ Verified 17 Nov 2026: `pnpm check` passes (format, em-dash scan, lint, typecheck
 - Some templates use a skill's text as its React key, so the same skill twice in one group logs a warning in development. Import removes repeats; the editor does not.
 - Canvas measures frames after load, so on a slow phone the first frame position can settle a moment after paint. Acceptable, but worth a look on real devices.
 - The `pg` driver warns that `sslmode=require` will change meaning in its next major version. Switch the connection string to `sslmode=verify-full` when updating `pg`.
+- On a preview page, a link inside an older template (`#work-<id>`) can land under the app's bars. Folio, Index, Loupe and Weft know the height (`--page-top`); the others need the same scroll margin.
+- In Alcove, a direct link to a project (`#work-<id>`) stops short of it: opening the project moves it further down after the browser has scrolled.
+- On preview pages the "example content" note lies over a cover that runs edge to edge, as in Weft.
+- Weft weaves its cloth in WebGL only. Without it the cloth is shown as flat colours.
 - The scroll stack, draggable cards and editor have been tried in Edge at 1440px and 390px, not yet on a real phone or in Safari.

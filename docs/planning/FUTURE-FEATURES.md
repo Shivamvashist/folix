@@ -70,13 +70,14 @@ These all rest on the core design: one master profile, many written views.
 
 ## 5. Design
 
-| Feature                  | What it is                                                                           | Why it matters                                       | Builds on         | Size   |
-| ------------------------ | ------------------------------------------------------------------------------------ | ---------------------------------------------------- | ----------------- | ------ |
-| **More templates**       | Templates for more fields: designer, researcher, writer, product manager, student.   | Each new audience needs a layout that fits its work. | Template registry | M each |
-| **Theme controls**       | More accents and font pairs, a dark or light choice per portfolio, density options.  | Lets people make it theirs without breaking it.      | Theme token sets  | S      |
-| **Brand extraction**     | Suggest an accent colour and font pair from an uploaded photo or logo.               | A personal look in one click.                        | Theme, assets     | S      |
-| **Motion presets**       | Optional, tasteful entrance and scroll effects per template, off for reduced motion. | Polish that people associate with expensive sites.   | Templates         | S      |
-| **Template marketplace** | Templates made by invited designers, with revenue share.                             | Variety without building every template in-house.    | Template contract | L      |
+| Feature                  | What it is                                                                                          | Why it matters                                                                                        | Builds on         | Size   |
+| ------------------------ | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------- | ------ |
+| **More templates**       | Templates for more fields: designer, researcher, writer, product manager, student.                  | Each new audience needs a layout that fits its work.                                                  | Template registry | M each |
+| **Spare template ideas** | A hanging mobile whose pieces balance, a music score with strings to pluck, pop-up paper buildings. | No close relatives found in December 2026 ([MICRO-INTERACTIONS.md](../design/MICRO-INTERACTIONS.md)). | Template registry | M each |
+| **Theme controls**       | More accents and font pairs, a dark or light choice per portfolio, density options.                 | Lets people make it theirs without breaking it.                                                       | Theme token sets  | S      |
+| **Brand extraction**     | Suggest an accent colour and font pair from an uploaded photo or logo.                              | A personal look in one click.                                                                         | Theme, assets     | S      |
+| **Motion presets**       | Optional, tasteful entrance and scroll effects per template, off for reduced motion.                | Polish that people associate with expensive sites.                                                    | Templates         | S      |
+| **Template marketplace** | Templates made by invited designers, with revenue share.                                            | Variety without building every template in-house.                                                     | Template contract | L      |
 
 ## 6. Business
 

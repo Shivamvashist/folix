@@ -14,3 +14,6 @@ apps/web/AGENTS.md
 
 # the original plan export, kept as received
 plan
+
+# written by a VS Code extension, which also keeps it out of git
+.github/modernize
