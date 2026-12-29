@@ -1,10 +1,10 @@
 import type { PortfolioContent } from '@folix/schema';
 
-import { toAnchorId } from '../parts';
+import { toAnchorId, toToolKey } from '../parts';
 import { readYears } from '../years';
 
 /** One line in the sky: a role or a project, from the year it began to the year it ended. */
-export type Trail = {
+type Trail = {
   /** The id of the text on the page it stands for. */
   targetId: string;
   label: string;
@@ -27,8 +27,6 @@ const YEAR_END = 0.9;
 
 /** Longer labels would wrap around their ring. */
 const LABEL_LENGTH = 34;
-
-export const toToolKey = (tool: string) => tool.trim().toLowerCase();
 
 /** The sky over a career. Only what has a year in it is drawn, and never from a guess. */
 export function buildSky(content: PortfolioContent): Sky | null {

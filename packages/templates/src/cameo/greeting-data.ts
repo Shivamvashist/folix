@@ -81,7 +81,7 @@ const MOST_LINES = 4;
 /** Capitals only, so a line is lower than usual. Between two lines the comma needs its
  * room: any closer and it looks like an accent on the letter below. */
 const LINE = 0.78;
-export const LEADING = 1;
+const LEADING = 1;
 
 /** How tall a number of lines is, in ems. */
 export function getLinesHeight(count: number): number {

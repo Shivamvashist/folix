@@ -10,10 +10,10 @@ import { type RefObject, useEffect, useState } from 'react';
  */
 
 export type Rect = { x: number; y: number; width: number; height: number };
-export type View = { x: number; y: number; scale: number };
+type View = { x: number; y: number; scale: number };
 
-export const MIN_SCALE = 0.2;
-export const MAX_SCALE = 1.6;
+const MIN_SCALE = 0.2;
+const MAX_SCALE = 1.6;
 /** How far past its edge the board may be dragged, in screen pixels. */
 const EDGE = 180;
 const SPRING = { type: 'spring', stiffness: 95, damping: 20, mass: 1 } as const;

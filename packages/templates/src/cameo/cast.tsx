@@ -2,7 +2,7 @@
 
 import { createContext, type ReactNode, useContext, useState } from 'react';
 
-export type Point = { x: number; y: number };
+type Point = { x: number; y: number };
 
 /** What goes on between the character and the things around it, in window coordinates. */
 export type Cast = {

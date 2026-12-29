@@ -1,3 +1,5 @@
+import type { MessageLook } from '../message/look';
+
 /** Deck's tokens: thick paper cards on a felt table, tinted with the owner's accent. */
 
 export const TABLE = 'bg-[color-mix(in_oklch,var(--t-accent)_22%,oklch(0.93_0.014_85))]';
@@ -20,3 +22,13 @@ export function leanOf(id: string): number {
   for (const char of id) hash = (hash * 33 + char.charCodeAt(0)) % 8191;
   return ((hash % 70) - 35) / 10;
 }
+
+/** The message box: a card in an envelope. */
+export const MESSAGE_LOOK: MessageLook = {
+  label: `${SERIF} mb-3 block text-2xl`,
+  frame:
+    'rounded-2xl border border-current/50 bg-white p-4 transition-colors duration-200 focus-within:border-current',
+  message: 'min-h-18 px-1 text-lg leading-snug placeholder:text-current/60',
+  small: `text-sm ${MUTED}`,
+  send: 'rounded-xl',
+};

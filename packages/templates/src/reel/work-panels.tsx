@@ -57,15 +57,7 @@ function StackCredit({
   );
 }
 
-export function ShotList({
-  ui,
-  path,
-  items,
-}: {
-  ui: TemplateUi;
-  path: string;
-  items: Project['highlights'];
-}) {
+function ShotList({ ui, path, items }: { ui: TemplateUi; path: string; items: Project['highlights'] }) {
   const points = visiblePoints(ui, items);
   return (
     <div className="mt-10 max-w-3xl">
@@ -82,7 +74,6 @@ export function ShotList({
                 value={item.text}
                 label="Point"
                 placeholder="What you did, or what changed"
-                isMultiline
               />
               <ui.ItemActions
                 list={`${path}.highlights`}
@@ -128,7 +119,6 @@ function Scenes({ ui, path, project }: { ui: TemplateUi; path: string; project: 
               value={item.body.text}
               label="Subsection text"
               placeholder="Write this part of the story"
-              isMultiline
               className={`mt-3 leading-relaxed ${MUTED}`}
             />
           </section>
@@ -192,9 +182,11 @@ export function RolePanel({ ui, job, index }: { ui: TemplateUi; job: Experience;
         className={TITLE}
       />
       <Credits>
-        <CreditRow label="At">
-          <ui.Text path={`${path}.company`} value={job.company} label="Company" placeholder="Company" />
-        </CreditRow>
+        {ui.isEditing || job.company.trim() ? (
+          <CreditRow label="At">
+            <ui.Text path={`${path}.company`} value={job.company} label="Company" placeholder="Company" />
+          </CreditRow>
+        ) : null}
         {ui.isEditing || job.period.trim() ? (
           <CreditRow label="When">
             <ui.Text path={`${path}.period`} value={job.period} label="Period" placeholder="2022 to now" />

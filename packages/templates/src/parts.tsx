@@ -94,6 +94,17 @@ export function toIndexLabel(index: number): string {
   return String(index + 1).padStart(2, '0');
 }
 
+/** What to call somebody: their first name, past any "Dr." or initial. Empty without a name. */
+export function getFirstName(name: string): string {
+  const words = name.trim().split(/\s+/);
+  return words.find((word) => !word.endsWith('.')) ?? words[0] ?? '';
+}
+
+/** Whether to show what stands between two texts, such as "at" or a dot. Not with only one of them. */
+export function isBetween(ui: TemplateUi, before: string, after: string): boolean {
+  return ui.isEditing || (before.trim() !== '' && after.trim() !== '');
+}
+
 /** The address a contact button points to, or null when the owner hides their email or Contact. */
 export function getMailto(content: PortfolioContent): string | null {
   const email = content.basics.email.trim();
@@ -101,6 +112,12 @@ export function getMailto(content: PortfolioContent): string | null {
   if (!isShown || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
   return `mailto:${email}`;
 }
+
+/** What to call a list of plain texts in React: the same word may be in there twice. */
+export const toItemKey = (item: string, index: number): string => `${item}-${index}`;
+
+/** How a tool is compared: "React" and "react " are the same one. */
+export const toToolKey = (tool: string): string => tool.trim().toLowerCase();
 
 /** Points to render, with the index each has in the content. Empty points show only while editing. */
 export function visiblePoints(ui: TemplateUi, items: readonly AiText[]): { item: AiText; index: number }[] {

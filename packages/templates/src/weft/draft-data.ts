@@ -2,8 +2,8 @@ import type { PortfolioContent } from '@folix/schema';
 
 import { toAnchorId } from '../parts';
 
-export type DraftColumn = { href: string; title: string; kind: 'project' | 'role' };
-export type DraftRow = { tool: string; marks: readonly boolean[] };
+type DraftColumn = { href: string; title: string; kind: 'project' | 'role' };
+type DraftRow = { tool: string; marks: readonly boolean[] };
 export type Draft = { columns: DraftColumn[]; rows: DraftRow[] };
 
 const MAX_ROWS = 12;

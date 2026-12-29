@@ -2,6 +2,7 @@ import type { AvatarId, Theme } from '@folix/schema';
 import type { CSSProperties } from 'react';
 
 import { ACCENTS } from '../accents';
+import type { MessageLook } from '../message/look';
 import { getThemeStyle } from '../theme-style';
 import { AVATARS } from './avatar-data';
 
@@ -25,9 +26,6 @@ export const FOCUS =
 /** A link drawn under by hand: the line turns into a wave. */
 export const SCRIBBLED =
   'underline decoration-[1.5px] underline-offset-[0.28em] transition-[text-decoration-color] duration-300 hover:decoration-wavy hover:decoration-(--t-accent-text)';
-
-/** Space above a part of the page that a link leads to, below any bars of the app's own. */
-export const SCROLL_TOP = 'scroll-mt-[calc(var(--page-top,0px)+2rem)]';
 
 export function getCameoStyle(theme: Theme): CSSProperties {
   return getThemeStyle(theme, 'dark');
@@ -66,3 +64,12 @@ export function getStageStyle(avatar: AvatarId): CSSProperties {
  */
 export const STAGE =
   '[--lip:2.75rem] [--stage:max(calc(100svh-var(--page-top,0px)),47rem)] [--head:min(86cqi,calc(var(--stage)*var(--fill,0.45)))] [--pin:calc(100svh-var(--stage))] @4xl:[--lip:3.5rem] @4xl:[--stage:max(calc(100svh-var(--page-top,0px)),40rem)] @4xl:[--head:min(46cqi,calc(var(--stage)*0.63))]';
+
+/** The message box. */
+export const MESSAGE_LOOK: MessageLook = {
+  label: `mb-3 block text-lg ${TITLE}`,
+  frame:
+    'rounded-[1.25rem] border-2 border-current/50 p-4 transition-colors duration-200 focus-within:border-current',
+  message: 'min-h-14 px-1 text-[1.08rem] leading-relaxed placeholder:text-current/70',
+  send: 'rounded-xl',
+};

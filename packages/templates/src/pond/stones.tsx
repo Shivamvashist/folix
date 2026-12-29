@@ -1,7 +1,7 @@
 'use client';
 
-import { motion, useReducedMotion } from 'motion/react';
-import { useState } from 'react';
+import { motion, useInView, useReducedMotion } from 'motion/react';
+import { useRef, useState } from 'react';
 
 const SHAPES = [
   '58% 42% 47% 53% / 52% 55% 45% 48%',
@@ -18,12 +18,14 @@ type StoneProps = { order: number; label: string; isLast: boolean; isStill: bool
 export function Stone({ order, label, isLast, isStill }: StoneProps) {
   const shouldReduceMotion = useReducedMotion();
   const isCalm = isStill || Boolean(shouldReduceMotion);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const isFlowing = useInView(rootRef) && !isCalm;
   const [rings, setRings] = useState(0);
   const isRight = order % 2 === 1;
   const bend = isRight ? 'M66 0 C66 45 34 55 34 100' : 'M34 0 C34 45 66 55 66 100';
 
   return (
-    <div aria-hidden="true" className="relative h-full">
+    <div ref={rootRef} aria-hidden="true" className="relative h-full">
       {isLast ? null : (
         <svg
           viewBox="0 0 100 100"
@@ -38,8 +40,8 @@ export function Stone({ order, label, isLast, isStill }: StoneProps) {
             strokeLinecap="round"
             strokeDasharray="2 12"
             vectorEffect="non-scaling-stroke"
-            animate={{ strokeDashoffset: isCalm ? 0 : [0, -28] }}
-            transition={isCalm ? { duration: 0 } : { duration: 2.4, repeat: Infinity, ease: 'linear' }}
+            animate={{ strokeDashoffset: isFlowing ? [0, -28] : 0 }}
+            transition={isFlowing ? { duration: 2.4, repeat: Infinity, ease: 'linear' } : { duration: 0 }}
           />
         </svg>
       )}

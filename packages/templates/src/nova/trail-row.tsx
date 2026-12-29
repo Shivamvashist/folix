@@ -2,8 +2,9 @@
 
 import { type ReactNode, useEffect, useState } from 'react';
 
+import { SCROLL_TOP } from '../page';
 import { useSky } from './sky';
-import { FOCUS, LINE, MUTED, SCROLL_TOP, TITLE } from './style';
+import { FOCUS, LINE, MUTED, TITLE } from './style';
 
 type TrailRowProps = {
   anchorId: string;

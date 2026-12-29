@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 
 import { toAnchorId } from '../parts';
 import type { TemplateUi } from '../types';
-import { LINE, LOUD, MUTED, SCROLL_TOP, TITLE } from './style';
+import { SCROLL_TOP } from '../page';
+import { LINE, LOUD, MUTED, TITLE } from './style';
 import { Points, Story, Tools } from './story';
 
 type SectionProps = { content: PortfolioContent; ui: TemplateUi };
@@ -132,9 +133,7 @@ export function Roles({ content, ui }: SectionProps) {
                   className={`mt-1 mb-5 text-[1.08rem] ${MUTED}`}
                 />
                 <Points ui={ui} path={path} items={job.highlights} />
-                {job.stack.length > 0 ? (
-                  <Tools ui={ui} path={path} label={job.stackLabel} items={job.stack} />
-                ) : null}
+                <Tools ui={ui} path={path} label={job.stackLabel} items={job.stack} />
               </div>
             </li>
           );

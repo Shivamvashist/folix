@@ -1,9 +1,11 @@
 import type { PortfolioContent } from '@folix/schema';
 
+import { MessageBox } from '../message/message-box';
+import { SignalSend } from '../message/signal-send';
 import { EditableLink, getMailto } from '../parts';
 import type { TemplateUi } from '../types';
 import { toWave } from './clips';
-import { DISPLAY, FAINT, LINE, MONO, MUTED, TITLE } from './style';
+import { DISPLAY, FAINT, LINE, MESSAGE_LOOK, MONO, MUTED, TITLE } from './style';
 
 /** The viewer's other panels: the title card, the skills mix, education and the end card. */
 
@@ -51,7 +53,6 @@ export function IntroPanel({ content, ui }: PanelProps) {
           value={basics.bio.text}
           label="About you"
           placeholder="A short paragraph about you and how you work"
-          isMultiline
           className={`mt-8 max-w-2xl text-lg leading-relaxed ${MUTED}`}
         />
       ) : null}
@@ -161,7 +162,6 @@ export function ContactPanel({ content, ui }: PanelProps) {
         value={content.contact.invitation}
         label="Invitation to get in touch"
         placeholder="Why should someone get in touch?"
-        isMultiline
         className={TITLE}
       />
       {ui.isEditing ? (
@@ -176,17 +176,24 @@ export function ContactPanel({ content, ui }: PanelProps) {
       ) : mailto ? (
         <a
           href={mailto}
-          className="group/mail mt-10 inline-flex h-14 items-center gap-4 rounded-full bg-(--t-accent) pr-2 pl-6 text-lg font-semibold text-(--t-on-accent)"
+          className="group/mail mt-10 inline-flex min-h-14 max-w-full items-center gap-4 rounded-full bg-(--t-accent) py-2 pr-2 pl-6 text-lg font-semibold break-all text-(--t-on-accent)"
         >
           {content.basics.email}
           <span
             aria-hidden="true"
-            className="flex size-10 items-center justify-center rounded-full bg-black/15 transition-transform duration-300 group-hover/mail:translate-x-1"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-black/15 transition-transform duration-300 group-hover/mail:translate-x-1"
           >
             &rarr;
           </span>
         </a>
       ) : null}
+      <MessageBox
+        ui={ui}
+        name={content.basics.name}
+        Send={SignalSend}
+        look={MESSAGE_LOOK}
+        className="mt-8 max-w-xl"
+      />
       <Links content={content} ui={ui} />
     </div>
   );

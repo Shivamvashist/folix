@@ -1,6 +1,6 @@
 import type { AiText, Subsection } from '@folix/schema';
 
-import { visiblePoints, visibleSubsections } from '../parts';
+import { toItemKey, visiblePoints, visibleSubsections } from '../parts';
 import type { TemplateUi } from '../types';
 
 /** Folio's building blocks for projects and roles: the stack line, pointers and subsections. */
@@ -42,8 +42,11 @@ export function FolioStack({ ui, path, label, items }: StackLineProps) {
         />
       ) : (
         <ul className="flex flex-wrap gap-1.5">
-          {items.map((item) => (
-            <li key={item} className={`rounded-full border px-2.5 py-0.5 font-mono text-xs ${LINE}`}>
+          {items.map((item, at) => (
+            <li
+              key={toItemKey(item, at)}
+              className={`rounded-full border px-2.5 py-0.5 font-mono text-xs ${LINE}`}
+            >
               {item}
             </li>
           ))}
@@ -77,7 +80,6 @@ export function FolioPointers({ ui, path, items, className }: PointersProps) {
                 value={item.text}
                 label="Point"
                 placeholder="What you did, or what changed"
-                isMultiline
               />
               <ui.ItemActions
                 list={`${path}.highlights`}
@@ -117,7 +119,7 @@ export function FolioSubsections({ ui, path, items }: SubsectionsProps) {
                 className="group-hover/sub:opacity-100"
               />
               <ui.Text
-                as="div"
+                as="dt"
                 path={`${path}.subsections.${index}.heading`}
                 value={item.heading}
                 label="Subsection title"
@@ -130,7 +132,6 @@ export function FolioSubsections({ ui, path, items }: SubsectionsProps) {
                 value={item.body.text}
                 label="Subsection text"
                 placeholder="Write this part of the story"
-                isMultiline
                 className="mt-3 leading-relaxed"
               />
             </div>

@@ -1,3 +1,5 @@
+import type { MessageLook } from '../message/look';
+
 /**
  * Loupe's tokens: a light table, blue-black film, and the owner's accent as the strip across the
  * top. The page colours are variables because visitors can switch the lamp off (lamp.tsx).
@@ -30,10 +32,17 @@ export const FOCUS =
 
 /** A link in the text: the line under it takes the accent when it is pointed at. */
 export const LINKED = `underline decoration-(--rule) decoration-2 underline-offset-[5px] transition-colors duration-150 hover:decoration-(--mark) ${FOCUS}`;
-/** Space above a piece of text that a frame leads to, below any bars of the app's own. */
-export const SCROLL_TOP = 'scroll-mt-[calc(var(--page-top,0px)+2.25rem)]';
-
 /** The film: its base, one exposure on it, and the lamp shining through the letters. */
 export const FILM = 'oklch(0.27 0.055 264)';
 export const EXPOSURE = 'oklch(0.215 0.05 264)';
 export const LIGHT = 'var(--light)';
+
+/** The message box, in ink that follows the lamp. */
+export const MESSAGE_LOOK: MessageLook = {
+  label: `mb-3 block text-lg ${TITLE}`,
+  frame: 'rounded-md border border-(--muted) p-4 transition-colors duration-200 focus-within:border-(--ink)',
+  message: 'min-h-20 px-1 text-lg leading-snug placeholder:text-(--muted)',
+  field: 'border-b border-(--muted) text-base focus:border-(--ink) focus:shadow-[0_1px_0_0_var(--ink)]',
+  small: `text-sm ${MUTED}`,
+  send: 'rounded-md',
+};

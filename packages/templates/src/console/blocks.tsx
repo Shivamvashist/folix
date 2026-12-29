@@ -65,7 +65,6 @@ export function ConsolePointers({ ui, path, items, className }: PointersProps) {
                 value={item.text}
                 label="Point"
                 placeholder="What you did, or what changed"
-                isMultiline
               />
               <ui.ItemActions
                 list={`${path}.highlights`}
@@ -122,7 +121,6 @@ export function ConsoleSubsections({ ui, path, items }: SubsectionsProps) {
                 value={item.body.text}
                 label="Subsection text"
                 placeholder="Write this part of the story"
-                isMultiline
                 className="font-sans"
               />
             </div>

@@ -79,7 +79,7 @@ type EndingProps = {
   title: ReactNode;
   /** The invitation and the address. */
   invitation: ReactNode;
-  links: ReactNode;
+  letterbox: ReactNode;
   /** The paper plane, which needs the whole stage to fly around in. */
   plane?: ReactNode;
   isStill: boolean;
@@ -89,7 +89,7 @@ type EndingProps = {
  * The end of the page. On a wide window the paper lifts off it and the character is there again,
  * which works only when all of it fits in the window. Otherwise it simply follows the paper.
  */
-export function Ending({ avatar, title, invitation, links, plane, isStill }: EndingProps) {
+export function Ending({ avatar, title, invitation, letterbox, plane, isStill }: EndingProps) {
   const isUnder =
     '@4xl:[@media(min-height:40rem)]:-mt-(--stage) @4xl:[@media(min-height:40rem)]:h-[calc(var(--stage)*2)]';
   const isPinned = '@4xl:[@media(min-height:40rem)]:sticky @4xl:[@media(min-height:40rem)]:top-(--pin)';
@@ -111,7 +111,7 @@ export function Ending({ avatar, title, invitation, links, plane, isStill }: End
         <div className="@4xl:mt-auto">{title}</div>
         <div className="mt-8 flex flex-col gap-10 @4xl:absolute @4xl:inset-x-[3cqi] @4xl:bottom-14 @4xl:mt-0 @4xl:flex-row @4xl:items-end @4xl:justify-between">
           <div className="@4xl:max-w-[min(26cqi,27rem)]">{invitation}</div>
-          <div className="@4xl:max-w-[min(24cqi,22rem)]">{links}</div>
+          <div className="@4xl:w-[min(26cqi,27rem)]">{letterbox}</div>
         </div>
         <div className="pointer-events-none mt-6 h-[calc(var(--tall)*0.92)] @4xl:absolute @4xl:inset-x-0 @4xl:bottom-0 @4xl:mt-0">
           <Character

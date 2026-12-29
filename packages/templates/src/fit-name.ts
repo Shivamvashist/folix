@@ -65,3 +65,13 @@ export function fitName(name: string, room: Room): FittedName {
   }
   return { ...best, size: Math.round(best.size * 100) / 100 };
 }
+
+/**
+ * A font size at which the longest word of a title still fits on one line, as CSS. `letter` is
+ * how wide the font runs, as in `fitName`; `share` is the room it has in `cqi`, and `rem` the
+ * most it ever gets. Goes with the size the design asks for: `min(var(--fit), 5rem)`.
+ */
+export function fitLongestWord(text: string, letter: number, share: number, rem: number): string {
+  const wide = Math.max(1, ...text.split(/\s+/).map(measure)) * letter;
+  return `min(${(share / wide).toFixed(2)}cqi, ${(rem / wide).toFixed(2)}rem)`;
+}

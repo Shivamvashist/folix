@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 
+import { SCROLL_TOP } from '../page';
 import { FRAME_PAPER } from './style';
 
 type FrameProps = {
@@ -21,21 +22,22 @@ const CORNERS = ['-top-1 -left-1', '-top-1 -right-1', '-bottom-1 -left-1', '-bot
  * handles, the way a design tool marks the frame under the pointer.
  */
 export function Frame({ id, label, width, children, variant = 'paper' }: FrameProps) {
+  const Label = id === 'intro' ? 'p' : 'h2';
   return (
     <article
-      id={`frame-${id}`}
+      id={id}
       data-frame={id}
       data-frame-label={label}
       aria-label={label}
       style={{ '--w': `${width}px` } as CSSProperties}
-      className="relative w-full scroll-mt-6 @3xl:w-(--w)"
+      className={`relative w-full @3xl:w-(--w) ${SCROLL_TOP}`}
     >
-      <p className="mb-2.5 flex items-center gap-1.5 font-mono text-[11px] text-white/45">
+      <Label className="mb-2.5 flex items-center gap-1.5 font-mono text-[11px] text-white/45">
         <span aria-hidden="true" className="text-white/30">
           #
         </span>
         {label}
-      </p>
+      </Label>
       <div
         className={
           variant === 'paper'

@@ -4,6 +4,7 @@ import NumberFlow from '@number-flow/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react';
 
+import { isPageKey, readHash } from '../page';
 import { DeckCard, type DeckCardHandle } from './deck-card';
 import { Spread } from './spread';
 import { MUTED } from './style';
@@ -16,7 +17,6 @@ import type { DeckCardData } from './types';
  * or removes in the editor slot in without losing the visitor's place.
  */
 
-const INTERACTIVE = 'input, textarea, select, [contenteditable="true"], [contenteditable="plaintext-only"]';
 const BUTTON =
   'flex size-10 items-center justify-center rounded-full border border-current/15 bg-white/50 text-lg backdrop-blur transition-[background-color,transform] outline-none hover:bg-white active:scale-90 focus-visible:ring-2 focus-visible:ring-current disabled:opacity-35';
 
@@ -36,11 +36,15 @@ export function DeckShell({ cards, isEditing, extras }: DeckShellProps) {
   const [topHeight, setTopHeight] = useState<number>();
   const handles = useRef(new Map<string, DeckCardHandle>());
   const isBusy = useRef(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const spreadRef = useRef<HTMLButtonElement>(null);
   const idList = ids.join(' ');
 
   async function next(direction: 1 | -1 = -1) {
     if (isBusy.current || order.length < 2 || !topId) return;
     isBusy.current = true;
+    keepFocus();
     setMoved(true);
     const handle = handles.current.get(topId);
     await handle?.throwOut(direction);
@@ -49,12 +53,24 @@ export function DeckShell({ cards, isEditing, extras }: DeckShellProps) {
     isBusy.current = false;
   }
 
+  /** A card that leaves the top can hold no focus: it moves to the button that goes on. */
+  function keepFocus() {
+    if (document.activeElement?.closest('[data-tone]')) nextRef.current?.focus({ preventScroll: true });
+  }
+
   function previous() {
     const last = order.at(-1);
     if (isBusy.current || order.length < 2 || !last) return;
+    keepFocus();
     setMoved(true);
     setOrder([last, ...order.slice(0, -1)]);
     handles.current.get(last)?.enterFrom(-1);
+  }
+
+  /** The spread cards go away, so the focus goes back to what opened them. */
+  function closeSpread() {
+    spreadRef.current?.focus({ preventScroll: true });
+    setSpread(false);
   }
 
   function bringToTop(id: string) {
@@ -62,13 +78,13 @@ export function DeckShell({ cards, isEditing, extras }: DeckShellProps) {
     if (index < 0) return;
     setMoved(true);
     setOrder([...order.slice(index), ...order.slice(0, index)]);
-    setSpread(false);
+    closeSpread();
   }
 
   // A shared link to one card (`/name#work-checkout`) deals it on top.
   useEffect(() => {
     if (isEditing) return;
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    const id = readHash();
     if (!id || !idList.split(' ').includes(id)) return;
     setOrder((current) => {
       const index = current.indexOf(id);
@@ -81,11 +97,10 @@ export function DeckShell({ cards, isEditing, extras }: DeckShellProps) {
   }, [isEditing, hasMoved, topId]);
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.target instanceof Element && event.target.closest(INTERACTIVE)) return;
+    if (!isPageKey(event, rootRef.current)) return;
     if (event.key === 'ArrowRight') void next(-1);
     else if (event.key === 'ArrowLeft') previous();
-    else if (event.key === 'Escape' && isSpread) setSpread(false);
+    else if (event.key === 'Escape' && isSpread) closeSpread();
     else return;
     event.preventDefault();
   });
@@ -107,7 +122,7 @@ export function DeckShell({ cards, isEditing, extras }: DeckShellProps) {
   const position = top ? ids.indexOf(top.id) + 1 : 0;
 
   return (
-    <div className="relative mx-auto w-full max-w-6xl flex-1 px-5 pt-8 pb-16 @2xl:px-10">
+    <div ref={rootRef} className="relative mx-auto w-full max-w-6xl flex-1 px-5 pt-8 pb-16 @2xl:px-10">
       <div className="mx-auto flex max-w-[42rem] flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="flex items-center gap-2">
           <button
@@ -128,6 +143,7 @@ export function DeckShell({ cards, isEditing, extras }: DeckShellProps) {
             <span className={MUTED}> / {String(cards.length).padStart(2, '0')}</span>
           </p>
           <button
+            ref={nextRef}
             type="button"
             className={BUTTON}
             onClick={() => void next(-1)}
@@ -138,6 +154,7 @@ export function DeckShell({ cards, isEditing, extras }: DeckShellProps) {
           </button>
         </div>
         <button
+          ref={spreadRef}
           type="button"
           onClick={() => setSpread((value) => !value)}
           aria-pressed={isSpread}
@@ -152,13 +169,13 @@ export function DeckShell({ cards, isEditing, extras }: DeckShellProps) {
         </button>
       </div>
 
-      <div className="relative mt-16 grid @2xl:mt-20">
+      <div className="relative mt-16 grid grid-cols-1 @2xl:mt-20">
         <motion.div
           inert={isSpread}
           initial={false}
           animate={isSpread ? { opacity: 0, scale: 0.92, y: 24 } : { opacity: 1, scale: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-          className={`col-start-1 row-start-1 grid ${isSpread ? 'pointer-events-none' : ''}`}
+          className={`col-start-1 row-start-1 grid grid-cols-1 ${isSpread ? 'pointer-events-none' : ''}`}
         >
           {cards.map((card) => (
             <DeckCard

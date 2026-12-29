@@ -7,6 +7,7 @@ import { AboutFrame, AddFrame, ContactFrame, EducationFrame, IntroFrame, SkillsF
 import { estimateText, type PlannedFrame, planColumns } from './layout';
 import { CanvasStage } from './stage';
 import { ExperienceFrame, ProjectFrame } from './work-frames';
+import { SURFACE } from './style';
 
 /**
  * Canvas: the portfolio as a working design canvas. Frames float on a dark dotted board; the
@@ -88,7 +89,10 @@ export function CanvasTemplate({ content, theme, ui }: TemplateProps): ReactNode
 
   return (
     <div className="@container min-h-full">
-      <div style={getThemeStyle(theme, 'light')} className="min-h-full font-sans antialiased">
+      <div
+        style={getThemeStyle(theme, 'light')}
+        className={`${SURFACE} min-h-full font-sans wrap-break-word antialiased`}
+      >
         <CanvasStage frames={labels} ownerName={content.basics.name} isEditing={ui.isEditing}>
           {planColumns(frames).map((column) => (
             <div

@@ -19,7 +19,6 @@ export function Points({ ui, path, items, className = '' }: PointsProps) {
                 value={item.text}
                 label="Point"
                 placeholder="What you did, or what changed"
-                isMultiline
               />
               <ui.ItemActions
                 list={`${path}.highlights`}
@@ -87,7 +86,6 @@ export function Story({ ui, project, index }: { ui: TemplateUi; project: Project
             value={item.body.text}
             label="Subsection text"
             placeholder="Write this part of the story"
-            isMultiline
             className="mt-1 leading-relaxed text-pretty"
           />
         </div>

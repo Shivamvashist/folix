@@ -2,11 +2,11 @@ import type { PortfolioContent } from '@folix/schema';
 
 import { getVisibleSections, toAnchorId } from './parts';
 
-export type Span = { targetId: string; start: number; end: number };
+type Span = { targetId: string; start: number; end: number };
 export type Years = { first: number; last: number; spans: Span[] };
 
 const YEAR = /\b(19|20)\d{2}\b/g;
-const ONGOING = /now|present|today|current|ongoing/i;
+const ONGOING = /\b(now|present|today|current|currently|ongoing)\b/i;
 
 /**
  * The years a career covers, read from the periods and years as written. Null when there is too

@@ -8,9 +8,14 @@ import { FOCUS } from './style';
 
 const FLIGHT_MS = 4200;
 
-/** Once around the character, with a loop, and back to where it took off. In shares of the stage. */
+/**
+ * Once around the character, with a loop, and back to where it took off. In shares of the stage,
+ * drawn for a start on the right and mirrored for one on the left.
+ */
 function toCourse(width: number, height: number, from: { x: number; y: number }): string {
-  const at = (x: number, y: number) => `${(x * width).toFixed(1)} ${(y * height).toFixed(1)}`;
+  const isLeft = from.x < width / 2;
+  const at = (x: number, y: number) =>
+    `${((isLeft ? 1 - x : x) * width).toFixed(1)} ${(y * height).toFixed(1)}`;
   return `M${from.x} ${from.y} C${at(0.72, 0.62)} ${at(0.7, 0.2)} ${at(0.52, 0.16)} C${at(0.34, 0.12)} ${at(0.3, 0.42)} ${at(0.42, 0.42)} C${at(0.52, 0.42)} ${at(0.46, 0.1)} ${at(0.28, 0.16)} C${at(0.02, 0.24)} ${at(0.1, 0.74)} ${at(0.36, 0.7)} C${at(0.6, 0.66)} ${at(0.7, 0.9)} ${from.x} ${from.y}`;
 }
 
@@ -81,10 +86,11 @@ export function Plane({ isStill = false }: { isStill?: boolean }) {
       <button
         ref={homeRef}
         type="button"
-        disabled={isStill || isFlying}
+        disabled={isStill}
+        aria-disabled={isFlying || undefined}
         aria-label="Send the paper plane off"
         onClick={() => (shouldReduceMotion ? undefined : setIsFlying(true))}
-        className={`absolute right-5 bottom-[38%] z-3 block w-16 cursor-pointer rounded-xl disabled:cursor-default @4xl:right-[3cqi] @4xl:bottom-[46%] @4xl:w-20 ${FOCUS}`}
+        className={`absolute right-4 bottom-[calc(var(--tall)*0.72)] z-3 block w-16 cursor-pointer rounded-xl disabled:cursor-default aria-disabled:cursor-default @4xl:right-auto @4xl:bottom-[46%] @4xl:left-[3cqi] @4xl:w-20 ${FOCUS}`}
       >
         <span ref={planeRef} className="block">
           <svg

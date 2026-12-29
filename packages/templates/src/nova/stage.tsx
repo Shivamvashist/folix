@@ -34,6 +34,8 @@ export function Stage({ className, hasDial, children }: StageProps) {
   function move(event: PointerEvent<HTMLElement>) {
     const view = getView();
     if (!hasDial || !view) return;
+    // Let go somewhere outside the window.
+    if (event.buttons === 0) hold.current = null;
     const held = hold.current;
     if (!held) {
       if (event.pointerType !== 'mouse') return;

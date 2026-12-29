@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useState } from 'react';
 
+import { readHash, SCROLL_TOP } from '../page';
 import { FAINT, LINE, SERIF } from './style';
 
 export type InkProject = {
@@ -29,7 +30,7 @@ export function ProjectList({ items, isEditing }: { items: InkProject[]; isEditi
   useEffect(() => {
     if (isEditing) return;
     const fromHash = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1));
+      const id = readHash();
       if (items.some((item) => item.anchorId === id)) setOpenId(id);
     };
     fromHash();
@@ -51,7 +52,7 @@ export function ProjectList({ items, isEditing }: { items: InkProject[]; isEditi
           <li
             key={item.anchorId}
             id={item.anchorId}
-            className={`group relative scroll-mt-8 border-b ${LINE}`}
+            className={`group relative ${SCROLL_TOP} border-b ${LINE}`}
           >
             {item.actions}
             {isEditing ? (

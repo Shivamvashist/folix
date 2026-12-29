@@ -39,7 +39,7 @@ export function AlcoveTemplate({ content, theme, ui }: TemplateProps): ReactNode
       <Sunlight
         isStill={ui.isEditing}
         style={getThemeStyle(theme, 'light')}
-        className={`min-h-full overflow-x-clip bg-(--wall) font-sans antialiased selection:bg-[color-mix(in_oklch,var(--t-accent)_50%,transparent)] ${INK}`}
+        className={`min-h-full overflow-x-clip bg-(--wall) font-sans wrap-break-word antialiased selection:bg-[color-mix(in_oklch,var(--t-accent)_50%,transparent)] ${INK}`}
       >
         <div className="mx-auto max-w-[70rem] px-6 pt-6 pb-24 @3xl:px-12 @3xl:pt-8 @3xl:pb-36">
           <div className="flex items-end justify-between gap-6">
@@ -97,7 +97,6 @@ export function AlcoveTemplate({ content, theme, ui }: TemplateProps): ReactNode
                   value={basics.bio.text}
                   label="About you"
                   placeholder="A short paragraph about you and how you work"
-                  isMultiline
                   className={`mt-5 max-w-xl text-lg leading-relaxed text-pretty ${MUTED}`}
                 />
               ) : null}

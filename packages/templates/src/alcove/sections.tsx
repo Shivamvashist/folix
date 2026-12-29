@@ -1,17 +1,20 @@
 import type { AiText, Education, Experience, PortfolioContent, Project } from '@folix/schema';
 import type { CSSProperties, ReactNode } from 'react';
 
+import { MessageBox } from '../message/message-box';
+import { StampSend } from '../message/stamp-send';
 import { EditableLink, getMailto, ProjectLink, visiblePoints, visibleSubsections } from '../parts';
 import type { TemplateUi } from '../types';
+import { SCROLL_TOP } from '../page';
 import { PushButton } from './push-button';
-import { CARVED, FOCUS, MUTED, RAISED, TITLE } from './style';
+import { CARVED, FOCUS, MESSAGE_LOOK, MUTED, RAISED, TITLE } from './style';
 
 type SectionProps = { content: PortfolioContent; ui: TemplateUi };
 
 /** Every section starts the same way: a large plain title and a lot of wall. */
 export function AlcoveSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-10 pt-24 @3xl:pt-36">
+    <section id={id} aria-labelledby={`${id}-title`} className={`pt-24 @3xl:pt-36 ${SCROLL_TOP}`}>
       <h2
         id={`${id}-title`}
         className={`mb-10 text-[clamp(2rem,5cqi,3.25rem)] leading-none @3xl:mb-14 ${TITLE}`}
@@ -38,7 +41,6 @@ function Points({ ui, path, items }: { ui: TemplateUi; path: string; items: read
                 value={item.text}
                 label="Point"
                 placeholder="What you did, or what changed"
-                isMultiline
               />
               <ui.ItemActions
                 list={`${path}.highlights`}
@@ -104,7 +106,6 @@ export function ProjectStory({ ui, project, index }: { ui: TemplateUi; project: 
             value={item.body.text}
             label="Subsection text"
             placeholder="Write this part of the story"
-            isMultiline
             className={`mt-1 leading-relaxed ${MUTED}`}
           />
         </div>
@@ -270,7 +271,6 @@ export function ContactWall({ content, ui }: SectionProps) {
         value={content.contact.invitation}
         label="Invitation to get in touch"
         placeholder="Why should someone get in touch?"
-        isMultiline
         className="text-[clamp(1.35rem,3cqi,1.75rem)] leading-snug text-pretty"
       />
       <div className="mt-8">
@@ -288,6 +288,13 @@ export function ContactWall({ content, ui }: SectionProps) {
         ) : null}
       </div>
       {mailto && !ui.isEditing ? <p className={`mt-7 break-all ${MUTED}`}>{content.basics.email}</p> : null}
+      <MessageBox
+        ui={ui}
+        name={content.basics.name}
+        Send={StampSend}
+        look={MESSAGE_LOOK}
+        className="mt-10 max-w-xl"
+      />
       <ul className="mt-8 flex flex-wrap gap-3">
         {content.basics.links.map((link, index) => (
           <li key={link.id} className="group relative">

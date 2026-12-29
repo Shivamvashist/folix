@@ -1,9 +1,13 @@
 import type { SectionId } from '@folix/schema';
 import type { ReactNode } from 'react';
 
-import { getMailto, ProjectLink, toIndexLabel } from '../parts';
+import type { MessageLook } from '../message/look';
+import { MessageBox } from '../message/message-box';
+import { SignalSend } from '../message/signal-send';
+import { getMailto, isBetween, ProjectLink, toAnchorId, toIndexLabel } from '../parts';
 import type { TemplateProps } from '../types';
 import { ConsolePointers, ConsoleStack, ConsoleSubsections } from './blocks';
+import { SCROLL_TOP } from '../page';
 
 const DIM = 'text-[oklch(0.62_0.015_250)]';
 const RULE = 'border-[oklch(1_0_0)]/10';
@@ -27,7 +31,6 @@ function About({ content, ui }: TemplateProps) {
       value={content.basics.bio.text}
       label="About you"
       placeholder="A short paragraph about you and how you work"
-      isMultiline
       className="max-w-2xl font-sans text-base leading-relaxed"
     />
   );
@@ -41,7 +44,11 @@ function Projects({ content, ui }: TemplateProps) {
         {content.projects.map((project, index) => {
           const path = `projects.${index}`;
           return (
-            <li key={project.id} className={`group relative rounded-xl border ${RULE}`}>
+            <li
+              key={project.id}
+              id={toAnchorId('work', project.id)}
+              className={`group relative ${SCROLL_TOP} rounded-xl border ${RULE}`}
+            >
               <ui.ItemActions list="projects" index={index} label="project" />
               <p className={`flex flex-wrap gap-x-4 border-b px-4 py-2.5 text-xs ${RULE} ${DIM}`}>
                 <span className="text-(--t-accent-text) tabular-nums">{toIndexLabel(index)}</span>
@@ -106,7 +113,9 @@ function Experience({ content, ui }: TemplateProps) {
               />
               <h3 className={`mt-1 font-title text-lg font-semibold ${BRIGHT}`}>
                 <ui.Text path={`${path}.role`} value={job.role} label="Role" placeholder="Your role" />
-                <span className={`font-normal ${DIM}`}> @ </span>
+                {isBetween(ui, job.role, job.company) ? (
+                  <span className={`font-normal ${DIM}`}> @ </span>
+                ) : null}
                 <ui.Text path={`${path}.company`} value={job.company} label="Company" placeholder="Company" />
               </h3>
               <ConsoleStack ui={ui} path={path} label={job.stackLabel} items={job.stack} />
@@ -179,7 +188,7 @@ function Education({ content, ui }: TemplateProps) {
                 placeholder="Qualification"
                 className={`font-medium ${BRIGHT}`}
               />
-              <span className={DIM}>, </span>
+              {isBetween(ui, item.qualification, item.school) ? <span className={DIM}>, </span> : null}
               <ui.Text
                 path={`education.${index}.school`}
                 value={item.school}
@@ -195,6 +204,17 @@ function Education({ content, ui }: TemplateProps) {
   );
 }
 
+/** The message box, in the page's own hand. */
+const MESSAGE_LOOK: MessageLook = {
+  label: `mb-3 block ${DIM}`,
+  frame:
+    'rounded-lg border border-current/45 bg-black/20 p-4 transition-colors duration-200 focus-within:border-(--t-accent)',
+  message: 'min-h-18 text-base leading-relaxed caret-(--t-accent) placeholder:text-current/60',
+  field: 'border-b border-current/45 text-base focus:border-(--t-accent) aria-invalid:border-current',
+  small: `text-sm ${DIM}`,
+  send: 'rounded-lg',
+};
+
 function Contact({ content, ui }: TemplateProps) {
   const mailto = getMailto(content);
   return (
@@ -205,7 +225,6 @@ function Contact({ content, ui }: TemplateProps) {
         value={content.contact.invitation}
         label="Invitation to get in touch"
         placeholder="Why should someone get in touch?"
-        isMultiline
         className={`max-w-2xl font-title text-2xl leading-snug font-semibold tracking-tight @2xl:text-3xl ${BRIGHT}`}
       />
       {ui.isEditing ? (
@@ -221,11 +240,18 @@ function Contact({ content, ui }: TemplateProps) {
       ) : mailto ? (
         <a
           href={mailto}
-          className="mt-6 inline-block rounded-lg bg-(--t-accent) px-5 py-2.5 font-medium text-(--t-on-accent) transition-transform hover:-translate-y-0.5"
+          className="mt-6 inline-block rounded-lg bg-(--t-accent) px-5 py-2.5 font-medium break-all text-(--t-on-accent) transition-transform hover:-translate-y-0.5"
         >
           [ {content.basics.email} ]
         </a>
       ) : null}
+      <MessageBox
+        ui={ui}
+        name={content.basics.name}
+        Send={SignalSend}
+        look={MESSAGE_LOOK}
+        className="mt-10 max-w-xl"
+      />
     </div>
   );
 }

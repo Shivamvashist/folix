@@ -1,8 +1,7 @@
 import type { PortfolioContent } from '@folix/schema';
-import type { ReactNode } from 'react';
 
 import { getThemeStyle } from '../theme-style';
-import { getVisibleSections, toAnchorId, toIndexLabel } from '../parts';
+import { getVisibleSections, isBetween, toAnchorId, toIndexLabel } from '../parts';
 import type { TemplateProps, TemplateUi } from '../types';
 import { SignatureStroke } from './flourish';
 import { InkCursor } from './ink-cursor';
@@ -10,6 +9,8 @@ import { type InkProject, ProjectList } from './project-list';
 import { ContactBlock, EducationList, ExperienceList, InkSection, ProjectBody, SkillsList } from './sections';
 import { SkillMarquee } from './skill-marquee';
 import { CAPS, FAINT, MUTED, PAPER, SERIF } from './style';
+import { fitLongestWord } from '../fit-name';
+import { type CSSProperties, type ReactNode } from 'react';
 
 const TITLES = {
   projects: 'Selected work',
@@ -35,23 +36,25 @@ export function InkTemplate({ content, theme, ui }: TemplateProps): ReactNode {
     <div className="@container min-h-full">
       <div
         style={getThemeStyle(theme, 'light')}
-        className={`${PAPER} relative min-h-full font-sans antialiased selection:bg-[color-mix(in_oklch,var(--t-accent)_45%,transparent)] [&[data-ink-cursor]]:cursor-none [&[data-ink-cursor]_*]:cursor-none`}
+        className={`${PAPER} relative min-h-full font-sans wrap-break-word antialiased selection:bg-[color-mix(in_oklch,var(--t-accent)_45%,transparent)] [&[data-ink-cursor]]:cursor-none [&[data-ink-cursor]_*:not(input,textarea)]:cursor-none`}
       >
         {ui.isEditing ? null : <InkCursor />}
         <div className="mx-auto max-w-[42rem] px-6 pt-14 pb-20 @3xl:pt-24">
           <header>
             <p className={`flex flex-wrap items-center gap-x-3 gap-y-1 ${CAPS} ${FAINT}`}>
-              <span aria-hidden="true" className="relative flex size-1.5">
-                <span className="absolute inset-0 animate-ping rounded-full bg-(--t-accent) motion-reduce:hidden" />
-                <span className="relative size-1.5 rounded-full bg-(--t-accent)" />
-              </span>
+              {ui.isEditing || basics.availability.trim() ? (
+                <span aria-hidden="true" className="relative flex size-1.5">
+                  <span className="absolute inset-0 animate-ping rounded-full bg-(--t-accent) motion-reduce:hidden" />
+                  <span className="relative size-1.5 rounded-full bg-(--t-accent)" />
+                </span>
+              ) : null}
               <ui.Text
                 path="basics.availability"
                 value={basics.availability}
                 label="Availability"
                 placeholder="Open to new work"
               />
-              <span aria-hidden="true">/</span>
+              {isBetween(ui, basics.availability, basics.location) ? <span aria-hidden="true">/</span> : null}
               <ui.Text
                 path="basics.location"
                 value={basics.location}
@@ -59,13 +62,16 @@ export function InkTemplate({ content, theme, ui }: TemplateProps): ReactNode {
                 placeholder="Your city"
               />
             </p>
-            <h1 className="relative mt-8 w-fit">
+            <h1
+              style={{ '--fit': fitLongestWord(basics.name, 0.72, 84, 38) } as CSSProperties}
+              className="relative mt-8 w-fit max-w-full"
+            >
               <ui.Text
                 path="basics.name"
                 value={basics.name}
                 label="Name"
                 placeholder="Your name"
-                className={`${SERIF} block text-[clamp(2.8rem,9cqi,4.5rem)] leading-none font-normal tracking-[-0.02em] italic`}
+                className={`${SERIF} block text-[length:min(var(--fit),clamp(2.8rem,9cqi,4.5rem))] leading-none font-normal tracking-[-0.02em] italic`}
               />
               <SignatureStroke />
             </h1>
@@ -92,7 +98,6 @@ export function InkTemplate({ content, theme, ui }: TemplateProps): ReactNode {
                 value={basics.bio.text}
                 label="About you"
                 placeholder="A short paragraph about you and how you work"
-                isMultiline
                 className={`mt-5 leading-relaxed ${MUTED}`}
               />
             ) : null}

@@ -9,11 +9,13 @@ export {
   planReel,
   WORDS_PER_SECOND as REEL_WORDS_PER_SECOND,
 } from './reel/plan';
-export { STATIC_UI } from './static-ui';
+export { DEMO_UI, STATIC_UI } from './static-ui';
 export type {
   AddItemProps,
   CollectionId,
   ItemActionsProps,
+  MessageLine,
+  MessageResult,
   TemplateDefinition,
   TemplateProps,
   TemplateUi,

@@ -3,6 +3,7 @@
 import {
   animate,
   motion,
+  useDragControls,
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
@@ -11,6 +12,7 @@ import {
 } from 'motion/react';
 import { type PointerEvent, type Ref, useImperativeHandle } from 'react';
 
+import { WRITING } from '../page';
 import { CARD_SHADOW, LINE, leanOf, PAPER } from './style';
 import type { DeckCardData } from './types';
 
@@ -58,6 +60,7 @@ export function DeckCard({
 }: DeckCardProps) {
   const prefersReducedMotion = useReducedMotion();
   const isTop = depth === 0;
+  const drag = useDragControls();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const dragLean = useTransform(x, [-320, 0, 320], [-14, 0, 14]);
@@ -94,6 +97,8 @@ export function DeckCard({
 
   function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
     if (!isTop || !isInteractive || prefersReducedMotion || event.pointerType !== 'mouse') return;
+    // Nobody can write on a card that sways.
+    if (event.currentTarget.contains(document.activeElement?.closest('form') ?? null)) return;
     const bounds = event.currentTarget.getBoundingClientRect();
     const across = (event.clientX - bounds.left) / bounds.width;
     const down = (event.clientY - bounds.top) / bounds.height;
@@ -129,6 +134,12 @@ export function DeckCard({
     >
       <motion.div
         drag={isTop && isInteractive ? 'x' : false}
+        dragListener={false}
+        dragControls={drag}
+        onPointerDown={(event) => {
+          const isWriting = event.target instanceof Element && event.target.closest(WRITING);
+          if (isTop && isInteractive && !isWriting) drag.start(event);
+        }}
         dragMomentum={false}
         whileDrag={{ scale: 1.025 }}
         onDragEnd={(_, info) => {
@@ -140,7 +151,9 @@ export function DeckCard({
           }
         }}
         style={{ x, y, rotate: dragLean }}
-        className={isTop && isInteractive ? 'cursor-grab active:cursor-grabbing' : undefined}
+        className={
+          isTop && isInteractive ? 'cursor-grab touch-pan-y select-none active:cursor-grabbing' : undefined
+        }
       >
         <motion.div
           ref={isTop ? measureRef : undefined}

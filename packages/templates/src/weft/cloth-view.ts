@@ -6,7 +6,7 @@ import { type Stroke, takePointer } from './take-pointer';
 /** The cloth measured in threads. `pitch` is the width of one thread in CSS pixels. */
 export type Threads = { columns: number; rows: number; pitch: number };
 /** Makes the weave to show, with one stripe brought forward if asked. */
-export type Look = (lit?: Lit) => Weave;
+type Look = (lit?: Lit) => Weave;
 
 export type ClothOptions = {
   canvas: HTMLCanvasElement;
@@ -24,6 +24,8 @@ export type ClothOptions = {
   /** Draws a shape to weave in, one pixel per thread. */
   trace?: ((threads: Threads) => HTMLCanvasElement | null) | undefined;
   figureInk?: Rgb | undefined;
+  /** Called when the cloth can only be shown in flat colour, without its shape. */
+  onPlain?: (() => void) | undefined;
 };
 
 export type ClothView = {
@@ -128,7 +130,9 @@ export function createClothView(options: ClothOptions): ClothView {
       pinked: (options.pinked ?? 0) * density,
       drape,
     });
-    if (!isWoven) dyeFlat(context, made, pitch);
+    if (isWoven) return;
+    dyeFlat(context, made, pitch);
+    options.onPlain?.();
   }
 
   /** Shows everything finished and lets nothing move any more. */

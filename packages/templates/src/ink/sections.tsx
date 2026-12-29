@@ -1,12 +1,15 @@
 import type { Experience, PortfolioContent, Project } from '@folix/schema';
 import type { ReactNode } from 'react';
 
-import { EditableLink, getMailto, ProjectLink, visiblePoints, visibleSubsections } from '../parts';
+import { FoldSend } from '../message/fold-send';
+import { MessageBox } from '../message/message-box';
+import { EditableLink, getMailto, isBetween, ProjectLink, visiblePoints, visibleSubsections } from '../parts';
 import type { TemplateUi } from '../types';
+import { SCROLL_TOP } from '../page';
 import { CopyEmail } from './copy-email';
 import { DoodlePad } from './doodle-pad';
 import { DrawnRule } from './flourish';
-import { CAPS, FAINT, LINE, MUTED, SERIF, toRoman } from './style';
+import { CAPS, FAINT, LINE, MESSAGE_LOOK, MUTED, SERIF, toRoman } from './style';
 
 type SectionProps = { content: PortfolioContent; ui: TemplateUi };
 
@@ -23,7 +26,7 @@ export function InkSection({
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-8 pt-16">
+    <section id={id} aria-labelledby={`${id}-title`} className={`pt-16 ${SCROLL_TOP}`}>
       <h2 id={`${id}-title`} className="flex items-baseline gap-3">
         <span className={`${SERIF} w-6 text-base italic ${FAINT}`}>{toRoman(mark)}.</span>
         <span className={CAPS}>{title}</span>
@@ -35,7 +38,7 @@ export function InkSection({
 }
 
 /** Points, as a compact list with a small accent dash for each. */
-export function Points({ ui, path, items }: { ui: TemplateUi; path: string; items: Project['highlights'] }) {
+function Points({ ui, path, items }: { ui: TemplateUi; path: string; items: Project['highlights'] }) {
   const points = visiblePoints(ui, items);
   return (
     <>
@@ -49,7 +52,6 @@ export function Points({ ui, path, items }: { ui: TemplateUi; path: string; item
                 value={item.text}
                 label="Point"
                 placeholder="What you did, or what changed"
-                isMultiline
               />
               <ui.ItemActions
                 list={`${path}.highlights`}
@@ -125,7 +127,6 @@ export function ProjectBody({ ui, project, index }: { ui: TemplateUi; project: P
             value={item.body.text}
             label="Subsection text"
             placeholder="Write this part of the story"
-            isMultiline
             className={`mt-1 leading-relaxed ${MUTED}`}
           />
         </div>
@@ -149,7 +150,7 @@ function Role({ ui, job, index }: { ui: TemplateUi; job: Experience; index: numb
       <ui.ItemActions list="experience" index={index} label="role" />
       <h3 className={`${SERIF} text-xl leading-snug`}>
         <ui.Text path={`${path}.role`} value={job.role} label="Role" placeholder="Your role" />
-        <span className={`italic ${MUTED}`}> at </span>
+        {isBetween(ui, job.role, job.company) ? <span className={`italic ${MUTED}`}> at </span> : null}
         <ui.Text path={`${path}.company`} value={job.company} label="Company" placeholder="Company" />
       </h3>
       <ui.Text
@@ -161,6 +162,7 @@ function Role({ ui, job, index }: { ui: TemplateUi; job: Experience; index: numb
         className={`font-sans text-xs tabular-nums @2xl:pt-1.5 ${FAINT}`}
       />
       <div className={`text-[0.95rem] @2xl:col-span-2 ${MUTED}`}>
+        <Stack ui={ui} path={path} label={job.stackLabel} items={job.stack} />
         <Points ui={ui} path={path} items={job.highlights} />
       </div>
     </li>
@@ -188,7 +190,7 @@ export function SkillsList({ content, ui }: SectionProps) {
           <div key={group.id} className="group relative grid gap-1 @2xl:grid-cols-[9rem_1fr] @2xl:gap-6">
             <ui.ItemActions list="skills" index={index} label="skill group" />
             <ui.Text
-              as="div"
+              as="dt"
               path={`skills.${index}.group`}
               value={group.group}
               label="Skill group name"
@@ -226,7 +228,7 @@ export function EducationList({ content, ui }: SectionProps) {
                 placeholder="Qualification"
                 className={`${SERIF} text-lg`}
               />
-              <span className={MUTED}>, </span>
+              {isBetween(ui, item.qualification, item.school) ? <span className={MUTED}>, </span> : null}
               <ui.Text
                 path={`education.${index}.school`}
                 value={item.school}
@@ -260,7 +262,6 @@ export function ContactBlock({ content, ui }: SectionProps) {
         value={content.contact.invitation}
         label="Invitation to get in touch"
         placeholder="Why should someone get in touch?"
-        isMultiline
         className={`${SERIF} mb-8 text-[clamp(1.6rem,4.6cqi,2.4rem)] leading-[1.15] text-balance`}
       />
       {ui.isEditing ? (
@@ -275,6 +276,13 @@ export function ContactBlock({ content, ui }: SectionProps) {
       ) : mailto ? (
         <CopyEmail email={content.basics.email.trim()} mailto={mailto} />
       ) : null}
+      <MessageBox
+        ui={ui}
+        name={content.basics.name}
+        Send={FoldSend}
+        look={MESSAGE_LOOK}
+        className="mt-10 max-w-xl"
+      />
       <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
         {content.basics.links.map((link, index) => (
           <li key={link.id} className="group relative">

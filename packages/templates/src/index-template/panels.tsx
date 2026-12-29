@@ -1,8 +1,11 @@
 import type { Experience, PortfolioContent, Project } from '@folix/schema';
 
+import { FoldSend } from '../message/fold-send';
+import { MessageBox } from '../message/message-box';
 import {
   EditableLink,
   getMailto,
+  isBetween,
   ProjectLink,
   toIndexLabel,
   visiblePoints,
@@ -10,7 +13,7 @@ import {
 } from '../parts';
 import type { TemplateUi } from '../types';
 import { ScrambleText } from './scramble-text';
-import { EYEBROW, LINE, MONO, MUTED, TITLE } from './style';
+import { EYEBROW, LINE, MESSAGE_LOOK, MONO, MUTED, TITLE } from './style';
 
 /**
  * The detail panels of Index: what shows on the right when an entry is picked. Each is plain
@@ -78,7 +81,6 @@ function Points({ ui, path, items }: { ui: TemplateUi; path: string; items: Proj
                 value={item.text}
                 label="Point"
                 placeholder="What you did, or what changed"
-                isMultiline
               />
               <ui.ItemActions
                 list={`${path}.highlights`}
@@ -119,7 +121,6 @@ export function IntroPanel({ content, ui }: PanelProps) {
           value={basics.bio.text}
           label="About you"
           placeholder="A short paragraph about you and how you work"
-          isMultiline
           className={`mt-8 max-w-2xl text-lg leading-relaxed ${MUTED}`}
         />
       ) : null}
@@ -182,7 +183,6 @@ function Subsections({ ui, path, project }: { ui: TemplateUi; path: string; proj
                 value={item.body.text}
                 label="Subsection text"
                 placeholder="Write this part of the story"
-                isMultiline
                 className="mt-3 leading-relaxed"
               />
             </div>
@@ -204,7 +204,7 @@ export function RolePanel({ ui, job, index }: { ui: TemplateUi; job: Experience;
       </p>
       <h2 className={`mt-5 ${TITLE}`}>
         <ui.Text path={`${path}.role`} value={job.role} label="Role" placeholder="Your role" />
-        <span className={`italic ${MUTED}`}> at </span>
+        {isBetween(ui, job.role, job.company) ? <span className={`italic ${MUTED}`}> at </span> : null}
         <ui.Text path={`${path}.company`} value={job.company} label="Company" placeholder="Company" />
       </h2>
       <Stack ui={ui} path={path} label={job.stackLabel} items={job.stack} />
@@ -222,7 +222,7 @@ export function SkillsPanel({ content, ui }: PanelProps) {
           <div key={group.id} className="group relative">
             <ui.ItemActions list="skills" index={index} label="skill group" />
             <ui.Text
-              as="div"
+              as="dt"
               path={`skills.${index}.group`}
               value={group.group}
               label="Skill group name"
@@ -301,7 +301,6 @@ export function ContactPanel({ content, ui }: PanelProps) {
         value={content.contact.invitation}
         label="Invitation to get in touch"
         placeholder="Why should someone get in touch?"
-        isMultiline
         className={`mt-6 ${TITLE}`}
       />
       {ui.isEditing ? (
@@ -316,7 +315,7 @@ export function ContactPanel({ content, ui }: PanelProps) {
       ) : mailto ? (
         <a
           href={mailto}
-          className="group/mail mt-10 inline-flex items-baseline gap-3 font-index text-[clamp(1.75rem,3.6cqi,3rem)] italic"
+          className="group/mail mt-10 inline-flex max-w-full items-baseline gap-3 font-index text-[clamp(1.75rem,3.6cqi,3rem)] break-all italic"
         >
           <span className="border-b-2 border-(--t-accent) pb-1 transition-[padding] duration-300 group-hover/mail:pb-2.5">
             {content.basics.email}
@@ -329,6 +328,13 @@ export function ContactPanel({ content, ui }: PanelProps) {
           </span>
         </a>
       ) : null}
+      <MessageBox
+        ui={ui}
+        name={content.basics.name}
+        Send={FoldSend}
+        look={MESSAGE_LOOK}
+        className="mt-14 max-w-xl"
+      />
       <ul className="mt-12 flex flex-wrap gap-x-6 gap-y-2">
         {content.basics.links.map((link, index) => (
           <li key={link.id} className="group relative">

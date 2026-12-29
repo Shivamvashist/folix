@@ -2,8 +2,9 @@ import type { SectionId } from '@folix/schema';
 import type { ReactNode } from 'react';
 
 import { getThemeStyle } from '../theme-style';
-import { EditableLink, getVisibleSections, toIndexLabel } from '../parts';
+import { EditableLink, getVisibleSections, isBetween, toIndexLabel } from '../parts';
 import type { TemplateProps } from '../types';
+import { SCROLL_TOP } from '../page';
 import { FOLIO_SECTIONS, SECTION_TITLES } from './sections';
 
 /**
@@ -22,36 +23,44 @@ const FOLIO_LABEL = `font-mono text-[0.7rem] tracking-[0.16em] uppercase ${FOLIO
 
 export function FolioTemplate({ content, theme, ui }: TemplateProps): ReactNode {
   const { basics } = content;
+  // The headline is the page's title. Without one, the name is.
+  const hasHeadline = ui.isEditing || basics.headline.text.trim() !== '';
   const sections = getVisibleSections(content);
 
   return (
     // Container queries inside the template respond to this element, not the browser window.
     <div className="@container min-h-full">
-      <div style={getThemeStyle(theme, 'light')} className={`${PAPER} min-h-full font-sans antialiased`}>
+      <div
+        style={getThemeStyle(theme, 'light')}
+        className={`${PAPER} min-h-full font-sans wrap-break-word antialiased`}
+      >
         <div className="mx-auto max-w-6xl px-5 @2xl:px-10">
           {/* Masthead */}
           <header
             className={`flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-b py-5 ${FOLIO_LINE}`}
           >
             <ui.Text
+              as={hasHeadline ? 'span' : 'h1'}
               path="basics.name"
               value={basics.name}
               label="Name"
               placeholder="Your name"
               className="font-mono text-xs font-medium tracking-[0.16em] uppercase"
             />
-            <p className="flex items-center gap-2 text-sm">
-              <span
-                aria-hidden="true"
-                className="size-2 rounded-full bg-(--t-accent) ring-4 ring-(--t-accent)/25"
-              />
-              <ui.Text
-                path="basics.availability"
-                value={basics.availability}
-                label="Availability"
-                placeholder="Open to new work"
-              />
-            </p>
+            {ui.isEditing || basics.availability.trim() ? (
+              <p className="flex items-center gap-2 text-sm">
+                <span
+                  aria-hidden="true"
+                  className="size-2 rounded-full bg-(--t-accent) ring-4 ring-(--t-accent)/25"
+                />
+                <ui.Text
+                  path="basics.availability"
+                  value={basics.availability}
+                  label="Availability"
+                  placeholder="Open to new work"
+                />
+              </p>
+            ) : null}
           </header>
 
           {/* Opening spread */}
@@ -59,9 +68,7 @@ export function FolioTemplate({ content, theme, ui }: TemplateProps): ReactNode 
             <div>
               <p className={`${FOLIO_LABEL} flex flex-wrap gap-x-3`}>
                 <ui.Text path="basics.role" value={basics.role} label="Role" placeholder="Your role" />
-                {ui.isEditing || (basics.role.trim() && basics.location.trim()) ? (
-                  <span aria-hidden="true">/</span>
-                ) : null}
+                {isBetween(ui, basics.role, basics.location) ? <span aria-hidden="true">/</span> : null}
                 <ui.Text
                   path="basics.location"
                   value={basics.location}
@@ -144,7 +151,7 @@ function FolioSection({ id, index, children }: FolioSectionProps) {
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={`grid scroll-mt-8 gap-8 border-t py-14 @2xl:py-20 @5xl:grid-cols-[11rem_1fr] @5xl:gap-12 ${FOLIO_LINE}`}
+      className={`grid ${SCROLL_TOP} gap-8 border-t py-14 @2xl:py-20 @5xl:grid-cols-[11rem_1fr] @5xl:gap-12 ${FOLIO_LINE}`}
     >
       <div className="@5xl:sticky @5xl:top-[calc(var(--page-top,0px)+2rem)] @5xl:self-start">
         <p className={`font-mono text-xs tabular-nums ${FOLIO_MUTED}`}>{toIndexLabel(index)}</p>

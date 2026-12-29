@@ -1,9 +1,13 @@
 import type { PortfolioContent } from '@folix/schema';
 
-import { EditableLink, getMailto } from '../parts';
+import { MessageBox } from '../message/message-box';
+import { PullSend } from '../message/pull-send';
+import { EditableLink, getMailto, isBetween } from '../parts';
 import type { TemplateUi } from '../types';
 import { Frame } from './frame';
-import { INK_LINE, INK_MUTED, MONO_LABEL } from './style';
+import { INK_LINE, INK_MUTED, MESSAGE_LOOK, MONO_LABEL } from './style';
+import { fitLongestWord } from '../fit-name';
+import { type CSSProperties } from 'react';
 
 /** The frames that are not a project or a role: intro, about, skills, education, contact. */
 
@@ -13,9 +17,9 @@ function getInitials(name: string): string {
   const letters = name
     .trim()
     .split(/\s+/)
-    .map((part) => part[0] ?? '')
+    .map((part) => [...part][0] ?? '')
     .join('');
-  return letters.slice(0, 2).toUpperCase() || 'F';
+  return [...letters].slice(0, 2).join('').toUpperCase() || 'F';
 }
 
 export function IntroFrame({ content, ui }: FrameContentProps) {
@@ -23,35 +27,37 @@ export function IntroFrame({ content, ui }: FrameContentProps) {
   return (
     <Frame id="intro" label="Intro" width={660}>
       {/* A comment pinned to the frame, the way a design tool shows a note from a person. */}
-      <div className="absolute -top-7 right-4 flex rotate-[2.5deg] items-start gap-2 @3xl:-right-10">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full rounded-bl-none bg-(--t-accent) text-xs font-bold text-(--t-on-accent) shadow-lg">
-          {getInitials(basics.name)}
-        </span>
-        <span className="max-w-56 rounded-xl bg-white px-3 py-2 text-sm leading-snug text-[oklch(0.18_0.01_270)] shadow-lg ring-1 ring-black/5">
-          <ui.Text
-            path="basics.availability"
-            value={basics.availability}
-            label="Availability"
-            placeholder="Open to new work"
-          />
-        </span>
-      </div>
+      {ui.isEditing || basics.availability.trim() ? (
+        <div className="absolute -top-7 right-4 flex rotate-[2.5deg] items-start gap-2 @3xl:-right-10">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full rounded-bl-none bg-(--t-accent) text-xs font-bold text-(--t-on-accent) shadow-lg">
+            {getInitials(basics.name)}
+          </span>
+          <span className="max-w-56 rounded-xl bg-white px-3 py-2 text-sm leading-snug text-[oklch(0.18_0.01_270)] shadow-lg ring-1 ring-black/5">
+            <ui.Text
+              path="basics.availability"
+              value={basics.availability}
+              label="Availability"
+              placeholder="Open to new work"
+            />
+          </span>
+        </div>
+      ) : null}
 
-      <p className={`flex flex-wrap gap-x-2 ${MONO_LABEL} ${INK_MUTED}`}>
-        <ui.Text path="basics.role" value={basics.role} label="Role" placeholder="Your role" />
-        {ui.isEditing || (basics.role.trim() && basics.location.trim()) ? (
-          <span aria-hidden="true">·</span>
-        ) : null}
-        <ui.Text path="basics.location" value={basics.location} label="Location" placeholder="Your city" />
-      </p>
-      <ui.Text
-        as="h1"
-        path="basics.name"
-        value={basics.name}
-        label="Name"
-        placeholder="Your name"
-        className="mt-4 block font-title text-[clamp(3rem,13cqi,6.25rem)] leading-[0.88] font-semibold tracking-[-0.055em] @3xl:text-[6.25rem]"
-      />
+      <div style={{ '--fit': fitLongestWord(basics.name, 0.86, 74, 36) } as CSSProperties}>
+        <p className={`flex flex-wrap gap-x-2 ${MONO_LABEL} ${INK_MUTED}`}>
+          <ui.Text path="basics.role" value={basics.role} label="Role" placeholder="Your role" />
+          {isBetween(ui, basics.role, basics.location) ? <span aria-hidden="true">·</span> : null}
+          <ui.Text path="basics.location" value={basics.location} label="Location" placeholder="Your city" />
+        </p>
+        <ui.Text
+          as="h1"
+          path="basics.name"
+          value={basics.name}
+          label="Name"
+          placeholder="Your name"
+          className="mt-4 block font-title text-[length:min(var(--fit),clamp(3rem,13cqi,6.25rem))] leading-[0.88] font-semibold tracking-[-0.055em] @3xl:text-[length:min(var(--fit),6.25rem)]"
+        />
+      </div>
       <ui.Text
         as="p"
         path="basics.headline"
@@ -91,7 +97,6 @@ export function AboutFrame({ content, ui }: FrameContentProps) {
         value={content.basics.bio.text}
         label="About you"
         placeholder="A short paragraph about you and how you work"
-        isMultiline
         className="mt-4 text-xl leading-relaxed tracking-tight"
       />
     </Frame>
@@ -112,7 +117,7 @@ export function SkillsFrame({ content, ui }: FrameContentProps) {
           >
             <ui.ItemActions list="skills" index={index} label="skill group" />
             <ui.Text
-              as="div"
+              as="dt"
               path={`skills.${index}.group`}
               value={group.group}
               label="Skill group name"
@@ -185,7 +190,6 @@ export function ContactFrame({ content, ui }: FrameContentProps) {
         value={content.contact.invitation}
         label="Invitation to get in touch"
         placeholder="Why should someone get in touch?"
-        isMultiline
         className="mt-4 font-title text-[2.4rem] leading-[1.05] font-semibold tracking-[-0.035em] text-balance"
       />
       {ui.isEditing ? (
@@ -202,7 +206,7 @@ export function ContactFrame({ content, ui }: FrameContentProps) {
           href={mailto}
           className="group/mail mt-8 flex items-center justify-between gap-4 rounded-2xl bg-(--t-accent) px-6 py-5 text-lg font-semibold text-(--t-on-accent) transition-transform duration-300 hover:-translate-y-0.5"
         >
-          <span className="truncate">{content.basics.email}</span>
+          <span className="break-all">{content.basics.email}</span>
           <span
             aria-hidden="true"
             className="transition-transform duration-300 group-hover/mail:translate-x-1"
@@ -211,6 +215,7 @@ export function ContactFrame({ content, ui }: FrameContentProps) {
           </span>
         </a>
       ) : null}
+      <MessageBox ui={ui} name={content.basics.name} Send={PullSend} look={MESSAGE_LOOK} className="mt-6" />
     </Frame>
   );
 }

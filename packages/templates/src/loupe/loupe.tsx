@@ -6,6 +6,7 @@ import { getMailto, getVisibleSections } from '../parts';
 import { getHeadingWidth, getThemeStyle } from '../theme-style';
 import type { TemplateProps, TemplateUi } from '../types';
 import { readYears } from '../years';
+import { SCROLL_TOP } from '../page';
 import { BackToSheet } from './back-to-sheet';
 import { buildFrames, type Frame, toGrid } from './frames';
 import { Lamp } from './lamp';
@@ -13,7 +14,7 @@ import { LightTable } from './light-table';
 import { Contact, LoupeSection, Schooling, SkillIndex } from './sections';
 import { Sheet } from './sheet';
 import { NameLines } from './strip';
-import { MUTED, SCROLL_TOP, TITLE } from './style';
+import { MUTED, TITLE } from './style';
 import { Projects, Roles } from './work';
 
 const TITLES = {
@@ -50,7 +51,7 @@ export function LoupeTemplate({ content, theme, ui }: TemplateProps): ReactNode 
         targets={frames.map((frame) => frame.targetId)}
         isStill={isStill}
         style={getThemeStyle(theme, 'light')}
-        className="min-h-full overflow-x-clip bg-(--table) font-loupe-text text-[1.0625rem] text-(--ink) antialiased selection:bg-[color-mix(in_oklch,var(--t-accent)_55%,transparent)]"
+        className="min-h-full overflow-x-clip bg-(--table) font-loupe-text text-[1.0625rem] wrap-break-word text-(--ink) antialiased selection:bg-[color-mix(in_oklch,var(--t-accent)_55%,transparent)]"
       >
         <div className="mx-auto grid max-w-[96rem] gap-x-[4.5cqi] gap-y-10 px-[4cqi] @5xl:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]">
           <div className="pt-[4cqi] @5xl:sticky @5xl:top-(--page-top,0px) @5xl:self-start @5xl:py-8">
@@ -136,7 +137,6 @@ function Opening({ content, ui, isAboutVisible }: OpeningProps) {
           value={basics.bio.text}
           label="About you"
           placeholder="A short paragraph about you and how you work"
-          isMultiline
           className={`mt-6 max-w-2xl text-lg leading-relaxed text-pretty ${MUTED}`}
         />
       ) : null}

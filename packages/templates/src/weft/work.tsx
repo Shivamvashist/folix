@@ -2,7 +2,8 @@ import type { AiText, Experience, PortfolioContent, Project } from '@folix/schem
 
 import { ProjectLink, toAnchorId, visiblePoints, visibleSubsections } from '../parts';
 import type { TemplateUi } from '../types';
-import { FOCUS, MUTED, SCROLL_TOP, STITCHED, TITLE } from './style';
+import { SCROLL_TOP } from '../page';
+import { FOCUS, MUTED, STITCHED, TITLE } from './style';
 import { Tape } from './tape';
 
 /** Points, each held down by one stitch. */
@@ -23,7 +24,6 @@ function Points({ ui, path, items }: { ui: TemplateUi; path: string; items: read
                 value={item.text}
                 label="Point"
                 placeholder="What you did, or what changed"
-                isMultiline
               />
               <ui.ItemActions
                 list={`${path}.highlights`}
@@ -95,7 +95,6 @@ export function ProjectStory({ ui, project, index }: { ui: TemplateUi; project: 
             value={item.body.text}
             label="Subsection text"
             placeholder="Write this part of the story"
-            isMultiline
             className={`mt-1.5 leading-relaxed text-pretty ${MUTED}`}
           />
         </div>

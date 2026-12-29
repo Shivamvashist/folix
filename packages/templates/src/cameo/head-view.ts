@@ -13,8 +13,8 @@ const REACH = 0.095;
 type Painter = {
   /** Loads what a character needs. False when a picture is missing. */
   prepare: (id: AvatarId) => Promise<boolean>;
-  /** Draws a head onto a 2D canvas, over the whole of it. */
-  paint: (target: HTMLCanvasElement, id: AvatarId, pose: Pose) => void;
+  /** Draws a head onto a 2D canvas, over the whole of it. False when it was not prepared here. */
+  paint: (target: HTMLCanvasElement, id: AvatarId, pose: Pose) => boolean;
 };
 
 let shared: Painter | null = null;
@@ -118,7 +118,8 @@ function createPainter(): Painter | null {
       const textures = ready.get(id);
       const context = target.getContext('2d');
       const { width, height } = target;
-      if (!textures || !context || width === 0 || height === 0) return;
+      if (!textures) return false;
+      if (!context || width === 0 || height === 0) return true;
       // The canvas only ever grows: resizing it throws its memory away.
       if (canvas.width < width) canvas.width = width;
       if (canvas.height < height) canvas.height = height;
@@ -146,6 +147,7 @@ function createPainter(): Painter | null {
 
       context.clearRect(0, 0, width, height);
       context.drawImage(canvas, 0, canvas.height - height, width, height, 0, 0, width, height);
+      return true;
     },
   };
 }

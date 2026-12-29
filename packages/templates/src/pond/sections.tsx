@@ -1,18 +1,21 @@
 import type { AiText, Experience, PortfolioContent, Project } from '@folix/schema';
 import type { ReactNode } from 'react';
 
+import { MessageBox } from '../message/message-box';
+import { PullSend } from '../message/pull-send';
 import { EditableLink, getMailto, ProjectLink, visiblePoints, visibleSubsections } from '../parts';
 import type { TemplateUi } from '../types';
+import { SCROLL_TOP } from '../page';
 import { DriftWords } from './drift-words';
 import { DropALine } from './drop-a-line';
 import { Stone } from './stones';
-import { FOCUS, MUTED, SERIF, SHALLOW } from './style';
+import { FOCUS, MESSAGE_LOOK, MUTED, SERIF, SHALLOW } from './style';
 
 type SectionProps = { content: PortfolioContent; ui: TemplateUi };
 
 export function PondSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-12 pt-28 @3xl:pt-44">
+    <section id={id} aria-labelledby={`${id}-title`} className={`pt-28 @3xl:pt-44 ${SCROLL_TOP}`}>
       <h2
         id={`${id}-title`}
         className={`mb-12 text-center text-[clamp(2.1rem,5cqi,3.4rem)] leading-none tracking-[-0.02em] @3xl:mb-16 ${SERIF}`}
@@ -41,7 +44,6 @@ function Points({ ui, path, items }: { ui: TemplateUi; path: string; items: read
                 value={item.text}
                 label="Point"
                 placeholder="What you did, or what changed"
-                isMultiline
               />
               <ui.ItemActions
                 list={`${path}.highlights`}
@@ -119,7 +121,6 @@ export function ProjectPanel({ ui, project, index }: { ui: TemplateUi; project: 
             value={item.body.text}
             label="Subsection text"
             placeholder="Write this part of the story"
-            isMultiline
             className={`mt-1 leading-relaxed ${MUTED}`}
           />
         </div>
@@ -267,7 +268,6 @@ export function Shore({ content, ui }: SectionProps) {
         value={content.contact.invitation}
         label="Invitation to get in touch"
         placeholder="Why should someone get in touch?"
-        isMultiline
         className="mx-auto max-w-xl text-xl leading-relaxed text-pretty"
       />
       {ui.isEditing ? (
@@ -285,6 +285,13 @@ export function Shore({ content, ui }: SectionProps) {
           <p className={`mt-5 break-all ${MUTED}`}>{content.basics.email}</p>
         </>
       ) : null}
+      <MessageBox
+        ui={ui}
+        name={content.basics.name}
+        Send={PullSend}
+        look={MESSAGE_LOOK}
+        className="mx-auto mt-12 max-w-md"
+      />
       <ul className="mt-10 flex flex-wrap justify-center gap-3">
         {content.basics.links.map((link, index) => (
           <li key={link.id} className="group relative">

@@ -78,7 +78,11 @@ export function useHead(
         gazeY: gazeY.at,
         blink,
       };
-      painter.paint(canvas, avatar, pose);
+      if (!painter.paint(canvas, avatar, pose)) {
+        // The browser took the last painter away. This one has to load the pictures first.
+        void painter.prepare(avatar).then((isLoaded) => isLoaded && wake());
+        return;
+      }
       if (!isDrawn) {
         isDrawn = true;
         setReadyFor(avatar);

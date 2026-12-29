@@ -1,10 +1,13 @@
 import type { Education, PortfolioContent } from '@folix/schema';
 import type { CSSProperties, ReactNode } from 'react';
 
+import { MessageBox } from '../message/message-box';
+import { StampSend } from '../message/stamp-send';
 import { EditableLink, getMailto } from '../parts';
 import type { TemplateUi } from '../types';
+import { SCROLL_TOP } from '../page';
 import { SewnButton } from './sewn-button';
-import { FOCUS, MUTED, SATIN, SCROLL_TOP, STITCHED, TITLE } from './style';
+import { FOCUS, MESSAGE_LOOK, MUTED, SATIN, STITCHED, TITLE } from './style';
 
 type SectionProps = { content: PortfolioContent; ui: TemplateUi };
 
@@ -160,7 +163,6 @@ export function ContactLabel({ content, ui }: SectionProps) {
         value={content.contact.invitation}
         label="Invitation to get in touch"
         placeholder="Why should someone get in touch?"
-        isMultiline
         className="max-w-2xl text-[clamp(1.25rem,2.4cqi,1.75rem)] leading-snug text-pretty"
       />
       <div className="mt-9">
@@ -184,6 +186,13 @@ export function ContactLabel({ content, ui }: SectionProps) {
           </SewnButton>
         ) : null}
       </div>
+      <MessageBox
+        ui={ui}
+        name={content.basics.name}
+        Send={StampSend}
+        look={MESSAGE_LOOK}
+        className="mt-12 max-w-xl"
+      />
       <ul className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-lg">
         {content.basics.links.map((link, index) => (
           <li key={link.id} className="group relative">

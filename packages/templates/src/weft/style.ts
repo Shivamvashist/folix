@@ -1,6 +1,7 @@
 import type { Theme } from '@folix/schema';
 import type { CSSProperties } from 'react';
 
+import type { MessageLook } from '../message/look';
 import { getThemeStyle } from '../theme-style';
 
 /**
@@ -21,9 +22,6 @@ export const FOCUS =
 export const STITCHED =
   'bg-[linear-gradient(90deg,currentColor_60%,transparent_0)] bg-[length:0.55em_2px] bg-[position:0_100%] bg-repeat-x pb-0.5 transition-[background-size] duration-200 hover:bg-[length:0.3em_2px]';
 
-/** Space above a part of the page that a link leads to, below any bars of the app's own. */
-export const SCROLL_TOP = 'scroll-mt-[calc(var(--page-top,0px)+2.25rem)]';
-
 /** The theme's variables. The display font has one heavy weight: any other needs its bold. */
 export function getWeftStyle(theme: Theme): CSSProperties {
   return {
@@ -31,3 +29,14 @@ export function getWeftStyle(theme: Theme): CSSProperties {
     '--weft-weight': theme.fonts?.heading ? 700 : 400,
   } as CSSProperties;
 }
+
+/** The message box: a label with a stitch around it. */
+export const MESSAGE_LOOK: MessageLook = {
+  label: `mb-4 block text-xl ${TITLE}`,
+  // A ribbon label, held by a running stitch.
+  frame: `rounded-md p-5 ${SATIN} shadow-[0_1px_2px_oklch(0.25_0.03_265/0.25),0_10px_24px_-14px_oklch(0.25_0.03_265/0.5)] outline-2 -outline-offset-8 outline-dashed outline-[oklch(0.25_0.03_265/0.5)] focus-within:outline-[oklch(0.25_0.03_265)]`,
+  message: 'min-h-20 px-1 pt-1 text-lg leading-snug placeholder:text-current/65',
+  small: `text-sm ${MUTED}`,
+  row: 'mt-4 flex justify-end pb-1',
+  send: 'rounded-md',
+};

@@ -69,6 +69,7 @@ export function WovenName({ narrow, wide, accent, field }: WovenNameProps) {
       },
       trace,
       figureInk: palette.ink,
+      onPlain: () => setIsPrinted(true),
       drape: 2,
       seconds: isCalm ? 0 : 1.7,
       delay: 0.15,

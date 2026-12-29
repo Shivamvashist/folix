@@ -5,7 +5,7 @@ const LEAST_THREADS = 17;
 const LATIN = /^[\u0021-\u024f]+$/;
 
 /** Whether text this size, in CSS pixels, still reads when woven at this thread width. */
-export function isWeavable(fontSize: number, pitch: number): boolean {
+function isWeavable(fontSize: number, pitch: number): boolean {
   return fontSize / pitch >= LEAST_THREADS;
 }
 

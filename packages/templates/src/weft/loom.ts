@@ -32,7 +32,7 @@ export type Cloth = {
 };
 
 /** How many threads a full push moves the cloth. */
-export const PRESS_REACH = 5;
+const PRESS_REACH = 5;
 const FINISHED = 1e6;
 const UNPRESSED: PressField = { width: 1, height: 1, texels: new Uint8Array([128, 128, 128, 128]) };
 
@@ -44,13 +44,16 @@ type Loom = {
 
 let shared: Loom | null = null;
 let isUnavailable = false;
+let hasWoven = false;
 
 /** The one loom of the page, made when the first cloth needs it. Null without WebGL. */
 function getLoom(): Loom | null {
   if (shared?.isLost()) shared = null;
   if (!shared && !isUnavailable) {
     shared = createLoom();
-    isUnavailable = shared === null;
+    // One that wove before can be had again later: the browser only took it away for now.
+    isUnavailable = shared === null && !hasWoven;
+    hasWoven ||= shared !== null;
   }
   return shared;
 }

@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 
+import { getFirstName } from '../parts';
 import type { Rect } from './use-camera';
 
 /**
@@ -21,7 +22,7 @@ export function GuestCursor({ name, rects }: { name: string; rects: Record<strin
     return () => window.clearInterval(timer);
   }, [prefersReducedMotion, ids.length]);
 
-  const firstName = name.trim().split(/\s+/)[0] ?? '';
+  const firstName = getFirstName(name);
   const rect = rects[ids[step % Math.max(1, ids.length)] ?? ''];
   if (prefersReducedMotion || !rect || firstName === '') return null;
 

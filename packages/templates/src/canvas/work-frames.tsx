@@ -1,6 +1,6 @@
 import type { AiText, PortfolioContent, Project } from '@folix/schema';
 
-import { ProjectLink, toIndexLabel, visiblePoints, visibleSubsections } from '../parts';
+import { isBetween, ProjectLink, toIndexLabel, toItemKey, visiblePoints, visibleSubsections } from '../parts';
 import type { TemplateUi } from '../types';
 import { Frame } from './frame';
 import { INK_LINE, INK_MUTED, MONO_LABEL } from './style';
@@ -37,9 +37,9 @@ function StackPills({
           className="font-mono text-xs"
         />
       ) : (
-        items.map((item) => (
+        items.map((item, at) => (
           <span
-            key={item}
+            key={toItemKey(item, at)}
             className="rounded-md bg-[oklch(0.18_0.01_270)]/6 px-2 py-1 font-mono text-[0.72rem]"
           >
             {item}
@@ -67,7 +67,6 @@ function Points({ ui, path, items }: { ui: TemplateUi; path: string; items: AiTe
                 value={item.text}
                 label="Point"
                 placeholder="What you did, or what changed"
-                isMultiline
               />
               <ui.ItemActions
                 list={`${path}.highlights`}
@@ -142,7 +141,6 @@ export function ProjectFrame({ ui, project, index }: { ui: TemplateUi; project: 
                   value={item.body.text}
                   label="Subsection text"
                   placeholder="Write this part of the story"
-                  isMultiline
                   className="mt-2 leading-relaxed"
                 />
               </div>
@@ -187,7 +185,9 @@ export function ExperienceFrame({ content, ui }: { content: PortfolioContent; ui
               />
               <h3 className="mt-1.5 font-title text-xl font-semibold tracking-tight">
                 <ui.Text path={`${path}.role`} value={job.role} label="Role" placeholder="Your role" />
-                <span className={`font-normal ${INK_MUTED}`}> at </span>
+                {isBetween(ui, job.role, job.company) ? (
+                  <span className={`font-normal ${INK_MUTED}`}> at </span>
+                ) : null}
                 <ui.Text path={`${path}.company`} value={job.company} label="Company" placeholder="Company" />
               </h3>
               <StackPills ui={ui} path={path} label={job.stackLabel} items={job.stack} />

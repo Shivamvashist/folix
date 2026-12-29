@@ -41,7 +41,7 @@ export function PondTemplate({ content, theme, ui }: TemplateProps): ReactNode {
         accent={ACCENTS[theme.accent].solid}
         isStill={ui.isEditing}
         style={{ ...getThemeStyle(theme, 'light'), background: WATER }}
-        className={`relative min-h-full overflow-x-clip font-sans antialiased selection:bg-[color-mix(in_oklch,var(--t-accent)_55%,transparent)] ${INK}`}
+        className={`relative min-h-full overflow-x-clip font-sans wrap-break-word antialiased selection:bg-[color-mix(in_oklch,var(--t-accent)_55%,transparent)] ${INK}`}
       >
         {ui.isEditing ? null : <DepthGauge stops={sections.map((id) => ({ id, title: TITLES[id] }))} />}
         <div className="relative z-10 mx-auto max-w-[62rem] px-6 pb-24 @3xl:px-10 @3xl:pb-36">
@@ -79,7 +79,6 @@ export function PondTemplate({ content, theme, ui }: TemplateProps): ReactNode {
                 value={basics.bio.text}
                 label="About you"
                 placeholder="A short paragraph about you and how you work"
-                isMultiline
                 className={`mt-5 max-w-xl leading-relaxed text-pretty @3xl:text-lg ${MUTED}`}
               />
             ) : null}

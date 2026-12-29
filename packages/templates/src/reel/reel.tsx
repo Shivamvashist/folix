@@ -21,6 +21,8 @@ import { ProjectPanel, RolePanel } from './work-panels';
  */
 export function ReelTemplate({ content, theme, ui }: TemplateProps): ReactNode {
   const { basics } = content;
+  // The headline is the page's title. Without one, the name is.
+  const hasHeadline = ui.isEditing || basics.headline.text.trim() !== '';
   const { clips, total } = placeClips(
     planReel(content, theme).map((plan) => ({ ...plan, panel: panelFor(plan.source, content, ui) })),
   );
@@ -28,15 +30,16 @@ export function ReelTemplate({ content, theme, ui }: TemplateProps): ReactNode {
     <div className="@container min-h-full">
       <div
         style={getThemeStyle(theme, 'dark')}
-        className={`${SURFACE} flex min-h-full flex-col font-sans antialiased`}
+        className={`${SURFACE} flex min-h-full flex-col font-sans wrap-break-word antialiased`}
       >
         <ReelShell
           clips={clips}
           total={total}
           isEditing={ui.isEditing}
           owner={
-            <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1 wrap-anywhere">
               <ui.Text
+                as={hasHeadline ? 'span' : 'h1'}
                 path="basics.name"
                 value={basics.name}
                 label="Name"
@@ -50,15 +53,17 @@ export function ReelTemplate({ content, theme, ui }: TemplateProps): ReactNode {
                 placeholder="Your role"
                 className={`${MONO} ${MUTED}`}
               />
-            </p>
+            </div>
           }
           availability={
-            <ui.Text
-              path="basics.availability"
-              value={basics.availability}
-              label="Availability"
-              placeholder="Open to new work"
-            />
+            ui.isEditing || basics.availability.trim() ? (
+              <ui.Text
+                path="basics.availability"
+                value={basics.availability}
+                label="Availability"
+                placeholder="Open to new work"
+              />
+            ) : null
           }
           extras={
             ui.isEditing ? (

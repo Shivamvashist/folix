@@ -1,6 +1,6 @@
 import type { Experience, Project } from '@folix/schema';
 
-import { ProjectLink, visiblePoints, visibleSubsections } from '../parts';
+import { ProjectLink, toItemKey, visiblePoints, visibleSubsections } from '../parts';
 import type { TemplateUi } from '../types';
 import { LINE, MONO, MUTED, SERIF } from './style';
 
@@ -27,8 +27,11 @@ function Stack({ ui, path, label, items }: { ui: TemplateUi; path: string; label
         />
       ) : (
         <ul className="flex flex-wrap gap-1.5">
-          {items.map((item) => (
-            <li key={item} className="rounded-md bg-(--t-accent)/35 px-2 py-0.5 text-[0.8rem] font-medium">
+          {items.map((item, at) => (
+            <li
+              key={toItemKey(item, at)}
+              className="rounded-md bg-(--t-accent)/35 px-2 py-0.5 text-[0.8rem] font-medium"
+            >
               {item}
             </li>
           ))}
@@ -64,7 +67,6 @@ function Points({
                 value={item.text}
                 label="Point"
                 placeholder="What you did, or what changed"
-                isMultiline
               />
               <ui.ItemActions
                 list={`${path}.highlights`}
@@ -108,7 +110,6 @@ function Story({ ui, path, project }: { ui: TemplateUi; path: string; project: P
             value={item.body.text}
             label="Subsection text"
             placeholder="Write this part of the story"
-            isMultiline
             className="mt-2 leading-relaxed"
           />
         </section>
@@ -164,7 +165,7 @@ export function RoleFace({ ui, job, index }: { ui: TemplateUi; job: Experience; 
         <ui.Text path={`${path}.role`} value={job.role} label="Role" placeholder="Your role" />
       </h2>
       <p className="mt-1 text-lg">
-        <span className={MUTED}>at </span>
+        {ui.isEditing || job.company.trim() ? <span className={MUTED}>at </span> : null}
         <ui.Text path={`${path}.company`} value={job.company} label="Company" placeholder="Company" />
       </p>
       <Stack ui={ui} path={path} label={job.stackLabel} items={job.stack} />

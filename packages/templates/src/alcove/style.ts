@@ -1,3 +1,5 @@
+import type { MessageLook } from '../message/look';
+
 /**
  * Alcove's tokens: one chalk wall that everything is carved from or set on. The wall colour
  * and the two shadows come from the sun (sunlight.tsx) as CSS variables, so moving the sun
@@ -36,3 +38,13 @@ export const LIGHT_VARIABLES = {
 export function pigment(amount: number): string {
   return `color-mix(in oklab, var(--wall), var(--t-accent) ${amount}%)`;
 }
+
+/** The message box: a shelf cut into the wall. */
+export const MESSAGE_LOOK: MessageLook = {
+  label: `mb-4 block text-xl ${TITLE}`,
+  frame: `rounded-[1.75rem] p-5 ${CARVED}`,
+  message: 'min-h-20 px-1 text-lg leading-relaxed placeholder:text-current/75',
+  field: 'border-b border-current/50 text-base focus:border-current focus:shadow-[0_1px_0_0_currentColor]',
+  small: `text-sm ${MUTED}`,
+  send: 'rounded-2xl',
+};

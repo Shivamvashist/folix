@@ -6,12 +6,14 @@ import { fitName } from '../fit-name';
 import { getVisibleSections } from '../parts';
 import { getHeadingWidth, getThemeStyle } from '../theme-style';
 import type { TemplateProps } from '../types';
+import { SCROLL_TOP } from '../page';
 import { NovaStar } from './nova-star';
-import { Contact, Education, NovaSection, Roles, type SectionProps, Skills, Work } from './sections';
+import { Contact } from './contact';
+import { Education, NovaSection, Roles, type SectionProps, Skills, Work } from './sections';
 import { NightSky } from './sky';
 import { buildSky } from './sky-data';
 import { Stage } from './stage';
-import { DAWN_INK, DAWN_MUTED, getDawn, INK, MUTED, NIGHT, SCROLL_TOP, TITLE } from './style';
+import { DAWN_INK, DAWN_MUTED, getDawn, INK, MUTED, NIGHT, TITLE } from './style';
 
 const TITLES: Record<Exclude<SectionId, 'about'>, string> = {
   projects: 'Work',
@@ -53,7 +55,7 @@ export function NovaTemplate({ content, theme, ui }: TemplateProps): ReactNode {
         isStill={ui.isEditing}
         className={`min-h-full ${NIGHT} ${INK}`}
       >
-        <div className="font-sans antialiased selection:bg-(--t-accent) selection:text-(--t-on-accent)">
+        <div className="font-sans wrap-break-word antialiased selection:bg-(--t-accent) selection:text-(--t-on-accent)">
           <Stage
             hasDial={!ui.isEditing && sky !== null}
             className="relative flex min-h-[calc(100svh-var(--page-top,0px))] flex-col justify-between"
@@ -109,7 +111,6 @@ export function NovaTemplate({ content, theme, ui }: TemplateProps): ReactNode {
                   value={basics.bio.text}
                   label="About you"
                   placeholder="A short paragraph about you and how you work"
-                  isMultiline
                   className={`pt-20 text-[clamp(1.35rem,2.5cqi,2rem)] leading-[1.38] text-pretty @3xl:pt-28 ${TITLE}`}
                 />
               ) : null}
@@ -128,7 +129,7 @@ export function NovaTemplate({ content, theme, ui }: TemplateProps): ReactNode {
               id="contact"
               aria-label="Contact"
               style={{ ...getThemeStyle(theme, 'light'), backgroundImage: getDawn() }}
-              className={`relative pt-[30rem] pb-14 @3xl:pt-[42rem] ${DAWN_INK} ${SCROLL_TOP}`}
+              className={`relative pt-[30rem] pb-14 [--dawn:46rem] @3xl:pt-[42rem] @3xl:[--dawn:65rem] ${DAWN_INK} ${SCROLL_TOP}`}
             >
               {ui.isEditing ? null : <NovaStar />}
               <div className={`relative ${PAGE}`}>

@@ -51,7 +51,7 @@ export function WeftTemplate({ content, theme, ui }: TemplateProps): ReactNode {
     <div className="@container min-h-full">
       <div
         style={getWeftStyle(theme)}
-        className={`min-h-full overflow-x-clip font-sans antialiased selection:bg-[color-mix(in_oklch,var(--t-accent)_55%,transparent)] ${FLANNEL} ${INK}`}
+        className={`min-h-full overflow-x-clip font-sans wrap-break-word antialiased selection:bg-[color-mix(in_oklch,var(--t-accent)_55%,transparent)] ${FLANNEL} ${INK}`}
       >
         <header>
           <WovenName
@@ -114,7 +114,6 @@ function Introduction({ content, ui, isAboutVisible }: PartProps & { isAboutVisi
             value={basics.bio.text}
             label="About you"
             placeholder="A short paragraph about you and how you work"
-            isMultiline
             className={`mt-7 max-w-2xl text-lg leading-relaxed text-pretty ${MUTED}`}
           />
         ) : null}

@@ -1,9 +1,12 @@
 import type { PortfolioContent } from '@folix/schema';
-import type { ReactNode } from 'react';
 
-import { EditableLink, getMailto } from '../parts';
+import { MessageBox } from '../message/message-box';
+import { StampSend } from '../message/stamp-send';
+import { EditableLink, getMailto, toItemKey } from '../parts';
 import type { TemplateUi } from '../types';
-import { MONO, MUTED, SERIF } from './style';
+import { MESSAGE_LOOK, MONO, MUTED, SERIF } from './style';
+import { fitLongestWord } from '../fit-name';
+import { type CSSProperties, type ReactNode } from 'react';
 
 /**
  * The printed side of Deck's cards. Each card has a corner mark (its number and suit) at the top
@@ -54,7 +57,7 @@ export function CardLayout({
 const PILL =
   'inline-flex h-9 items-center rounded-full border border-current/15 px-4 text-sm transition-colors hover:border-current/50';
 
-export function LinkRow({ content, ui }: FaceProps) {
+function LinkRow({ content, ui }: FaceProps) {
   return (
     <ul className="mt-8 flex flex-wrap gap-2">
       {content.basics.links.map((link, index) => (
@@ -79,7 +82,7 @@ export function IntroFace({ content, ui }: FaceProps) {
   const { basics } = content;
   const isAboutVisible = content.sections.some((section) => section.id === 'about' && section.isVisible);
   return (
-    <div className="relative">
+    <div style={{ '--fit': fitLongestWord(basics.name, 0.78, 68, 33) } as CSSProperties} className="relative">
       {ui.isEditing || basics.availability.trim() ? (
         <p className="-mt-2 mb-6 ml-auto w-fit rotate-[-7deg] rounded-md border-[3px] border-double border-(--t-accent-text) px-3 py-1.5 text-(--t-accent-text) opacity-85 @2xl:-mt-4">
           <ui.Text
@@ -97,7 +100,7 @@ export function IntroFace({ content, ui }: FaceProps) {
         value={basics.name}
         label="Name"
         placeholder="Your name"
-        className={`${SERIF} text-[clamp(2.75rem,9cqi,5.25rem)] leading-[0.95] tracking-[-0.02em]`}
+        className={`${SERIF} text-[length:min(var(--fit),clamp(2.75rem,9cqi,5.25rem))] leading-[0.95] tracking-[-0.02em]`}
       />
       <p className={`mt-4 flex flex-wrap gap-x-3 gap-y-1 ${MONO} ${MUTED}`}>
         <ui.Text path="basics.role" value={basics.role} label="Role" placeholder="Your role" />
@@ -118,7 +121,6 @@ export function IntroFace({ content, ui }: FaceProps) {
           value={basics.bio.text}
           label="About you"
           placeholder="A short paragraph about you and how you work"
-          isMultiline
           className={`mt-5 leading-relaxed ${MUTED}`}
         />
       ) : null}
@@ -159,9 +161,9 @@ export function SkillsFace({ content, ui }: FaceProps) {
               />
             ) : (
               <ul className="mt-3 flex flex-wrap gap-1.5">
-                {group.items.map((item) => (
+                {group.items.map((item, at) => (
                   <li
-                    key={item}
+                    key={toItemKey(item, at)}
                     className="rounded-lg border border-current/15 bg-white/60 px-2.5 py-1 text-sm"
                   >
                     {item}
@@ -232,7 +234,6 @@ export function ContactFace({ content, ui }: FaceProps) {
         value={content.contact.invitation}
         label="Invitation to get in touch"
         placeholder="Why should someone get in touch?"
-        isMultiline
         className={`${SERIF} text-[clamp(2.1rem,6cqi,3.4rem)] leading-[1.05] text-balance`}
       />
       {ui.isEditing ? (
@@ -247,17 +248,24 @@ export function ContactFace({ content, ui }: FaceProps) {
       ) : mailto ? (
         <a
           href={mailto}
-          className="group/mail mt-8 inline-flex h-13 items-center gap-3 rounded-full bg-[oklch(0.2_0.014_70)] pr-2 pl-6 font-medium text-white transition-transform hover:-translate-y-0.5"
+          className="group/mail mt-8 inline-flex min-h-13 max-w-full items-center gap-3 rounded-full bg-[oklch(0.2_0.014_70)] py-2 pr-2 pl-6 font-medium break-all text-white transition-transform hover:-translate-y-0.5"
         >
           {content.basics.email}
           <span
             aria-hidden="true"
-            className="flex size-9 items-center justify-center rounded-full bg-white/15 transition-transform group-hover/mail:translate-x-0.5"
+            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15 transition-transform group-hover/mail:translate-x-0.5"
           >
             &rarr;
           </span>
         </a>
       ) : null}
+      <MessageBox
+        ui={ui}
+        name={content.basics.name}
+        Send={StampSend}
+        look={MESSAGE_LOOK}
+        className="mt-8 max-w-xl"
+      />
       <LinkRow content={content} ui={ui} />
     </div>
   );

@@ -1,7 +1,14 @@
 'use client';
 
-import { motion, useAnimationFrame, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
-import { useRef } from 'react';
+import {
+  animate,
+  type AnimationPlaybackControls,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from 'motion/react';
+import { useEffect, useRef } from 'react';
 
 import { FOCUS } from './style';
 
@@ -10,38 +17,37 @@ const REST = 58;
 const DROP = 150;
 const SECONDS = 1.35;
 
+/** How far down it is: it falls, comes back a little slower, and ends with a small bounce. */
+function getDepth(at: number): number {
+  if (at < 0.42) return (at / 0.42) ** 1.7;
+  if (at < 0.86) return 1 - ((at - 0.42) / 0.44) ** 1.4;
+  return 0.09 * Math.sin(((at - 0.86) / 0.14) * Math.PI);
+}
+
 /** A yo-yo on the line above the skills. Press it and it runs down its string and back up. */
 export function YoYo({ isStill = false }: { isStill?: boolean }) {
   const shouldReduceMotion = useReducedMotion();
-  const from = useRef<number | null>(null);
+  const drop = useRef<AnimationPlaybackControls | null>(null);
   const length = useMotionValue(REST);
   const turn = useTransform(length, (long) => (long - REST) * 9);
   const swing = useMotionValue(0);
   const string = useTransform(length, (long) => `M50 0V${long}`);
 
-  useAnimationFrame((now) => {
-    if (from.current === null) return;
-    if (from.current === 0) from.current = now;
-    const at = (now - from.current) / 1000 / SECONDS;
-    if (at >= 1) {
-      from.current = null;
-      length.set(REST);
-      swing.set(0);
-      return;
-    }
-    // Down as things fall, back up a little slower, with a last small bounce.
-    const deep =
-      at < 0.42
-        ? (at / 0.42) ** 1.7
-        : at < 0.86
-          ? 1 - ((at - 0.42) / 0.44) ** 1.4
-          : 0.09 * Math.sin(((at - 0.86) / 0.14) * Math.PI);
-    length.set(REST + (DROP - REST) * deep);
-    swing.set(Math.sin(at * 9) * 4 * (1 - at));
-  });
+  useEffect(() => () => drop.current?.stop(), []);
 
   function play() {
-    if (!shouldReduceMotion && from.current === null) from.current = 0;
+    if (shouldReduceMotion || drop.current) return;
+    drop.current = animate(0, 1, {
+      duration: SECONDS,
+      ease: 'linear',
+      onUpdate: (at) => {
+        length.set(REST + (DROP - REST) * getDepth(at));
+        swing.set(Math.sin(at * 9) * 4 * (1 - at));
+      },
+      onComplete: () => {
+        drop.current = null;
+      },
+    });
   }
 
   return (

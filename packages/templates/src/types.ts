@@ -1,5 +1,12 @@
-import type { ContentPath, PortfolioContent, TemplateId, Theme } from '@folix/schema';
-import type { ComponentType } from 'react';
+import type {
+  ContentPath,
+  MessageDraft,
+  MessageErrors,
+  PortfolioContent,
+  TemplateId,
+  Theme,
+} from '@folix/schema';
+import type { ComponentType, ReactNode } from 'react';
 
 /**
  * The contract every template follows.
@@ -10,12 +17,15 @@ import type { ComponentType } from 'react';
  * the same markup, made editable. That is why editing happens on the real page and why a
  * template needs no editor code of its own.
  *
+ * Its contact section holds a `MessageBox` (message/message-box.tsx), so a visitor can write to
+ * the owner without leaving the page.
+ *
  * Inside the app, bars of the app's own cover the top of the window. The page around a template
  * says how much in the CSS variable `--page-top`, so whatever sticks to the window adds it to
  * its `top`. On a published page nothing sets it: write `var(--page-top, 0px)`.
  */
 
-export type TextTag = 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'div' | 'li' | 'dd';
+export type TextTag = 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'div' | 'li' | 'dt' | 'dd';
 
 export type TextProps = {
   /** Where the text lives in the content document. */
@@ -27,8 +37,6 @@ export type TextProps = {
   className?: string;
   /** Shown in the editor when the field is empty. An empty field renders nothing publicly. */
   placeholder?: string;
-  /** Allows line breaks to be typed. Single-line fields commit on Enter. */
-  isMultiline?: boolean;
 };
 
 export type ItemActionsProps = {
@@ -47,8 +55,23 @@ export type AddItemProps = {
   className?: string;
 };
 
+export type MessageResult =
+  | { ok: true }
+  /** `errors` belong to a field, `failure` to the whole message. */
+  | { ok: false; errors?: MessageErrors; failure?: string };
+
+/** The line from the page to its owner. The app decides where a message really goes. */
+export type MessageLine = {
+  /** Resolves when the message has arrived, or says why it did not. */
+  send: (draft: MessageDraft) => Promise<MessageResult>;
+  /** Small print under the fields: where the message goes, or that nothing is sent here. */
+  note: ReactNode;
+};
+
 export type TemplateUi = {
   isEditing: boolean;
+  /** Null when the owner takes no messages: then the page has no message box. */
+  messages: MessageLine | null;
   Text: ComponentType<TextProps>;
   /** Move and remove controls for one list item. Place inside an element with the `group` class. */
   ItemActions: ComponentType<ItemActionsProps>;

@@ -26,7 +26,7 @@ export function DeckTemplate({ content, theme, ui }: TemplateProps): ReactNode {
     <div className="@container min-h-full">
       <div
         style={getThemeStyle(theme, 'light')}
-        className={`${TABLE} ${INK} relative flex min-h-full flex-col overflow-x-clip font-sans antialiased`}
+        className={`${TABLE} ${INK} relative flex min-h-full flex-col overflow-x-clip font-sans wrap-break-word antialiased`}
       >
         <div
           aria-hidden="true"
@@ -34,7 +34,7 @@ export function DeckTemplate({ content, theme, ui }: TemplateProps): ReactNode {
           className="pointer-events-none absolute inset-0 opacity-[0.13] mix-blend-multiply"
         />
         <header className="relative mx-auto flex w-full max-w-6xl flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 pt-6 @2xl:px-10">
-          <p className="flex flex-wrap items-baseline gap-x-3">
+          <p className="flex min-w-0 flex-wrap items-baseline gap-x-3 wrap-anywhere">
             <span className={`${SERIF} text-2xl`}>{basics.name || 'Portfolio'}</span>
             <span className={`${MONO} ${MUTED}`}>{basics.role}</span>
           </p>

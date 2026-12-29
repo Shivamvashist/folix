@@ -10,15 +10,26 @@ import {
   toPublicContent,
 } from '@folix/schema';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { TEMPLATE_LIST } from './registry';
-import { STATIC_UI } from './static-ui';
-import type { TemplateDefinition } from './types';
+import { DEMO_UI, STATIC_UI } from './static-ui';
+import type { TemplateDefinition, TemplateUi } from './types';
 
-function render({ Component }: TemplateDefinition, content: PortfolioContent): string {
-  return renderToStaticMarkup(<Component content={content} theme={{ accent: 'lime' }} ui={STATIC_UI} />);
+function render({ Component }: TemplateDefinition, content: PortfolioContent, ui = STATIC_UI): string {
+  return renderToStaticMarkup(<Component content={content} theme={{ accent: 'lime' }} ui={ui} />);
 }
+
+/** Every field as the editor has it, with its path in the markup. */
+const EDITING_UI: TemplateUi = {
+  isEditing: true,
+  messages: DEMO_UI.messages,
+  Text: ({ as: Tag = 'span', path, value, placeholder }) => (
+    <Tag data-path={path}>{value || placeholder}</Tag>
+  ),
+  ItemActions: ({ list, index }) => <i data-item={`${list}.${index}`} />,
+  AddItem: ({ list }) => <b data-add={list} />,
+};
 
 /** Everything a visitor or a search engine can read in the page, without the markup around it. */
 function readPage(template: TemplateDefinition, content: PortfolioContent): string {
@@ -166,6 +177,59 @@ describe.each(TEMPLATE_LIST.map((template) => [template.name, template] as const
       expect(page).not.toContain('northwind');
       expect(page).not.toContain('universityname');
       expect(page).not.toContain(squash('Rebuilding checkout for speed'));
+    });
+
+    it('lets the owner edit every field and list', () => {
+      const markup = render(template, createDemoContent(), EDITING_UI);
+      const fields = ['basics.name', 'basics.headline', 'basics.bio', 'basics.availability', 'basics.email'];
+      const rows = ['title', 'year', 'role', 'url', 'stack', 'stackLabel', 'highlights.0'];
+      const jobs = ['company', 'role', 'period', 'stack', 'stackLabel', 'highlights.0'];
+      const paths = [
+        ...fields,
+        'basics.role',
+        'basics.location',
+        'contact.invitation',
+        ...rows.map((field) => `projects.0.${field}`),
+        ...jobs.map((field) => `experience.0.${field}`),
+        ...['group', 'items'].map((field) => `skills.0.${field}`),
+        ...['qualification', 'school', 'period'].map((field) => `education.0.${field}`),
+      ];
+      expect(paths.filter((path) => !markup.includes(`data-path="${path}"`))).toEqual([]);
+      const lists = ['projects', 'experience', 'skills', 'education', 'basics.links'];
+      expect(lists.filter((list) => !markup.includes(`data-add="${list}"`))).toEqual([]);
+      expect(lists.filter((list) => !markup.includes(`data-item="${list}.0"`))).toEqual([]);
+    });
+
+    it('has one main title, with or without a headline', () => {
+      const demo = createDemoContent();
+      const silent = { ...demo, basics: { ...demo.basics, headline: aiText('') } };
+      for (const content of [demo, silent, createThinContent()])
+        expect(render(template, content).match(/<h1[\s>]/g)).toHaveLength(1);
+    });
+
+    it('has a message box only when the owner takes messages', () => {
+      expect(render(template, createDemoContent(), DEMO_UI)).toContain('<textarea');
+      expect(render(template, createDemoContent())).not.toContain('<textarea');
+      const hidden = setSectionVisibility(createDemoContent(), 'contact', false);
+      expect(render(template, hidden, DEMO_UI)).not.toContain('<textarea');
+    });
+
+    it('takes repeated words, emoji and scripts of every kind', () => {
+      const report = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      const demo = createDemoContent();
+      const [project, group] = [demo.projects[0], demo.skills[0]];
+      if (!project || !group) throw new Error('The example fills every section');
+      for (const name of ['शिवम', 'شيفام', '👩🏽‍🚀 Shivam', '志'.repeat(12)]) {
+        const content = {
+          ...demo,
+          basics: { ...demo.basics, name },
+          projects: [{ ...project, stack: ['React', 'React'] }],
+          skills: [{ ...group, items: ['SQL', 'SQL'] }],
+        };
+        expect(readPage(template, content)).toContain(squash(name));
+      }
+      expect(report.mock.calls).toEqual([]);
+      report.mockRestore();
     });
 
     // The public page gets cleaned content, the editor the whole of it. Both must look the same.

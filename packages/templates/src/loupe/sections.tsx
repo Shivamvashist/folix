@@ -1,12 +1,15 @@
 import type { PortfolioContent } from '@folix/schema';
 import type { ReactNode } from 'react';
 
-import { EditableLink, getMailto } from '../parts';
+import { FoldSend } from '../message/fold-send';
+import { MessageBox } from '../message/message-box';
+import { EditableLink, getMailto, toToolKey } from '../parts';
 import type { TemplateUi } from '../types';
-import { type Frame, toToolKey } from './frames';
+import { SCROLL_TOP } from '../page';
+import type { Frame } from './frames';
 import { IndexEntry, type Mention } from './index-entry';
 import { Magnified } from './magnified';
-import { FOCUS, LINKED, MUTED, SCROLL_TOP, TITLE } from './style';
+import { FOCUS, LINKED, MESSAGE_LOOK, MUTED, TITLE } from './style';
 
 type SectionProps = { content: PortfolioContent; ui: TemplateUi };
 
@@ -127,7 +130,6 @@ export function Contact({ content, ui }: SectionProps) {
         value={content.contact.invitation}
         label="Invitation to get in touch"
         placeholder="Why should someone get in touch?"
-        isMultiline
         className="max-w-xl text-xl leading-snug text-pretty"
       />
       <div className="mt-7">
@@ -149,6 +151,13 @@ export function Contact({ content, ui }: SectionProps) {
           </a>
         ) : null}
       </div>
+      <MessageBox
+        ui={ui}
+        name={content.basics.name}
+        Send={FoldSend}
+        look={MESSAGE_LOOK}
+        className="mt-9 max-w-xl"
+      />
       <ul className="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-lg">
         {content.basics.links.map((link, index) => (
           <li key={link.id} className="group relative">

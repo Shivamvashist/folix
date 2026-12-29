@@ -35,17 +35,20 @@ export function InkCursor() {
     if (!finePointer.matches) return;
     const root = host;
 
+    let last = { x: 0, y: 0 };
     // Coordinates inside the host, corrected for any scale (the template gallery shrinks pages).
-    function place(event: PointerEvent) {
+    function place() {
       const rect = root.getBoundingClientRect();
       const scale = root.offsetWidth > 0 ? rect.width / root.offsetWidth : 1;
-      x.set((event.clientX - rect.left) / scale);
-      y.set((event.clientY - rect.top) / scale);
+      x.set((last.x - rect.left) / scale);
+      y.set((last.y - rect.top) / scale);
     }
     function handleMove(event: PointerEvent) {
       if (event.pointerType !== 'mouse') return;
-      place(event);
-      setInside(true);
+      last = { x: event.clientX, y: event.clientY };
+      place();
+      // Over a field the browser's own text cursor is the better one.
+      setInside(!(event.target instanceof Element && event.target.closest('input, textarea')));
       const element = event.target instanceof Element ? event.target.closest(TARGETS) : null;
       setTarget((current) => {
         if (!element || !root.contains(element)) return current === null ? current : null;
@@ -60,6 +63,8 @@ export function InkCursor() {
     root.setAttribute('data-ink-cursor', '');
     setLive(true);
     root.addEventListener('pointermove', handleMove);
+    // The page moves under a mouse that stands still.
+    window.addEventListener('scroll', place, { passive: true });
     root.addEventListener('pointerleave', handleLeave);
     root.addEventListener('pointerdown', handleDown);
     window.addEventListener('pointerup', handleUp);
@@ -67,6 +72,7 @@ export function InkCursor() {
       root.removeAttribute('data-ink-cursor');
       setLive(false);
       root.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('scroll', place);
       root.removeEventListener('pointerleave', handleLeave);
       root.removeEventListener('pointerdown', handleDown);
       window.removeEventListener('pointerup', handleUp);

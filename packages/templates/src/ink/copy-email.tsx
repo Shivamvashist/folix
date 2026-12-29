@@ -40,7 +40,7 @@ export function CopyEmail({ email, mailto }: { email: string; mailto: string }) 
       <a
         href={mailto}
         data-ink="write"
-        className={`${SERIF} text-[clamp(1.5rem,4.5cqi,2.25rem)] italic underline decoration-(--t-accent) decoration-2 underline-offset-[0.3em] transition-[text-underline-offset] duration-300 hover:underline-offset-[0.45em]`}
+        className={`${SERIF} text-[clamp(1.5rem,4.5cqi,2.25rem)] break-all italic underline decoration-(--t-accent) decoration-2 underline-offset-[0.3em] transition-[text-underline-offset] duration-300 hover:underline-offset-[0.45em]`}
       >
         {email}
       </a>

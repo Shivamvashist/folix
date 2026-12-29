@@ -1,17 +1,11 @@
 import type { PortfolioContent, Project } from '@folix/schema';
 import type { ReactNode } from 'react';
 
-import {
-  EditableLink,
-  getMailto,
-  ProjectLink,
-  toAnchorId,
-  visiblePoints,
-  visibleSubsections,
-} from '../parts';
+import { ProjectLink, toAnchorId, toToolKey, visiblePoints, visibleSubsections } from '../parts';
 import type { TemplateUi } from '../types';
-import { type Sky, toToolKey } from './sky-data';
-import { FOCUS, LINE, MUTED, RUNS, SCROLL_TOP, TITLE, TRAIL_LINK } from './style';
+import { SCROLL_TOP } from '../page';
+import type { Sky } from './sky-data';
+import { FOCUS, LINE, MUTED, RUNS, TITLE, TRAIL_LINK } from './style';
 import { LooksAt, TrailRow } from './trail-row';
 
 export type SectionProps = { content: PortfolioContent; ui: TemplateUi; sky: Sky | null };
@@ -36,7 +30,6 @@ function Points({ ui, path, items }: { ui: TemplateUi; path: string; items: Proj
                 value={item.text}
                 label="Point"
                 placeholder="What you did, or what changed"
-                isMultiline
               />
               <ui.ItemActions
                 list={`${path}.highlights`}
@@ -102,7 +95,6 @@ function Story({ ui, project, index }: { ui: TemplateUi; project: Project; index
             value={item.body.text}
             label="Subsection text"
             placeholder="Write this part of the story"
-            isMultiline
             className={`mt-1 leading-relaxed text-pretty ${MUTED}`}
           />
         </div>
@@ -225,6 +217,7 @@ export function Roles({ content, ui, sky }: SectionProps) {
                     className={`mt-0.5 mb-4 ${MUTED}`}
                   />
                   <Points ui={ui} path={path} items={job.highlights} />
+                  <Tools ui={ui} path={path} label={job.stackLabel} items={job.stack} />
                 </div>
               </LooksAt>
             </li>
@@ -328,62 +321,6 @@ export function Education({ content, ui }: SectionProps) {
         })}
       </ol>
       <ui.AddItem list="education" label="Add education" className="mt-4" />
-    </>
-  );
-}
-
-/** The way to get in touch. `muted` depends on whether it is still night or already dawn. */
-export function Contact({
-  content,
-  ui,
-  muted,
-}: {
-  content: PortfolioContent;
-  ui: TemplateUi;
-  muted: string;
-}) {
-  const mailto = getMailto(content);
-  return (
-    <>
-      <ui.Text
-        as="p"
-        path="contact.invitation"
-        value={content.contact.invitation}
-        label="Invitation to get in touch"
-        placeholder="Why should someone get in touch?"
-        isMultiline
-        className={`max-w-[20ch] text-[clamp(2rem,5cqi,4rem)] leading-[1.08] text-balance ${TITLE}`}
-      />
-      <div className="mt-10 text-[clamp(1.25rem,2.6cqi,1.9rem)]">
-        {ui.isEditing ? (
-          <ui.Text
-            path="basics.email"
-            value={content.basics.email}
-            label="Email"
-            placeholder="you@example.com"
-          />
-        ) : mailto ? (
-          <a href={mailto} className={`break-all ${TRAIL_LINK} ${FOCUS}`}>
-            {content.basics.email}
-          </a>
-        ) : null}
-      </div>
-      <ul className={`mt-10 flex flex-wrap gap-x-8 gap-y-3 ${muted}`}>
-        {content.basics.links.map((link, index) => (
-          <li key={link.id} className="group relative">
-            <EditableLink
-              ui={ui}
-              path={`basics.links.${index}`}
-              link={link}
-              className={`${TRAIL_LINK} ${FOCUS}`}
-            />
-            <ui.ItemActions list="basics.links" index={index} label="link" />
-          </li>
-        ))}
-        <li>
-          <ui.AddItem list="basics.links" label="Add link" />
-        </li>
-      </ul>
     </>
   );
 }

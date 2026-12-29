@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { useIsWide } from '../use-is-wide';
+import { SCROLL_TOP } from '../page';
 import { Diorama } from './diorama';
 import { CARVED, FOCUS, MUTED } from './style';
 
@@ -28,7 +29,6 @@ const ROOMY = 5;
 /** How far a story may start above its place before the page moves for it, in pixels. */
 const SLACK = 28;
 
-const SCROLL_TOP = 'scroll-mt-[calc(var(--page-top,0px)+2rem)]';
 const TITLE = 'font-alcove leading-tight font-semibold tracking-[-0.02em] text-balance';
 
 /**

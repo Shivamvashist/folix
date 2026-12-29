@@ -24,7 +24,7 @@ const CRUMB_SECONDS = 14;
 /** The pointer has to rest this long before the fish get curious. */
 const REST_MS = 450;
 /** Things that do something of their own when pressed: pressing them does not feed the fish. */
-const BUSY = 'a, button, input, textarea, [role="tab"], [contenteditable]';
+const BUSY = 'a, button, form, label, [role="tab"], [contenteditable]';
 
 type WaterProps = {
   children: ReactNode;

@@ -40,7 +40,7 @@ const SETTLE_SECONDS = 2;
 const AUTO_MIN = 4;
 const AUTO_MAX = 24;
 
-export function readingSeconds(pace: ReelPace, texts: string[]): number {
+function readingSeconds(pace: ReelPace, texts: string[]): number {
   const words = texts.join(' ').split(/\s+/).filter(Boolean).length;
   const seconds = Math.round(words / WORDS_PER_SECOND[pace]) + SETTLE_SECONDS;
   return Math.min(AUTO_MAX, Math.max(AUTO_MIN, seconds));

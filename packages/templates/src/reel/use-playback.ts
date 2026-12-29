@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { clipAt, type TimedClip } from './clips';
 
-export type Playback = {
+type Playback = {
   /** The playhead, in seconds. A motion value, so scrubbing never re-renders the page per frame. */
   time: MotionValue<number>;
   active: TimedClip | undefined;
@@ -25,6 +25,8 @@ export type Playback = {
   jumpTo: (id: string, animated?: boolean) => void;
   step: (direction: 1 | -1) => void;
 };
+
+const LONGEST_FRAME_MS = 100;
 
 /** A little way into a clip, so the playhead sits visibly inside it. */
 function entryPoint(clip: TimedClip): number {
@@ -51,7 +53,8 @@ export function usePlayback(clips: TimedClip[], total: number): Playback {
     let frame = 0;
     let last = performance.now();
     const tick = (now: number) => {
-      const next = time.get() + (now - last) / 1000;
+      // A tab in the background gets no frames: go on from where it was, not from the clock.
+      const next = time.get() + Math.min(now - last, LONGEST_FRAME_MS) / 1000;
       last = now;
       if (next >= total) {
         time.set(total);

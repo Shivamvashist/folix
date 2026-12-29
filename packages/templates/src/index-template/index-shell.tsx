@@ -7,12 +7,14 @@ import {
   Fragment,
   type KeyboardEvent,
   type ReactNode,
-  type RefObject,
   useEffect,
   useRef,
   useState,
 } from 'react';
 
+import { readHash, SCROLL_TOP } from '../page';
+import { useEntrance } from '../use-entrance';
+import { useIsWide } from '../use-is-wide';
 import { LINE, MONO, MUTED } from './style';
 
 export type IndexItem =
@@ -33,21 +35,11 @@ type Entry = Extract<IndexItem, { kind: 'entry' }>;
 
 /** Container width at which the index becomes two columns (matches `@4xl`, 56rem). */
 const WIDE_PX = 896;
-const EASE = [0.22, 1, 0.36, 1] as const;
-
-function useIsWide(ref: RefObject<HTMLElement | null>): boolean {
-  const [isWide, setIsWide] = useState(true);
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) setIsWide(entry.contentRect.width >= WIDE_PX);
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [ref]);
-  return isWide;
-}
+const ARRIVES = {
+  keyframes: { opacity: [0, 1], y: [18, 0], filter: ['blur(8px)', 'blur(0px)'] },
+  duration: 0.55,
+  ease: [0.22, 1, 0.36, 1] as const,
+};
 
 /**
  * The list on the left and the open entry on the right. One DOM for both layouts: every panel
@@ -57,11 +49,12 @@ function useIsWide(ref: RefObject<HTMLElement | null>): boolean {
  */
 export function IndexShell({ items, isEditing }: { items: IndexItem[]; isEditing: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const isWide = useIsWide(rootRef);
+  const isWide = useIsWide(rootRef, WIDE_PX);
   const prefersReducedMotion = useReducedMotion();
   const entries = items.filter((item): item is Entry => item.kind === 'entry');
   const [openId, setOpenId] = useState<string | null>(entries[0]?.id ?? null);
-  const [activation, setActivation] = useState(0);
+  /** The first entry is there from the start. The ones picked later arrive. */
+  const [hasChosen, setHasChosen] = useState(false);
 
   // On a wide screen something is always open. A removed entry falls back to the first.
   const open = entries.find((entry) => entry.id === openId) ?? (isWide ? entries[0] : undefined);
@@ -73,7 +66,7 @@ export function IndexShell({ items, isEditing }: { items: IndexItem[]; isEditing
       return;
     }
     setOpenId(id);
-    setActivation((count) => count + 1);
+    setHasChosen(true);
     if (!isEditing) window.history.replaceState(null, '', `#${id}`);
   }
 
@@ -81,10 +74,13 @@ export function IndexShell({ items, isEditing }: { items: IndexItem[]; isEditing
   const entryIds = entries.map((entry) => entry.id).join(' ');
   useEffect(() => {
     if (isEditing) return;
-    const id = window.location.hash.slice(1);
+    const id = readHash();
     if (id && entryIds.split(' ').includes(id)) {
       setOpenId(id);
-      setActivation((count) => count + 1);
+      setHasChosen(true);
+      // Panels change height above it, so wait until they have.
+      const entry = rootRef.current?.querySelector(`[data-entry="${CSS.escape(id)}"]`);
+      requestAnimationFrame(() => entry?.scrollIntoView({ block: 'start', behavior: 'instant' }));
     }
   }, [isEditing, entryIds]);
 
@@ -153,7 +149,7 @@ export function IndexShell({ items, isEditing }: { items: IndexItem[]; isEditing
                   aria-controls={`${item.id}-panel`}
                   onClick={() => select(item.id)}
                   onKeyDown={(event) => handleKeyDown(event, index)}
-                  className={`relative flex w-full items-baseline gap-4 border-b py-3 text-left transition-[opacity,padding] duration-300 outline-none focus-visible:bg-(--t-accent)/15 ${LINE} ${
+                  className={`relative flex w-full items-baseline gap-4 border-b ${SCROLL_TOP} py-3 text-left transition-[opacity,padding] duration-300 outline-none focus-visible:bg-(--t-accent)/15 ${LINE} ${
                     isOpen ? 'pl-5' : 'opacity-70 group-hover/list:opacity-45 hover:opacity-100!'
                   }`}
                 >
@@ -185,24 +181,25 @@ export function IndexShell({ items, isEditing }: { items: IndexItem[]; isEditing
                 hidden={!isOpen}
                 className="min-w-0 @4xl:col-start-2 @4xl:row-start-1 @4xl:[grid-row-end:-1]"
               >
-                <motion.div
-                  key={isOpen ? activation : 'closed'}
-                  initial={
-                    activation === 0 || prefersReducedMotion
-                      ? false
-                      : { opacity: 0, y: 18, filter: 'blur(8px)' }
-                  }
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  transition={{ duration: 0.55, ease: EASE }}
-                  className="py-8 @4xl:sticky @4xl:top-[calc(var(--page-top,0px)+2rem)] @4xl:py-0"
-                >
+                <Panel isOpen={isOpen} isAnimated={hasChosen && !prefersReducedMotion}>
                   {item.panel}
-                </motion.div>
+                </Panel>
               </section>
             </Fragment>
           );
         })}
       </div>
+    </div>
+  );
+}
+
+type PanelProps = { isOpen: boolean; isAnimated: boolean; children: ReactNode };
+
+function Panel({ isOpen, isAnimated, children }: PanelProps) {
+  const panel = useEntrance(isOpen, isAnimated, ARRIVES);
+  return (
+    <div ref={panel} className="py-8 @4xl:sticky @4xl:top-[calc(var(--page-top,0px)+2rem)] @4xl:py-0">
+      {children}
     </div>
   );
 }

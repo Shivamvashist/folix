@@ -1,9 +1,13 @@
 import type { SectionId } from '@folix/schema';
 import type { ReactNode } from 'react';
 
-import { getMailto, ProjectLink, toIndexLabel } from '../parts';
+import type { MessageLook } from '../message/look';
+import { MessageBox } from '../message/message-box';
+import { StampSend } from '../message/stamp-send';
+import { getMailto, isBetween, ProjectLink, toAnchorId, toIndexLabel } from '../parts';
 import type { TemplateProps } from '../types';
 import { FolioPointers, FolioStack, FolioSubsections } from './blocks';
+import { SCROLL_TOP } from '../page';
 
 const MUTED = 'text-[oklch(0.46_0.012_60)]';
 const LINE = 'border-[oklch(0.19_0.01_60)]/15';
@@ -26,7 +30,6 @@ function About({ content, ui }: TemplateProps) {
       value={content.basics.bio.text}
       label="About you"
       placeholder="A short paragraph about you and how you work"
-      isMultiline
       className="max-w-3xl font-folio text-2xl leading-[1.35] tracking-[-0.01em] @2xl:text-[2rem]"
     />
   );
@@ -43,7 +46,11 @@ function Projects({ content, ui }: TemplateProps) {
         {content.projects.map((project, index) => {
           const path = `projects.${index}`;
           return (
-            <li key={project.id} className="group relative">
+            <li
+              key={project.id}
+              id={toAnchorId('work', project.id)}
+              className={`group relative ${SCROLL_TOP}`}
+            >
               <ui.ItemActions list="projects" index={index} label="project" />
               <p className={`${LABEL} flex flex-wrap gap-x-3`}>
                 <span className="tabular-nums">{toIndexLabel(index)}</span>
@@ -110,7 +117,7 @@ function Experience({ content, ui }: TemplateProps) {
               <div>
                 <h3 className="font-folio text-2xl tracking-tight">
                   <ui.Text path={`${path}.role`} value={job.role} label="Role" placeholder="Your role" />
-                  <span className={MUTED}> at </span>
+                  {isBetween(ui, job.role, job.company) ? <span className={MUTED}> at </span> : null}
                   <ui.Text
                     path={`${path}.company`}
                     value={job.company}
@@ -145,7 +152,7 @@ function Skills({ content, ui }: TemplateProps) {
           <div key={group.id} className="group relative">
             <ui.ItemActions list="skills" index={index} label="skill group" />
             <ui.Text
-              as="div"
+              as="dt"
               path={`skills.${index}.group`}
               value={group.group}
               label="Skill group name"
@@ -212,6 +219,15 @@ function Education({ content, ui }: TemplateProps) {
   );
 }
 
+/** The message box, in the page's own hand. */
+const MESSAGE_LOOK: MessageLook = {
+  label: 'mb-4 block font-folio text-2xl tracking-[-0.01em]',
+  frame:
+    'rounded-3xl border border-current/50 p-4 transition-colors duration-200 focus-within:border-current @2xl:p-5',
+  message: 'min-h-20 px-1 text-lg leading-relaxed placeholder:text-current/65',
+  send: 'rounded-full',
+};
+
 function Contact({ content, ui }: TemplateProps) {
   const mailto = getMailto(content);
   return (
@@ -222,7 +238,6 @@ function Contact({ content, ui }: TemplateProps) {
         value={content.contact.invitation}
         label="Invitation to get in touch"
         placeholder="Why should someone get in touch?"
-        isMultiline
         className="max-w-3xl font-folio text-4xl leading-[1.08] tracking-[-0.025em] @2xl:text-6xl"
       />
       {ui.isEditing ? (
@@ -237,12 +252,19 @@ function Contact({ content, ui }: TemplateProps) {
       ) : mailto ? (
         <a
           href={mailto}
-          className="mt-8 inline-flex items-center gap-2 rounded-full bg-(--t-accent) px-6 py-3 font-medium text-(--t-on-accent) transition-transform hover:-translate-y-0.5"
+          className="mt-8 inline-flex max-w-full items-center gap-2 rounded-full bg-(--t-accent) px-6 py-3 font-medium break-all text-(--t-on-accent) transition-transform hover:-translate-y-0.5"
         >
           {content.basics.email}
           <span aria-hidden="true">&rarr;</span>
         </a>
       ) : null}
+      <MessageBox
+        ui={ui}
+        name={content.basics.name}
+        Send={StampSend}
+        look={MESSAGE_LOOK}
+        className="mt-10 max-w-xl"
+      />
     </div>
   );
 }

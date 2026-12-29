@@ -4,6 +4,7 @@ import NumberFlow from '@number-flow/react';
 import { useReducedMotion } from 'motion/react';
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react';
 
+import { isPageKey, readHash } from '../page';
 import { useIsWide } from '../use-is-wide';
 import { formatTime, type TimedClip, TRACKS } from './clips';
 import { Timeline } from './timeline';
@@ -13,7 +14,6 @@ import { FAINT, LINE, MONO } from './style';
 
 /** Container width at which Reel becomes an editing suite (matches `@4xl`, 56rem). */
 const WIDE_PX = 896;
-const INTERACTIVE = 'input, textarea, select, [contenteditable="true"], [contenteditable="plaintext-only"]';
 
 type ReelShellProps = {
   clips: TimedClip[];
@@ -53,7 +53,7 @@ export function ReelShell({ clips, total, owner, availability, extras, isEditing
   // A shared link to one clip (`/name#work-checkout`) opens on it.
   useEffect(() => {
     if (isEditing) return;
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    const id = readHash();
     const section = id ? rootRef.current?.querySelector(`[data-clip="${CSS.escape(id)}"]`) : null;
     const startAt = Number(section?.getAttribute('data-start'));
     if (section && Number.isFinite(startAt)) time.set(startAt + 0.01);
@@ -66,7 +66,13 @@ export function ReelShell({ clips, total, owner, availability, extras, isEditing
 
   // Each cut starts at the top of the new clip, even after scrolling down a long one.
   useEffect(() => {
-    if (isWide && activeId) screenRef.current?.scrollTo({ top: 0 });
+    const screen = screenRef.current;
+    if (!isWide || !activeId || !screen) return;
+    screen.scrollTo({ top: 0 });
+    // What had the focus went off with the old clip.
+    const focused = document.activeElement;
+    if (focused?.closest('[data-clip]') && screen.contains(focused) && !focused.checkVisibility())
+      screen.focus({ preventScroll: true });
   }, [isWide, activeId]);
 
   // Narrow screens: scrolling is the playhead.
@@ -88,9 +94,8 @@ export function ReelShell({ clips, total, owner, availability, extras, isEditing
 
   // Editing-suite keys: Space or K plays, J and L (or the arrows) step, Home rewinds.
   const onKey = useEffectEvent((event: KeyboardEvent) => {
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (!isPageKey(event, rootRef.current)) return;
     const target = event.target instanceof Element ? event.target : null;
-    if (target?.closest(INTERACTIVE)) return;
     const key = event.key.toLowerCase();
     if ((key === ' ' && !target?.closest('button, a')) || key === 'k') toggle();
     else if (key === 'arrowright' || key === 'l') start(playback.step)(1);
@@ -125,13 +130,15 @@ export function ReelShell({ clips, total, owner, availability, extras, isEditing
             <NumberFlow value={second % 60} format={{ minimumIntegerDigits: 2 }} />
             <span className={FAINT}> / {formatTime(total)}</span>
           </span>
-          <span className="flex items-center gap-2 text-sm">
-            <span aria-hidden="true" className="relative flex size-2">
-              <span className="absolute inset-0 animate-ping rounded-full bg-(--t-accent) opacity-60 motion-reduce:hidden" />
-              <span className="relative size-2 rounded-full bg-(--t-accent)" />
+          {availability ? (
+            <span className="flex items-center gap-2 text-sm">
+              <span aria-hidden="true" className="relative flex size-2">
+                <span className="absolute inset-0 animate-ping rounded-full bg-(--t-accent) opacity-60 motion-reduce:hidden" />
+                <span className="relative size-2 rounded-full bg-(--t-accent)" />
+              </span>
+              {availability}
             </span>
-            {availability}
-          </span>
+          ) : null}
           {!isEditing ? (
             <button
               type="button"
@@ -155,6 +162,7 @@ export function ReelShell({ clips, total, owner, availability, extras, isEditing
           active={active}
           time={time}
           total={total}
+          onEnter={playback.pause}
           animateCuts={isWide && hasStarted && !prefersReducedMotion}
         >
           {extras}
@@ -202,7 +210,7 @@ function MiniStrip({ clips, total, activeId, onPick }: MiniStripProps) {
   return (
     <nav
       aria-label="Clips"
-      className={`sticky top-0 z-20 border-b bg-[oklch(0.15_0.006_265/0.9)] px-5 py-3 backdrop-blur @4xl:hidden ${LINE}`}
+      className={`sticky top-(--page-top,0px) z-20 border-b bg-[oklch(0.15_0.006_265/0.9)] px-5 py-3 backdrop-blur @4xl:hidden ${LINE}`}
     >
       <p className={`flex justify-between gap-4 ${MONO} ${FAINT}`}>
         <span className="truncate text-white/85">

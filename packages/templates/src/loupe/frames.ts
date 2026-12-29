@@ -1,6 +1,6 @@
 import type { PortfolioContent, SectionId } from '@folix/schema';
 
-import { getVisibleSections, toAnchorId } from '../parts';
+import { getVisibleSections, toAnchorId, toToolKey } from '../parts';
 
 /**
  * One exposure on the sheet: a page of the career, photographed down to the size of a stamp. It
@@ -19,8 +19,6 @@ export type Frame = {
 
 /** A frame has room for about this many characters of running text. */
 const ROOM = 620;
-
-export const toToolKey = (tool: string) => tool.trim().toLowerCase();
 
 /** Every page of the sheet, in reading order. The about page always comes first. */
 export function buildFrames(content: PortfolioContent): Frame[] {

@@ -5,7 +5,7 @@ import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 
 
 import { PAD, PAD_RIM, SERIF, SHALLOW } from './style';
 
-export type PadItem = {
+type PadItem = {
   anchorId: string;
   title: string;
   year: string;

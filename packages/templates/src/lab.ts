@@ -1,7 +1,6 @@
 /**
- * The small interactive pieces of Alcove, Cameo, Loupe, Nova, Pond and Weft, for the app's /lab page only.
- * They live in their template's folder and may change with it: nothing else should import from
- * here.
+ * The small interactive pieces of the templates, for the app's /lab page only. They live in their
+ * template's folder and may change with it: nothing else should import from here.
  */
 export { Diorama } from './alcove/diorama';
 export { Pip } from './alcove/pip';
@@ -32,6 +31,12 @@ export { NightSky } from './nova/sky';
 export { buildSky } from './nova/sky-data';
 export { Stage as SkyStage } from './nova/stage';
 export { INK as NOVA_INK, NIGHT as NOVA_NIGHT, TITLE as NOVA_TITLE } from './nova/style';
+export { FoldSend } from './message/fold-send';
+export { MessageBox } from './message/message-box';
+export { PullSend } from './message/pull-send';
+export type { SendProps } from './message/send-button';
+export { SignalSend } from './message/signal-send';
+export { StampSend } from './message/stamp-send';
 export { DriftWords } from './pond/drift-words';
 export { DropALine } from './pond/drop-a-line';
 export { FloatingName } from './pond/floating-name';
@@ -39,6 +44,7 @@ export { Leaf } from './pond/pads';
 export { Stone } from './pond/stones';
 export { INK as POND_INK, SERIF as POND_SERIF, WATER } from './pond/style';
 export { FeedButton, Water } from './pond/water';
+export { DEMO_UI } from './static-ui';
 export { getThemeStyle } from './theme-style';
 export { Cloth } from './weft/cloth';
 export { buildDraft } from './weft/draft-data';

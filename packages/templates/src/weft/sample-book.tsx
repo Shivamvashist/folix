@@ -2,11 +2,12 @@
 
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 
+import { SCROLL_TOP } from '../page';
 import { Cloth } from './cloth';
 import type { Recipe } from './patterns';
-import { FOCUS, INK, MUTED, SCROLL_TOP, TITLE } from './style';
+import { FOCUS, INK, MUTED, TITLE } from './style';
 
-export type Sample = {
+type Sample = {
   anchorId: string;
   title: string;
   year: string;

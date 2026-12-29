@@ -11,9 +11,10 @@ import {
   useState,
 } from 'react';
 
+import { readHash, WRITING } from '../page';
 import { GuestCursor } from './guest-cursor';
 import { Hint, Layers, Minimap, TopBar } from './overlays';
-import { BOARD_DOTS, SURFACE } from './style';
+import { BOARD_DOTS } from './style';
 import { type Camera, type Rect, useCamera } from './use-camera';
 
 type StageProps = {
@@ -27,8 +28,15 @@ type StageProps = {
 /** Container width from which the board is a canvas (matches `@3xl`, 48rem). Narrower, it is a list. */
 const CANVAS_PX = 768;
 /** Pressing these never drags the board: they have their own job. */
-const OWN_POINTER =
-  'a, button, input, textarea, select, [contenteditable="plaintext-only"], [contenteditable="true"], [data-no-pan]';
+const OWN_POINTER = `a, button, label, [data-no-pan], ${WRITING}`;
+/** How near the edge of the window a focused field may be before the board moves. */
+const EDGE = 72;
+
+/** A long message scrolls inside its own field. */
+function isOverScrollable(target: EventTarget | null): boolean {
+  const field = target instanceof Element ? target.closest('textarea') : null;
+  return field !== null && field.scrollHeight > field.clientHeight + 1;
+}
 
 function rectOf(board: HTMLElement | null, id: string): Rect | undefined {
   const element = board?.querySelector<HTMLElement>(`[data-frame="${CSS.escape(id)}"]`);
@@ -40,6 +48,12 @@ function rectOf(board: HTMLElement | null, id: string): Rect | undefined {
         height: element.offsetHeight,
       }
     : undefined;
+}
+
+/** How far to move so that `from` to `to` lies inside `size`, away from its edges. */
+function toNudge(from: number, to: number, size: number): number {
+  if (from < EDGE) return EDGE - from;
+  return to > size - EDGE ? Math.max(size - EDGE - to, EDGE - from) : 0;
 }
 
 function flyToFrame(board: HTMLElement | null, camera: Camera, id: string, animated = true) {
@@ -119,6 +133,7 @@ export function CanvasStage({ frames, ownerName, isEditing, children }: StagePro
   }, [isCanvas]);
 
   function flyTo(id: string) {
+    window.clearTimeout(introTimer.current);
     flyToFrame(boardRef.current, camera, id);
   }
 
@@ -126,13 +141,16 @@ export function CanvasStage({ frames, ownerName, isEditing, children }: StagePro
   useEffect(() => {
     if (!isCanvas || board.width === 0 || hasIntro.current) return;
     hasIntro.current = true;
+    // A shared link to one project (`/name#work-checkout`) opens on its frame.
+    const linked = isEditing ? null : readHash();
+    const target = linked && rectOf(boardRef.current, linked) ? linked : 'intro';
     if (prefersReducedMotion) {
-      flyToFrame(boardRef.current, camera, 'intro', false);
+      flyToFrame(boardRef.current, camera, target, false);
       return;
     }
     camera.fit(false);
-    introTimer.current = window.setTimeout(() => flyToFrame(boardRef.current, camera, 'intro'), 700);
-  }, [isCanvas, board.width, camera, prefersReducedMotion]);
+    introTimer.current = window.setTimeout(() => flyToFrame(boardRef.current, camera, target), 700);
+  }, [isCanvas, isEditing, board.width, camera, prefersReducedMotion]);
   useEffect(() => () => window.clearTimeout(introTimer.current), []);
 
   // Scroll pans and Ctrl or Cmd + scroll zooms. Not passive, so the page itself does not scroll.
@@ -141,7 +159,9 @@ export function CanvasStage({ frames, ownerName, isEditing, children }: StagePro
     if (!isCanvas || !element) return;
     const handleWheel = (event: WheelEvent) => {
       if (event.target instanceof Element && event.target.closest('[data-no-pan]')) return;
+      if (!event.ctrlKey && !event.metaKey && isOverScrollable(event.target)) return;
       event.preventDefault();
+      window.clearTimeout(introTimer.current);
       const unit = event.deltaMode === 1 ? 16 : 1;
       if (event.ctrlKey || event.metaKey) {
         const bounds = element.getBoundingClientRect();
@@ -158,9 +178,14 @@ export function CanvasStage({ frames, ownerName, isEditing, children }: StagePro
     return () => element.removeEventListener('wheel', handleWheel);
   }, [isCanvas, camera]);
 
-  useMotionValueEvent(camera.scale, 'change', (value) => setZoom(Math.round(value * 100)));
+  useMotionValueEvent(camera.scale, 'change', (value) => {
+    setZoom(Math.round(value * 100));
+    findActive();
+  });
+  useMotionValueEvent(camera.x, 'change', findActive);
+  useMotionValueEvent(camera.y, 'change', findActive);
   // The frame nearest the middle of the screen is the active one in the frames list.
-  useMotionValueEvent(camera.x, 'change', () => {
+  function findActive() {
     const view = camera.current();
     const centre = {
       x: (viewport.width / 2 - view.x) / view.scale,
@@ -176,11 +201,12 @@ export function CanvasStage({ frames, ownerName, isEditing, children }: StagePro
       }
     }
     if (best !== activeId) setActiveId(best);
-  });
+  }
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
     if (!isCanvas || event.button !== 0) return;
     if (event.target instanceof Element && event.target.closest(OWN_POINTER)) return;
+    window.clearTimeout(introTimer.current);
     camera.stop();
     event.currentTarget.setPointerCapture(event.pointerId);
     const view = camera.current();
@@ -240,26 +266,26 @@ export function CanvasStage({ frames, ownerName, isEditing, children }: StagePro
     setHasMoved(true);
   }
 
-  // Tabbing to a link or a field inside a frame that is off screen brings the frame into view.
+  // The board has no scroll bars, so a focused link or field that is out of sight is brought in.
   function handleFocus(event: FocusEvent<HTMLDivElement>) {
-    if (!isCanvas || !(event.target instanceof Element)) return;
-    const frame = event.target.closest<HTMLElement>('[data-frame]');
+    const { target } = event;
+    if (!isCanvas || !(target instanceof Element) || !target.matches(':focus-visible')) return;
+    const frame = target.closest<HTMLElement>('[data-frame]');
     const id = frame?.dataset.frame;
     const rect = id ? rects[id] : undefined;
-    if (!id || !rect) return;
-    const view = camera.current();
-    const left = view.x + rect.x * view.scale;
-    const top = view.y + rect.y * view.scale;
-    const isVisible =
-      left >= 0 &&
-      top >= 0 &&
-      left + rect.width * view.scale <= viewport.width &&
-      top + Math.min(rect.height * view.scale, viewport.height) <= viewport.height;
-    if (!isVisible) flyTo(id);
+    if (!frame || !id || !rect) return;
+    const view = event.currentTarget.getBoundingClientRect();
+    const box = target.getBoundingClientRect();
+    const across = toNudge(box.left - view.left, box.right - view.left, viewport.width);
+    const down = toNudge(box.top - view.top, box.bottom - view.top, viewport.height);
+    if (across === 0 && down === 0) return;
+    // A frame that fits is shown whole. In a tall one, only as far as needed.
+    if (rect.height * camera.scale.get() < viewport.height - EDGE) flyTo(id);
+    else camera.panBy(across, down, true);
   }
 
   return (
-    <div ref={rootRef} className={SURFACE}>
+    <div ref={rootRef}>
       <div
         ref={viewportRef}
         role="region"
@@ -271,7 +297,7 @@ export function CanvasStage({ frames, ownerName, isEditing, children }: StagePro
         onPointerCancel={handlePointerUp}
         onKeyDown={handleKeyDown}
         onFocus={handleFocus}
-        className={`relative outline-none focus-visible:ring-2 focus-visible:ring-(--t-accent) focus-visible:ring-inset @3xl:overflow-clip @3xl:overscroll-contain ${
+        className={`relative outline-none focus-visible:ring-2 focus-visible:ring-(--t-accent) focus-visible:ring-inset @3xl:touch-none @3xl:overflow-clip @3xl:overscroll-contain ${
           isEditing
             ? '@3xl:h-[78svh] @3xl:min-h-[560px]'
             : '@3xl:h-[calc(100svh-3.125rem)] @3xl:min-h-[560px]'

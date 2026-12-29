@@ -2,9 +2,10 @@ import type { AiText, Experience, PortfolioContent, Project } from '@folix/schem
 
 import { ProjectLink, toAnchorId, visiblePoints, visibleSubsections } from '../parts';
 import type { TemplateUi } from '../types';
+import { SCROLL_TOP } from '../page';
 import { FrameLink } from './frame-link';
 import type { Frame } from './frames';
-import { LINKED, MUTED, SCROLL_TOP, TITLE } from './style';
+import { LINKED, MUTED, TITLE } from './style';
 
 type WorkProps = {
   content: PortfolioContent;
@@ -33,7 +34,6 @@ function Points({ ui, path, items }: { ui: TemplateUi; path: string; items: read
                 value={item.text}
                 label="Point"
                 placeholder="What you did, or what changed"
-                isMultiline
               />
               <ui.ItemActions
                 list={`${path}.highlights`}
@@ -144,7 +144,6 @@ export function Projects({ content, ui, frames }: WorkProps) {
                       value={item.body.text}
                       label="Subsection text"
                       placeholder="Write this part of the story"
-                      isMultiline
                       className={`mt-1 leading-relaxed text-pretty ${MUTED}`}
                     />
                   </div>

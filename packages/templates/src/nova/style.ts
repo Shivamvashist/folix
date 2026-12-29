@@ -1,3 +1,5 @@
+import type { MessageLook } from '../message/look';
+
 /**
  * Nova's tokens: one night, starlight on it, and the owner's accent for the one star that stands
  * still. Everything that answers does the same thing: a point becomes a line.
@@ -14,9 +16,6 @@ export const FOCUS =
 /** The dawn at the end of the page. */
 export const DAWN_INK = 'text-[oklch(0.24_0.03_255)]';
 export const DAWN_MUTED = 'text-[oklch(0.42_0.03_255)]';
-
-/** Space above a part of the page that a link leads to, below any bars of the app's own. */
-export const SCROLL_TOP = 'scroll-mt-[calc(var(--page-top,0px)+2rem)]';
 
 const RUN =
   'relative after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 motion-reduce:after:transition-none';
@@ -39,6 +38,7 @@ const HOURS = [
   [1, 0.965, 0.012, 85],
 ] as const;
 
+/** It takes `--dawn` to get light, however much there is to read below it. */
 export function getDawn(): string {
   const stops = Array.from({ length: 25 }, (_, step) => {
     const at = step / 24;
@@ -60,7 +60,7 @@ export function getDawn(): string {
     // Grey for a moment where the hue changes from blue to warm.
     const chroma = to[3] < 200 ? Math.abs(share - 0.45) * 0.022 : curve(2);
     const alpha = Math.min(1, at * 9);
-    return `oklch(${curve(1).toFixed(3)} ${Math.max(0, chroma).toFixed(3)} ${hue.toFixed(0)} / ${alpha.toFixed(2)}) ${(at * 100).toFixed(1)}%`;
+    return `oklch(${curve(1).toFixed(3)} ${Math.max(0, chroma).toFixed(3)} ${hue.toFixed(0)} / ${alpha.toFixed(2)}) calc(var(--dawn) * ${at.toFixed(3)})`;
   });
   return `linear-gradient(to bottom in oklab, ${stops.join(', ')})`;
 }
@@ -75,3 +75,13 @@ export function seeded(seed: number): () => number {
     return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+/** The message box: one line at first light. */
+export const MESSAGE_LOOK: MessageLook = {
+  label: 'mb-3 block text-[1.0625rem]',
+  frame: 'border-b border-current/50 pb-6 transition-colors duration-200 focus-within:border-current',
+  message: `min-h-20 text-[clamp(1.25rem,2.6cqi,1.75rem)] leading-snug placeholder:text-current/70 ${TITLE}`,
+  small: 'text-sm',
+  row: 'mt-6 max-w-sm',
+  send: 'rounded-full',
+};

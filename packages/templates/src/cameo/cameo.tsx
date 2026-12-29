@@ -1,13 +1,15 @@
 import { DEFAULT_AVATAR_ID, type PortfolioContent, type SectionId } from '@folix/schema';
 import type { CSSProperties, ReactNode } from 'react';
 
-import { EditableLink, getMailto, getVisibleSections, toAnchorId } from '../parts';
+import { getVisibleSections, toAnchorId } from '../parts';
 import { getHeadingWidth } from '../theme-style';
 import type { TemplateProps, TemplateUi } from '../types';
+import { SCROLL_TOP } from '../page';
 import { CastProvider } from './cast';
 import { Glass } from './glass';
 import { Greeting } from './greeting';
 import { fitGreeting, fitPlainGreeting, type Greeting as Fitted, getLinesHeight } from './greeting-data';
+import { Invitation, Letterbox } from './invitation';
 import { Plane } from './plane';
 import { Plant } from './plant';
 import { CameoSection, Education, OpenCards, Roles, Skills } from './sections';
@@ -15,18 +17,7 @@ import { Snail } from './snail';
 import { Stack } from './stack';
 import { Ending, Opening } from './stage';
 import { Story } from './story';
-import {
-  FOCUS,
-  getCameoStyle,
-  getPaperStyle,
-  LOUD,
-  MUTED,
-  MUTED_ON_NIGHT,
-  NIGHT,
-  PAPER,
-  SCRIBBLED,
-  TITLE,
-} from './style';
+import { FOCUS, getCameoStyle, getPaperStyle, LOUD, MUTED_ON_NIGHT, NIGHT, PAPER, SCRIBBLED } from './style';
 import { YoYo } from './yo-yo';
 
 const TITLES: Record<Exclude<SectionId, 'about'>, string> = {
@@ -76,7 +67,7 @@ export function CameoTemplate({ content, theme, ui }: TemplateProps): ReactNode 
       <div className="@container min-h-full">
         <div
           style={getCameoStyle(theme)}
-          className={`min-h-full overflow-x-clip font-sans antialiased selection:bg-(--t-accent) selection:text-(--t-on-accent) ${NIGHT}`}
+          className={`min-h-full overflow-x-clip font-sans wrap-break-word antialiased selection:bg-(--t-accent) selection:text-(--t-on-accent) ${NIGHT}`}
         >
           <Opening
             avatar={avatar}
@@ -137,7 +128,7 @@ export function CameoTemplate({ content, theme, ui }: TemplateProps): ReactNode 
                 />
               }
               invitation={<Invitation content={content} ui={ui} />}
-              links={<Links content={content} ui={ui} />}
+              letterbox={<Letterbox content={content} ui={ui} />}
               plane={ui.isEditing ? null : <Plane />}
             />
           ) : null}
@@ -251,7 +242,7 @@ function PaperSection({ id, isFirst, content, ui, children }: PaperSectionProps)
   switch (id) {
     case 'about':
       return (
-        <section id="about" aria-label="About" className="scroll-mt-24">
+        <section id="about" aria-label="About" className={SCROLL_TOP}>
           <div className="flex items-end justify-between gap-10">
             <ui.Text
               as="p"
@@ -259,7 +250,6 @@ function PaperSection({ id, isFirst, content, ui, children }: PaperSectionProps)
               value={content.basics.bio.text}
               label="About you"
               placeholder="A short paragraph about you and how you work"
-              isMultiline
               className={`max-w-[30em] text-pretty ${content.basics.bio.text.length > 420 ? 'text-[clamp(1.2rem,1.7cqi,1.5rem)] leading-normal' : 'text-[clamp(1.35rem,2.5cqi,2.2rem)] leading-[1.35]'}`}
             />
             <div className="hidden @2xl:block">
@@ -308,63 +298,9 @@ function PaperSection({ id, isFirst, content, ui, children }: PaperSectionProps)
         <CameoSection id="contact" title={TITLES.contact} isFirst={isFirst}>
           <div className="space-y-8">
             <Invitation content={content} ui={ui} isOnPaper />
-            <Links content={content} ui={ui} />
+            <Letterbox content={content} ui={ui} />
           </div>
         </CameoSection>
       );
   }
-}
-
-function Invitation({ content, ui, isOnPaper = false }: PartProps & { isOnPaper?: boolean }) {
-  const mailto = getMailto(content);
-  return (
-    <div className="relative z-2">
-      <ui.Text
-        as="p"
-        path="contact.invitation"
-        value={content.contact.invitation}
-        label="Invitation to get in touch"
-        placeholder="Why should someone get in touch?"
-        isMultiline
-        className={`max-w-[32em] text-[1.08rem] leading-relaxed text-pretty ${isOnPaper ? MUTED : MUTED_ON_NIGHT}`}
-      />
-      <p
-        className={`mt-5 text-[clamp(1.25rem,1.9cqi,1.7rem)] leading-tight [overflow-wrap:anywhere] ${TITLE}`}
-      >
-        {ui.isEditing ? (
-          <ui.Text
-            path="basics.email"
-            value={content.basics.email}
-            label="Email"
-            placeholder="you@example.com"
-          />
-        ) : mailto ? (
-          <a href={mailto} className={`${SCRIBBLED} ${FOCUS}`}>
-            {content.basics.email}
-          </a>
-        ) : null}
-      </p>
-    </div>
-  );
-}
-
-function Links({ content, ui }: PartProps) {
-  return (
-    <ul className="relative z-2 flex flex-wrap gap-x-6 gap-y-3 text-[1.08rem] @4xl:justify-end">
-      {content.basics.links.map((link, index) => (
-        <li key={link.id} className="group relative">
-          <EditableLink
-            ui={ui}
-            path={`basics.links.${index}`}
-            link={link}
-            className={`${SCRIBBLED} ${FOCUS}`}
-          />
-          <ui.ItemActions list="basics.links" index={index} label="link" />
-        </li>
-      ))}
-      <li>
-        <ui.AddItem list="basics.links" label="Add link" />
-      </li>
-    </ul>
-  );
 }

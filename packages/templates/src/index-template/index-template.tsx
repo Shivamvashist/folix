@@ -2,7 +2,7 @@ import type { PortfolioContent } from '@folix/schema';
 import type { ReactNode } from 'react';
 
 import { getThemeStyle } from '../theme-style';
-import { EditableLink, getVisibleSections } from '../parts';
+import { EditableLink, getVisibleSections, toAnchorId } from '../parts';
 import type { TemplateProps, TemplateUi } from '../types';
 import { type IndexItem, IndexShell } from './index-shell';
 import { ContactPanel, EducationPanel, IntroPanel, ProjectPanel, RolePanel, SkillsPanel } from './panels';
@@ -16,18 +16,21 @@ import { LINE, MONO, MUTED, PAPER } from './style';
  */
 export function IndexTemplate({ content, theme, ui }: TemplateProps): ReactNode {
   const { basics } = content;
+  // The headline is the page's title. Without one, the name is.
+  const hasHeadline = ui.isEditing || basics.headline.text.trim() !== '';
   return (
     <div className="@container min-h-full">
       <div
         style={getThemeStyle(theme, 'light')}
-        className={`${PAPER} flex min-h-full flex-col font-sans antialiased`}
+        className={`${PAPER} flex min-h-full flex-col font-sans wrap-break-word antialiased`}
       >
         <div className="mx-auto flex w-full max-w-[88rem] flex-1 flex-col px-5 @2xl:px-10">
           <header
             className={`flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-b py-5 ${LINE}`}
           >
-            <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1 wrap-anywhere">
               <ui.Text
+                as={hasHeadline ? 'span' : 'h1'}
                 path="basics.name"
                 value={basics.name}
                 label="Name"
@@ -41,19 +44,21 @@ export function IndexTemplate({ content, theme, ui }: TemplateProps): ReactNode 
                 placeholder="Your role"
                 className={`${MONO} ${MUTED}`}
               />
-            </p>
-            <p className="flex items-center gap-2 text-sm">
-              <span aria-hidden="true" className="relative flex size-2">
-                <span className="absolute inset-0 animate-ping rounded-full bg-(--t-accent) opacity-60 motion-reduce:hidden" />
-                <span className="relative size-2 rounded-full bg-(--t-accent)" />
-              </span>
-              <ui.Text
-                path="basics.availability"
-                value={basics.availability}
-                label="Availability"
-                placeholder="Open to new work"
-              />
-            </p>
+            </div>
+            {ui.isEditing || basics.availability.trim() ? (
+              <p className="flex items-center gap-2 text-sm">
+                <span aria-hidden="true" className="relative flex size-2">
+                  <span className="absolute inset-0 animate-ping rounded-full bg-(--t-accent) opacity-60 motion-reduce:hidden" />
+                  <span className="relative size-2 rounded-full bg-(--t-accent)" />
+                </span>
+                <ui.Text
+                  path="basics.availability"
+                  value={basics.availability}
+                  label="Availability"
+                  placeholder="Open to new work"
+                />
+              </p>
+            ) : null}
           </header>
 
           <div className="flex-1 py-10 @4xl:py-14">
@@ -90,11 +95,6 @@ export function IndexTemplate({ content, theme, ui }: TemplateProps): ReactNode 
 
 function number(value: number): string {
   return String(value).padStart(2, '0');
-}
-
-/** A DOM-safe id for an entry, so it can be linked to with `#`. */
-function toEntryId(prefix: string, id: string): string {
-  return `${prefix}-${id.replace(/[^a-zA-Z0-9-]/g, '')}`;
 }
 
 /** The catalogue, in the owner's section order: headings, entries and (in the editor) add buttons. */
@@ -135,7 +135,7 @@ function buildItems(content: PortfolioContent, ui: TemplateUi): IndexItem[] {
       content.projects.forEach((project, index) => {
         items.push({
           kind: 'entry',
-          id: toEntryId('work', project.id),
+          id: toAnchorId('work', project.id),
           number: number(count++),
           title: project.title.text.trim() || 'Untitled project',
           meta: project.year,
@@ -160,7 +160,7 @@ function buildItems(content: PortfolioContent, ui: TemplateUi): IndexItem[] {
         const company = job.company.trim();
         items.push({
           kind: 'entry',
-          id: toEntryId('role', job.id),
+          id: toAnchorId('role', job.id),
           number: number(count++),
           title: [job.role.trim() || 'Role', company].filter(Boolean).join(', '),
           meta: job.period,
