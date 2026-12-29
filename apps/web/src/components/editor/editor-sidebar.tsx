@@ -26,6 +26,8 @@ type EditorSidebarProps = {
   acceptsMessages: boolean;
   onAcceptsMessagesChange: (accepts: boolean) => void;
   initialChangesLeft: number;
+  /** Another page of this owner is taken down, so nothing can be published. */
+  isPublishingBlocked: boolean;
   /** Set while an admin has the page taken down. */
   takedown: { reason: ReportReason | null; contactEmail: string | null } | null;
   saveState: SaveState;
@@ -56,6 +58,7 @@ export function EditorSidebar({
   acceptsMessages,
   onAcceptsMessagesChange,
   initialChangesLeft,
+  isPublishingBlocked,
   takedown,
   saveState,
   onFlush,
@@ -162,7 +165,7 @@ export function EditorSidebar({
         className="space-y-3"
       >
         {takedown ? (
-          <TakedownNotice portfolioId={portfolioId} {...takedown} />
+          <TakedownNotice {...takedown} />
         ) : (
           <>
             <PublishPanel
@@ -172,6 +175,7 @@ export function EditorSidebar({
               isInitiallyUpToDate={isInitiallyUpToDate}
               isInitiallySearchHidden={isInitiallySearchHidden}
               initialChangesLeft={initialChangesLeft}
+              isPublishingBlocked={isPublishingBlocked}
               ownerName={ownerName}
               hasUnsavedChanges={saveState !== 'saved'}
               onFlush={onFlush}

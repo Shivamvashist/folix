@@ -2,6 +2,7 @@
 
 import { useModeration } from '@/components/moderation/use-moderation';
 import { Button } from '@/components/ui/button';
+import { getPublicPortfolioRoute } from '@/config/routes';
 import { formatDay } from '@/lib/format';
 import { REPORT_REASON_LABELS } from '@/lib/report-reasons';
 import type { ModerationQueue } from '@/server/moderation/moderation-data';
@@ -40,6 +41,22 @@ export function TakenDownRow({ page, onDone }: TakenDownRowProps) {
             </>
           ) : null}
         </p>
+        {page.otherLiveSlugs.length > 0 ? (
+          <p className="mt-1 text-sm wrap-anywhere text-muted-foreground">
+            Same owner, still online:{' '}
+            {page.otherLiveSlugs.map((slug) => (
+              <a
+                key={slug}
+                href={getPublicPortfolioRoute(slug)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mr-2 inline-block py-1 font-mono text-xs text-foreground underline underline-offset-4"
+              >
+                folix/{slug}
+              </a>
+            ))}
+          </p>
+        ) : null}
       </div>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" disabled={isPending} onClick={() => end('unpublished')}>

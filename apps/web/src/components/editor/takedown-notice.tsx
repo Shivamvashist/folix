@@ -1,17 +1,15 @@
 import type { ReportReason } from '@folix/db';
 
-import { DeletePortfolio } from '@/components/editor/delete-portfolio';
 import { SidebarGroup } from '@/components/editor/sidebar-group';
 import { TAKEDOWN_REASON_TEXT } from '@/lib/report-reasons';
 
 type TakedownNoticeProps = {
-  portfolioId: string;
   reason: ReportReason | null;
   contactEmail: string | null;
 };
 
 /** In place of the publish panel while the page is taken down: why, and what to do about it. */
-export function TakedownNotice({ portfolioId, reason, contactEmail }: TakedownNoticeProps) {
+export function TakedownNotice({ reason, contactEmail }: TakedownNoticeProps) {
   return (
     <SidebarGroup title="Taken down">
       <div className="space-y-3 text-sm leading-relaxed">
@@ -19,8 +17,8 @@ export function TakedownNotice({ portfolioId, reason, contactEmail }: TakedownNo
           We took this page offline. {TAKEDOWN_REASON_TEXT[reason ?? 'other']}
         </p>
         <p className="text-muted-foreground">
-          Nobody can visit it, and it cannot be published for now. Your draft is safe, and you can still edit
-          it.
+          Nobody can visit it. Until this is sorted out, you cannot publish this or any other portfolio, or
+          delete this one. Your draft is safe, and you can still edit it.
         </p>
         <p className="text-muted-foreground">
           {contactEmail ? (
@@ -38,9 +36,6 @@ export function TakedownNotice({ portfolioId, reason, contactEmail }: TakedownNo
             'Fix what is wrong in your draft and we will look at it again.'
           )}
         </p>
-      </div>
-      <div className="mt-4 border-t border-border pt-4">
-        <DeletePortfolio portfolioId={portfolioId} isDisabled={false} />
       </div>
     </SidebarGroup>
   );

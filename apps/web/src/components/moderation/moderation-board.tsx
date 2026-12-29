@@ -49,7 +49,7 @@ export function ModerationBoard({ queue }: { queue: ModerationQueue }) {
         <SectionHeader
           id="down-title"
           title="Taken down"
-          description="The owner still has their draft. Put a page back online if it was a mistake, or let the owner publish again once they have fixed it."
+          description="The owner still has their draft, and cannot publish anything until you decide. Put a page back online if it was a mistake, or let the owner publish again once they have fixed it."
         />
         {queue.takenDown.length === 0 ? (
           <p className="mt-5 text-muted-foreground">No page is down right now.</p>

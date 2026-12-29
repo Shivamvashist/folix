@@ -34,6 +34,7 @@ const PROVIDER_LABELS: Record<SocialProvider, string> = {
 };
 
 const GENERIC_ERROR = 'Something went wrong. Please try again.';
+const LIMIT_ERROR = 'Too many attempts. Wait a while and try again.';
 const OFFLINE_ERROR = 'We could not reach Folix. Check your connection and try again.';
 const emailSchema = z.email();
 
@@ -74,7 +75,7 @@ export function LoginForm({ socialProviders, isEmailEnabled }: LoginFormProps) {
     try {
       const { error } = await authClient.signIn.social({ provider, callbackURL, errorCallbackURL });
       // On success the browser is already navigating to the provider.
-      if (error) setStatus({ kind: 'error', message: GENERIC_ERROR });
+      if (error) setStatus({ kind: 'error', message: error.status === 429 ? LIMIT_ERROR : GENERIC_ERROR });
     } catch {
       setStatus({ kind: 'error', message: OFFLINE_ERROR });
     }
@@ -98,9 +99,7 @@ export function LoginForm({ socialProviders, isEmailEnabled }: LoginFormProps) {
         errorCallbackURL,
       });
       if (!error) setStatus({ kind: 'sent', email: parsed.data });
-      else if (error.status === 429)
-        setStatus({ kind: 'error', message: 'Too many attempts. Wait a minute and try again.' });
-      else setStatus({ kind: 'error', message: GENERIC_ERROR });
+      else setStatus({ kind: 'error', message: error.status === 429 ? LIMIT_ERROR : GENERIC_ERROR });
     } catch {
       setStatus({ kind: 'error', message: OFFLINE_ERROR });
     }

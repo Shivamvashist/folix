@@ -1,6 +1,7 @@
 import { CV_MAX_BYTES, CV_MAX_PAGES, extractFromCvText, readCvFile } from '@folix/ai';
 
 import { getCurrentUser } from '@/server/auth/session';
+import { checkRateLimit, getRetryHeaders } from '@/server/rate-limit/rate-limit';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
@@ -24,8 +25,8 @@ const READ_ERRORS = {
   },
 } as const;
 
-function errorResponse(status: number, code: string, message: string): Response {
-  return Response.json({ error: { code, message } }, { status, headers: NO_STORE });
+function errorResponse(status: number, code: string, message: string, headers = NO_STORE): Response {
+  return Response.json({ error: { code, message } }, { status, headers });
 }
 
 /**
@@ -40,6 +41,12 @@ export async function POST(request: Request): Promise<Response> {
   const declaredLength = Number(request.headers.get('content-length') ?? 0);
   if (declaredLength > CV_MAX_BYTES + 64 * 1024) {
     return errorResponse(413, 'tooLarge', READ_ERRORS.tooLarge.message);
+  }
+
+  const limit = await checkRateLimit('cvUpload', user.id);
+  if (!limit.isAllowed) {
+    const message = 'You have uploaded a lot of files. Try again in an hour.';
+    return errorResponse(429, 'rateLimited', message, getRetryHeaders(limit));
   }
 
   let file: FormDataEntryValue | null;

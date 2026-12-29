@@ -19,7 +19,8 @@
         "GITHUB_CLIENT_SECRET",
         "RESEND_API_KEY",
         "EMAIL_FROM",
-        "CONTACT_EMAIL"
+        "CONTACT_EMAIL",
+        "CRON_SECRET"
       ]
     },
     "dev": {

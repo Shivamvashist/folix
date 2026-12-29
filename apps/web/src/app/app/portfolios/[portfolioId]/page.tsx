@@ -10,7 +10,11 @@ import { env } from '@/env';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
 import { requireUser } from '@/server/auth/session';
 import { parseStoredPortfolio } from '@/server/portfolio/parse-stored';
-import { findMyPortfolio, getMySlugChangesLeft } from '@/server/portfolio/portfolio-data';
+import {
+  findMyPortfolio,
+  getMySlugChangesLeft,
+  isMyPublishingBlocked,
+} from '@/server/portfolio/portfolio-data';
 
 export const metadata: Metadata = {
   title: 'Edit portfolio',
@@ -51,7 +55,10 @@ async function Editor({ params }: Pick<PageProps<'/app/portfolios/[portfolioId]'
     throw new Error('This portfolio could not be opened.');
   }
 
-  const slugChangesLeft = await getMySlugChangesLeft();
+  const [slugChangesLeft, isPublishingBlocked] = await Promise.all([
+    getMySlugChangesLeft(),
+    isMyPublishingBlocked(),
+  ]);
   const live =
     portfolio.status === 'published' && portfolio.publishedSnapshot
       ? parseStoredPortfolio(portfolio.publishedSnapshot)
@@ -69,6 +76,7 @@ async function Editor({ params }: Pick<PageProps<'/app/portfolios/[portfolioId]'
         isSearchHidden: portfolio.isSearchHidden,
         acceptsMessages: portfolio.acceptsMessages,
         slugChangesLeft,
+        isPublishingBlocked,
         takedown:
           portfolio.status === 'takenDown'
             ? { reason: portfolio.takedownReason, contactEmail: env.CONTACT_EMAIL ?? null }

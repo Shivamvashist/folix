@@ -33,6 +33,8 @@ type PublishPanelProps = {
   isInitiallySearchHidden: boolean;
   /** Address changes the account has left in the current window. */
   initialChangesLeft: number;
+  /** Another page of this owner is taken down, so nothing can be published. */
+  isPublishingBlocked: boolean;
   /** Used to suggest an address the first time. */
   ownerName: string;
   hasUnsavedChanges: boolean;
@@ -54,6 +56,7 @@ export function PublishPanel({
   isInitiallyUpToDate,
   isInitiallySearchHidden,
   initialChangesLeft,
+  isPublishingBlocked,
   ownerName,
   hasUnsavedChanges,
   onFlush,
@@ -125,7 +128,7 @@ export function PublishPanel({
 
   function handlePublish(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isBusy || publish.stage === 'done' || isUpToDate) return;
+    if (isPublishingBlocked || isBusy || publish.stage === 'done' || isUpToDate) return;
     setNotice(null);
     unpublish.reset();
     if (normalized === '' || issue) return;
@@ -210,8 +213,21 @@ export function PublishPanel({
                   : 'Publish'
           }
           isUpToDate={isUpToDate}
-          isDisabled={unpublish.isPending || Boolean(issue) || normalized === '' || isTaken || isOutOfChanges}
+          isDisabled={
+            isPublishingBlocked ||
+            unpublish.isPending ||
+            Boolean(issue) ||
+            normalized === '' ||
+            isTaken ||
+            isOutOfChanges
+          }
         />
+        {isPublishingBlocked ? (
+          <p className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm leading-relaxed text-destructive">
+            Your other page was taken down, so you cannot publish until that is sorted out. Open it to see why
+            and what to do. Your draft here is safe.
+          </p>
+        ) : null}
         {isChanging ? (
           <p className={cn('text-sm', isOutOfChanges ? 'text-destructive' : 'text-muted-foreground')}>
             {isOutOfChanges

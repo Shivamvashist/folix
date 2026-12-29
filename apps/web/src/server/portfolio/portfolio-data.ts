@@ -5,6 +5,7 @@ import {
   findPublishedBySlug,
   countSlugChanges,
   findSlugRedirect,
+  isPublishingBlocked,
   listPortfoliosByUser,
   listPublishedSlugs,
   type PortfolioRow,
@@ -47,6 +48,12 @@ export async function getMySlugChangesLeft(): Promise<number> {
   const user = await requireUser();
   const changes = await countSlugChanges(db, user.id, SLUG_CHANGE_WINDOW_DAYS);
   return Math.max(0, SLUG_CHANGES_PER_WINDOW - changes);
+}
+
+/** Whether a taken down page keeps the signed-in user from publishing anything. */
+export async function isMyPublishingBlocked(): Promise<boolean> {
+  const user = await requireUser();
+  return isPublishingBlocked(db, user.id);
 }
 
 type PublicPortfolio = {

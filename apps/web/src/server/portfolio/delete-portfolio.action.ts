@@ -13,7 +13,8 @@ const inputSchema = z.strictObject({ portfolioId: z.uuid() });
 
 /**
  * Deletes a portfolio and takes its public page down. This cannot be undone. Its address is
- * held for 30 days so nobody else can take it over straight away.
+ * held for 30 days so nobody else can take it over straight away. A page that was taken down stays
+ * until an admin has dealt with it.
  */
 export async function deletePortfolioAction(input: unknown): Promise<ActionResult> {
   const user = await requireUser();
@@ -21,7 +22,10 @@ export async function deletePortfolioAction(input: unknown): Promise<ActionResul
   if (!parsed.success) return fail('validation', 'That portfolio is not valid.');
 
   const result = await deletePortfolio(db, user.id, parsed.data.portfolioId, SLUG_HOLD_DAYS);
+  if (result.ok) refreshPublicPages(parsed.data.portfolioId, [result.slug]);
+  else if (result.reason === 'takenDown') {
+    return fail('forbidden', 'This page was taken down, so it cannot be deleted on its own.');
+  }
   // Already gone is what was asked for: the first reply may have been lost.
-  if (result) refreshPublicPages(parsed.data.portfolioId, [result.slug]);
   return ok();
 }

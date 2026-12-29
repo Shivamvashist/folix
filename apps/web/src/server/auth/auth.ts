@@ -3,14 +3,18 @@ import 'server-only';
 import { schema } from '@folix/db';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { APIError } from 'better-auth/api';
 import { nextCookies } from 'better-auth/next-js';
 import { magicLink } from 'better-auth/plugins/magic-link';
 
 import { env } from '@/env';
 import { db } from '@/server/db';
 import { sendMagicLinkEmail } from '@/server/email/send-magic-link-email';
+import { authRateLimitStorage, checkRateLimit } from '@/server/rate-limit/rate-limit';
 
 const MAGIC_LINK_TTL_SECONDS = 10 * 60;
+const HOUR = 60 * 60;
+const DAY = 24 * HOUR;
 
 export const auth = betterAuth({
   baseURL: env.NEXT_PUBLIC_APP_URL,
@@ -40,11 +44,33 @@ export const auth = betterAuth({
     accountLinking: { enabled: true },
     encryptOAuthTokens: true,
   },
+  session: {
+    // Signed out after 30 days away. Someone who comes back sooner stays signed in: the end moves
+    // at most once a day (components/app/keep-signed-in.tsx). Every request reads the session from
+    // the database, so signing out or deleting the account ends it at once everywhere.
+    expiresIn: 30 * DAY,
+    updateAge: DAY,
+  },
+  // On in production only. Counted in our database, so all servers share one count.
+  rateLimit: {
+    customStorage: authRateLimitStorage,
+    customRules: {
+      // By network, which can be a whole office. One email address has a tighter limit below.
+      '/sign-in/magic-link': { window: HOUR, max: 20 },
+      '/sign-in/social': { window: 60, max: 20 },
+      // Reads one session and nothing more.
+      '/get-session': false,
+    },
+  },
   plugins: [
     magicLink({
       expiresIn: MAGIC_LINK_TTL_SECONDS,
       storeToken: 'hashed',
       sendMagicLink: async ({ email, url }) => {
+        if (env.NODE_ENV === 'production') {
+          const { isAllowed } = await checkRateLimit('signInEmail', email.trim().toLowerCase());
+          if (!isAllowed) throw new APIError('TOO_MANY_REQUESTS', { message: 'Too many sign-in emails.' });
+        }
         await sendMagicLinkEmail({ to: email, url });
       },
     }),

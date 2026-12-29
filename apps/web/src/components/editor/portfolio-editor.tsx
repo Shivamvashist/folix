@@ -29,6 +29,8 @@ type EditorPortfolio = EditorDocument & {
   acceptsMessages: boolean;
   /** Address changes the owner has left in the current window. */
   slugChangesLeft: number;
+  /** Another page of this owner is taken down, so nothing can be published. */
+  isPublishingBlocked: boolean;
   /** Set while an admin has the page taken down. */
   takedown: { reason: ReportReason | null; contactEmail: string | null } | null;
   updatedAt: string;
@@ -180,6 +182,7 @@ export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorPro
           acceptsMessages={acceptsMessages}
           onAcceptsMessagesChange={setAcceptsMessages}
           initialChangesLeft={portfolio.slugChangesLeft}
+          isPublishingBlocked={portfolio.isPublishingBlocked}
           takedown={portfolio.takedown}
           saveState={autosave.state}
           onFlush={flushToVersion}

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { DeleteAccount } from '@/components/settings/delete-account';
+import { OtherDevices } from '@/components/settings/other-devices';
 import { ProfileForm } from '@/components/settings/profile-form';
 import { LinkButton } from '@/components/shared/link-button';
 import { PageHeader, SectionHeader } from '@/components/shared/page-header';
@@ -11,7 +12,7 @@ import { ThemeToggle } from '@/components/shared/theme-toggle';
 import { buttonVariants } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes';
 import { cn } from '@/lib/utils';
-import { requireUser } from '@/server/auth/session';
+import { countMyOtherSessions, requireUser } from '@/server/auth/session';
 import { getMyModerationCount } from '@/server/moderation/moderation-data';
 
 export const metadata: Metadata = { title: 'Settings' };
@@ -44,6 +45,16 @@ export default function SettingsPage() {
               <div className="mt-5 flex items-center justify-between gap-4">
                 <p className="text-sm text-muted-foreground">Light or dark. Saved in this browser.</p>
                 <ThemeToggle className="border border-border" />
+              </div>
+            </Panel>
+          </section>
+          <section aria-labelledby="devices-title">
+            <Panel>
+              <SectionHeader id="devices-title" title="Signed in" />
+              <div className="mt-2">
+                <Suspense fallback={<div className="h-5 w-40 animate-pulse rounded-full bg-muted" />}>
+                  <MyOtherDevices />
+                </Suspense>
               </div>
             </Panel>
           </section>
@@ -88,6 +99,11 @@ async function Profile() {
 async function DeleteMyAccount() {
   const user = await requireUser(ROUTES.settings);
   return <DeleteAccount accountId={user.id} />;
+}
+
+async function MyOtherDevices() {
+  await requireUser(ROUTES.settings);
+  return <OtherDevices count={await countMyOtherSessions()} />;
 }
 
 /** Only admins see that this exists. */

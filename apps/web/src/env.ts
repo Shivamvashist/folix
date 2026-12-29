@@ -36,6 +36,9 @@ export const env = createEnv({
     // Public: shown on the legal pages and to owners of a page that was taken down. Until it is
     // set, the legal pages say they are a draft and stay out of search engines.
     CONTACT_EMAIL: z.email().optional(),
+
+    // Lets Vercel, and nobody else, start the daily clean-up. Without it the clean-up stays closed.
+    CRON_SECRET: z.string().min(16, 'Generate one with: openssl rand -base64 32').optional(),
   },
   client: {
     // Addresses are built by adding a path, so a slash at the end would be doubled.

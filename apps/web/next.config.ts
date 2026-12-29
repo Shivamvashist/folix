@@ -1,15 +1,13 @@
 import type { NextConfig } from 'next';
 
 // Validate environment variables at build and dev start, before anything else runs.
-import './src/env';
+import { env } from './src/env';
+import { getFramedPageHeaders, getSecurityHeaders } from './src/config/security-headers';
 
-const SECURITY_HEADERS = [
-  { key: 'X-Content-Type-Options', value: 'nosniff' },
-  { key: 'X-Frame-Options', value: 'DENY' },
-  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
-];
+const SECURITY = {
+  isDevelopment: env.NODE_ENV === 'development',
+  isHttps: env.NEXT_PUBLIC_APP_URL.startsWith('https:'),
+};
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -33,6 +31,9 @@ const nextConfig: NextConfig = {
     // Off for `next build` only. It handed back the stylesheet of an earlier build: new classes, but
     // the old theme, so new fonts and animations were missing. Vercel keeps the cache between deploys.
     turbopackFileSystemCacheForBuild: false,
+    // Off for `next dev` too. It grew past 1 GB, broke once so that no page compiled, and on a hard
+    // disk reading it back took minutes, where compiling from the start takes seconds.
+    turbopackFileSystemCacheForDev: false,
   },
   async headers() {
     return [
@@ -41,9 +42,9 @@ const nextConfig: NextConfig = {
         source: '/avatars/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=2592000' }],
       },
-      { source: '/(.*)', headers: SECURITY_HEADERS },
+      { source: '/(.*)', headers: getSecurityHeaders(SECURITY) },
       // The editor shows the owner's draft in a frame. Same site only, and only this page.
-      { source: '/preview/:path*', headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
+      { source: '/preview/:path*', headers: getFramedPageHeaders(SECURITY) },
     ];
   },
 };

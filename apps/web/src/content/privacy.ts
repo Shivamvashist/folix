@@ -58,8 +58,9 @@ export const PRIVACY: LegalDocument = {
       short: 'We count visits, not people.',
       body: [
         'For each public page we keep the number of visits per day. We do not record who visited, from where, or what else they looked at.',
-        'If a visitor writes to a page’s owner, we keep the name, email address and message they enter, and show them to that owner. We also keep a scrambled code made from their network address, used only to stop floods of messages. It cannot be turned back into the address.',
+        'If a visitor writes to a page’s owner, we keep the name, email address and message they enter, and show them to that owner. We also keep a scrambled code made from their network address, used only to stop floods of messages and removed after about a day. It cannot be turned back into the address.',
         'If a visitor reports a page, we keep the reason and the details they write, and nothing about who sent it.',
+        'To stop scripts from flooding the site, we count how often one visitor or account does something in a short time. These counts are kept under a scrambled code and cleared about once a day.',
       ],
     },
     {

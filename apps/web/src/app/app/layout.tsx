@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { AppHeader } from '@/components/app/app-header';
+import { KeepSignedIn } from '@/components/app/keep-signed-in';
 import { Container } from '@/components/layout/container';
 import { QueryProvider } from '@/components/providers/query-provider';
 
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 export default function AppLayout({ children }: LayoutProps<'/app'>) {
   return (
     <>
+      <KeepSignedIn />
       <AppHeader />
       <main id="main" className="flex-1 py-10 sm:py-14">
         <Container>

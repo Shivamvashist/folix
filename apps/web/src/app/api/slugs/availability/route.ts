@@ -6,6 +6,7 @@ import type { SlugAvailability } from '@/lib/slug-availability';
 import { SLUG_ISSUE_MESSAGES } from '@/lib/slug-messages';
 import { getCurrentUser } from '@/server/auth/session';
 import { db } from '@/server/db';
+import { checkRateLimit, getRetryHeaders } from '@/server/rate-limit/rate-limit';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
@@ -48,6 +49,14 @@ export async function GET(request: Request): Promise<Response> {
   if (issue) {
     const body: SlugAvailability = { slug, status: 'invalid', message: SLUG_ISSUE_MESSAGES[issue] };
     return Response.json(body, { headers: NO_STORE });
+  }
+
+  const limit = await checkRateLimit('addressCheck', user.id);
+  if (!limit.isAllowed) {
+    return Response.json(
+      { error: { code: 'rateLimited', message: 'That was a lot of checks. Try again in a minute.' } },
+      { status: 429, headers: getRetryHeaders(limit) },
+    );
   }
 
   const holder = await getSlugHolder(db, slug, parsed.data.portfolioId);

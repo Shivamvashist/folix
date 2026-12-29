@@ -33,6 +33,10 @@ const FAILURES: Record<
     code: 'forbidden',
     message: 'This page was taken down for breaking the rules, so it cannot be published.',
   },
+  accountBlocked: {
+    code: 'forbidden',
+    message: 'One of your pages was taken down, so you cannot publish until that is sorted out.',
+  },
   stale: {
     code: 'conflict',
     message: 'This portfolio was changed in another tab. Reload to see the latest, then publish.',

@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 import { type ActionResult, fail, ok } from '@/lib/action-result';
 import { db } from '@/server/db';
+import { checkVisitorRateLimit } from '@/server/rate-limit/rate-limit';
 
 /** Open reports one page can collect before further ones are accepted but not stored. */
 const MAX_OPEN_REPORTS_PER_PAGE = 25;
@@ -19,9 +20,9 @@ const inputSchema = z.strictObject({
 });
 
 /**
- * Stores a report about a public page. Public: no sign-in, and nothing about the reporter is
- * kept. Rate limiting by visitor arrives with Upstash (Milestone 9); until then a page can only
- * collect a fixed number of open reports, so a script cannot flood the table.
+ * Stores a report about a public page. Public: no sign-in, and nothing about the reporter is kept
+ * with it. One visitor can send a few an hour, and one page collects a fixed number of open
+ * reports, so a script cannot flood the table.
  */
 export async function submitReportAction(input: unknown): Promise<ActionResult> {
   const parsed = inputSchema.safeParse(input);
@@ -32,6 +33,9 @@ export async function submitReportAction(input: unknown): Promise<ActionResult> 
 
   const slug = normalizeSlug(parsed.data.slug);
   if (!SLUG_PATTERN.test(slug)) return fail('notFound', 'That page does not exist.');
+  if (!(await checkVisitorRateLimit('report')).isAllowed) {
+    return fail('rateLimited', 'You have sent a lot of reports. Try again in an hour.');
+  }
   const page = await findPublishedBySlug(db, slug);
   if (!page) return fail('notFound', 'That page is not public any more.');
 

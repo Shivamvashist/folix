@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { getCurrentUser } from '@/server/auth/session';
 import { db } from '@/server/db';
 import { isAutomatedClient } from '@/server/engagement/visitor';
+import { checkVisitorRateLimit } from '@/server/rate-limit/rate-limit';
 
 const bodySchema = z.strictObject({ slug: z.string().max(100) });
 function noContent(): Response {
@@ -31,6 +32,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!SLUG_PATTERN.test(slug)) return noContent();
 
   try {
+    if (!(await checkVisitorRateLimit('view')).isAllowed) return noContent();
     const viewer = await getCurrentUser();
     await recordView(db, slug, viewer?.id ?? null);
   } catch (error) {
