@@ -29,7 +29,7 @@ What is left before Folix can go live, in plain words. Updated 29 Dec 2026, afte
 ### Legal
 
 - [ ] **Read and approve `/privacy` and `/terms`**, and set `CONTACT_EMAIL`. No lawyer has read them. They say Folix is run by Shivam as one person, and is free.
-- [ ] **Decide the lowest age.** They say 16. India's data protection law (DPDP) treats everyone under 18 as a child and asks for a parent's consent. Those duties start in May 2027. If you live in India or expect users there, 18 is the simple, safe choice.
+- [ ] **Ask a lawyer about age.** The terms and the privacy policy no longer name a lowest age (30 Dec 2026). The law still applies without the sentence: India's data protection law (DPDP) treats everyone under 18 as a child and asks for a parent's consent, with those duties starting in May 2027, and Europe asks for consent at 13 to 16, by country.
 - [ ] **Name a country or law** in the terms if a lawyer advises it.
 
 ### Backups

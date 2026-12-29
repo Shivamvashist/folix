@@ -7,7 +7,7 @@ import type { LegalDocument } from '@/content/legal';
 export const TERMS: LegalDocument = {
   title: 'Terms of use',
   lead: 'The agreement between you and Folix, in words you can read.',
-  updated: '2026-12-25',
+  updated: '2026-12-30',
   sections: [
     {
       id: 'agreement',
@@ -15,7 +15,6 @@ export const TERMS: LegalDocument = {
       short: 'Using Folix means you accept these terms.',
       body: [
         `${SITE.name} is a website for making and publishing a portfolio page. It is built and run by ${SITE.author}. By signing in or publishing a page, you accept these terms. If you do not agree, please do not use it.`,
-        'You need to be at least 16 years old.',
       ],
     },
     {

@@ -33,6 +33,7 @@ Components use roles, never raw values. Each role has a light and a dark value, 
 | `destructive`                                      | Errors and destructive actions                                        |
 | `border`, `input`, `ring`                          | Lines, field borders, focus rings                                     |
 | `inverse` / `inverse-foreground` / `inverse-muted` | The dark band (principles, footer, login aside), dark in both schemes |
+| `lamp`, `lamp-rim`, `lamp-through`                 | The light under a `LampGrid`. CSS variables only, no utility classes  |
 
 Rules:
 
@@ -107,6 +108,8 @@ Every building block is shown live, in both themes, at `/styleguide` (`apps/web/
 | `StepScreen`, `StepTitle`     | `components/intake/step-screen.tsx`            | One step of a flow. Moves focus to its title                     |
 | `EditorNotice`                | `components/editor/editor-notice.tsx`          | What went wrong while saving, and what to do                     |
 | `MessageBox`                  | `packages/templates/src/message/`              | The form in a template's Contact section, with four send buttons |
+| `LampGrid`, `LampSheet`       | `components/shared/lamp-grid.tsx`              | Cards with one light under them that follows the pointer         |
+| `FoundChip`                   | `components/intake/cv/found-chip.tsx`          | One detail read from a CV                                        |
 
 - Buttons are pills. `brand` is the one key action on a screen, `default` (ink) is every other solid action. The default size is already 44px tall: do not pass height classes.
 - Do not hand-write a card: use `Panel`. Do not hand-write a page title: use `PageHeader`.

@@ -10,7 +10,7 @@ import type { LegalDocument } from '@/content/legal';
 export const PRIVACY: LegalDocument = {
   title: 'Privacy policy',
   lead: 'What Folix keeps about you, why, and how to take it back.',
-  updated: '2026-12-25',
+  updated: '2026-12-30',
   sections: [
     {
       id: 'who',
@@ -110,12 +110,6 @@ export const PRIVACY: LegalDocument = {
         ],
         'We use your details to give you the service you asked for, and to keep it safe and working. If you wrote to someone through their page and want that message removed, tell us. If you think we have handled your details badly, you can also complain to the data protection authority where you live.',
       ],
-    },
-    {
-      id: 'age',
-      title: 'Age',
-      short: 'Folix is for people aged 16 and over.',
-      body: ['If you believe someone younger has an account, tell us and we will remove it.'],
     },
     {
       id: 'changes',
