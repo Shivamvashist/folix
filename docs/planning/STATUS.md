@@ -54,6 +54,10 @@ The current state of the build. Update it when a milestone starts or finishes, s
 - **New template, Cameo** (26 Dec): a character says hello over the owner's name, sections slide over one another, projects pile up, and small doodles answer a press. Twelve characters to choose from in the Design tab, two of them drawn after the founder. They are made with `tooling/avatars` (decisions 168 to 172).
 - **Fixed** (26 Dec): the table of tools in Weft no longer jumps when used, and Alcove's Selected work opens in place without moving out of view.
 - **Fixed before launch** (26 Dec): a second production build could keep the fonts and animations of an older one. The build cache is off now (decision 173).
+- **Full review** (26 Dec): the whole repo was read for faults and odd cases. What was found, what was fixed and what needs a decision: [REVIEW.md](REVIEW.md). The most important: a release could have brought back pages that were taken down, one long email address could stall the server, and an unconfirmed GitHub email could open someone else's account (decisions 174 to 185).
+- **Message box in every template** (26 Dec): in the Contact section, beside the email, in each template's own look, with four animated send buttons. All of them are in `/lab`.
+- **Editor saving** (26 Dec): nothing typed is lost when leaving, closing the tab or losing the connection.
+- **Inbox** (26 Dec): older messages can be reached, 30 at a time.
 - **Keys checklist:** `docs-local/keys-and-accounts.md` (git-ignored) lists every outside service still to set up.
 
 Verified in a real browser against Neon (11 Dec 2026), 23 checks for locks and publishing and 22 for the templates: locking on edit, unlock surviving a reload, Lock all and undo, the address change notice, the 307 from an old address, a held address refused to another portfolio, the fourth change blocked, noindex, a stored report, the share image, 404 after delete; both new templates in the gallery, preview, editor and public page, Canvas drag, Ctrl+wheel zoom, "See everything" and "Get in touch", Index click, arrow keys, hash links, no sideways scroll at 390px, reduced motion. No console errors. `pnpm check` (88 tests) and `pnpm build` pass. Test accounts were deleted.
@@ -90,10 +94,10 @@ Not verified: Loupe, Weft, Alcove, Pond, Nova and Cameo on a real phone or in Sa
 
 ## What exists
 
-- `@folix/schema`: content model, intake answers and the function that builds a portfolio from them, pure editing operations, field locks and the lock-keeping merge, what may reach a visitor, slug rules, limits, themes. 111 tests.
-- `@folix/db`: auth tables, `portfolios`, `slug_history` and `reports` tables (migrations 0001 and 0002, applied to Neon), queries for create within limit, save with conflict check, publish, unpublish, delete, public read, sitemap.
-- `@folix/ai`: CV file reading (PDF and Word, type checked from file bytes) and rule-based extraction. 9 tests.
-- `@folix/templates`: thirteen templates in five collections, five accent colours, the font choices, the template contract and registry. 191 tests.
+- `@folix/schema`: content model, intake answers and the function that builds a portfolio from them, pure editing operations, field locks and the lock-keeping merge, what may reach a visitor, slug rules, limits, themes. 117 tests.
+- `@folix/db`: auth tables, `portfolios`, `slug_history` and `reports` tables (migrations 0001 and 0002, applied to Neon), queries for create within limit, save with conflict check, publish, unpublish, delete, public read, sitemap. 20 tests on a Postgres in memory.
+- `@folix/ai`: CV file reading (PDF and Word, type checked from file bytes) and rule-based extraction. 15 tests.
+- `@folix/templates`: thirteen templates in five collections, five accent colours, the font choices, the template contract and registry. 248 tests.
 - `@folix/web`: dashboard, new portfolio chooser, quick form, CV upload, interview preview, editor, settings, public `/<slug>` pages with structured data, plus everything from the foundation and redesign.
 
 Verified 17 Nov 2026: `pnpm check` passes (format, em-dash scan, lint, typecheck, 71 tests) and `pnpm build` passes. The whole journey was run in a real browser against the Neon database: sign in, quick form, inline edit and autosave, template switch, publish, public page in both templates, CV upload with three follow-up questions, review, dashboard with two portfolios, settings, dark mode, phone width. No page errors. Test accounts were deleted afterwards.
@@ -114,6 +118,7 @@ Verified 17 Nov 2026: `pnpm check` passes (format, em-dash scan, lint, typecheck
 ## Decisions waiting on you
 
 - [ ] First audience (recommendation: developers, which the quick form suggestions already lean to).
+- [ ] The ten questions at the top of [REVIEW.md](REVIEW.md).
 - [ ] Approve the privacy policy and terms (see [LAUNCH.md](LAUNCH.md) for what was assumed).
 - [ ] Whether to delete the original `plan/` folder, now that the plan lives at `docs/product/PLAN.md`.
 - [ ] Which model to use, and the daily AI allowance (needed for step 1 above).
@@ -132,11 +137,7 @@ Verified 17 Nov 2026: `pnpm check` passes (format, em-dash scan, lint, typecheck
 - After a schema change the dev server kept an old database client (fixed, decision 130). The server running during this change still holds one idle stale pool until it restarts.
 - In the editor with the panel open (about 730px wide) Reel shows its narrow layout. Full width mode shows the timeline.
 - What is tried on in the gallery (accent, font) is not carried into a new portfolio by "Use this template". Only the template is.
-- In template tiles on a short screen, Canvas leaves a pale strip under its preview, because its height follows the screen and not the frame.
-- Some templates use a skill's text as its React key, so the same skill twice in one group logs a warning in development. Import removes repeats; the editor does not.
 - Canvas measures frames after load, so on a slow phone the first frame position can settle a moment after paint. Acceptable, but worth a look on real devices.
 - The `pg` driver warns that `sslmode=require` will change meaning in its next major version. Switch the connection string to `sslmode=verify-full` when updating `pg`.
-- On a preview page, a link inside an older template (`#work-<id>`) can land under the app's bars. Folio, Index, Loupe and Weft know the height (`--page-top`); the others need the same scroll margin.
-- On preview pages the "example content" note lies over a cover that runs edge to edge, as in Weft.
 - Weft weaves its cloth in WebGL only. Without it the cloth is shown as flat colours.
 - The scroll stack, draggable cards and editor have been tried in Edge at 1440px and 390px, not yet on a real phone or in Safari.

@@ -210,6 +210,21 @@ A decision belongs here when it is hard to reverse, when someone would otherwise
 
 173.  Turbopack's file cache is off for `next build` (`turbopackFileSystemCacheForBuild`). On a second build it returned a stylesheet with the new classes but the theme of an older build, so Cameo, Loupe and Weft lost their fonts in production while everything looked right in development. Vercel restores that cache between deploys. Nothing is lost: here a full build without it takes about half a minute, less than with it.
 
+## Review and message box (26 Dec 2026)
+
+174. A production build is never taken from Turborepo's cache and stores no real portfolio. Either could put a page back online that had been taken down, unpublished or deleted. This replaces the part of decision 113 that listed published pages at build time: the first visit now makes the page.
+175. No sign-in provider is "trusted" to join accounts. An account is joined only when the provider says the email is confirmed.
+176. An account can release at most 10 addresses in 30 days (`SLUG_RELEASES_PER_WINDOW`), counting deleted portfolios. Without it one person could hold any number of addresses.
+177. A new portfolio does not show the owner's email. They switch it on. The message box works either way.
+178. Publishing names the version on the screen. If another tab has saved a newer one, the server refuses and says so.
+179. A message box sits in the Contact section of every template, beside the email, and replaces the line at the bottom of the page. That line still opens a dialog when Contact is hidden. The owner's switch turns off both.
+180. Database code is tested on PGlite, a real Postgres in memory, with the real migrations. No server or Docker is needed.
+181. Four send buttons, shared by the thirteen templates: Fold (paper that becomes a letter), Stamp (an envelope), Pull (a slingshot) and Signal (the writer's name in Morse). Each is an ordinary submit button first, so a click, Enter or a screen reader sends at once. They live in `packages/templates/src/message` and can be tried in `/lab`.
+182. Signing out clears unfinished forms from the browser, because the next person at that computer could read them.
+183. On phones the app's pages are in a menu in the header, not a bar at the bottom: the editor needs that space.
+184. A signed-out visitor to a page in the app returns to that page after signing in. Only our own addresses are followed.
+185. Zod does not reach visitors. What a public page needs from `packages/schema` lives in files without it (`message-rules.ts`, `theme-options.ts`, `safe-url.ts`). It saved 111 KB of script on every public page.
+
 ## Still open
 
 See "Open questions" in [../planning/MVP-PLAN.md](../planning/MVP-PLAN.md): first audience, model choice, try-before-sign-up, daily allowance, domain, template styles, pricing. The slug change limit is set at 3 in 30 days (decision 109) and can be tuned in `limits.ts`.

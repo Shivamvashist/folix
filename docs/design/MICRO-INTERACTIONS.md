@@ -39,6 +39,19 @@ Looked at and left out: GSAP, Three.js, Rive and Lenis (a lot of code for what t
 - A preview is a full page shrunk with a transform. Draw for the pixels that are really shown, not for the size of the page. Only a pattern finer than about 1.5 pixels is drawn larger and shrunk once with smoothing, because it would shimmer otherwise (`cloth-view.ts`).
 - Keep the real text in the page underneath. The cloth traces the heading where the browser laid it out, so if WebGL is missing the heading is what people see.
 
+## The send buttons
+
+| Button | What it does                                                                                                                    | Used by                   |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Fold   | The button is a sheet of paper. It folds and flies off as a letter                                                              | Cameo, Index, Ink, Loupe  |
+| Stamp  | The button is an envelope. The stamp lands with a thump, then a postmark with the real date                                     | Alcove, Deck, Folio, Weft |
+| Pull   | The button is a slingshot. Draw the stone back and let go, or simply press. It circles the target until the message has arrived | Canvas, Nova, Pond        |
+| Signal | The button is a signal lamp. It taps out the writer's name in Morse until the message has arrived                               | Console, Reel             |
+
+- **It is a submit button first.** A click, Enter, a screen reader or voice control sends at once. Drawing the stone back is an extra, never the only way.
+- **The ending waits for the server.** Nothing says "sent" before the message has arrived. If it fails, the text is still there to send again.
+- **Reduced motion** keeps the states and leaves out the flight, the thump and the tapping.
+
 ## Other browsers
 
 - Try a template in WebKit (Safari's engine) and Firefox too, not only in Edge or Chrome. Playwright installs both on Windows. It does not replace an iPhone, but it finds most differences.

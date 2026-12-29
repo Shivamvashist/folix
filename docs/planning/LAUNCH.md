@@ -1,6 +1,6 @@
 # Going live
 
-What is left before Folix can go live. Updated 25 Dec 2026.
+What is left before Folix can go live. Updated 26 Dec 2026.
 
 **Short answer:** the app works without AI. You could launch with the quick form and CV upload, and add the AI later. The lists below say what is needed for that first launch and what can wait.
 
@@ -39,9 +39,10 @@ What is left before Folix can go live. Updated 25 Dec 2026.
 
 ### Must be done before launch
 
-- [ ] Rate limits on sign-in, reports, messages and visit counting (needs Upstash).
+- [ ] Rate limits on reports, visit counting and CV uploads (needs Upstash). Messages are limited already. Sign-in is too, but per server.
+- [ ] A decision on what happens to an account after a page is taken down ([REVIEW.md](REVIEW.md), question 1).
 
-Done on 25 Dec:
+Done on 25 and 26 Dec:
 
 - [x] Privacy policy and terms pages.
 - [x] Delete my account, and download my data.
@@ -49,6 +50,8 @@ Done on 25 Dec:
 - [x] Landing page text. It no longer promises AI writing or an interview.
 - [x] The Vercel setting for database connections.
 - [x] Automatic checks run on `prod`.
+- [x] A review of the whole repo: [REVIEW.md](REVIEW.md).
+- [x] A message box in every template.
 
 ### Should be done soon after
 

@@ -80,28 +80,32 @@ Rules:
 
 Every building block is shown live, in both themes, at `/styleguide` (`apps/web/src/app/styleguide/page.tsx`). Build new screens from these blocks. When you create a new block, add it there and to this table. Small interactive pieces are collected at `/lab` (development only).
 
-| Component                     | Where                                          | Use for                                                      |
-| ----------------------------- | ---------------------------------------------- | ------------------------------------------------------------ |
-| `Button`                      | `components/ui/button.tsx`                     | Actions: submit, toggle, open                                |
-| `LinkButton`                  | `components/shared/link-button.tsx`            | Navigation that looks like a button                          |
-| `Input`, `Label`              | `components/ui/`                               | Form fields. Always paired.                                  |
-| `Badge`, `Separator`          | `components/ui/`                               | Status pills, dividers                                       |
-| `Container`                   | `components/layout/container.tsx`              | Page width and gutters                                       |
-| `SectionHeading`              | `components/layout/section-heading.tsx`        | Eyebrow, title and lead that open a marketing section        |
-| `Logo`, `LogoMark`            | `components/brand/logo.tsx`                    | The mark and wordmark                                        |
-| `Panel`                       | `components/shared/panel.tsx`                  | The one container shape: card, muted, brand, inverse, dashed |
-| `PageHeader`, `SectionHeader` | `components/shared/page-header.tsx`            | The top of every app screen, and of each section in it       |
-| `Highlight`, `Struck`, `Note` | `components/shared/marks.tsx`                  | The three editing marks                                      |
-| `IconTile`                    | `components/shared/icon-tile.tsx`              | An icon in a rounded square, at the top of a panel           |
-| `ThemeToggle`                 | `components/shared/theme-toggle.tsx`           | Light and dark switch. One in every header.                  |
-| `Reveal`                      | `components/shared/reveal.tsx`                 | Fades and lifts content in when it scrolls into view         |
-| `DraggableFloat`              | `components/shared/draggable-float.tsx`        | A decorative card that bobs, drags and springs back          |
-| `PublishButton`               | `components/editor/publish-button.tsx`         | The publish key, driven by a stage and an up-to-date flag    |
-| `SwitchTemplateButton`        | `components/editor/switch-template-button.tsx` | A hand of cards that opens the template list                 |
-| `Checkbox`, `Textarea`        | `components/ui/`                               | A pen-drawn tick, and longer text. Always with a label       |
-| `ReviewGroup`                 | `components/intake/review-group.tsx`           | A titled block on a screen where details are checked         |
-| `FloatingActionBar`           | `components/intake/floating-action-bar.tsx`    | Back and forward on a long screen. Settles at the end        |
-| `JsonLd`                      | `components/shared/json-ld.tsx`                | Structured data for search engines                           |
+| Component                     | Where                                          | Use for                                                          |
+| ----------------------------- | ---------------------------------------------- | ---------------------------------------------------------------- |
+| `Button`                      | `components/ui/button.tsx`                     | Actions: submit, toggle, open                                    |
+| `LinkButton`                  | `components/shared/link-button.tsx`            | Navigation that looks like a button                              |
+| `Input`, `Label`              | `components/ui/`                               | Form fields. Always paired.                                      |
+| `Badge`                       | `components/ui/`                               | Status pills                                                     |
+| `Container`                   | `components/layout/container.tsx`              | Page width and gutters                                           |
+| `SectionHeading`              | `components/layout/section-heading.tsx`        | Eyebrow, title and lead that open a marketing section            |
+| `Logo`, `LogoMark`            | `components/brand/logo.tsx`                    | The mark and wordmark                                            |
+| `Panel`                       | `components/shared/panel.tsx`                  | The one container shape: card, muted, brand, inverse, dashed     |
+| `PageHeader`, `SectionHeader` | `components/shared/page-header.tsx`            | The top of every app screen, and of each section in it           |
+| `Highlight`, `Struck`, `Note` | `components/shared/marks.tsx`                  | The three editing marks                                          |
+| `IconTile`                    | `components/shared/icon-tile.tsx`              | An icon in a rounded square, at the top of a panel               |
+| `ThemeToggle`                 | `components/shared/theme-toggle.tsx`           | Light and dark switch. One in every header.                      |
+| `Reveal`                      | `components/shared/reveal.tsx`                 | Fades and lifts content in when it scrolls into view             |
+| `DraggableFloat`              | `components/shared/draggable-float.tsx`        | A decorative card that bobs, drags and springs back              |
+| `PublishButton`               | `components/editor/publish-button.tsx`         | The publish key, driven by a stage and an up-to-date flag        |
+| `SwitchTemplateButton`        | `components/editor/switch-template-button.tsx` | A hand of cards that opens the template list                     |
+| `Checkbox`, `Textarea`        | `components/ui/`                               | A pen-drawn tick, and longer text. Always with a label           |
+| `ReviewGroup`                 | `components/intake/review-group.tsx`           | A titled block on a screen where details are checked             |
+| `FloatingActionBar`           | `components/intake/floating-action-bar.tsx`    | Back and forward on a long screen. Settles at the end            |
+| `JsonLd`                      | `components/shared/json-ld.tsx`                | Structured data for search engines                               |
+| `AppMenu`                     | `components/app/app-menu.tsx`                  | The app's pages on a phone                                       |
+| `StepScreen`, `StepTitle`     | `components/intake/step-screen.tsx`            | One step of a flow. Moves focus to its title                     |
+| `EditorNotice`                | `components/editor/editor-notice.tsx`          | What went wrong while saving, and what to do                     |
+| `MessageBox`                  | `packages/templates/src/message/`              | The form in a template's Contact section, with four send buttons |
 
 - Buttons are pills. `brand` is the one key action on a screen, `default` (ink) is every other solid action. The default size is already 44px tall: do not pass height classes.
 - Do not hand-write a card: use `Panel`. Do not hand-write a page title: use `PageHeader`.
@@ -118,7 +122,7 @@ Every building block is shown live, in both themes, at `/styleguide` (`apps/web/
 - **Dragging** is for mouse and trackpad only. On touch screens it would hijack scrolling.
 - **Interaction:** 200ms colour and shadow transitions. Buttons move 1px down on press.
 - Animate `transform` and `opacity` only.
-- `prefers-reduced-motion` switches CSS motion off globally, and every `motion` component checks `useReducedMotion()`. Nothing important may depend on an animation finishing to become visible or usable.
+- `prefers-reduced-motion` switches CSS motion off globally, and every `motion` component checks `useReducedMotion()`. Where the answer decides what is rendered, use `useMediaQuery(REDUCED_MOTION)`: it agrees with the server. Nothing important may depend on an animation finishing to become visible or usable.
 
 ## 7. Light and dark themes
 
@@ -160,5 +164,6 @@ Rules the interactive templates (Canvas, Index, Reel, Deck, Ink, Nova, Alcove, P
 - **Loupe and Weft:** the frames on the sheet are one tab stop with arrow keys inside, and each is a link to its full text; the glass is only for eyes. Swatches are tabs (arrows, Home, End). The grid of tools against work is a real table. How they move and why: [MICRO-INTERACTIONS.md](MICRO-INTERACTIONS.md).
 - **Nova and Cameo:** the sky turns by drag, by scroll or with the year dial, a native slider. Characters and trails repeat what the text says and are hidden from screen readers. Paper that slides over a section never keeps a focused control covered (`cameo/uncover.ts`). With reduced motion the sky is one still picture and the character a plain image.
 - **Stick below the app's bars.** Whoever shows the template sets `--page-top`: write `var(--page-top,0px)` in the `top` of sticky parts and in scroll margins.
+- **Contact holds a `MessageBox`** when `ui.messages` is set. Pass it a look made from the template's own tokens and one of the four send buttons. While a person writes, the template keeps still: no keys, no panning, no tilting, no advancing.
 - **Do not export class strings from a `'use client'` file** for a server component to use: there they arrive as references, not text. Put them in `style.ts`.
 - **Reduced motion** turns camera flights, playhead glides and card throws into jumps, removes the drifting cursor and the tilt, and skips the scramble, blur and wipe. If it changes what is drawn first, do it in CSS (`motion-safe:`, `motion-reduce:`): the server cannot know the setting (decision 163).
