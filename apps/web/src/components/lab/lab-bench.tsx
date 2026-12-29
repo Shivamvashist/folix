@@ -27,6 +27,7 @@ import { useState } from 'react';
 
 import { CameoBench } from '@/components/lab/cameo-bench';
 import { EditorBench } from '@/components/lab/editor-bench';
+import { LampBench } from '@/components/lab/lamp-bench';
 import { LoupeBench } from '@/components/lab/loupe-bench';
 import { MessageBench } from '@/components/lab/message-bench';
 import { NovaBench } from '@/components/lab/nova-bench';
@@ -62,6 +63,7 @@ export function LabBench({ fontClassName }: { fontClassName: string }) {
       <WeftBench accent={accent} className={BENCH} titleClassName={TITLE} />
       <AlcoveBench accent={accent} />
       <PondBench accent={accent} />
+      <LampBench className={BENCH} titleClassName={TITLE} />
       <GalleryBench />
       <EditorBench />
     </div>

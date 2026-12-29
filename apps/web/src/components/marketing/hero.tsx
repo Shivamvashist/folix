@@ -17,12 +17,7 @@ export function Hero() {
 
       <Container className="grid items-center gap-x-10 gap-y-14 pt-14 pb-20 sm:pt-20 lg:grid-cols-[1.15fr_0.85fr] lg:pt-24 lg:pb-28">
         <div>
-          <p className="eyebrow inline-flex animate-rise items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-brand ring-2 ring-brand/30" />
-            {HERO.eyebrow}
-          </p>
-
-          <h1 id="hero-title" className="mt-7 font-display text-display font-semibold">
+          <h1 id="hero-title" className="font-display text-display font-semibold">
             <span className="block animate-rise whitespace-nowrap [animation-delay:80ms]">
               {HERO.titleLead}
             </span>
@@ -60,7 +55,7 @@ export function Hero() {
               {HERO.primaryCta}
               <ArrowRight aria-hidden="true" />
             </LinkButton>
-            <LinkButton href="#how-it-works" variant="outline" size="lg" className="w-full sm:w-auto">
+            <LinkButton href={ROUTES.howItWorks} variant="outline" size="lg" className="w-full sm:w-auto">
               {HERO.secondaryCta}
             </LinkButton>
           </div>

@@ -2,6 +2,8 @@ import { CopyPlus, FileUp, type LucideIcon, PencilLine } from 'lucide-react';
 
 import { Container } from '@/components/layout/container';
 import { SectionHeading } from '@/components/layout/section-heading';
+import { LampGrid } from '@/components/shared/lamp-grid';
+import { LampSheet } from '@/components/shared/lamp-sheet';
 import { Reveal } from '@/components/shared/reveal';
 import { INTAKE, type IntakePathIcon } from '@/content/marketing';
 
@@ -11,9 +13,12 @@ const ICONS: Record<IntakePathIcon, LucideIcon> = {
   reuse: CopyPlus,
 };
 
+/** Pencilled on the back of each card, seen with the lamp behind it. */
+const MARKS: Record<IntakePathIcon, string> = { form: '?', upload: 'CV', reuse: 'x2' };
+
 export function IntakePaths() {
   return (
-    <section aria-labelledby="intake-title" className="py-20 sm:py-28">
+    <section aria-labelledby="intake-title" className="overflow-x-clip py-20 sm:py-28">
       <Container>
         <Reveal>
           <SectionHeading
@@ -24,12 +29,16 @@ export function IntakePaths() {
           />
         </Reveal>
 
-        <ul className="mt-12 grid gap-4 md:grid-cols-3">
+        <LampGrid className="mt-12 grid gap-4 md:grid-cols-3">
           {INTAKE.paths.map((path, index) => {
             const Icon = ICONS[path.icon];
             return (
               <Reveal as="li" key={path.name} delay={index * 0.08} className="h-full">
-                <div className="group flex h-full flex-col rounded-3xl border border-border bg-card p-7 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lift">
+                <LampSheet
+                  mark={MARKS[path.icon]}
+                  markClassName="justify-end pt-6 pr-20 text-7xl"
+                  className="group flex flex-col"
+                >
                   <div className="flex items-center justify-between">
                     <span className="flex size-12 items-center justify-center rounded-2xl bg-muted transition-colors duration-300 group-hover:bg-brand group-hover:text-brand-foreground">
                       <Icon aria-hidden="true" className="size-5" />
@@ -43,11 +52,11 @@ export function IntakePaths() {
                   <p className="mt-7 border-t border-border pt-4 font-mono text-xs tracking-wide text-muted-foreground uppercase">
                     {path.time}
                   </p>
-                </div>
+                </LampSheet>
               </Reveal>
             );
           })}
-        </ul>
+        </LampGrid>
       </Container>
     </section>
   );

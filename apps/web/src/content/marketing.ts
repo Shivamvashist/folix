@@ -8,7 +8,6 @@
  */
 
 export const HERO = {
-  eyebrow: 'Portfolio builder',
   titleLead: 'Your career,',
   /** Shown struck out: what most portfolios do. Hidden from screen readers. */
   titleStruck: 'listed.',

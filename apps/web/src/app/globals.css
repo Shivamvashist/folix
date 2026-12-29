@@ -217,6 +217,12 @@
   --inverse-foreground: oklch(0.96 0.006 95);
   --inverse-muted: oklch(0.72 0.01 100);
 
+  /* The lamp under a sheet of paper (LampGrid). */
+  --lamp: oklch(0.94 0.13 113);
+  --lamp-rim: oklch(0.72 0.17 122);
+  /* How much of the light comes through a sheet: less in the dark, where it would wash out the text. */
+  --lamp-through: 1;
+
   --shadow-color-1: oklch(0.17 0.008 100 / 5%);
   --shadow-color-2: oklch(0.17 0.008 100 / 10%);
   --shadow-color-3: oklch(0.17 0.008 100 / 24%);
@@ -254,6 +260,10 @@
   --inverse: oklch(0.115 0.006 100);
   --inverse-foreground: oklch(0.95 0.006 95);
   --inverse-muted: oklch(0.7 0.01 100);
+
+  --lamp: oklch(0.6 0.11 114);
+  --lamp-rim: oklch(0.86 0.17 120);
+  --lamp-through: 0.44;
 
   --shadow-color-1: oklch(0 0 0 / 30%);
   --shadow-color-2: oklch(0 0 0 / 40%);
@@ -366,6 +376,72 @@
     background-image: linear-gradient(to bottom, transparent calc(100% - 1px), var(--border) 100%);
     background-size: 100% 2.75rem;
     mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, black 20%, transparent 78%);
+  }
+
+  /*
+   * Paper on a light table (LampGrid). `--lamp-x` and `--lamp-y` say where the lamp is, seen from
+   * each sheet, and `--lamp-on` how bright it is. The bare table shines in the gaps, the sheets let
+   * a softer light through, and close to the lamp the mark on the back shows.
+   */
+  .lamp-table {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .lamp-table::before {
+    content: '';
+    position: absolute;
+    /* Wider than the table, so the light fades out by itself and is never cut off at an edge. */
+    inset: -5rem;
+    z-index: -1;
+    background: radial-gradient(
+      13rem circle at calc(var(--lamp-x, 50%) + 5rem) calc(var(--lamp-y, 50%) + 5rem),
+      var(--lamp),
+      color-mix(in oklab, var(--lamp) 50%, transparent) 40%,
+      color-mix(in oklab, var(--lamp) 14%, transparent) 72%,
+      transparent
+    );
+    pointer-events: none;
+    opacity: var(--lamp-on, 0);
+  }
+
+  .lamp-glow {
+    background: radial-gradient(
+      22rem circle at var(--lamp-x, 50%) var(--lamp-y, 50%),
+      color-mix(in oklab, var(--lamp) 62%, transparent),
+      color-mix(in oklab, var(--lamp) 34%, transparent) 28%,
+      color-mix(in oklab, var(--lamp) 10%, transparent) 60%,
+      transparent
+    );
+    opacity: calc(var(--lamp-on, 0) * var(--lamp-through));
+  }
+
+  /* The edge of the sheet catches the light first: a hairline, brightest next to the lamp. */
+  .lamp-edge {
+    border-radius: inherit;
+    padding: 1.5px;
+    background: radial-gradient(
+      16rem circle at var(--lamp-x, 50%) var(--lamp-y, 50%),
+      var(--lamp-rim),
+      transparent
+    );
+    mask:
+      linear-gradient(black, black) content-box exclude,
+      linear-gradient(black, black);
+    opacity: var(--lamp-on, 0);
+    pointer-events: none;
+  }
+
+  /* The mark is masked in the sheet's own space, so its box has to be the whole sheet. */
+  .lamp-mark {
+    inset: 0;
+    display: flex;
+    mask-image: radial-gradient(
+      17rem circle at var(--lamp-x, 50%) var(--lamp-y, 50%),
+      black 25%,
+      transparent
+    );
+    opacity: calc(var(--lamp-on, 0) * 0.55);
   }
 
   /* Fine film grain over coloured panels. */

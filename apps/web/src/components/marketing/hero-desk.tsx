@@ -1,4 +1,4 @@
-import { FileText, PenLine, Sparkles } from 'lucide-react';
+import { FileText, PenLine } from 'lucide-react';
 
 import { DraggableFloat } from '@/components/shared/draggable-float';
 import { HERO, SAMPLE } from '@/content/marketing';
@@ -41,8 +41,8 @@ export function HeroDesk() {
       >
         <div className={`${CARD} p-4`}>
           <p className="flex items-center gap-2 font-mono text-[0.65rem] tracking-[0.14em] text-muted-foreground uppercase">
-            <span className="flex size-6 items-center justify-center rounded-full bg-brand text-brand-foreground">
-              <Sparkles className="size-3" />
+            <span className="flex size-6 items-center justify-center rounded-full bg-brand font-display text-sm font-bold text-brand-foreground">
+              ?
             </span>
             {SAMPLE.questionLabel}
           </p>

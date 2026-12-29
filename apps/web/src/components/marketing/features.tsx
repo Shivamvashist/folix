@@ -1,13 +1,18 @@
 import { Container } from '@/components/layout/container';
 import { SectionHeading } from '@/components/layout/section-heading';
 import { FEATURE_VISUALS } from '@/components/marketing/feature-visuals';
+import { LampGrid } from '@/components/shared/lamp-grid';
+import { LampSheet } from '@/components/shared/lamp-sheet';
 import { Reveal } from '@/components/shared/reveal';
-import { FEATURES } from '@/content/marketing';
+import { type FeatureId, FEATURES } from '@/content/marketing';
 import { cn } from '@/lib/utils';
+
+/** Pencilled on the back of the two wide cards, the ones with room for it. */
+const MARKS: Partial<Record<FeatureId, string>> = { caseStudy: '\u00b6', analytics: 'hello?' };
 
 export function Features() {
   return (
-    <section id="features" aria-labelledby="features-title" className="py-20 sm:py-28">
+    <section id="features" aria-labelledby="features-title" className="overflow-x-clip py-20 sm:py-28">
       <Container>
         <Reveal>
           <SectionHeading
@@ -19,7 +24,7 @@ export function Features() {
           />
         </Reveal>
 
-        <ul className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <LampGrid className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {FEATURES.items.map((feature, index) => (
             <Reveal
               as="li"
@@ -27,7 +32,11 @@ export function Features() {
               delay={(index % 3) * 0.07}
               className={cn('h-full', feature.isWide && 'lg:col-span-2')}
             >
-              <div className="group flex h-full flex-col justify-between gap-10 rounded-3xl border border-border bg-card p-7 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lift">
+              <LampSheet
+                mark={MARKS[feature.id]}
+                markClassName="items-center justify-end pt-10 pr-9 text-7xl max-lg:hidden"
+                className="flex flex-col justify-between gap-10"
+              >
                 <div aria-hidden="true" className="rounded-2xl bg-muted/60 p-4">
                   {FEATURE_VISUALS[feature.id]()}
                 </div>
@@ -35,10 +44,10 @@ export function Features() {
                   <h3 className="font-display text-xl font-semibold tracking-tight">{feature.name}</h3>
                   <p className="mt-2 leading-relaxed text-muted-foreground">{feature.description}</p>
                 </div>
-              </div>
+              </LampSheet>
             </Reveal>
           ))}
-        </ul>
+        </LampGrid>
       </Container>
     </section>
   );

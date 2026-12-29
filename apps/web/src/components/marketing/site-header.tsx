@@ -11,7 +11,7 @@ import { NAV_LINKS } from '@/content/marketing';
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 rounded-full border border-border/70 bg-background/75 pr-1.5 pl-5 shadow-soft backdrop-blur-xl">
+      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 rounded-full border border-border/70 bg-background/90 pr-1.5 pl-5 shadow-soft backdrop-blur-xl">
         <Link
           href={ROUTES.home}
           aria-label={`${SITE.name} home`}
