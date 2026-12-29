@@ -21,10 +21,33 @@ export type OpenReport = {
   page: { slug: string | null; name: string | null; status: PortfolioStatus };
 };
 
-const pageName = sql<string | null>`${portfolios.draftContent}->'basics'->>'name'`;
+/** The name visitors see. The draft's only when nothing is published: it can differ. */
+const pageName = sql<
+  string | null
+>`coalesce(${portfolios.publishedSnapshot}->'content'->'basics'->>'name', ${portfolios.draftContent}->'basics'->>'name')`;
 
-/** Reports nobody has dealt with, oldest first so none is left waiting. */
-export async function listOpenReports(db: Database, limit = 500): Promise<OpenReport[]> {
+/**
+ * Reports nobody has dealt with, oldest first, for up to `maxPages` pages. The pages come by how
+ * harmful the worst thing said about them is (`reasonsByHarm`, worst first), then by age, so a
+ * flood of small reports cannot push a serious one out of sight.
+ */
+export async function listOpenReports(
+  db: Database,
+  reasonsByHarm: readonly ReportReason[],
+  maxPages = 50,
+): Promise<OpenReport[]> {
+  const harm = sql`min(array_position(array[${sql.join(
+    reasonsByHarm.map((reason) => sql`${reason}`),
+    sql`, `,
+  )}]::text[], ${reports.reason}))`;
+  const pages = await db
+    .select({ portfolioId: reports.portfolioId })
+    .from(reports)
+    .where(eq(reports.status, 'open'))
+    .groupBy(reports.portfolioId)
+    .orderBy(harm, sql`min(${reports.createdAt})`)
+    .limit(maxPages);
+  if (pages.length === 0) return [];
   return db
     .select({
       id: reports.id,
@@ -37,9 +60,16 @@ export async function listOpenReports(db: Database, limit = 500): Promise<OpenRe
     })
     .from(reports)
     .innerJoin(portfolios, eq(portfolios.id, reports.portfolioId))
-    .where(eq(reports.status, 'open'))
-    .orderBy(reports.createdAt, reports.id)
-    .limit(limit);
+    .where(
+      and(
+        eq(reports.status, 'open'),
+        inArray(
+          reports.portfolioId,
+          pages.map((page) => page.portfolioId),
+        ),
+      ),
+    )
+    .orderBy(reports.createdAt, reports.id);
 }
 
 /** How many pages have open reports. */

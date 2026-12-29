@@ -1,4 +1,7 @@
 // Public API of @folix/schema. Other packages import from here, never from files inside.
+export { normalizeWebAddress, toImportUrl } from './url';
+export { toSafeUrl } from './safe-url';
+export { cleanText, clip, splitItems, tidy } from './text';
 export {
   aiText,
   CONTENT_VERSION,
@@ -7,7 +10,6 @@ export {
   portfolioContentSchema,
   SECTION_IDS,
   TEXT_LIMITS,
-  toSafeUrl,
   userText,
   type AiText,
   type Education,
@@ -26,6 +28,7 @@ export {
   canAddItem,
   moveItem,
   moveSection,
+  getTextProblem,
   readText,
   removeItem,
   setSectionVisibility,
@@ -37,12 +40,13 @@ export {
 export {
   buildContentFromAnswers,
   createEmptyAnswers,
+  createEmptyEducation,
   createEmptyExperience,
   createEmptyProject,
+  getAnswerLimit,
   getMissingRequiredFields,
   intakeAnswersSchema,
   isOutcomeVague,
-  normalizeWebAddress,
   REQUIRED_INTAKE_FIELDS,
   type IntakeAnswers,
   type IntakeExperience,
@@ -60,12 +64,8 @@ export {
   IMPORT_BIO_KEY,
   IMPORT_LISTS,
   readPoints,
-  setItems,
   setPoints,
-  setUrl,
-  splitItems,
   splitPoints,
-  toImportUrl,
   type ImportCounts,
   type ImportDraft,
   type ImportKey,
@@ -82,17 +82,23 @@ export {
   type LockedField,
 } from './locks';
 export { keepLockedFields } from './merge';
+export { messageInputSchema, type MessageInput } from './message';
 export {
+  findMessageErrors,
   MESSAGE_LIMITS,
   MESSAGE_STATUSES,
-  messageInputSchema,
-  type MessageInput,
+  MESSAGE_VIEWS,
+  type MessageDraft,
+  type MessageErrors,
+  type MessageField,
   type MessageStatus,
-} from './message';
+  type MessageView,
+} from './message-rules';
 export {
   MAX_PORTFOLIOS_PER_USER,
   SLUG_CHANGE_WINDOW_DAYS,
   SLUG_CHANGES_PER_WINDOW,
+  SLUG_RELEASES_PER_WINDOW,
   SLUG_HOLD_DAYS,
   SLUG_MAX_LENGTH,
   SLUG_MIN_LENGTH,
@@ -110,29 +116,31 @@ export {
 } from './slug';
 export { createDemoContent, createStarterContent } from './starter';
 export {
+  DEFAULT_THEME,
+  fontChoiceSchema,
+  reelTimingSchema,
+  templateIdSchema,
+  themeSchema,
+  type FontChoice,
+  type ReelTiming,
+  type Theme,
+} from './theme';
+export {
   ACCENT_IDS,
   AVATAR_IDS,
   DEFAULT_AVATAR_ID,
   DEMO_AVATAR_ID,
   DEFAULT_REEL_PACE,
   DEFAULT_TEMPLATE_ID,
-  DEFAULT_THEME,
   BODY_FONT_IDS,
-  fontChoiceSchema,
   HEADING_FONT_IDS,
   REEL_CLIP_SECONDS,
   REEL_PACES,
-  reelTimingSchema,
   TEMPLATE_IDS,
-  templateIdSchema,
-  themeSchema,
   type AccentId,
   type AvatarId,
   type BodyFontId,
-  type FontChoice,
   type HeadingFontId,
   type ReelPace,
-  type ReelTiming,
   type TemplateId,
-  type Theme,
-} from './theme';
+} from './theme-options';

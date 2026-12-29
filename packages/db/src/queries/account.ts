@@ -54,10 +54,13 @@ export async function deleteAccount(
           lte(slugHistory.holdUntil, sql`now()`),
         ),
       );
-    // Unused sign-in links hold the email address and have no key to the user.
+    // Unused sign-in links hold the email address and have no key to the user. They keep it as
+    // it was typed, which may be in capitals.
     await tx
       .delete(verifications)
-      .where(sql`position(${`"email":${JSON.stringify(user.email)}`} in ${verifications.value}) > 0`);
+      .where(
+        sql`position(${`"email":${JSON.stringify(user.email)}`.toLowerCase()} in lower(${verifications.value})) > 0`,
+      );
     await tx.delete(users).where(eq(users.id, userId));
     return pages;
   });

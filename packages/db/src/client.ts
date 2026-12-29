@@ -18,6 +18,9 @@ export function createPool(connectionString: string): DatabasePool {
     idleTimeoutMillis: 5_000,
     // Long enough for a sleeping Neon database to wake, short enough not to hang a request.
     connectionTimeoutMillis: 15_000,
+    // A lost connection fails instead of holding the page. Not `statement_timeout`: Neon's
+    // pooled connections refuse it.
+    query_timeout: 20_000,
   });
   // The server can drop an idle connection at any time. The pool replaces it on the next query,
   // but without a listener Node treats the event as a crash.

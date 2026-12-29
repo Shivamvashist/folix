@@ -2,15 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import { aiText, type PortfolioContent, portfolioContentSchema, userText } from './content';
 import { addItem, setSectionVisibility } from './edit';
+import { setText } from './edit';
 import {
   applyImport,
   countImportable,
   createImportDraft,
   getMissingBasics,
   hasImportableContent,
-  setItems,
   setPoints,
-  setUrl,
 } from './import';
 import { createDemoContent } from './starter';
 
@@ -171,14 +170,14 @@ describe('editing before importing', () => {
   });
 
   it('drops repeated items', () => {
-    const content = setItems(createDemoContent(), 'skills.0.items', 'React, CSS, React', 20);
+    const content = setText(createDemoContent(), 'skills.0.items', 'React, CSS, React');
     expect(content.skills[0]?.items).toEqual(['React', 'CSS']);
   });
 
   it('keeps every list inside the schema limits', () => {
     let content = createDemoContent();
-    content = setItems(content, 'skills.0.items', `${'x'.repeat(90)}, ${numbers(30)}`, 20);
-    content = setItems(content, 'projects.0.stack', numbers(30), 12);
+    content = setText(content, 'skills.0.items', `${'x'.repeat(90)}, ${numbers(30)}`);
+    content = setText(content, 'projects.0.stack', numbers(30));
     content = setPoints(content, 'projects.0.highlights', `${'long '.repeat(90)}\n${'p\n'.repeat(20)}`);
     expect(content.skills[0]?.items).toHaveLength(20);
     expect(content.projects[0]?.stack).toHaveLength(12);
@@ -193,7 +192,7 @@ describe('editing before importing', () => {
     ['mailto:me', ''],
     ['', ''],
   ])('stores the link %s as %s', (typed, stored) => {
-    const content = setUrl(createDemoContent(), 'basics.links.0.url', typed);
+    const content = setText(createDemoContent(), 'basics.links.0.url', typed);
     expect(content.basics.links[0]?.url).toBe(stored);
   });
 });

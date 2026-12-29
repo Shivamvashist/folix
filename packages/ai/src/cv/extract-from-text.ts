@@ -1,8 +1,12 @@
 import {
+  clip,
   createEmptyAnswers,
   createEmptyExperience,
   createEmptyProject,
   type IntakeAnswers,
+  LIST_LIMITS,
+  TEXT_LIMITS,
+  tidy,
 } from '@folix/schema';
 
 /**
@@ -46,8 +50,10 @@ const SECTION_HEADINGS: [SectionKind, RegExp][] = [
   ],
 ];
 
-const EMAIL_PATTERN = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
-const URL_PATTERN = /\b(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s,;)|]*)?/gi;
+/** The lengths are the longest an address may have. They also keep a hostile file from stalling this. */
+const EMAIL_PATTERN = /[A-Z0-9._%+-]{1,64}@[A-Z0-9.-]{1,190}\.[A-Z]{2,24}/i;
+const URL_PATTERN =
+  /(?<![@\w.-])(?:https?:\/\/)?(?:www\.)?[a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63}){1,6}(?:\/[^\s,;)|]*)?/gi;
 const PHONE_PATTERN = /\+?\d[\d\s().-]{7,}\d/;
 const YEAR_RANGE_PATTERN =
   /((?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+)?(19|20)\d{2}\s*(?:-|–|\u2014|to|until)\s*((?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+)?((19|20)\d{2}|present|now|current|today)/i;
@@ -57,9 +63,8 @@ const QUALIFICATION_WORDS =
   /\b(b\.?\s?sc|m\.?\s?sc|b\.?\s?a\b|m\.?\s?a\b|b\.?\s?tech|m\.?\s?tech|b\.?\s?e\b|m\.?\s?e\b|bca|mca|mba|phd|bachelor|master|diploma|degree|certificate|a-levels|high school)/i;
 const SCHOOL_WORDS = /\b(university|college|institute|school|academy|polytechnic|iit|nit)\b/i;
 
-function tidy(text: string): string {
-  return text.replace(/\s+/g, ' ').trim();
-}
+/** A longer line is not one a person laid out. Some patterns below are slow on very long text. */
+const MAX_LINE_LENGTH = 1000;
 
 /** A heading is a short line that matches a known section name, with or without a colon. */
 function getSectionKind(line: string): SectionKind | null {
@@ -124,15 +129,19 @@ function findRole(headerLines: string[], name: string): string {
   return '';
 }
 
-function findLinks(text: string): IntakeAnswers['links'] {
+/**
+ * Links by what they point to. A plain `name.com` counts as the person's website only at the top
+ * of the CV: further down it is as likely a client, or a tool such as Socket.io.
+ */
+function findLinks(text: string, header: string): IntakeAnswers['links'] {
   const links = { github: '', linkedin: '', website: '' };
   for (const match of text.matchAll(URL_PATTERN)) {
     const url = match[0].replace(/[.)]+$/, '');
-    if (url.includes('@')) continue;
     if (/github\.com\/[\w-]+/i.test(url) && !links.github) links.github = url;
     else if (/linkedin\.com\/in\/[\w-]+/i.test(url) && !links.linkedin) links.linkedin = url;
     else if (
       !links.website &&
+      (/^(https?:|www\.)|\//i.test(url) || header.includes(url)) &&
       /\.(dev|io|me|com|net|org|app|co|in|xyz|site|page)(\/|$)/i.test(url) &&
       !/linkedin|github|gmail|google|outlook|yahoo/i.test(url)
     ) {
@@ -146,9 +155,13 @@ function splitSkillItems(lines: string[]): string {
   const items = lines
     .flatMap((line) => line.replace(/^[^:]{1,30}:\s*/, '').split(/[,•|;·]|\s{2,}/))
     .map((item) => tidy(item).replace(/^[-*]\s*/, ''))
-    .filter((item) => item.length > 1 && item.length <= 40 && item.split(' ').length <= 4);
-  return [...new Set(items)].slice(0, 20).join(', ');
+    .filter((item) => item.length > 1 && item.length <= TEXT_LIMITS.listItem && item.split(' ').length <= 4);
+  return [...new Set(items)].slice(0, LIST_LIMITS.skillItems).join(', ');
 }
+
+const BULLET = /^[•\-*▪◦●]/;
+/** Words in a row without a capital: a sentence, not a company and its city. PDFs often lose bullets. */
+const READS_AS_SENTENCE = /(?:\s\p{Ll}+){2}/u;
 
 function stripBullet(line: string): string {
   return tidy(line).replace(/^[•\-*▪◦●]\s*/, '');
@@ -161,11 +174,18 @@ function findExperience(lines: string[]): IntakeAnswers['experience'] {
     const line = tidy(rawLine);
     const range = YEAR_RANGE_PATTERN.exec(line);
     if (!range) {
-      const last = jobs.at(-1);
-      const bullet = stripBullet(line);
-      if (last && bullet.length > 12 && last.highlights.length < 4 && /^[•\-*▪◦●]/.test(line)) {
-        last.highlights.push(bullet.slice(0, 240));
+      const points = jobs.at(-1)?.highlights;
+      if (!points) return;
+      const point = stripBullet(line);
+      const previous = points.at(-1);
+      // A long point goes on in the next line, which then starts in the middle of the sentence.
+      if (previous && /^\p{Ll}/u.test(line)) {
+        points[points.length - 1] = clip(`${previous} ${point}`, TEXT_LIMITS.line);
+        return;
       }
+      const isBeforeNextRole = YEAR_RANGE_PATTERN.test(lines[index + 1] ?? '');
+      const isPoint = BULLET.test(line) || (!isBeforeNextRole && READS_AS_SENTENCE.test(line));
+      if (isPoint && point.length > 12 && points.length < 4) points.push(clip(point, TEXT_LIMITS.line));
       return;
     }
     if (jobs.length >= 6) return;
@@ -174,8 +194,8 @@ function findExperience(lines: string[]): IntakeAnswers['experience'] {
     const [first = '', second = ''] = title.split(/\s+(?:at|@)\s+|\s*[|,–\u2014]\s*/i).map(tidy);
     const job = createEmptyExperience();
     const isFirstRole = ROLE_WORDS.test(first) || !ROLE_WORDS.test(second);
-    job.role = (isFirstRole ? first : second).slice(0, 120);
-    job.company = (isFirstRole ? second : first).slice(0, 120);
+    job.role = clip(isFirstRole ? first : second, TEXT_LIMITS.short);
+    job.company = clip(isFirstRole ? second : first, TEXT_LIMITS.short);
     job.period = tidy(range[0]).replace(/\s*(-|–|\u2014)\s*/, ' to ');
     if (job.role || job.company) jobs.push(job);
   });
@@ -190,12 +210,20 @@ function findEducation(lines: string[]): IntakeAnswers['education'] {
     const range = YEAR_RANGE_PATTERN.exec(line) ?? /\b(19|20)\d{2}\b/.exec(line);
     const text = tidy(line.replace(range?.[0] ?? '', '').replace(/[|,–\u2014-]\s*$/, ''));
     if (QUALIFICATION_WORDS.test(text)) {
-      entries.push({ qualification: text.slice(0, 120), school: '', period: range ? tidy(range[0]) : '' });
+      entries.push({
+        qualification: clip(text, TEXT_LIMITS.short),
+        school: '',
+        period: range ? tidy(range[0]) : '',
+      });
     } else if (SCHOOL_WORDS.test(text)) {
       const last = entries.at(-1);
-      if (last && !last.school) last.school = text.slice(0, 120);
+      if (last && !last.school) last.school = clip(text, TEXT_LIMITS.short);
       else
-        entries.push({ qualification: '', school: text.slice(0, 120), period: range ? tidy(range[0]) : '' });
+        entries.push({
+          qualification: '',
+          school: clip(text, TEXT_LIMITS.short),
+          period: range ? tidy(range[0]) : '',
+        });
     }
   }
   return entries;
@@ -210,16 +238,16 @@ function findProjects(lines: string[]): IntakeAnswers['projects'] {
   for (const rawLine of lines) {
     const line = tidy(rawLine);
     if (line === '') continue;
-    const isBullet = /^[•\-*▪◦●]/.test(line);
+    const isBullet = BULLET.test(line);
     const current = projects.at(-1);
     if (!isBullet && line.split(' ').length <= 9 && line.length <= 90 && projects.length < 3) {
       const project = createEmptyProject();
-      project.title = line.split(/\s*[|–\u2014]\s*/)[0]?.slice(0, 120) ?? '';
+      project.title = clip(line.split(/\s*[|–\u2014]\s*/)[0] ?? '', TEXT_LIMITS.short);
       projects.push(project);
     } else if (current) {
       const points = current.work === '' ? [] : current.work.split('\n');
       if (points.length < MAX_PROJECT_POINTS) {
-        current.work = [...points, stripBullet(line).slice(0, 240)].join('\n');
+        current.work = [...points, clip(stripBullet(line), TEXT_LIMITS.line)].join('\n');
       }
     }
   }
@@ -228,7 +256,7 @@ function findProjects(lines: string[]): IntakeAnswers['projects'] {
 
 /** The first sentence of a summary is a headline when it is short enough to read as one. */
 function splitSummary(lines: string[]): { headline: string; bio: string } {
-  const bio = tidy(lines.join(' ')).slice(0, 900);
+  const bio = clip(tidy(lines.join(' ')), TEXT_LIMITS.paragraph);
   const firstSentence = /^(.{20,200}?[.!])(\s|$)/.exec(bio)?.[1] ?? '';
   return { headline: firstSentence, bio };
 }
@@ -236,8 +264,9 @@ function splitSummary(lines: string[]): { headline: string; bio: string } {
 export function extractFromCvText(text: string, accountEmail = ''): CvExtraction {
   const lines = text
     .split(/\r?\n/)
-    .map((line) => line.trim())
+    .map((line) => clip(line, MAX_LINE_LENGTH).trim())
     .filter((line) => line.length > 0);
+  const whole = lines.join('\n');
   const { header, sections } = splitIntoSections(lines);
 
   const answers = createEmptyAnswers(accountEmail);
@@ -259,13 +288,13 @@ export function extractFromCvText(text: string, accountEmail = ''): CvExtraction
     found.push('bio');
   }
 
-  const cvEmail = EMAIL_PATTERN.exec(text)?.[0] ?? '';
+  const cvEmail = EMAIL_PATTERN.exec(whole)?.[0] ?? '';
   if (cvEmail) {
     answers.email = cvEmail;
     found.push('email');
   }
 
-  answers.links = findLinks(text);
+  answers.links = findLinks(whole, header.join('\n'));
   if (answers.links.github || answers.links.linkedin || answers.links.website) found.push('links');
 
   answers.skills = splitSkillItems(sections.get('skills') ?? []);

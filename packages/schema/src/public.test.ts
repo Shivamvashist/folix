@@ -72,4 +72,20 @@ describe('toPublicContent', () => {
     });
     expect(read(written(aiText))).toBe(read(written(userText)));
   });
+
+  it('leaves out what was added and never filled in', () => {
+    const [project, group] = [demo.projects[0], demo.skills[0]];
+    if (!project || !group) throw new Error('The example fills every section');
+    const blank = { ...project, id: 'blank', title: aiText(' '), year: '', role: '', url: '' };
+    const content: PortfolioContent = {
+      ...demo,
+      projects: [project, { ...blank, stack: [], highlights: [aiText('')], subsections: [] }],
+      skills: [{ ...group, items: [...group.items, ' '] }],
+      education: [],
+    };
+    const shown = toPublicContent(content);
+    expect(shown.projects.map(({ id }) => id)).toEqual([project.id]);
+    expect(shown.skills[0]?.items).toEqual(group.items);
+    expect(shown.sections.find(({ id }) => id === 'education')?.isVisible ?? false).toBe(false);
+  });
 });

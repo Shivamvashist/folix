@@ -1,41 +1,31 @@
 import { z } from 'zod';
 
-/**
- * A message a visitor sends to a portfolio's owner from the public page. One schema for the
- * form, the server action and the database write. The limits here are product decisions
- * (docs/decisions/DECISIONS.md).
- */
-export const MESSAGE_LIMITS = {
-  nameMax: 80,
-  emailMax: 254,
-  bodyMin: 10,
-  bodyMax: 2000,
-  /** Messages one visitor (by hashed address) can send in an hour, to any page. */
-  perSenderPerHour: 3,
-  /** Messages one page can receive in a day. Past it the form says to try tomorrow. */
-  perPagePerDay: 40,
-} as const;
+import { EMAIL_PATTERN, MESSAGE_ERRORS, MESSAGE_LIMITS } from './message-rules';
+import { cleanText } from './text';
 
-export const MESSAGE_STATUSES = ['unread', 'read', 'archived'] as const;
-export type MessageStatus = (typeof MESSAGE_STATUSES)[number];
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
+/** What the server accepts, for the action and the database write. */
 export const messageInputSchema = z.strictObject({
   slug: z.string().max(100),
-  name: z.string().trim().min(1, 'Add your name.').max(MESSAGE_LIMITS.nameMax, 'That name is too long.'),
+  name: z
+    .string()
+    .overwrite(cleanText)
+    .trim()
+    .min(1, MESSAGE_ERRORS.noName)
+    .max(MESSAGE_LIMITS.nameMax, MESSAGE_ERRORS.longName),
   /** Optional, so a visitor can write without leaving an address. Then the owner cannot reply. */
   email: z
     .string()
+    .overwrite(cleanText)
     .trim()
-    .max(MESSAGE_LIMITS.emailMax, 'That email is too long.')
-    .refine((value) => value === '' || EMAIL_PATTERN.test(value), 'That email does not look right.'),
+    // `abort`: the pattern below is slow on a very long text, so it never sees one.
+    .max(MESSAGE_LIMITS.emailMax, { error: MESSAGE_ERRORS.longEmail, abort: true })
+    .refine((value) => value === '' || EMAIL_PATTERN.test(value), MESSAGE_ERRORS.badEmail),
   body: z
     .string()
+    .overwrite(cleanText)
     .trim()
-    .min(MESSAGE_LIMITS.bodyMin, `Write at least ${MESSAGE_LIMITS.bodyMin} characters.`)
-    .max(MESSAGE_LIMITS.bodyMax, `Keep it under ${MESSAGE_LIMITS.bodyMax.toLocaleString('en')} characters.`),
-  /** A field people never see. Bots that fill every field fill this one. */
+    .min(MESSAGE_LIMITS.bodyMin, MESSAGE_ERRORS.shortBody)
+    .max(MESSAGE_LIMITS.bodyMax, MESSAGE_ERRORS.longBody),
   website: z.string().max(200),
 });
 export type MessageInput = z.infer<typeof messageInputSchema>;

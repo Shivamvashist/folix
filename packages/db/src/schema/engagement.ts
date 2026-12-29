@@ -46,5 +46,3 @@ export const messages = pgTable(
     check('messages_status_check', sql`${table.status} in ('unread', 'read', 'archived')`),
   ],
 );
-
-export type MessageRow = typeof messages.$inferSelect;

@@ -1,7 +1,7 @@
 import { aiText, LIST_LIMITS, type PortfolioContent, type SectionId, TEXT_LIMITS, userText } from './content';
-import { setText } from './edit';
-import { normalizeWebAddress, REQUIRED_INTAKE_FIELDS, type RequiredIntakeField } from './intake';
+import { REQUIRED_INTAKE_FIELDS, type RequiredIntakeField } from './intake';
 import { type ContentPath, getAt, isAiText, parsePath, setAt } from './path';
+import { clip, tidy } from './text';
 
 /**
  * Starting a new portfolio from one the person already has. The source is copied in full, as
@@ -157,38 +157,12 @@ export function getMissingBasics(content: PortfolioContent): RequiredIntakeField
   return REQUIRED_INTAKE_FIELDS.filter((field) => isBlank(values[field]));
 }
 
-function tidy(text: string): string {
-  return text.replace(/\s+/g, ' ').trim();
-}
-
-/** Splits typed text on commas and new lines, dropping blanks. */
-export function splitItems(text: string): string[] {
-  return text
-    .split(/[,\n]/)
-    .map(tidy)
-    .filter((item) => item !== '');
-}
-
 /** Splits typed text into points, one per line, without the bullets people paste in. */
 export function splitPoints(text: string): string[] {
   return text
     .split(/\r?\n/)
     .map((line) => tidy(line.replace(/^\s*[-*•]\s+/, '')))
     .filter((line) => line !== '');
-}
-
-/**
- * Sets a comma list (a stack line or a skill group), without repeats and kept inside the
- * schema's limits, so the result can always be saved.
- */
-export function setItems(
-  content: PortfolioContent,
-  path: ContentPath,
-  text: string,
-  maxItems: number,
-): PortfolioContent {
-  const items = splitItems(text).map((item) => item.slice(0, TEXT_LIMITS.listItem));
-  return setAt(content, parsePath(path), [...new Set(items)].slice(0, maxItems)) as PortfolioContent;
 }
 
 /** A list of points as text to edit, one point per line. */
@@ -216,20 +190,8 @@ export function setPoints(content: PortfolioContent, path: ContentPath, text: st
     .slice(0, LIST_LIMITS.highlights)
     .map((line) => {
       const match = unused.findIndex((point) => tidy(point.text) === line);
-      if (match === -1) return userText(line.slice(0, TEXT_LIMITS.line));
+      if (match === -1) return userText(clip(line, TEXT_LIMITS.line));
       return unused.splice(match, 1)[0];
     });
   return setAt(content, segments, points) as PortfolioContent;
-}
-
-/** A typed address as a safe link, or an empty string when it is not one. Email links are allowed. */
-export function toImportUrl(raw: string): string {
-  const value = raw.trim();
-  if (/^mailto:[^\s@]+@[^\s@]+$/i.test(value)) return value.slice(0, TEXT_LIMITS.url);
-  return normalizeWebAddress(value);
-}
-
-/** Sets a link. Text that is not an address is stored as empty, never as a broken link. */
-export function setUrl(content: PortfolioContent, path: ContentPath, text: string): PortfolioContent {
-  return setText(content, path, toImportUrl(text));
 }

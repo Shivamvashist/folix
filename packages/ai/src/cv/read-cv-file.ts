@@ -1,5 +1,8 @@
+import { cleanText, clip } from '@folix/schema';
 import mammoth from 'mammoth';
 import { extractText, getDocumentProxy } from 'unpdf';
+
+import { isSafeToUnpack } from './inflate-check';
 
 /**
  * Reads the text out of an uploaded CV. The file type is decided from its first bytes, not
@@ -30,6 +33,12 @@ export function detectCvFileKind(bytes: Uint8Array): CvFileKind | null {
   return null;
 }
 
+/** The most a Word file may unpack to. A CV is well under a tenth of this. */
+const MAX_UNPACKED_BYTES = 5 * 1024 * 1024;
+
+/** The most text that is read. Eight full pages are about a quarter of this. */
+const MAX_TEXT_LENGTH = 100_000;
+
 /** Below this many letters, the file is almost certainly a scanned image with no text layer. */
 const MIN_LETTERS = 40;
 
@@ -42,14 +51,20 @@ export async function readCvFile(bytes: Uint8Array): Promise<CvReadResult> {
     let text: string;
     if (kind === 'pdf') {
       const document = await getDocumentProxy(bytes);
-      if (document.numPages > CV_MAX_PAGES) return { ok: false, reason: 'tooManyPages' };
-      const result = await extractText(document, { mergePages: false });
-      text = result.text.join('\n');
+      try {
+        if (document.numPages > CV_MAX_PAGES) return { ok: false, reason: 'tooManyPages' };
+        const result = await extractText(document, { mergePages: false });
+        text = result.text.join('\n');
+      } finally {
+        await document.loadingTask.destroy();
+      }
     } else {
+      if (!isSafeToUnpack(bytes, MAX_UNPACKED_BYTES)) return { ok: false, reason: 'unreadable' };
       const result = await mammoth.extractRawText({ buffer: Buffer.from(bytes) });
       text = result.value;
     }
 
+    text = cleanText(clip(text, MAX_TEXT_LENGTH));
     const letters = text.replace(/[^\p{L}]/gu, '').length;
     if (letters < MIN_LETTERS) return { ok: false, reason: 'noText' };
     return { ok: true, kind, text };

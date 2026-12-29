@@ -1,0 +1,218 @@
+import { and, desc, eq, gt, ne, sql } from 'drizzle-orm';
+import type { Database } from '../client';
+import { users } from '../schema/auth';
+import { portfolios, type PublishedSnapshot } from '../schema/portfolios';
+import { slugHistory } from '../schema/slug-history';
+import { countSlugChanges, daysFromNow, isSlugHeld } from './slugs';
+import { isVersion } from './portfolios';
+
+/**
+ * What makes a portfolio public and what the public reads. Every function that takes a `userId`
+ * filters by it, as in `portfolios.ts`.
+ */
+
+/** Postgres error code for a unique constraint violation. */
+const UNIQUE_VIOLATION = '23505';
+
+function isUniqueViolation(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  if ('code' in error && error.code === UNIQUE_VIOLATION) return true;
+  // Drizzle wraps driver errors and keeps the original as `cause`.
+  return 'cause' in error && isUniqueViolation(error.cause);
+}
+
+type PublishInput = {
+  userId: string;
+  portfolioId: string;
+  slug: string;
+  snapshot: PublishedSnapshot;
+  /** The version of the draft the snapshot was made from. */
+  draftUpdatedAt: Date;
+  /** How long a released address is held. */
+  holdDays: number;
+  /** How many address changes an account may make in `changeWindowDays`. */
+  maxChanges: number;
+  /** How many addresses an account may give up in the same window, by any means. */
+  maxReleases: number;
+  changeWindowDays: number;
+};
+
+export type PublishFailure =
+  'notFound' | 'takenDown' | 'stale' | 'slugTaken' | 'slugHeld' | 'changeLimit' | 'releaseLimit';
+
+/** Ends the publishing transaction and undoes it. */
+class SlugHeldError extends Error {}
+
+/**
+ * Publishes: claims the address and stores the snapshot in one transaction.
+ *
+ * Changing to a new address releases the old one into `slug_history`, where it is held and
+ * redirects for `holdDays`, and counts against the change limit. Taking back an address this
+ * portfolio released ends its hold early (it still counts as a change). The user row is locked while
+ * counting, so two changes at once cannot both pass the limit, and the unique constraint on `slug` still decides a race
+ * between two portfolios for one free address.
+ *
+ * A page an admin took down cannot be published again until an admin allows it.
+ */
+export async function publishPortfolio(
+  db: Database,
+  input: PublishInput,
+): Promise<
+  | { ok: true; slug: string; publishedAt: Date; previousSlug: string | null }
+  | { ok: false; reason: PublishFailure }
+> {
+  try {
+    return await db.transaction(async (tx) => {
+      const [current] = await tx
+        .select({
+          slug: portfolios.slug,
+          status: portfolios.status,
+          isCurrent: sql<boolean>`${isVersion(input.draftUpdatedAt)}`,
+        })
+        .from(portfolios)
+        .where(and(eq(portfolios.id, input.portfolioId), eq(portfolios.userId, input.userId)))
+        .for('update');
+      if (!current) return { ok: false as const, reason: 'notFound' as const };
+      if (current.status === 'takenDown') return { ok: false as const, reason: 'takenDown' as const };
+      if (!current.isCurrent) return { ok: false as const, reason: 'stale' as const };
+
+      if (current.slug !== input.slug) {
+        if (await isSlugHeld(tx, input.slug, input.portfolioId)) {
+          return { ok: false as const, reason: 'slugHeld' as const };
+        }
+        await tx.select({ id: users.id }).from(users).where(eq(users.id, input.userId)).for('update');
+        const changes = await countSlugChanges(tx, input.userId, input.changeWindowDays);
+        // Deleting a portfolio gives up its address too. Without this, publishing and deleting in
+        // turn would put any number of addresses on hold.
+        if (changes >= input.maxReleases) return { ok: false as const, reason: 'releaseLimit' as const };
+        if (current.slug) {
+          if (changes >= input.maxChanges) return { ok: false as const, reason: 'changeLimit' as const };
+          await tx.insert(slugHistory).values({
+            slug: current.slug,
+            portfolioId: input.portfolioId,
+            userId: input.userId,
+            holdUntil: daysFromNow(input.holdDays),
+          });
+        }
+        // Taking back an address this portfolio released: its hold ends now. The row stays,
+        // because it still counts as a change.
+        await tx
+          .update(slugHistory)
+          .set({ holdUntil: sql`now()`, updatedAt: sql`now()` })
+          .where(
+            and(
+              eq(slugHistory.slug, input.slug),
+              eq(slugHistory.portfolioId, input.portfolioId),
+              gt(slugHistory.holdUntil, sql`now()`),
+            ),
+          );
+      }
+
+      const [published] = await tx
+        .update(portfolios)
+        .set({
+          slug: input.slug,
+          publishedSnapshot: input.snapshot,
+          status: 'published',
+          publishedAt: sql`now()`,
+        })
+        .where(and(eq(portfolios.id, input.portfolioId), eq(portfolios.userId, input.userId)))
+        .returning({ slug: portfolios.slug, publishedAt: portfolios.publishedAt });
+      if (!published?.slug || !published.publishedAt)
+        return { ok: false as const, reason: 'notFound' as const };
+      // The address may have been released, and put on hold, while this waited to claim it.
+      if (current.slug !== input.slug && (await isSlugHeld(tx, input.slug, input.portfolioId))) {
+        throw new SlugHeldError();
+      }
+      return {
+        ok: true as const,
+        slug: published.slug,
+        publishedAt: published.publishedAt,
+        previousSlug: current.slug,
+      };
+    });
+  } catch (error) {
+    if (error instanceof SlugHeldError) return { ok: false, reason: 'slugHeld' };
+    if (isUniqueViolation(error)) return { ok: false, reason: 'slugTaken' };
+    throw error;
+  }
+}
+
+/**
+ * Takes the public page down at its owner's request. The slug stays with the portfolio. A page an
+ * admin took down keeps that status, or unpublishing would be a way round the takedown.
+ */
+export async function unpublishPortfolio(
+  db: Database,
+  userId: string,
+  portfolioId: string,
+): Promise<{ slug: string | null } | null> {
+  const [row] = await db
+    .update(portfolios)
+    .set({ status: 'unpublished', publishedSnapshot: null })
+    .where(
+      and(eq(portfolios.id, portfolioId), eq(portfolios.userId, userId), ne(portfolios.status, 'takenDown')),
+    )
+    .returning({ slug: portfolios.slug });
+  return row ?? null;
+}
+
+/** Hides the page from search engines, or shows it again. Returns the address to refresh. */
+export async function setSearchHidden(
+  db: Database,
+  userId: string,
+  portfolioId: string,
+  isSearchHidden: boolean,
+): Promise<{ slug: string | null } | null> {
+  const [row] = await db
+    .update(portfolios)
+    .set({ isSearchHidden })
+    .where(and(eq(portfolios.id, portfolioId), eq(portfolios.userId, userId)))
+    .returning({ slug: portfolios.slug });
+  return row ?? null;
+}
+
+/** The public read: only a published portfolio, and only its snapshot. */
+export async function findPublishedBySlug(
+  db: Database,
+  slug: string,
+): Promise<{
+  id: string;
+  snapshot: PublishedSnapshot;
+  isSearchHidden: boolean;
+  acceptsMessages: boolean;
+  publishedAt: Date | null;
+} | null> {
+  const [row] = await db
+    .select({
+      id: portfolios.id,
+      snapshot: portfolios.publishedSnapshot,
+      isSearchHidden: portfolios.isSearchHidden,
+      acceptsMessages: portfolios.acceptsMessages,
+      publishedAt: portfolios.publishedAt,
+    })
+    .from(portfolios)
+    .where(and(eq(portfolios.slug, slug), eq(portfolios.status, 'published')))
+    .limit(1);
+  if (!row?.snapshot) return null;
+  return {
+    id: row.id,
+    snapshot: row.snapshot,
+    isSearchHidden: row.isSearchHidden,
+    acceptsMessages: row.acceptsMessages,
+    publishedAt: row.publishedAt,
+  };
+}
+
+/** Slugs of every published, search-visible portfolio, for the sitemap. */
+export async function listPublishedSlugs(
+  db: Database,
+): Promise<{ slug: string; publishedAt: Date | null }[]> {
+  const rows = await db
+    .select({ slug: portfolios.slug, publishedAt: portfolios.publishedAt })
+    .from(portfolios)
+    .where(and(eq(portfolios.status, 'published'), eq(portfolios.isSearchHidden, false)))
+    .orderBy(desc(portfolios.publishedAt))
+    .limit(5000);
+  return rows.flatMap((row) => (row.slug ? [{ slug: row.slug, publishedAt: row.publishedAt }] : []));
+}

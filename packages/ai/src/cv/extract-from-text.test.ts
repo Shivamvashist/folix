@@ -108,4 +108,40 @@ describe('extractFromCvText', () => {
     expect(result.answers.email).toBe('a@b.co');
     expect(result.found).toEqual([]);
   });
+
+  it('reads points that lost their bullets, as in a PDF printed from a browser', () => {
+    const { answers } = extractFromCvText(
+      [
+        'Shivam Sharma',
+        'Experience',
+        'Frontend Engineer, Acme',
+        'Jan 2021 - Present',
+        'Bengaluru, Karnataka, India',
+        'Cut load time by 60%',
+        'Wrote the guide that everybody in the team still uses to',
+        'this day',
+        'Frontend Developer, Beta Labs',
+        '2018 - 2020',
+        'Built the design system for four teams',
+      ].join('\n'),
+    );
+    expect(answers.experience.map(({ company, highlights }) => [company, highlights])).toEqual([
+      ['Acme', ['Cut load time by 60%', 'Wrote the guide that everybody in the team still uses to this day']],
+      ['Beta Labs', ['Built the design system for four teams']],
+    ]);
+  });
+
+  it('takes a tool or a client for no website', () => {
+    const { answers } = extractFromCvText(
+      'Shivam Sharma\nSkills\nReact, Socket.io\nProjects\nA shop\n- Built it for client-shop.com last year',
+    );
+    expect(answers.links.website).toBe('');
+    expect(extractFromCvText('Shivam Sharma\nshivam.dev | Kolkata').answers.links.website).toBe('shivam.dev');
+  });
+
+  it('stays quick on a hostile file', () => {
+    const started = performance.now();
+    extractFromCvText(`${'a.'.repeat(50_000)}\n${'a@'.repeat(20_000)}`);
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
 });

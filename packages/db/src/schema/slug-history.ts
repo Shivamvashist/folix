@@ -33,5 +33,3 @@ export const slugHistory = pgTable(
     index('slug_history_user_id_idx').on(table.userId, table.releasedAt),
   ],
 );
-
-export type SlugHistoryRow = typeof slugHistory.$inferSelect;

@@ -1,4 +1,13 @@
-import type { AiText, Education, Experience, Link, PortfolioContent, Project, SkillGroup } from './content';
+import type {
+  AiText,
+  Education,
+  Experience,
+  Link,
+  PortfolioContent,
+  Project,
+  SectionId,
+  SkillGroup,
+} from './content';
 
 declare const PUBLIC: unique symbol;
 
@@ -8,15 +17,25 @@ export type PublicContent = PortfolioContent & { readonly [PUBLIC]: true };
 /**
  * What of a portfolio may leave the server. A public page sends its content to the browser as
  * data, where anyone can read it, so everything the owner does not show is taken out first:
- * hidden sections, an email address that is switched off, and the marks that say which words
- * the AI wrote and which are locked.
+ * hidden sections, items and sections left blank, an email address that is switched off, and the
+ * marks that say which words the AI wrote and which are locked.
  *
  * Every field is named here on purpose. A field added to the content later does not compile
  * until someone decides whether visitors may have it.
  */
 export function toPublicContent(content: PortfolioContent): PublicContent {
   const { basics, contact } = content;
-  const shown = new Set(content.sections.filter((section) => section.isVisible).map(({ id }) => id));
+  const chosen = new Set(content.sections.filter((section) => section.isVisible).map(({ id }) => id));
+  const lists = {
+    projects: content.projects.map(toPublicProject).filter(hasWords),
+    experience: content.experience.map(toPublicExperience).filter(hasWords),
+    skills: content.skills.map(toPublicSkills).filter(({ items }) => items.length > 0),
+    education: content.education.map(toPublicEducation).filter(hasWords),
+  };
+  // A section with nothing in it is not shown: its title alone looks like something broke.
+  const isEmpty = (id: SectionId) =>
+    id === 'about' ? basics.bio.text.trim() === '' : id !== 'contact' && lists[id].length === 0;
+  const shown = new Set([...chosen].filter((id) => !isEmpty(id)));
   const showsEmail = shown.has('contact') && contact.showEmail;
 
   const visible: PortfolioContent = {
@@ -31,14 +50,25 @@ export function toPublicContent(content: PortfolioContent): PublicContent {
       availability: basics.availability,
       links: basics.links.map(toPublicLink),
     },
-    projects: shown.has('projects') ? content.projects.map(toPublicProject) : [],
-    experience: shown.has('experience') ? content.experience.map(toPublicExperience) : [],
-    skills: shown.has('skills') ? content.skills.map(toPublicSkills) : [],
-    education: shown.has('education') ? content.education.map(toPublicEducation) : [],
+    projects: shown.has('projects') ? lists.projects : [],
+    experience: shown.has('experience') ? lists.experience : [],
+    skills: shown.has('skills') ? lists.skills : [],
+    education: shown.has('education') ? lists.education : [],
     contact: { showEmail: showsEmail, invitation: shown.has('contact') ? contact.invitation : '' },
-    sections: content.sections.map(({ id, isVisible }) => ({ id, isVisible })),
+    sections: content.sections.map(({ id }) => ({ id, isVisible: shown.has(id) })),
   };
   return visible as PublicContent;
+}
+
+/** What is in every item from the start, or is not for reading. */
+const NOT_WORDS = new Set(['id', 'stackLabel', 'source', 'locked']);
+
+/** Whether an item says anything at all. */
+function hasWords(value: unknown): boolean {
+  if (typeof value === 'string') return value.trim() !== '';
+  if (Array.isArray(value)) return value.some((item) => hasWords(item));
+  if (value === null || typeof value !== 'object') return false;
+  return Object.entries(value).some(([key, inner]) => !NOT_WORDS.has(key) && hasWords(inner));
 }
 
 function toPublicText({ text }: AiText): AiText {
@@ -80,7 +110,7 @@ function toPublicExperience(job: Experience): Experience {
 }
 
 function toPublicSkills({ id, group, items }: SkillGroup): SkillGroup {
-  return { id, group, items };
+  return { id, group, items: items.filter((item) => item.trim() !== '') };
 }
 
 function toPublicEducation({ id, school, qualification, period }: Education): Education {

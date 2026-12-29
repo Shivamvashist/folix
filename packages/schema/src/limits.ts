@@ -13,5 +13,8 @@ export const SLUG_HOLD_DAYS = 30;
 export const SLUG_CHANGES_PER_WINDOW = 3;
 export const SLUG_CHANGE_WINDOW_DAYS = 30;
 
+/** Addresses an account can give up in the same window by any means, deleting included. */
+export const SLUG_RELEASES_PER_WINDOW = 10;
+
 export const SLUG_MIN_LENGTH = 3;
 export const SLUG_MAX_LENGTH = 30;

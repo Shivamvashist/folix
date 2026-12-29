@@ -6,18 +6,20 @@ export {
   createPortfolioWithinLimit,
   deletePortfolio,
   findPortfolioForUser,
-  findPublishedBySlug,
   listPortfolioDraftsByUser,
   listPortfoliosByUser,
-  listPublishedSlugs,
-  publishPortfolio,
   saveDraft,
-  setSearchHidden,
-  unpublishPortfolio,
   type PortfolioDraft,
   type PortfolioSummary,
-  type PublishFailure,
 } from './queries/portfolios';
+export {
+  findPublishedBySlug,
+  listPublishedSlugs,
+  publishPortfolio,
+  setSearchHidden,
+  unpublishPortfolio,
+  type PublishFailure,
+} from './queries/publishing';
 export {
   countUnreadMessages,
   createMessage,
@@ -31,6 +33,7 @@ export {
   type CreateMessageResult,
   type DailyViews,
   type InboxMessage,
+  type MessageCursor,
 } from './queries/engagement';
 export {
   countReportedPages,

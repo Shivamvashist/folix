@@ -4,9 +4,12 @@ import {
   LIST_LIMITS as CONTENT_LIST_LIMITS,
   type PortfolioContent,
   type SectionId,
+  TEXT_LIMITS,
   userText,
 } from './content';
 import { type ContentPath, getAt, isAiText, parsePath, setAt } from './path';
+import { clip, splitItems, tidy } from './text';
+import { toImportUrl } from './url';
 
 /**
  * Pure editing operations on portfolio content. The editor calls these and saves the result.
@@ -24,18 +27,6 @@ export type ListKind =
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 
-function splitList(text: string): string[] {
-  return text
-    .split(',')
-    .map((item) => item.trim())
-    .filter((item) => item.length > 0);
-}
-
-/** Collapses whitespace the way a single-line field should read. */
-function tidy(text: string): string {
-  return text.replace(/\s+/g, ' ').trim();
-}
-
 /** The text shown for the value at a path: plain strings, AI text and comma lists all read as text. */
 export function readText(content: PortfolioContent, path: ContentPath): string {
   const value = getAt(content, parsePath(path));
@@ -45,21 +36,67 @@ export function readText(content: PortfolioContent, path: ContentPath): string {
   return '';
 }
 
+/** A comma list as it can be stored: no repeats, and inside the limits. */
+function toList(text: string, kind: 'stack' | 'skillItems'): string[] {
+  const items = splitItems(text).map((item) => clip(item, TEXT_LIMITS.listItem));
+  return [...new Set(items)].slice(0, CONTENT_LIST_LIMITS[kind]);
+}
+
+function isUrlPath(path: ContentPath): boolean {
+  return path.endsWith('.url');
+}
+
+/** What will not be kept of the text as typed, in words for the person typing. Null when all is. */
+export function getTextProblem(content: PortfolioContent, path: ContentPath, rawText: string): string | null {
+  const text = tidy(rawText);
+  const limit = getTextLimit(content, path);
+  if (limit !== null) {
+    if (text.length > limit) return `This can be ${limit} characters long. The end is not kept.`;
+    if (isUrlPath(path) && text !== '' && toImportUrl(text) === '')
+      return 'That is not a full web address, so it is not kept.';
+    return null;
+  }
+  const items = splitItems(rawText);
+  const most = CONTENT_LIST_LIMITS[path.endsWith('.stack') ? 'stack' : 'skillItems'];
+  if (new Set(items).size > most) return `Only the first ${most} are kept.`;
+  return items.some((item) => item.length > TEXT_LIMITS.listItem)
+    ? `Each one can be ${TEXT_LIMITS.listItem} characters long. Separate them with commas.`
+    : null;
+}
+
+/** The most characters a text field may hold, or null for a list, which has a length per item. */
+function getTextLimit(content: PortfolioContent, path: ContentPath): number | null {
+  const segments = parsePath(path);
+  const value = getAt(content, segments);
+  if (Array.isArray(value)) return null;
+  const key = String(segments.at(-1));
+  if (key === 'name') return TEXT_LIMITS.name;
+  if (key === 'url') return TEXT_LIMITS.url;
+  if (key === 'stackLabel') return TEXT_LIMITS.listItem;
+  if (key === 'year') return 20;
+  if (key === 'bio' || key === 'body') return TEXT_LIMITS.paragraph;
+  if (key === 'title') return TEXT_LIMITS.short;
+  return isAiText(value) || key === 'invitation' ? TEXT_LIMITS.line : TEXT_LIMITS.short;
+}
+
 /**
  * Sets the text at a path. What is stored depends on what is already there:
- * AI text becomes user text (and is locked), a string list is split on commas, a string stays a string.
+ * AI text becomes user text (and is locked), a string list is split on commas, a string stays a
+ * string. An address gets its `https://`, or is stored as empty when it is not one. What does not
+ * fit is cut, so the result can always be saved: `getTextProblem` says so first.
+ *
  * Text unchanged from the current value is a no-op, so focusing a field never locks it.
  */
 export function setText(content: PortfolioContent, path: ContentPath, rawText: string): PortfolioContent {
   const segments = parsePath(path);
   const current = getAt(content, segments);
-  const text = tidy(rawText);
+  const text = clip(tidy(rawText), getTextLimit(content, path) ?? Infinity);
   if (text === tidy(readText(content, path))) return content;
 
   let next: unknown;
   if (isAiText(current)) next = userText(text);
-  else if (Array.isArray(current)) next = splitList(text);
-  else if (typeof current === 'string') next = text;
+  else if (Array.isArray(current)) next = toList(rawText, path.endsWith('.stack') ? 'stack' : 'skillItems');
+  else if (typeof current === 'string') next = isUrlPath(path) ? toImportUrl(text) : text;
   else throw new Error('Content path is not editable text.');
 
   return setAt(content, segments, next) as PortfolioContent;

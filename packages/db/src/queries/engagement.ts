@@ -1,4 +1,4 @@
-import type { MessageStatus } from '@folix/schema';
+import type { MessageStatus, MessageView } from '@folix/schema';
 import { and, count, desc, eq, gte, inArray, ne, sql } from 'drizzle-orm';
 
 import type { Database } from '../client';
@@ -74,7 +74,10 @@ export type CreateMessageResult =
  * Stores a visitor's message to a published page that accepts messages, within two limits:
  * how many one sender can send in an hour (to any page) and how many one page can receive in
  * a day. Counted and written in one transaction, with the page row locked, so a burst of
- * requests cannot slip past the page limit together.
+ * requests cannot slip past the page limit together. The sender is locked too, so writing to
+ * many pages at once does not pass theirs.
+ *
+ * The same message arriving twice (a retry after the reply was lost) is stored once.
  */
 export async function createMessage(db: Database, input: CreateMessageInput): Promise<CreateMessageResult> {
   return db.transaction(async (tx) => {
@@ -85,6 +88,21 @@ export async function createMessage(db: Database, input: CreateMessageInput): Pr
       .for('update');
     if (!page) return { ok: false, reason: 'notFound' } as const;
     if (!page.acceptsMessages) return { ok: false, reason: 'closed' } as const;
+
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${input.senderHash}, 0))`);
+    const [duplicate] = await tx
+      .select({ id: messages.id })
+      .from(messages)
+      .where(
+        and(
+          eq(messages.senderHash, input.senderHash),
+          eq(messages.portfolioId, page.id),
+          eq(messages.body, input.body),
+          gte(messages.createdAt, sql`now() - interval '1 hour'`),
+        ),
+      )
+      .limit(1);
+    if (duplicate) return { ok: true } as const;
 
     const [fromSender] = await tx
       .select({ total: count() })
@@ -127,12 +145,19 @@ export type InboxMessage = {
   createdAt: Date;
 };
 
-/** The user's messages across their portfolios, newest first. Archived ones only when asked. */
+/** A place in the list: the last message already shown. */
+export type MessageCursor = { createdAt: Date; id: string };
+
+/**
+ * The user's messages across their portfolios, newest first, a page at a time. Archived ones
+ * only when asked.
+ */
 export async function listMessages(
   db: Database,
   userId: string,
-  view: 'inbox' | 'archived',
-  limit = 100,
+  view: MessageView,
+  limit: number,
+  after?: MessageCursor,
 ): Promise<InboxMessage[]> {
   return db
     .select({
@@ -151,9 +176,12 @@ export async function listMessages(
       and(
         eq(portfolios.userId, userId),
         view === 'archived' ? eq(messages.status, 'archived') : ne(messages.status, 'archived'),
+        after
+          ? sql`(date_trunc('milliseconds', ${messages.createdAt}), ${messages.id}) < (${after.createdAt.toISOString()}::timestamptz, ${after.id}::uuid)`
+          : undefined,
       ),
     )
-    .orderBy(desc(messages.createdAt))
+    .orderBy(desc(sql`date_trunc('milliseconds', ${messages.createdAt})`), desc(messages.id))
     .limit(limit);
 }
 

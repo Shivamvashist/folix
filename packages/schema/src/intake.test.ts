@@ -7,7 +7,6 @@ import {
   getMissingRequiredFields,
   intakeAnswersSchema,
   isOutcomeVague,
-  normalizeWebAddress,
 } from './intake';
 
 function fullAnswers() {
@@ -33,6 +32,7 @@ function fullAnswers() {
   answers.links = { github: 'github.com/shivam', linkedin: '', website: 'javascript:alert(1)' };
   return answers;
 }
+import { normalizeWebAddress } from './url';
 
 describe('buildContentFromAnswers', () => {
   it('produces valid portfolio content', () => {
