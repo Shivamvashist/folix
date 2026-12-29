@@ -14,7 +14,7 @@ The current state of the build. Update it when a milestone starts or finishes, s
 | 6   | CV upload                      | Done with rule-based reading. AI extraction and file storage not started                                                          |
 | 7   | AI interview                   | Screen only (a preview). The conversation needs the AI                                                                            |
 | 8   | Templates 2 to 4 and switching | Done: thirteen templates (Folio, Console, Canvas, Index, Reel, Deck, Ink, Nova, Alcove, Pond, Loupe, Weft, Cameo), with switching |
-| 9   | Launch readiness               | Started: legal pages, account deletion, moderation, checks and Vercel setup done. Rate limits need Upstash                        |
+| 9   | Launch readiness               | Started: legal pages, account deletion, moderation, checks and Vercel setup done. Rate limits, sessions and CSP done              |
 
 ## Since the last update (11 Dec 2026)
 
@@ -58,6 +58,8 @@ The current state of the build. Update it when a milestone starts or finishes, s
 - **Message box in every template** (26 Dec): in the Contact section, beside the email, in each template's own look, with four animated send buttons. All of them are in `/lab`.
 - **Editor saving** (26 Dec): nothing typed is lost when leaving, closing the tab or losing the connection.
 - **Inbox** (26 Dec): older messages can be reached, 30 at a time.
+- **Safety round before launch** (29 Dec): publishing is blocked for an owner while a page of theirs is taken down; limits on sign-in, sign-in emails, CV uploads, reports, visits, address checks and downloads, counted in our own database (migration 0005, applied to the development database); a security policy (CSP) on every page; a daily clean-up. Decisions 186 to 190.
+- **Sessions** (29 Dec): people were signed out after 7 days however active they were. They now stay signed in for 30 days after their last visit, and Settings can sign out every other device.
 - **Keys checklist:** `docs-local/keys-and-accounts.md` (git-ignored) lists every outside service still to set up.
 
 Verified in a real browser against Neon (11 Dec 2026), 23 checks for locks and publishing and 22 for the templates: locking on edit, unlock surviving a reload, Lock all and undo, the address change notice, the 307 from an old address, a held address refused to another portfolio, the fourth change blocked, noindex, a stored report, the share image, 404 after delete; both new templates in the gallery, preview, editor and public page, Canvas drag, Ctrl+wheel zoom, "See everything" and "Get in touch", Index click, arrow keys, hash links, no sideways scroll at 390px, reduced motion. No console errors. `pnpm check` (88 tests) and `pnpm build` pass. Test accounts were deleted.
@@ -95,7 +97,7 @@ Not verified: Loupe, Weft, Alcove, Pond, Nova and Cameo on a real phone or in Sa
 ## What exists
 
 - `@folix/schema`: content model, intake answers and the function that builds a portfolio from them, pure editing operations, field locks and the lock-keeping merge, what may reach a visitor, slug rules, limits, themes. 117 tests.
-- `@folix/db`: auth tables, `portfolios`, `slug_history` and `reports` tables (migrations 0001 and 0002, applied to Neon), queries for create within limit, save with conflict check, publish, unpublish, delete, public read, sitemap. 20 tests on a Postgres in memory.
+- `@folix/db`: auth tables, `portfolios`, `slug_history`, `reports` and `rate_limits` tables, queries for create within limit, save with conflict check, publish, unpublish, delete, public read, sitemap, rate limits, clean-up. 26 tests on a Postgres in memory.
 - `@folix/ai`: CV file reading (PDF and Word, type checked from file bytes) and rule-based extraction. 15 tests.
 - `@folix/templates`: thirteen templates in five collections, five accent colours, the font choices, the template contract and registry. 248 tests.
 - `@folix/web`: dashboard, new portfolio chooser, quick form, CV upload, interview preview, editor, settings, public `/<slug>` pages with structured data, plus everything from the foundation and redesign.
@@ -113,12 +115,12 @@ Verified 17 Nov 2026: `pnpm check` passes (format, em-dash scan, lint, typecheck
 1. **AI generation** (needs an Anthropic key): write the headline, bio and projects from the intake answers, with gap reporting, merged through `keepLockedFields`. Then section-level rewrite in the editor.
 2. **AI CV extraction** in place of the rules, behind the same screens.
 3. **AI interview.**
-4. **Launch readiness** (Milestone 9), what remains: rate limits (Upstash), Sentry, PostHog, Resend, a domain, and Vercel. See [LAUNCH.md](LAUNCH.md).
+4. **Launch readiness** (Milestone 9), what remains: Sentry, PostHog, Resend, a domain, and Vercel. See [LAUNCH.md](LAUNCH.md).
 
 ## Decisions waiting on you
 
 - [ ] First audience (recommendation: developers, which the quick form suggestions already lean to).
-- [ ] The ten questions at the top of [REVIEW.md](REVIEW.md).
+- [ ] The six open questions at the top of [REVIEW.md](REVIEW.md).
 - [ ] Approve the privacy policy and terms (see [LAUNCH.md](LAUNCH.md) for what was assumed).
 - [ ] Whether to delete the original `plan/` folder, now that the plan lives at `docs/product/PLAN.md`.
 - [ ] Which model to use, and the daily AI allowance (needed for step 1 above).
@@ -128,8 +130,8 @@ Verified 17 Nov 2026: `pnpm check` passes (format, em-dash scan, lint, typecheck
 - Quick form progress is kept in the browser only. Answers typed on one device do not follow the person to another. Move to `intake_sessions` when the interview needs server sessions.
 - A portfolio stored in the old content shape is upgraded each time it is read until its owner saves it once. Harmless; a one-off backfill can rewrite them if it ever matters.
 - The rule-based CV reader handles common layouts. Two-column PDFs and unusual headings will read less well until AI extraction.
-- The report form has a honeypot but no rate limit until Upstash is in.
-- Visit counts can be inflated by a script that posts to `/api/views` with a browser user agent. Upstash rate limiting (per hashed address) would close that.
+- Visit counts can still be inflated a little by a script: 120 visits an hour from one network are counted.
+- The editor's autosave has no rate limit of its own. It needs a signed-in account and checks the size of what it stores. Vercel's firewall can cap it if it is ever abused.
 - New messages do not send the owner an email yet. With a Resend key, send one alert per message (or a daily digest) from `sendMessageAction`.
 - The message limit counts by hashed network address. Behind a proxy that does not forward the visitor's address, every visitor shares one hash; check `x-forwarded-for` on Vercel.
 - There is no unread count on the Dashboard nav item yet.

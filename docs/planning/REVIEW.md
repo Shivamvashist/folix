@@ -1,6 +1,6 @@
 # Review of the whole repo (26 Dec 2026)
 
-Everything found in a full review: server, database, app, templates and tooling. 110 entries, 102 fixed, 8 open. The open ones need a decision or an account, and are listed first.
+Everything found in a full review: server, database, app, templates and tooling. 110 entries, 106 fixed, 4 open (updated 29 Dec 2026). The open ones need a decision, and are listed first.
 
 **Levels.** Blocker: must not go live. Major: a person loses work, privacy or a feature. Minor: wrong in some cases. Nit: tidiness.
 
@@ -8,20 +8,20 @@ Everything found in a full review: server, database, app, templates and tooling.
 
 Until there is an answer, the app does what the last column says.
 
-| #   | Question                                                                | Recommended                                                    | Today                                         |
-| --- | ----------------------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------- |
-| 1   | After a page is taken down, may its owner publish others? (S15)         | No, not until an admin puts it back                            | They may                                      |
-| 2   | Should a new page show the owner's email? (A7)                          | No, the owner switches it on. The message box works either way | Off                                           |
-| 3   | Keep sign-in limits in the database, so they hold across servers? (S26) | Yes, one small table                                           | Per server                                    |
-| 4   | How long to keep the hashed address of a message's sender? (S37)        | One day                                                        | For good                                      |
-| 5   | Should the bio hold paragraphs? (A35)                                   | Yes, later                                                     | One paragraph                                 |
-| 6   | In Weft, should Contact follow the order the owner picks? (T25)         | Leave it last, it is the end of the cloth                      | Last                                          |
-| 7   | Reel's J, K and L keys (T32)                                            | Keep, they do nothing while typing                             | Kept                                          |
-| 8   | A print version of the pages? (T37)                                     | Later                                                          | None                                          |
-| 9   | A strict browser security policy (CSP): before launch or soon after?    | Before opening to everyone                                     | Not there. LAUNCH.md and decision 45 disagree |
-| 10  | When two tabs disagree, offer "keep mine" as well as "reload"?          | Later                                                          | Reload only                                   |
+| #   | Question                                                                | Recommended                                                    | Today                     |
+| --- | ----------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------- |
+| 1   | After a page is taken down, may its owner publish others? (S15)         | No, not until an admin puts it back                            | **Done**: they may not    |
+| 2   | Should a new page show the owner's email? (A7)                          | No, the owner switches it on. The message box works either way | Off                       |
+| 3   | Keep sign-in limits in the database, so they hold across servers? (S26) | Yes, one small table                                           | **Done**: in the database |
+| 4   | How long to keep the hashed address of a message's sender? (S37)        | One day                                                        | **Done**: one day         |
+| 5   | Should the bio hold paragraphs? (A35)                                   | Yes, later                                                     | One paragraph             |
+| 6   | In Weft, should Contact follow the order the owner picks? (T25)         | Leave it last, it is the end of the cloth                      | Last                      |
+| 7   | Reel's J, K and L keys (T32)                                            | Keep, they do nothing while typing                             | Kept                      |
+| 8   | A print version of the pages? (T37)                                     | Later                                                          | None                      |
+| 9   | A strict browser security policy (CSP): before launch or soon after?    | Before opening to everyone                                     | **Done**                  |
+| 10  | When two tabs disagree, offer "keep mine" as well as "reload"?          | Later                                                          | Reload only               |
 
-Waiting on an account: a limit on CV uploads (S36) and on views and reports, both with Upstash.
+Questions 1, 3, 4 and 9 were settled on 29 Dec 2026, as recommended (decisions 186 to 190). The limits on CV uploads, visits and reports are in too, in our own database, so Upstash is not needed.
 
 ## Server and database
 
@@ -41,7 +41,7 @@ Waiting on an account: a limit on CV uploads (S36) and on views and reports, bot
 | S12 | Major   | `schema/text.ts`                | Invisible characters or half an emoji made saving fail.                                                                         | Text is cleaned and cut by whole characters in one place.                       |
 | S13 | Major   | `db/queries/engagement.ts`      | The limit of 3 messages an hour could be passed by sending many at once.                                                        | Messages of one sender are counted one after the other.                         |
 | S14 | Major   | `db/queries/publishing.ts`      | One account could reserve any number of addresses by publishing and deleting.                                                   | At most 10 released addresses in 30 days. Decision 176.                         |
-| S15 | Major   | Moderation                      | An owner can copy a page that was taken down into a second portfolio.                                                           | **Open, question 1**                                                            |
+| S15 | Major   | Moderation                      | An owner can copy a page that was taken down into a second portfolio.                                                           | Publishing is blocked until an admin decides. Decision 186. Tested.             |
 | S16 | Major   | `db/queries/moderation.ts`      | Many false reports could push real ones off the list.                                                                           | Pages are ordered by the most harmful reason, a few reports each. Tested.       |
 | S17 | Major   | Dashboard                       | Messages past the newest 100 could not be reached.                                                                              | 30 at a time, with "Show older messages".                                       |
 | S18 | Major   | `packages/db`                   | No database code had tests.                                                                                                     | 20 tests on a real Postgres in memory. Decision 180.                            |
@@ -52,7 +52,7 @@ Waiting on an account: a limit on CV uploads (S36) and on views and reports, bot
 | S23 | Minor   | Delete                          | A successful delete could show an error.                                                                                        | Already gone counts as done.                                                    |
 | S24 | Minor   | `server/auth/auth.ts`           | Sign-in tokens were readable in the database.                                                                                   | Encrypted or hashed.                                                            |
 | S25 | Minor   | `db/queries/account.ts`         | Deleting an account could leave a sign-in link that still worked.                                                               | All links for the address go, whatever the capitals.                            |
-| S26 | Minor   | `server/auth/auth.ts`           | Sign-in limits are kept per server, not together.                                                                               | **Open, question 3**                                                            |
+| S26 | Minor   | `server/auth/auth.ts`           | Sign-in limits are kept per server, not together.                                                                               | Counted in the database. Decision 187. Tested.                                  |
 | S27 | Minor   | Database, email                 | A stuck service could hold a request for minutes.                                                                               | Time limits: 20 seconds and 10 seconds.                                         |
 | S28 | Minor   | `src/env.ts`                    | Half a pair of keys was accepted silently.                                                                                      | The app refuses to start and names the missing one.                             |
 | S29 | Minor   | Publish                         | A page without a name could go online.                                                                                          | A name is needed.                                                               |
@@ -62,8 +62,8 @@ Waiting on an account: a limit on CV uploads (S36) and on views and reports, bot
 | S33 | Minor   | Moderation                      | Taking down by an old address found nothing.                                                                                    | Follows the address to its page.                                                |
 | S34 | Minor   | `schema/url.ts`                 | A very long link was cut into a broken one.                                                                                     | Left out, and the person is told.                                               |
 | S35 | Minor   | `ai/cv/read-cv-file.ts`         | Memory of read PDF files was not given back.                                                                                    | Released after reading.                                                         |
-| S36 | Minor   | CV upload                       | No limit on uploads per person.                                                                                                 | **Open**: needs Upstash                                                         |
-| S37 | Minor   | Messages                        | The sender's hashed network address is kept for good, though it is needed for an hour.                                          | **Open, question 4**                                                            |
+| S36 | Minor   | CV upload                       | No limit on uploads per person.                                                                                                 | 20 an hour per account. Decision 187. Tested.                                   |
+| S37 | Minor   | Messages                        | The sender's hashed network address is kept for good, though it is needed for an hour.                                          | Removed after a day. Decision 190. Tested.                                      |
 | S38 | Minor   | Sitemap                         | Pages came in no fixed order, so past 5,000 some could drop out at random.                                                      | Newest first.                                                                   |
 | S39 | Minor   | Dead code                       | Unused functions, exports and types.                                                                                            | Removed. The unused column `target_role` stays: removing it takes two releases. |
 | S40 | Nit     | CI                              | Nobody checked packages for known security problems.                                                                            | A step in CI. The 7 problems found, all in development tools, are fixed.        |

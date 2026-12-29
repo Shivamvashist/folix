@@ -72,7 +72,7 @@ One full-stack Next.js app in TypeScript, with no separate backend service at th
 | AI             | Vercel AI SDK with a Claude model                                           | Streaming and schema-validated structured output; provider can be swapped |
 | CV parsing     | Send the PDF straight to the model; convert DOCX to text with mammoth first | Avoids building a parser; handles messy layouts                           |
 | File storage   | Cloudflare R2                                                               | Cheap S3-compatible storage for CVs and images, no egress fees            |
-| Rate limits    | Upstash Redis                                                               | Per-user caps on AI calls and public endpoints                            |
+| Rate limits    | Our own Postgres (was: Upstash Redis, decision 187)                         | Per-user caps on AI calls and public endpoints                            |
 | Email          | Resend                                                                      | Magic links and later nudges                                              |
 | Hosting        | Vercel                                                                      | Simplest path for Next.js, preview deploys per branch                     |
 | Monitoring     | Sentry + PostHog                                                            | Errors and product funnel (intake started, generated, published)          |

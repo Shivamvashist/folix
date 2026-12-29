@@ -58,7 +58,7 @@ Folix stores CVs, publishes pages on a shared domain and spends money per AI cal
 
 ## 8. Web platform defences
 
-- Security headers are set for every response in `next.config.ts` (HSTS, `nosniff`, frame denial, referrer policy, permissions policy). A Content Security Policy is added at Milestone 9, before launch.
+- Security headers are set for every response in `next.config.ts` (HSTS, `nosniff`, frame denial, referrer policy, permissions policy). They include a Content Security Policy that allows this site only (`config/security-headers.ts`). A new outside service must be added there.
 - Mutations happen through server actions (which check origin) or `POST` handlers. No state change on `GET`.
 - Cookies are HTTP-only, secure and same-site.
 - Redirect targets from user input go through `getSafeRedirectPath()`.

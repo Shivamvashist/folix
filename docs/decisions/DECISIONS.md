@@ -23,7 +23,7 @@ A decision belongs here when it is hard to reverse, when someone would otherwise
 12. Drizzle as the ORM. Zod for validation, with one schema shared by forms, the database JSON and AI output.
 13. Better Auth for sign-in (Google, GitHub, email magic link), stored in our own Postgres. No passwords.
 14. Vercel AI SDK with a Claude model. The provider can be swapped in one place.
-15. Cloudflare R2 for files, Upstash Redis for rate limits, Resend for email, Vercel for hosting, Sentry and PostHog for monitoring.
+15. Cloudflare R2 for files, ~~Upstash Redis for rate limits~~ (replaced by decision 187), Resend for email, Vercel for hosting, Sentry and PostHog for monitoring.
 16. The form path is built end to end before the CV and interview paths.
 
 ## Repository and tooling (17 Nov 2026, Milestone 1)
@@ -224,6 +224,12 @@ A decision belongs here when it is hard to reverse, when someone would otherwise
 183. On phones the app's pages are in a menu in the header, not a bar at the bottom: the editor needs that space.
 184. A signed-out visitor to a page in the app returns to that page after signing in. Only our own addresses are followed.
 185. Zod does not reach visitors. What a public page needs from `packages/schema` lives in files without it (`message-rules.ts`, `theme-options.ts`, `safe-url.ts`). It saved 111 KB of script on every public page.
+186. While a page is taken down, its owner cannot publish anything, and cannot delete that page. A copy, or deleting and starting over, would be a way round the takedown. Their other live pages stay up and are shown to the admin, who can take those down too. Deleting the whole account is still allowed.
+187. Rate limits are counted in our own Postgres (`rate_limits`, 29 Dec 2026), not in Upstash. One statement counts and checks, so all servers share one count, and there is one service less to run. Sign-in, CV uploads, address checks, reports, visits and downloads use it. The limits are in `server/rate-limit/rate-limit.ts`. Replaces the Upstash part of decision 15. Revisit if counting ever slows the database down.
+188. A session lasts 30 days and moves on when the app is used, at most once a day. The browser asks for it (`KeepSignedIn`), because a page cannot set the cookie while it renders: before, the database moved on, the cookie did not, and people were signed out after 7 days in the middle of using the app. Settings can sign out every other device.
+189. The security policy (CSP) allows this site only, in every direction, and refuses `eval` and inline event handlers. `'unsafe-inline'` stays for scripts, because a nonce needs every page rendered per request and Next's hash mode does not cover the inline data it writes. That would cost the caching of public pages. User text is never rendered as HTML, which is the first line of defence. A new outside service (Sentry, PostHog, R2 pictures) must be added in `config/security-headers.ts`.
+190. A daily clean-up (`/api/cron/cleanup`, Vercel cron, `CRON_SECRET`) removes ended sessions, unused sign-in links, old counts, holds of deleted accounts, and the hashed address of a message's sender after a day. Nothing depends on it running.
+191. The dev server keeps no saved cache either (`turbopackFileSystemCacheForDev: false`). It grew past 1 GB, broke once so that no page compiled, and reading it back from a hard disk took two minutes against seven seconds without it. Turn it on again if the project moves to an SSD and starting feels slow.
 
 ## Still open
 

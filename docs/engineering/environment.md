@@ -2,24 +2,25 @@
 
 All variables are declared and validated in [`apps/web/src/env.ts`](../../apps/web/src/env.ts). The app refuses to start, with a clear message, when a required one is missing or malformed.
 
-Local values go in `apps/web/.env.local` (git-ignored). The template is [`apps/web/.env.example`](../../apps/web/.env.example). Production and preview values are set in the Vercel project.
+Local values go in `apps/web/.env.local` (git-ignored). The template is [`apps/web/.env.example`](../../apps/web/.env.example). The list for the live site, ready to paste into Vercel, is [`.env.example`](../../.env.example) in the root. Production and preview values are set in the Vercel project.
 
 ## Current variables
 
-| Variable                | Required | Used for                                | Notes                                                                                                              |
-| ----------------------- | -------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `NEXT_PUBLIC_APP_URL`   | Yes      | Absolute URLs, auth callbacks, metadata | No trailing slash. Sent to the browser.                                                                            |
-| `DATABASE_URL`          | Yes      | Postgres connection                     | On Neon, use the pooled connection string.                                                                         |
-| `DATABASE_URL_UNPOOLED` | No       | Migrations                              | The direct connection. `pnpm db:migrate` prefers it when set.                                                      |
-| `BETTER_AUTH_SECRET`    | Yes      | Signing sessions                        | At least 32 characters. `openssl rand -base64 32`. Different per environment.                                      |
-| `GOOGLE_CLIENT_ID`      | No       | Google sign-in                          | Both Google values are needed for the button to appear.                                                            |
-| `GOOGLE_CLIENT_SECRET`  | No       | Google sign-in                          | Redirect URI: `<app url>/api/auth/callback/google`. The app does not start with only one of the two.               |
-| `GITHUB_CLIENT_ID`      | No       | GitHub sign-in                          | Both GitHub values are needed for the button to appear.                                                            |
-| `GITHUB_CLIENT_SECRET`  | No       | GitHub sign-in                          | Callback URL: `<app url>/api/auth/callback/github`. The app does not start with only one of the two.               |
-| `RESEND_API_KEY`        | No (dev) | Sending magic link emails               | Without it, links print to the server console in development. Required in production.                              |
-| `EMAIL_FROM`            | No       | The sender of emails                    | Required when `RESEND_API_KEY` is set. Use an address on the verified domain.                                      |
-| `CONTACT_EMAIL`         | No       | Public contact address                  | Shown on the privacy and terms pages. They are a draft without it. Read at build time, so redeploy after a change. |
-| `SKIP_ENV_VALIDATION`   | No       | Skipping validation                     | `true` only for tooling that must load the config without real values. Never in production.                        |
+| Variable                | Required | Used for                                | Notes                                                                                                                             |
+| ----------------------- | -------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_APP_URL`   | Yes      | Absolute URLs, auth callbacks, metadata | No trailing slash. Sent to the browser.                                                                                           |
+| `DATABASE_URL`          | Yes      | Postgres connection                     | On Neon, use the pooled connection string.                                                                                        |
+| `DATABASE_URL_UNPOOLED` | No       | Migrations                              | The direct connection. `pnpm db:migrate` prefers it when set.                                                                     |
+| `BETTER_AUTH_SECRET`    | Yes      | Signing sessions                        | At least 32 characters. `openssl rand -base64 32`. Different per environment.                                                     |
+| `GOOGLE_CLIENT_ID`      | No       | Google sign-in                          | Both Google values are needed for the button to appear.                                                                           |
+| `GOOGLE_CLIENT_SECRET`  | No       | Google sign-in                          | Redirect URI: `<app url>/api/auth/callback/google`. The app does not start with only one of the two.                              |
+| `GITHUB_CLIENT_ID`      | No       | GitHub sign-in                          | Both GitHub values are needed for the button to appear.                                                                           |
+| `GITHUB_CLIENT_SECRET`  | No       | GitHub sign-in                          | Callback URL: `<app url>/api/auth/callback/github`. The app does not start with only one of the two.                              |
+| `RESEND_API_KEY`        | No (dev) | Sending magic link emails               | Without it, links print to the server console in development. Required in production.                                             |
+| `EMAIL_FROM`            | No       | The sender of emails                    | Required when `RESEND_API_KEY` is set. Use an address on the verified domain.                                                     |
+| `CONTACT_EMAIL`         | No       | Public contact address                  | Shown on the privacy and terms pages. They are a draft without it. Read at build time, so redeploy after a change.                |
+| `CRON_SECRET`           | No       | The daily clean-up                      | At least 16 characters. Vercel sends it by itself with each scheduled call. Without it the clean-up is closed and nothing breaks. |
+| `SKIP_ENV_VALIDATION`   | No       | Skipping validation                     | `true` only for tooling that must load the config without real values. Never in production.                                       |
 
 ## Neon
 
@@ -45,16 +46,16 @@ It copies `DATABASE_URL` and `DATABASE_URL_UNPOOLED` across and leaves every oth
 
 ## Coming with later milestones
 
-| Milestone | Variables                                                                                     |
-| --------- | --------------------------------------------------------------------------------------------- |
-| 3         | `ANTHROPIC_API_KEY`                                                                           |
-| 6         | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`                      |
-| 9         | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `SENTRY_DSN`, `NEXT_PUBLIC_POSTHOG_KEY` |
+| Milestone | Variables                                                                |
+| --------- | ------------------------------------------------------------------------ |
+| 3         | `ANTHROPIC_API_KEY`                                                      |
+| 6         | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` |
+| 9         | `SENTRY_DSN`, `NEXT_PUBLIC_POSTHOG_KEY`                                  |
 
 ## Adding a variable
 
 1. Declare it in `apps/web/src/env.ts` with a Zod type (server or client).
-2. Add it, without a value, to `apps/web/.env.example`.
+2. Add it, without a value, to `apps/web/.env.example` and, if the live site needs it, to the root `.env.example`.
 3. Add it to the `env` list of the `build` task in `turbo.json`, or Turborepo hides it from the build. The build itself is never cached (decision 174).
 4. Add a placeholder to `.github/workflows/ci.yml` if the build needs it.
 5. Set it in Vercel for production and preview.

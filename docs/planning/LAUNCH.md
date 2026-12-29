@@ -1,95 +1,110 @@
 # Going live
 
-What is left before Folix can go live. Updated 26 Dec 2026.
+What is left before Folix can go live, in plain words. Updated 29 Dec 2026, after checking the official advice of Vercel, Next.js, Neon, Resend, Google and OWASP (links at the end).
 
-**Short answer:** the app works without AI. You could launch with the quick form and CV upload, and add the AI later. The lists below say what is needed for that first launch and what can wait.
+**Short answer:** the code is ready for a first launch. What is left is mostly accounts and settings, which only you can do. The app works without AI, so that can come later.
 
-## Your side
+## 1. To put it online for yourself and a few friends
 
-### Needed to go live
+- [ ] **Neon:** a new, empty database for the live site. Not the one you develop with.
+- [ ] **Vercel:** connect the repo ("Setting up Vercel" below).
+- [ ] **Settings:** every name is in [`.env.example`](../../.env.example) in the root. The first four are required.
+- [ ] **One way to sign in.** GitHub keys are the quickest: no domain needed.
+- [ ] **Try it on your own phone**, and in Safari if you can: sign in, build, publish, send yourself a message.
 
-- [ ] **Buy a domain.** Page addresses, sign-in and email all depend on it.
-- [ ] **Resend account.** Verify the domain there and create an API key. Without it nobody can sign in by email.
-- [ ] **Vercel account.** Connect the GitHub repo. The settings are under "Setting up Vercel" below.
-- [ ] **A separate Neon database for production.** Today there is one database, and it is full of test data.
-- [ ] **Read and approve the privacy policy and terms** (`/privacy` and `/terms`). Things I assumed:
-  - Folix is run by Shivam, as one person and not a company.
-  - The lowest age is 16.
-  - It is free today.
-  - No country or law is named.
-  - No lawyer has read them.
-- [ ] **Choose a contact email address** and set it as `CONTACT_EMAIL`. It is shown publicly on both pages. Until it is set, they say they are a draft.
-- [ ] **Make yourself admin** after your first sign-in on the live site, so you can take bad pages down (command below).
-- [ ] **Try it on your own phone**, and in Safari if you can.
+## 2. Before you open it to everyone
 
-### Good to have soon after
+### Accounts and settings
 
-- [ ] **Google sign-in keys.**
-- [ ] **GitHub sign-in keys.**
-- [ ] **Upstash account.** Stops people from flooding forms.
-- [ ] **Sentry account.** Tells us when something breaks.
+- [ ] **Buy a domain.** Set it as `NEXT_PUBLIC_APP_URL`, and update the callback addresses at GitHub and Google.
+- [ ] **Resend:** verify the domain (it asks for a few DNS records), and add a DMARC record too, or sign-in emails can land in spam. Send test emails to Gmail and Outlook.
+- [ ] **Know the email limit.** Resend's free plan sends 100 emails a day. Email is one way to sign in, so the 101st person that day cannot use it. Offer Google and GitHub as well, or take the paid plan before you announce anything.
+- [ ] **Google sign-in:** press **Publish app** in Google's console. While it says "Testing", it is meant for 100 test users. Folix asks only for name and email, so Google's long review is not needed.
+- [ ] **`CRON_SECRET`:** starts the daily clean-up.
+- [ ] **Make yourself admin** after your first sign-in, so you can take bad pages down (command below).
+- [ ] **Replace the GitHub token** saved in this project's git settings. Turn on two-step sign-in for GitHub, Vercel, Neon, Resend, Google and the domain seller: whoever gets into one of these gets Folix.
 
-### Can wait
+### Legal
 
-- [ ] **Anthropic API key.** Needed for AI writing and the AI interview.
-- [ ] **Cloudflare R2.** Needed to store files and photos.
-- [ ] **PostHog.** Shows how people use the app.
+- [ ] **Read and approve `/privacy` and `/terms`**, and set `CONTACT_EMAIL`. No lawyer has read them. They say Folix is run by Shivam as one person, and is free.
+- [ ] **Decide the lowest age.** They say 16. India's data protection law (DPDP) treats everyone under 18 as a child and asks for a parent's consent. Those duties start in May 2027. If you live in India or expect users there, 18 is the simple, safe choice.
+- [ ] **Name a country or law** in the terms if a lawyer advises it.
 
-## Not ready in the code
+### Backups
 
-### Must be done before launch
+- [ ] **Know how far back you can go.** Neon's free plan can restore the last 6 hours only. A mistake you notice the next day is final. Take the paid plan (7 days) or save a copy yourself every week.
+- [ ] **Practise a restore once**, before you need it.
+- [ ] **Protect the live branch** in Neon, so nobody resets it by accident.
 
-- [ ] Rate limits on reports, visit counting and CV uploads (needs Upstash). Messages are limited already. Sign-in is too, but per server.
-- [ ] A decision on what happens to an account after a page is taken down ([REVIEW.md](REVIEW.md), question 1).
+### Knowing when something breaks
 
-Done on 25 and 26 Dec:
+- [ ] **Sentry** or similar. Today errors are only in Vercel's logs, which are kept for a short time.
+- [ ] **An uptime check** on the home page. Do **not** point it at `/api/health` on Neon's free plan: that wakes the database each time, and staying awake all month needs about 180 compute hours. The free plan has 100.
+- [ ] **Spending alerts** in Vercel, Neon and Resend.
 
-- [x] Privacy policy and terms pages.
-- [x] Delete my account, and download my data.
-- [x] A screen to take down a bad page, at `/app/moderation`.
-- [x] Landing page text. It no longer promises AI writing or an interview.
-- [x] The Vercel setting for database connections.
-- [x] Automatic checks run on `prod`.
-- [x] A review of the whole repo: [REVIEW.md](REVIEW.md).
-- [x] A message box in every template.
+### Abuse
 
-### Should be done soon after
+Free public pages attract scams, and one bad page can get the whole address marked as dangerous by browsers.
 
-- [ ] Email the owner when a visitor sends a message. Today it only shows in the dashboard.
-- [ ] Error tracking (needs Sentry).
-- [ ] A stricter browser security policy (CSP).
-- [ ] A speed check on a real, slow phone.
+- [ ] **Look at `/app/moderation` every day** at first. Nothing tells you yet when a report arrives.
+- [ ] **Google Search Console:** add the domain. It writes to you if Google finds something harmful.
+- [ ] **Vercel Firewall:** switch on its bot rules, in "log" mode first. The free plan includes one rate limit rule: use it on `/api/`.
 
-### Can wait
+## 3. What the code already does
 
-- [ ] AI writing of the headline, bio and projects.
-- [ ] AI rewrite button in the editor.
-- [ ] AI reading of CVs. Simple rules do it today.
-- [ ] AI interview. Only a preview screen exists.
-- [ ] Photos and images in portfolios.
-- [ ] Custom domains and payments.
+| Topic                | State                                                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Rate limits          | Sign-in, sign-in emails, CV uploads, reports, visits, messages, address checks, downloads. One count for all servers. **No Upstash needed**      |
+| Sessions             | 30 days from the last visit. Cookies are HTTP-only, secure and same-site. Checked in the database on every request, so signing out works at once |
+| Other devices        | "Sign out everywhere else" in Settings                                                                                                           |
+| Takedowns            | A page goes offline at once, and its owner cannot publish anything until you decide                                                              |
+| Browser policy (CSP) | Pages load and send things only to Folix itself. One gap, on purpose: Next.js needs inline scripts (decision 189)                                |
+| Input                | Checked on the server, everywhere. User text is never treated as code                                                                            |
+| Personal data        | Download and delete in Settings. Old sessions and codes are cleared daily                                                                        |
+| Releases             | Tests, a real build and the database changes are checked on GitHub. A failed release leaves the old one online                                   |
+
+## 4. Still to build
+
+Recommended before opening to everyone, in this order:
+
+- [ ] **Error tracking** (needs a Sentry account).
+- [ ] **An email to you when a page is reported**, and to the owner when a visitor writes (needs Resend). Without the second, people miss messages.
+- [ ] **A speed check** on a real, slow phone.
+- [ ] **A check against robots** on the sign-in form, if someone starts wasting your emails. Vercel BotID's basic check is free.
+
+Can wait:
+
+- [ ] AI: writing the headline, bio and projects, the rewrite button, better CV reading, the interview (needs an Anthropic key and a spending limit).
+- [ ] Photos in portfolios (needs Cloudflare R2).
+- [ ] PostHog, to see how people use the app.
+- [ ] Custom domains and payments. Vercel's free plan is for personal, non-commercial use, so move to Pro before you earn anything with Folix.
 
 ## Setting up Vercel
 
 1. Import the GitHub repo and set **Root Directory** to `apps/web`. Leave the build command alone: the repo sets it.
-2. Set the **Production Branch** to `prod`.
-3. Set the **function region** close to the production database.
-4. Add these for Production: `NEXT_PUBLIC_APP_URL` (the domain, no slash at the end), `DATABASE_URL` (pooled), `DATABASE_URL_UNPOOLED` (direct), `BETTER_AUTH_SECRET` (a new one), `RESEND_API_KEY`, `EMAIL_FROM`, `CONTACT_EMAIL`.
-5. For Preview use a different database, never the production one.
-6. Deploy. The build creates the tables by itself. If you add a key later, deploy again, or the sign-in page will not know about it.
-7. Sign in once on the live site. Then, on your computer, with the production address of the database:
+2. Add the settings from [`.env.example`](../../.env.example) for **Production**.
+3. For Preview use a different database, never the live one.
+4. Deploy. The build creates the tables by itself.
+5. Set the **Production Branch** to `prod` and the **function region** close to the database.
+6. If you add or change a setting later, deploy again, or the sign-in page will not know about it.
+7. Sign in once on the live site. Then, on your computer, with the live address of the database:
 
 ```powershell
-$env:DATABASE_URL = "<production DATABASE_URL>"
+$env:DATABASE_URL = "<live DATABASE_URL>"
 pnpm admin:grant you@example.com
 Remove-Item Env:DATABASE_URL
 ```
 
-## The order I would do it in
+If a release goes wrong: Vercel > Deployments > an older one > **Instant Rollback**. It brings back the code, not the database.
 
-1. You: domain, Resend, Vercel, production database.
-2. You: approve the legal text and set `CONTACT_EMAIL`.
-3. You: Upstash. Code: rate limits.
-4. Put it live for a few friends first.
-5. Fix what they find, then open it to everyone.
-6. Add the AI.
+## Where this comes from
+
+- Vercel: [production checklist](https://vercel.com/docs/production-checklist), [firewall pricing](https://vercel.com/docs/vercel-firewall/vercel-waf/usage-and-pricing), [scheduled jobs](https://vercel.com/docs/cron-jobs/usage-and-pricing), [Hobby plan](https://vercel.com/docs/plans/hobby), [request headers](https://vercel.com/docs/headers/request-headers)
+- Next.js: the production checklist and the CSP guide that come with the installed version
+- Neon: [production checklist](https://neon.com/docs/get-started/production-checklist), [plans](https://neon.com/docs/introduction/plans)
+- Resend: [limits](https://resend.com/docs/knowledge-base/account-quotas-and-limits)
+- Google: [who can use the app](https://support.google.com/cloud/answer/15549945?hl=en)
+- OWASP: [session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
+- India's DPDP Rules: [children's data](https://dpdpa.com/dpdpa2023/chapter-2/section9.html). This is commentary, not the official text. Ask a lawyer before you rely on it.
+
+Prices and limits change. Check them on the day you sign up.
