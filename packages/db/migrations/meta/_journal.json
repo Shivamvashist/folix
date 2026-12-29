@@ -36,6 +36,13 @@
       "when": 1798144273753,
       "tag": "0004_moderation_and_account_deletion",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798546308545,
+      "tag": "0005_rate_limits",
+      "breakpoints": true
     }
   ]
 }

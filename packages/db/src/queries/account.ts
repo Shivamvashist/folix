@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNull, lte, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNull, lte, or, sql } from 'drizzle-orm';
 
 import type { Database } from '../client';
 import { accounts, sessions, type UserRole, users, verifications } from '../schema/auth';
@@ -12,6 +12,11 @@ import { daysFromNow } from './slugs';
 export async function findUserRole(db: Database, userId: string): Promise<UserRole | null> {
   const [row] = await db.select({ role: users.role }).from(users).where(eq(users.id, userId));
   return row?.role ?? null;
+}
+
+/** How many sessions of the account still work, the one asking included. */
+export async function countActiveSessions(db: Database, userId: string): Promise<number> {
+  return db.$count(sessions, and(eq(sessions.userId, userId), gt(sessions.expiresAt, sql`now()`)));
 }
 
 /**

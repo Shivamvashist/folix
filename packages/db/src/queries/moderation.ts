@@ -89,13 +89,16 @@ export type TakenDownPage = {
   takenDownAt: Date | null;
   /** False when nothing was published, so there is no page to put back online. */
   canGoLive: boolean;
+  /** Addresses of the same owner that are still online. A takedown does not touch them. */
+  otherLiveSlugs: string[];
 };
 
 /** Pages that are down, the latest first. */
 export async function listTakenDownPages(db: Database, limit = 100): Promise<TakenDownPage[]> {
-  return db
+  const pages = await db
     .select({
       portfolioId: portfolios.id,
+      userId: portfolios.userId,
       slug: portfolios.slug,
       name: pageName,
       reason: portfolios.takedownReason,
@@ -106,6 +109,25 @@ export async function listTakenDownPages(db: Database, limit = 100): Promise<Tak
     .where(eq(portfolios.status, 'takenDown'))
     .orderBy(desc(portfolios.takenDownAt), portfolios.id)
     .limit(limit);
+  if (pages.length === 0) return [];
+
+  const live = await db
+    .select({ userId: portfolios.userId, slug: portfolios.slug })
+    .from(portfolios)
+    .where(
+      and(
+        eq(portfolios.status, 'published'),
+        inArray(
+          portfolios.userId,
+          pages.map((page) => page.userId),
+        ),
+      ),
+    )
+    .orderBy(portfolios.slug);
+  return pages.map(({ userId, ...page }) => ({
+    ...page,
+    otherLiveSlugs: live.flatMap((row) => (row.userId === userId && row.slug ? [row.slug] : [])),
+  }));
 }
 
 /** The portfolio at an address right now, whatever its status. */

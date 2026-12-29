@@ -11,7 +11,7 @@ import {
   unpublishPortfolio,
 } from './publishing';
 import { getSlugHolder } from './slugs';
-import { takeDownPortfolio } from './moderation';
+import { endTakedown, listTakenDownPages, takeDownPortfolio } from './moderation';
 
 let db: Database;
 let close: () => Promise<void>;
@@ -90,7 +90,10 @@ describe('saving a draft', () => {
       await saveDraft(db, { ...owner, userId: stranger, baseUpdatedAt: row?.updatedAt ?? new Date() }),
     ).toEqual({ ok: false, reason: 'notFound' });
     expect(await findPortfolioForUser(db, stranger, owner.portfolioId)).toBeNull();
-    expect(await deletePortfolio(db, stranger, owner.portfolioId, 30)).toBeNull();
+    expect(await deletePortfolio(db, stranger, owner.portfolioId, 30)).toEqual({
+      ok: false,
+      reason: 'notFound',
+    });
     expect(await unpublishPortfolio(db, stranger, owner.portfolioId)).toBeNull();
     expect(await setSearchHidden(db, stranger, owner.portfolioId, true)).toBeNull();
   });
@@ -155,5 +158,30 @@ describe('publishing', () => {
     expect(await findPublishedBySlug(db, 'bad-page')).toBeNull();
     expect(await unpublishPortfolio(db, owner.userId, owner.portfolioId)).toBeNull();
     expect(await publish(owner, 'bad-page')).toEqual({ ok: false, reason: 'takenDown' });
+  });
+
+  it('refuses every page of that owner until the takedown ends, and deleting is no way round it', async () => {
+    const userId = await addUser(db);
+    const bad = await addPortfolio(userId);
+    const copy = await addPortfolio(userId);
+    const other = await addPortfolio();
+    await publish(bad, 'scam-page');
+    await publish(copy, 'scam-copy');
+    await takeDownPortfolio(db, bad.portfolioId, 'scam');
+
+    expect(await publish(copy, 'scam-copy')).toEqual({ ok: false, reason: 'accountBlocked' });
+    expect(await publish(copy, 'scam-again')).toEqual({ ok: false, reason: 'accountBlocked' });
+    expect(await deletePortfolio(db, userId, bad.portfolioId, 30)).toEqual({
+      ok: false,
+      reason: 'takenDown',
+    });
+    // A takedown leaves the owner's other page online, so the admin is told about it.
+    const listed = (await listTakenDownPages(db)).find((page) => page.portfolioId === bad.portfolioId);
+    expect(listed?.otherLiveSlugs).toEqual(['scam-copy']);
+    expect((await publish(other, 'someone-else')).ok).toBe(true);
+
+    await endTakedown(db, bad.portfolioId, 'unpublished');
+    expect((await publish(copy, 'scam-copy')).ok).toBe(true);
+    expect((await deletePortfolio(db, userId, bad.portfolioId, 30)).ok).toBe(true);
   });
 });

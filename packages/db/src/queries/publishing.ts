@@ -38,7 +38,24 @@ type PublishInput = {
 };
 
 export type PublishFailure =
-  'notFound' | 'takenDown' | 'stale' | 'slugTaken' | 'slugHeld' | 'changeLimit' | 'releaseLimit';
+  | 'notFound'
+  | 'takenDown'
+  | 'accountBlocked'
+  | 'stale'
+  | 'slugTaken'
+  | 'slugHeld'
+  | 'changeLimit'
+  | 'releaseLimit';
+
+/** Whether an admin has taken down a page of this account and not ended that yet. */
+export async function isPublishingBlocked(db: Pick<Database, 'select'>, userId: string): Promise<boolean> {
+  const [page] = await db
+    .select({ id: portfolios.id })
+    .from(portfolios)
+    .where(and(eq(portfolios.userId, userId), eq(portfolios.status, 'takenDown')))
+    .limit(1);
+  return page !== undefined;
+}
 
 /** Ends the publishing transaction and undoes it. */
 class SlugHeldError extends Error {}
@@ -52,7 +69,8 @@ class SlugHeldError extends Error {}
  * counting, so two changes at once cannot both pass the limit, and the unique constraint on `slug` still decides a race
  * between two portfolios for one free address.
  *
- * A page an admin took down cannot be published again until an admin allows it.
+ * A page an admin took down cannot be published again until an admin allows it, and until then its
+ * owner cannot publish anything else either: a copy would be a way round the takedown.
  */
 export async function publishPortfolio(
   db: Database,
@@ -74,6 +92,9 @@ export async function publishPortfolio(
         .for('update');
       if (!current) return { ok: false as const, reason: 'notFound' as const };
       if (current.status === 'takenDown') return { ok: false as const, reason: 'takenDown' as const };
+      if (await isPublishingBlocked(tx, input.userId)) {
+        return { ok: false as const, reason: 'accountBlocked' as const };
+      }
       if (!current.isCurrent) return { ok: false as const, reason: 'stale' as const };
 
       if (current.slug !== input.slug) {

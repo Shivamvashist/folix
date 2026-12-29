@@ -8,6 +8,7 @@ export {
   type PortfolioStatus,
   type PublishedSnapshot,
 } from './portfolios';
+export { rateLimits } from './rate-limits';
 export { REPORT_REASONS, type ReportReason } from './report-reasons';
 export { REPORT_STATUSES, reports, type ReportStatus } from './reports';
 export { slugHistory } from './slug-history';

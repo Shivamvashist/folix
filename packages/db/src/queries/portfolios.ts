@@ -169,26 +169,30 @@ export async function saveDraft(
 /**
  * Deletes a portfolio. Its address, if it had one, is held for `holdDays` so nobody can take
  * it over straight away and pose as the owner.
+ *
+ * A page an admin took down stays: deleting it would end the block on publishing. Deleting the
+ * whole account still removes it.
  */
 export async function deletePortfolio(
   db: Database,
   userId: string,
   portfolioId: string,
   holdDays: number,
-): Promise<{ slug: string | null } | null> {
+): Promise<{ ok: true; slug: string | null } | { ok: false; reason: 'notFound' | 'takenDown' }> {
   return db.transaction(async (tx) => {
     const [row] = await tx
-      .select({ slug: portfolios.slug })
+      .select({ slug: portfolios.slug, status: portfolios.status })
       .from(portfolios)
       .where(and(eq(portfolios.id, portfolioId), eq(portfolios.userId, userId)))
       .for('update');
-    if (!row) return null;
+    if (!row) return { ok: false, reason: 'notFound' } as const;
+    if (row.status === 'takenDown') return { ok: false, reason: 'takenDown' } as const;
     if (row.slug) {
       await tx
         .insert(slugHistory)
         .values({ slug: row.slug, portfolioId, userId, holdUntil: daysFromNow(holdDays) });
     }
     await tx.delete(portfolios).where(and(eq(portfolios.id, portfolioId), eq(portfolios.userId, userId)));
-    return { slug: row.slug };
+    return { ok: true, slug: row.slug } as const;
   });
 }
