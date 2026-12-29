@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Route } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
@@ -6,6 +6,7 @@ import { Suspense } from 'react';
 import { LoginForm } from '@/components/auth/login-form';
 import { DEFAULT_SIGNED_IN_ROUTE, ROUTES } from '@/config/routes';
 import { SITE } from '@/config/site';
+import { getSafeRedirectPath } from '@/lib/safe-redirect';
 import { getEnabledSocialProviders, isEmailSignInEnabled } from '@/server/auth/auth';
 import { getCurrentUser } from '@/server/auth/session';
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default function LoginPage() {
+export default function LoginPage({ searchParams }: PageProps<'/login'>) {
   const socialProviders = getEnabledSocialProviders();
 
   return (
@@ -44,15 +45,16 @@ export default function LoginPage() {
       </p>
 
       <Suspense fallback={null}>
-        <RedirectIfSignedIn />
+        <RedirectIfSignedIn searchParams={searchParams} />
       </Suspense>
     </>
   );
 }
 
-/** Sends a signed-in visitor straight to the app without blocking the page for everyone else. */
-async function RedirectIfSignedIn() {
-  const user = await getCurrentUser();
-  if (user) redirect(DEFAULT_SIGNED_IN_ROUTE);
+/** Sends a signed-in visitor to where they were going, without blocking the page for everyone else. */
+async function RedirectIfSignedIn({ searchParams }: Pick<PageProps<'/login'>, 'searchParams'>) {
+  const [user, { next }] = await Promise.all([getCurrentUser(), searchParams]);
+  if (user)
+    redirect(getSafeRedirectPath(Array.isArray(next) ? next[0] : next, DEFAULT_SIGNED_IN_ROUTE) as Route);
   return null;
 }

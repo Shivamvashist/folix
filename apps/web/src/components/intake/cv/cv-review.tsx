@@ -1,6 +1,12 @@
 'use client';
 
-import { createEmptyExperience, createEmptyProject, type IntakeAnswers } from '@folix/schema';
+import {
+  createEmptyEducation,
+  createEmptyExperience,
+  createEmptyProject,
+  getAnswerLimit,
+  type IntakeAnswers,
+} from '@folix/schema';
 import { Plus, Trash2 } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 
@@ -80,6 +86,13 @@ export function CvReview({ answers, onChange }: CvReviewProps) {
               <Field label="Company" path={`experience.${index}.company`} answers={answers} onChange={set} />
               <Field label="When" path={`experience.${index}.period`} answers={answers} onChange={set} />
             </div>
+            <Field
+              label="What you did, one point per line"
+              path={`experience.${index}.highlights`}
+              answers={answers}
+              onChange={set}
+              isLong
+            />
           </Entry>
         ))}
       </Group>
@@ -132,6 +145,48 @@ export function CvReview({ answers, onChange }: CvReviewProps) {
               answers={answers}
               onChange={set}
             />
+          </Entry>
+        ))}
+      </Group>
+
+      <Group
+        title="Education"
+        action={
+          answers.education.length < 4 ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() =>
+                onChange({ ...answers, education: [...answers.education, createEmptyEducation()] })
+              }
+            >
+              <Plus aria-hidden="true" />
+              Add education
+            </Button>
+          ) : null
+        }
+      >
+        {answers.education.length === 0 ? (
+          <Empty>Nothing found. Add it here, or leave it off the page.</Empty>
+        ) : null}
+        {answers.education.map((_, index) => (
+          <Entry
+            key={index}
+            label={`Education ${index + 1}`}
+            onRemove={() =>
+              onChange({ ...answers, education: answers.education.filter((_item, i) => i !== index) })
+            }
+          >
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Field
+                label="Qualification"
+                path={`education.${index}.qualification`}
+                answers={answers}
+                onChange={set}
+              />
+              <Field label="School" path={`education.${index}.school`} answers={answers} onChange={set} />
+              <Field label="When" path={`education.${index}.period`} answers={answers} onChange={set} />
+            </div>
           </Entry>
         ))}
       </Group>
@@ -192,11 +247,18 @@ function Field({
         {isRequired ? <span className="text-destructive"> *</span> : null}
       </Label>
       {isLong ? (
-        <Textarea id={id} value={value} rows={3} onChange={(event) => onChange(path, event.target.value)} />
+        <Textarea
+          id={id}
+          value={value}
+          rows={3}
+          maxLength={path.endsWith('.highlights') ? undefined : getAnswerLimit(path)}
+          onChange={(event) => onChange(path, event.target.value)}
+        />
       ) : (
         <Input
           id={id}
           type={kind}
+          maxLength={getAnswerLimit(path)}
           value={value}
           aria-invalid={isMissing || undefined}
           onChange={(event) => onChange(path, event.target.value)}

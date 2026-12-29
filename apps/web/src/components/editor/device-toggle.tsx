@@ -2,6 +2,7 @@
 
 import { Monitor, Smartphone } from 'lucide-react';
 
+import { moveInRadioGroup } from '@/lib/radio-keys';
 import { cn } from '@/lib/utils';
 
 export type PreviewDevice = 'desktop' | 'phone';
@@ -26,6 +27,7 @@ export function DeviceToggle({ value, onChange, className }: DeviceToggleProps) 
   return (
     <div
       role="radiogroup"
+      onKeyDown={moveInRadioGroup}
       aria-label="Preview width"
       className={cn('flex rounded-full border border-border bg-card p-0.5', className)}
     >
@@ -35,6 +37,7 @@ export function DeviceToggle({ value, onChange, className }: DeviceToggleProps) 
           type="button"
           role="radio"
           aria-checked={value === id}
+          tabIndex={value === id ? 0 : -1}
           onClick={() => onChange(id)}
           className={cn(
             TOOL_PILL,

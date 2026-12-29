@@ -5,10 +5,8 @@ import {
   type PortfolioContent,
   readPoints,
   readText,
-  setItems,
   setPoints,
   setText,
-  setUrl,
   splitItems,
   splitPoints,
   TEXT_LIMITS,
@@ -68,11 +66,9 @@ function getNotice({ kind, limit = LIST_LIMITS.stack }: ImportFieldProps, typed:
   return null;
 }
 
-function write({ path, kind, limit = LIST_LIMITS.stack }: ImportFieldProps, typed: string) {
+function write({ path, kind }: ImportFieldProps, typed: string) {
   return (content: PortfolioContent): PortfolioContent => {
     if (kind === 'points') return setPoints(content, path, typed);
-    if (kind === 'items') return setItems(content, path, typed, limit);
-    if (kind === 'url') return setUrl(content, path, typed);
     return setText(content, path, typed);
   };
 }

@@ -1,23 +1,25 @@
 'use client';
 
 import type { ReportReason } from '@folix/db';
-import { getTemplate } from '@folix/templates';
+import { getTemplate, type MessageLine } from '@folix/templates';
 import { useMutation } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 
 import { EDITING_UI } from '@/components/editor/editable-ui';
 import { EditorStoreContext } from '@/components/editor/editor-context';
+import { EditorNotice } from '@/components/editor/editor-notice';
 import { EditorSidebar } from '@/components/editor/editor-sidebar';
 import type { PreviewDevice } from '@/components/editor/device-toggle';
 import { EditorToolbar } from '@/components/editor/editor-toolbar';
 import { PreviewDialog } from '@/components/editor/preview-dialog';
-import { useAutosave } from '@/hooks/use-autosave';
+import { type SaveFailure, useAutosave } from '@/hooks/use-autosave';
+import type { ActionErrorCode } from '@/lib/action-result';
 import { cn } from '@/lib/utils';
 import { saveDraftAction } from '@/server/portfolio/save-draft.action';
 import { createEditorStore, type EditorDocument } from '@/stores/editor-store';
 
-export type EditorPortfolio = EditorDocument & {
+type EditorPortfolio = EditorDocument & {
   id: string;
   slug: string | null;
   isPublished: boolean;
@@ -30,6 +32,18 @@ export type EditorPortfolio = EditorDocument & {
   /** Set while an admin has the page taken down. */
   takedown: { reason: ReportReason | null; contactEmail: string | null } | null;
   updatedAt: string;
+};
+
+/** The message box stands in the page while editing, and sends nothing. */
+const STILL_LINE: MessageLine = {
+  send: () => Promise.resolve({ ok: false }),
+  note: 'Visitors write to you here.',
+};
+
+/** The failures that need more than another try. */
+const SAVE_REASONS: Partial<Record<ActionErrorCode, SaveFailure['reason']>> = {
+  conflict: 'conflict',
+  unauthenticated: 'signedOut',
 };
 
 type PortfolioEditorProps = {
@@ -58,6 +72,7 @@ export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorPro
   const [device, setDevice] = useState<PreviewDevice>('desktop');
   const [isPanelOpen, setPanelOpen] = useState(true);
   const [isPreviewing, setIsPreviewing] = useState(false);
+  const [acceptsMessages, setAcceptsMessages] = useState(portfolio.acceptsMessages);
 
   const saveMutation = useMutation({
     mutationKey: ['portfolio', portfolio.id, 'save-draft'],
@@ -75,7 +90,7 @@ export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorPro
       }
       return {
         ok: false as const,
-        isConflict: result.error.code === 'conflict',
+        reason: SAVE_REASONS[result.error.code] ?? ('error' as const),
         message: result.error.message,
       };
     },
@@ -83,6 +98,9 @@ export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorPro
   );
 
   const autosave = useAutosave({ value: document, save });
+  const { flush } = autosave;
+  // Publishing names the version it means, so a newer one from another tab never goes live unseen.
+  const flushToVersion = useCallback(async () => ((await flush()) ? baseUpdatedAt.current : null), [flush]);
 
   // Ctrl or Cmd + Z undoes, with Shift (or Ctrl + Y) it redoes. Inside a text field the
   // browser's own undo applies to the words being typed, so the editor leaves it alone.
@@ -92,7 +110,8 @@ export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorPro
       const target = event.target;
       const isTyping =
         target instanceof HTMLElement &&
-        (target.isContentEditable || target.tagName === 'INPUT' || target.tagName === 'TEXTAREA');
+        (target.isContentEditable ||
+          target.matches('textarea, input:not([type="checkbox"], [type="radio"], [type="range"])'));
       if (isTyping) return;
       const key = event.key.toLowerCase();
       if (key === 'z' && !event.shiftKey) {
@@ -108,13 +127,17 @@ export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorPro
   }, [store]);
 
   const template = getTemplate(document.templateId);
+  const ui = useMemo(
+    () => ({ ...EDITING_UI, messages: acceptsMessages ? STILL_LINE : null }),
+    [acceptsMessages],
+  );
 
   return (
     <EditorStoreContext value={store}>
       {/* The font class covers the panel too: its font picker shows each font in its own letters. */}
       <div
         className={cn(
-          'grid gap-5 lg:items-start',
+          'grid grid-cols-1 gap-5 lg:items-start',
           isPanelOpen && 'lg:grid-cols-[minmax(0,1fr)_21rem]',
           fontClassName,
         )}
@@ -139,7 +162,7 @@ export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorPro
                   : 'rounded-3xl',
               )}
             >
-              <template.Component content={document.content} theme={document.theme} ui={EDITING_UI} />
+              <template.Component content={document.content} theme={document.theme} ui={ui} />
             </div>
           </div>
         </div>
@@ -154,15 +177,16 @@ export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorPro
           isInitiallyPublished={portfolio.isPublished}
           isInitiallyUpToDate={portfolio.isUpToDate}
           isInitiallySearchHidden={portfolio.isSearchHidden}
-          initialAcceptsMessages={portfolio.acceptsMessages}
+          acceptsMessages={acceptsMessages}
+          onAcceptsMessagesChange={setAcceptsMessages}
           initialChangesLeft={portfolio.slugChangesLeft}
           takedown={portfolio.takedown}
           saveState={autosave.state}
-          saveMessage={autosave.message}
-          onFlush={autosave.flush}
+          onFlush={flushToVersion}
           onPreview={() => setIsPreviewing(true)}
         />
       </div>
+      <EditorNotice saveState={autosave.state} saveMessage={autosave.message} onRetry={() => void flush()} />
       {isPreviewing ? (
         <PreviewDialog
           portfolioId={portfolio.id}

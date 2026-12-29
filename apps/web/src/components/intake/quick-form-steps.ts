@@ -1,7 +1,10 @@
-import { isOutcomeVague } from '@folix/schema';
+import { type IntakeAnswers, isOutcomeVague } from '@folix/schema';
 
 import { getFirstName } from '@/components/intake/answers-path';
 import type { IntakeStep } from '@/components/intake/intake-types';
+
+/** Questions about a project need one: its answers have nowhere to go without a name. */
+const hasProject = (answers: IntakeAnswers) => (answers.projects[0]?.title ?? '').trim() !== '';
 
 /**
  * The quick form, written as a conversation: one question at a time, in plain words, in the
@@ -115,6 +118,7 @@ export const QUICK_FORM_STEPS: readonly IntakeStep[] = [
   },
   {
     id: 'work',
+    isAsked: hasProject,
     eyebrow: 'Your best work',
     question: (answers) => `What did you do on “${answers.projects[0]?.title.trim() || 'it'}”?`,
     hint: 'Your part, not the team’s. One point per line: each becomes a point on your page.',
@@ -131,6 +135,7 @@ export const QUICK_FORM_STEPS: readonly IntakeStep[] = [
   },
   {
     id: 'outcome',
+    isAsked: hasProject,
     eyebrow: 'Your best work',
     question: () => 'And what changed because of it?',
     hint: 'The result is what readers remember most. It becomes the last point.',
@@ -151,6 +156,7 @@ export const QUICK_FORM_STEPS: readonly IntakeStep[] = [
   },
   {
     id: 'stack',
+    isAsked: hasProject,
     eyebrow: 'Your best work',
     question: () => 'What did you build it with?',
     hint: 'Separate tools with commas.',
@@ -200,7 +206,7 @@ export const QUICK_FORM_STEPS: readonly IntakeStep[] = [
     id: 'links',
     eyebrow: 'Almost there',
     question: (answers) => `Last one, ${getFirstName(answers) || 'friend'}. Where can people find you?`,
-    hint: 'Add any that apply. Your email is shown only if you choose to show it.',
+    hint: 'Add any that apply. Your email stays off the page until you choose to show it.',
     isOptional: true,
     fields: [
       { path: 'links.github', label: 'GitHub', placeholder: 'github.com/you', kind: 'url' },

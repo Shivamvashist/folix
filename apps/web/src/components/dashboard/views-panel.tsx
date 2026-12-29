@@ -4,6 +4,7 @@ import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { useState } from 'react';
 
 import { ViewsChart } from '@/components/dashboard/views-chart';
+import { moveInRadioGroup } from '@/lib/radio-keys';
 import { cn } from '@/lib/utils';
 import type { DashboardPage } from '@/server/engagement/dashboard-data';
 
@@ -35,7 +36,12 @@ export function ViewsPanel({ days, pages }: { days: string[]; pages: DashboardPa
   return (
     <div className="rounded-3xl border border-border bg-card p-6 sm:p-7">
       {pages.length > 1 ? (
-        <div role="radiogroup" aria-label="Page" className="mb-6 flex flex-wrap gap-1.5">
+        <div
+          role="radiogroup"
+          onKeyDown={moveInRadioGroup}
+          aria-label="Page"
+          className="mb-6 flex flex-wrap gap-1.5"
+        >
           {[
             { id: 'all', name: 'All pages' },
             ...pages.map((page) => ({ id: page.id, name: pageName(page) })),
@@ -45,6 +51,7 @@ export function ViewsPanel({ days, pages }: { days: string[]; pages: DashboardPa
               type="button"
               role="radio"
               aria-checked={selected === option.id}
+              tabIndex={selected === option.id ? 0 : -1}
               onClick={() => setSelected(option.id)}
               className={cn(
                 'h-9 rounded-full px-3.5 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',

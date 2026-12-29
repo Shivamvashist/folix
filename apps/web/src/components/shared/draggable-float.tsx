@@ -1,8 +1,9 @@
 'use client';
 
-import { motion, useReducedMotion } from 'motion/react';
-import { type ReactNode, useSyncExternalStore } from 'react';
+import { motion } from 'motion/react';
+import type { ReactNode } from 'react';
 
+import { REDUCED_MOTION, useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
 
 type DraggableFloatProps = {
@@ -17,22 +18,8 @@ type DraggableFloatProps = {
   bobDelay?: number;
 };
 
+/** A mouse or trackpad. On touch screens dragging would hijack page scrolling. */
 const FINE_POINTER_QUERY = '(hover: hover) and (pointer: fine)';
-
-function subscribeToPointer(onChange: () => void): () => void {
-  const query = matchMedia(FINE_POINTER_QUERY);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-
-/** True with a mouse or trackpad. On touch screens dragging would hijack page scrolling. */
-function useHasFinePointer(): boolean {
-  return useSyncExternalStore(
-    subscribeToPointer,
-    () => matchMedia(FINE_POINTER_QUERY).matches,
-    () => false,
-  );
-}
 
 /**
  * A decorative card that bobs gently, can be picked up and dragged, and springs back to its
@@ -45,8 +32,8 @@ export function DraggableFloat({
   delay = 0,
   bobDelay = 0,
 }: DraggableFloatProps) {
-  const shouldReduceMotion = useReducedMotion();
-  const hasFinePointer = useHasFinePointer();
+  const shouldReduceMotion = useMediaQuery(REDUCED_MOTION);
+  const hasFinePointer = useMediaQuery(FINE_POINTER_QUERY);
   const canDrag = hasFinePointer && !shouldReduceMotion;
 
   return (
@@ -54,9 +41,11 @@ export function DraggableFloat({
       aria-hidden="true"
       className={cn('select-none', canDrag && 'cursor-grab touch-none active:cursor-grabbing', className)}
       style={{ rotate }}
-      initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.82 }}
+      initial={{ opacity: 0, scale: 0.82 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ type: 'spring', stiffness: 140, damping: 16, delay }}
+      transition={
+        shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 140, damping: 16, delay }
+      }
       drag={canDrag}
       dragSnapToOrigin
       dragElastic={0.22}

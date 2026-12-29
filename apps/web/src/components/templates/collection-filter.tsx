@@ -3,6 +3,7 @@
 import { type CollectionId, TEMPLATE_COLLECTIONS, TEMPLATE_LIST } from '@folix/templates';
 import { motion, useReducedMotion } from 'motion/react';
 
+import { moveInRadioGroup } from '@/lib/radio-keys';
 import { cn } from '@/lib/utils';
 
 export type CollectionChoice = CollectionId | 'all';
@@ -22,7 +23,12 @@ export function CollectionFilter({ value, onChange }: CollectionFilterProps) {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <div role="radiogroup" aria-label="Collection" className="flex flex-wrap gap-1">
+    <div
+      role="radiogroup"
+      onKeyDown={moveInRadioGroup}
+      aria-label="Collection"
+      className="flex flex-wrap gap-1"
+    >
       {CHOICES.map((choice) => {
         const isSelected = choice.id === value;
         return (
@@ -31,6 +37,7 @@ export function CollectionFilter({ value, onChange }: CollectionFilterProps) {
             type="button"
             role="radio"
             aria-checked={isSelected}
+            tabIndex={isSelected ? 0 : -1}
             onClick={() => onChange(choice.id)}
             className={cn(
               'relative h-10 rounded-full px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',

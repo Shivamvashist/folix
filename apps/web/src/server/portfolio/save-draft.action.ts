@@ -5,7 +5,7 @@ import { portfolioContentSchema, templateIdSchema, themeSchema } from '@folix/sc
 import { z } from 'zod';
 
 import { type ActionResult, fail, ok } from '@/lib/action-result';
-import { requireUser } from '@/server/auth/session';
+import { getCurrentUser } from '@/server/auth/session';
 import { db } from '@/server/db';
 
 const inputSchema = z.strictObject({
@@ -22,7 +22,11 @@ const inputSchema = z.strictObject({
  * somewhere else since the editor loaded it, the save is refused so nothing is overwritten.
  */
 export async function saveDraftAction(input: unknown): Promise<ActionResult<{ updatedAt: string }>> {
-  const user = await requireUser();
+  // Not `requireUser()`: it would send the browser away from the editor, and the edit with it.
+  const user = await getCurrentUser();
+  if (!user) {
+    return fail('unauthenticated', 'You are signed out. Sign in in a new tab, then try again here.');
+  }
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) {
     return fail('validation', 'Something on the page is too long or not valid. Shorten your last edit.');

@@ -19,7 +19,6 @@
   /* Fonts (loaded in src/app/layout.tsx) */
   --font-sans: var(--t-body, var(--font-geist-sans)), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-bricolage), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-bricolage), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-hand: var(--font-caveat), 'Segoe Print', cursive;
   /* Template fonts, loaded only on portfolio and editor pages (src/lib/template-fonts.ts).

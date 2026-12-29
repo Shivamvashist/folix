@@ -10,11 +10,15 @@ export const SLUG_ISSUE_MESSAGES: Record<SlugIssue, string> = {
 
 /** A starting suggestion for an address, made from a name: "Shivam V" becomes "shivam-v". */
 export function suggestSlug(name: string): string {
-  return name
-    .normalize('NFKD')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, SLUG_MAX_LENGTH)
-    .replace(/-+$/g, '');
+  return (
+    name
+      .normalize('NFKD')
+      // An accent is a mark of its own now. Dropped, or "José" would become "jose-".
+      .replace(/\p{M}/gu, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, SLUG_MAX_LENGTH)
+      .replace(/-+$/g, '')
+  );
 }

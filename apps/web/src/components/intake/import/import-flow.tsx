@@ -11,7 +11,7 @@ import {
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import type { Route } from 'next';
-import { type ReactNode, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore } from 'zustand';
 
 import { BAR_ACTION_CLASS, BAR_BACK_CLASS, FloatingActionBar } from '@/components/intake/floating-action-bar';
@@ -20,6 +20,7 @@ import { ImportRestart } from '@/components/intake/import/import-restart';
 import { ImportReview } from '@/components/intake/import/import-review';
 import { ImportStaleNotice } from '@/components/intake/import/import-stale-notice';
 import { IntakeProgress } from '@/components/intake/intake-progress';
+import { StepScreen } from '@/components/intake/step-screen';
 import { TemplateStep } from '@/components/intake/template-step';
 import { LinkButton } from '@/components/shared/link-button';
 import { Highlight } from '@/components/shared/marks';
@@ -75,6 +76,10 @@ export function ImportFlow({
   }>({
     action: createFromImportAction,
     onCreated: () => store.persist.clearStorage(),
+    onLeave: () => {
+      store.getState().useSource(source);
+      store.getState().goTo('review');
+    },
   });
 
   // Restore a review interrupted by a refresh, after mount, so the first render matches the server's.
@@ -141,7 +146,7 @@ export function ImportFlow({
             className="mt-12"
           >
             {phase === 'review' ? (
-              <Screen
+              <StepScreen
                 eyebrow="Your details"
                 title={
                   <>
@@ -191,9 +196,9 @@ export function ImportFlow({
                     </Button>
                   }
                 />
-              </Screen>
+              </StepScreen>
             ) : (
-              <Screen
+              <StepScreen
                 eyebrow="The look"
                 title={
                   <>
@@ -216,24 +221,11 @@ export function ImportFlow({
                     }
                   }}
                 />
-              </Screen>
+              </StepScreen>
             )}
           </motion.div>
         </AnimatePresence>
       </div>
     </MotionConfig>
-  );
-}
-
-type ScreenProps = { eyebrow: string; title: ReactNode; description: string; children: ReactNode };
-
-function Screen({ eyebrow, title, description, children }: ScreenProps) {
-  return (
-    <section>
-      <p className="eyebrow">{eyebrow}</p>
-      <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
-      <p className="mt-4 max-w-2xl text-lead text-muted-foreground">{description}</p>
-      <div className="mt-10">{children}</div>
-    </section>
   );
 }

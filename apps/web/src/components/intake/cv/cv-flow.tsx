@@ -9,27 +9,31 @@ import {
   type TemplateId,
 } from '@folix/schema';
 import { useMutation } from '@tanstack/react-query';
-import { ArrowRight, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import Link from 'next/link';
-import { type ReactNode, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { useStore } from 'zustand';
 
-import { readAnswer, writeAnswer } from '@/components/intake/answers-path';
+import { writeAnswer } from '@/components/intake/answers-path';
+import { findAnswerProblem } from '@/components/intake/check-answers';
 import { CvDropzone, getCvFileProblem } from '@/components/intake/cv/cv-dropzone';
-import { CvFound } from '@/components/intake/cv/cv-found';
 import { CvReview } from '@/components/intake/cv/cv-review';
-import { CvScanner } from '@/components/intake/cv/cv-scanner';
+import { CvScanScreen } from '@/components/intake/cv/cv-scan-screen';
 import { IntakeProgress } from '@/components/intake/intake-progress';
 import type { IntakeStep } from '@/components/intake/intake-types';
 import { QuestionStep } from '@/components/intake/question-step';
 import { QUICK_FORM_STEPS } from '@/components/intake/quick-form-steps';
+import { StepScreen } from '@/components/intake/step-screen';
 import { TemplateStep } from '@/components/intake/template-step';
 import { Highlight } from '@/components/shared/marks';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes';
 import { useCreatePortfolio } from '@/hooks/use-create-portfolio';
+import { useOncePerPress } from '@/hooks/use-once-per-press';
+import { ActionFailure, retryUnlessActionFailure, toFailureMessage } from '@/lib/action-failure';
+import { withTemplateParam } from '@/lib/template-param';
 import { createFromAnswersAction } from '@/server/intake/create-from-answers.action';
 import { createCvFlowStore, CV_PHASES, type CvPhase, FOUND_FIELDS } from '@/stores/cv-flow-store';
 
@@ -47,9 +51,6 @@ const extractionSchema = z.object({
 });
 
 const errorSchema = z.object({ error: z.object({ message: z.string() }) });
-
-/** A reading failure with a message for the person. Never retried: the same file fails the same way. */
-class CvReadFailure extends Error {}
 
 /** The scan always runs at least this long, so the moment reads as work being done, not a flicker. */
 const MIN_SCAN_MS = 2800;
@@ -75,12 +76,13 @@ async function readCv(file: File) {
   const extraction = extractionSchema.safeParse(payload);
   if (response.ok && extraction.success) return extraction.data;
   const message = errorSchema.safeParse(payload);
-  throw new CvReadFailure(
+  throw new ActionFailure(
     message.success ? message.data.error.message : 'We could not read that file. Try again.',
   );
 }
 
-const PHASE_ORDER: readonly CvPhase[] = CV_PHASES;
+/** Addresses are read by a rule, so they are checked again once a person has seen them. */
+const CHECKED_IN_REVIEW = QUICK_FORM_STEPS.find((step) => step.id === 'links')?.fields ?? [];
 
 export function CvFlow({ userId, initialTemplateId, fontClassName }: CvFlowProps) {
   const [store] = useState(() => createCvFlowStore({ userId, initialTemplateId }));
@@ -92,17 +94,20 @@ export function CvFlow({ userId, initialTemplateId, fontClassName }: CvFlowProps
   const questionIndex = useStore(store, (state) => state.questionIndex);
   const templateId = useStore(store, (state) => state.templateId);
   const [error, setError] = useState<string | null>(null);
+  const isNewPress = useOncePerPress();
   const { create, isCreating, errorMessage } = useCreatePortfolio<{
     answers: IntakeAnswers;
     templateId: TemplateId;
   }>({
     action: createFromAnswersAction,
     onCreated: () => store.persist.clearStorage(),
+    onLeave: () => store.getState().reset(),
   });
 
   // Pick up a flow that was interrupted by a refresh in this tab.
+  const [isRestored, setIsRestored] = useState(false);
   useEffect(() => {
-    void store.persist.rehydrate();
+    void Promise.resolve(store.persist.rehydrate()).then(() => setIsRestored(true));
   }, [store]);
 
   const followUps: IntakeStep[] = followUpIds.flatMap(
@@ -115,7 +120,7 @@ export function CvFlow({ userId, initialTemplateId, fontClassName }: CvFlowProps
   const scan = useMutation({
     mutationKey: ['cv', 'extract'],
     mutationFn: readCv,
-    retry: (failureCount, failure) => !(failure instanceof CvReadFailure) && failureCount < 1,
+    retry: retryUnlessActionFailure,
     onSuccess: (extraction) => {
       const next = extraction.answers;
       if (next.projects.length === 0) next.projects = [createEmptyProject()];
@@ -128,11 +133,7 @@ export function CvFlow({ userId, initialTemplateId, fontClassName }: CvFlowProps
       });
     },
     onError: (failure) => {
-      setError(
-        failure instanceof CvReadFailure
-          ? failure.message
-          : 'We could not read that file. Check your connection and try again.',
-      );
+      setError(toFailureMessage(failure));
       setPhase('pick');
     },
   });
@@ -157,30 +158,48 @@ export function CvFlow({ userId, initialTemplateId, fontClassName }: CvFlowProps
     setPhase(followUps.length > 0 ? 'questions' : 'review');
   }
 
-  function answerQuestion(skip: boolean) {
-    if (!answers) return;
+  function answerQuestion(isSkipped: boolean) {
     const step = followUps[questionIndex];
-    if (!step) return;
-    if (!skip) {
-      const missing = step.fields.find(
-        (field) => field.isRequired && readAnswer(answers, field.path).trim() === '',
-      );
-      if (missing) {
-        setError(`${missing.label} is needed to build your page.`);
-        return;
-      }
-    } else {
-      setAnswers(step.fields.reduce((cleared, field) => writeAnswer(cleared, field.path, ''), answers));
+    if (!answers || !step) return;
+    const problem = isSkipped ? null : findAnswerProblem(answers, step.fields);
+    if (problem) {
+      setError(problem);
+      return;
     }
+    if (!isNewPress()) return;
+    const known = isSkipped
+      ? step.fields.reduce((cleared, field) => writeAnswer(cleared, field.path, ''), answers)
+      : answers;
+    setAnswers(known);
     setError(null);
-    if (questionIndex + 1 < followUps.length) store.getState().update({ questionIndex: questionIndex + 1 });
-    else setPhase('review');
+    const next = followUps.findIndex(
+      (question, index) => index > questionIndex && question.isAsked?.(known) !== false,
+    );
+    if (next === -1) setPhase('review');
+    else store.getState().update({ questionIndex: next });
+  }
+
+  /** The screen before this one: the question before, or what the scan found. */
+  function goBack() {
+    setError(null);
+    const last = phase === 'review' ? followUps.length : questionIndex;
+    const previous = followUps
+      .slice(0, last)
+      .map((question) => !answers || question.isAsked?.(answers) !== false)
+      .lastIndexOf(true);
+    if (previous === -1) setPhase('found');
+    else store.getState().update({ phase: 'questions', questionIndex: previous });
   }
 
   function continueFromReview() {
     if (!answers) return;
     if (getMissingRequiredFields(answers).length > 0) {
       setError('Your name, role and one-line summary are needed. They are marked with a star.');
+      return;
+    }
+    const problem = findAnswerProblem(answers, CHECKED_IN_REVIEW);
+    if (problem) {
+      setError(problem);
       return;
     }
     setError(null);
@@ -193,6 +212,16 @@ export function CvFlow({ userId, initialTemplateId, fontClassName }: CvFlowProps
     create({ answers, templateId: chosenId });
   }
 
+  if (!isRestored) {
+    return (
+      <div
+        aria-busy="true"
+        aria-label="Loading your details"
+        className="h-[28rem] animate-pulse rounded-3xl bg-muted"
+      />
+    );
+  }
+
   const step = followUps[questionIndex];
   const isScanPhase = phase === 'scanning' || phase === 'found';
 
@@ -200,8 +229,8 @@ export function CvFlow({ userId, initialTemplateId, fontClassName }: CvFlowProps
     <MotionConfig reducedMotion="user">
       <div className="mx-auto max-w-5xl">
         <IntakeProgress
-          current={PHASE_ORDER.indexOf(phase)}
-          total={PHASE_ORDER.length}
+          current={CV_PHASES.indexOf(phase)}
+          total={CV_PHASES.length}
           label="CV upload progress"
         />
 
@@ -215,7 +244,7 @@ export function CvFlow({ userId, initialTemplateId, fontClassName }: CvFlowProps
             className="mt-12"
           >
             {phase === 'pick' ? (
-              <Screen
+              <StepScreen
                 eyebrow="CV upload"
                 title={
                   <>
@@ -224,43 +253,19 @@ export function CvFlow({ userId, initialTemplateId, fontClassName }: CvFlowProps
                 }
               >
                 <CvDropzone onFile={handleFile} error={error} />
-              </Screen>
+              </StepScreen>
             ) : null}
 
             {isScanPhase ? (
-              <div className="grid items-center gap-12 lg:grid-cols-[18rem_1fr] lg:gap-16">
-                <CvScanner fileName={fileName} isScanning={phase === 'scanning'} />
-                <div>
-                  <p className="eyebrow">{phase === 'scanning' ? 'Scanning' : 'Here is what we found'}</p>
-                  <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-                    {phase === 'scanning' ? 'Reading every line...' : 'Your details, pulled out.'}
-                  </h1>
-                  {phase === 'found' && answers ? (
-                    <>
-                      <div className="mt-8">
-                        <CvFound found={found} answers={answers} />
-                      </div>
-                      <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.4 + found.length * 0.13 }}
-                        className="mt-8 flex flex-wrap items-center gap-3"
-                      >
-                        <Button size="lg" onClick={continueFromFound}>
-                          {followUps.length > 0
-                            ? `Answer ${followUps.length} quick ${followUps.length === 1 ? 'question' : 'questions'}`
-                            : 'Check the details'}
-                          <ArrowRight aria-hidden="true" />
-                        </Button>
-                        <Button variant="ghost" onClick={startOver}>
-                          <RotateCcw aria-hidden="true" />
-                          Use a different file
-                        </Button>
-                      </motion.div>
-                    </>
-                  ) : null}
-                </div>
-              </div>
+              <CvScanScreen
+                fileName={fileName}
+                isScanning={phase === 'scanning'}
+                answers={answers}
+                found={found}
+                questionCount={followUps.length}
+                onContinue={continueFromFound}
+                onStartOver={startOver}
+              />
             ) : null}
 
             {phase === 'questions' && step && answers ? (
@@ -278,7 +283,11 @@ export function CvFlow({ userId, initialTemplateId, fontClassName }: CvFlowProps
                   }}
                   onSubmit={() => answerQuestion(false)}
                 />
-                <div className="mt-10 flex items-center justify-end gap-2">
+                <div className="mt-10 flex flex-wrap items-center gap-2">
+                  <Button variant="ghost" className="mr-auto" onClick={goBack}>
+                    <ArrowLeft aria-hidden="true" />
+                    Back
+                  </Button>
                   {step.isOptional ? (
                     <Button variant="ghost" onClick={() => answerQuestion(true)}>
                       Skip
@@ -293,7 +302,7 @@ export function CvFlow({ userId, initialTemplateId, fontClassName }: CvFlowProps
             ) : null}
 
             {phase === 'review' && answers ? (
-              <Screen
+              <StepScreen
                 eyebrow="Check the details"
                 title={
                   <>
@@ -308,17 +317,21 @@ export function CvFlow({ userId, initialTemplateId, fontClassName }: CvFlowProps
                     {error}
                   </p>
                 ) : null}
-                <div className="mt-8 flex justify-end">
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+                  <Button variant="ghost" onClick={goBack}>
+                    <ArrowLeft aria-hidden="true" />
+                    Back
+                  </Button>
                   <Button size="lg" onClick={continueFromReview}>
                     Looks right
                     <ArrowRight aria-hidden="true" />
                   </Button>
                 </div>
-              </Screen>
+              </StepScreen>
             ) : null}
 
             {phase === 'template' && answers ? (
-              <Screen
+              <StepScreen
                 eyebrow="The look"
                 title={
                   <>
@@ -337,7 +350,7 @@ export function CvFlow({ userId, initialTemplateId, fontClassName }: CvFlowProps
                   onBack={() => setPhase('review')}
                   onCreate={handleCreate}
                 />
-              </Screen>
+              </StepScreen>
             ) : null}
           </motion.div>
         </AnimatePresence>
@@ -346,7 +359,7 @@ export function CvFlow({ userId, initialTemplateId, fontClassName }: CvFlowProps
           <p className="mt-10 text-sm text-muted-foreground">
             No CV to hand?{' '}
             <Link
-              href={ROUTES.quickForm}
+              href={withTemplateParam(ROUTES.quickForm, templateId ?? undefined)}
               className="font-medium text-foreground underline underline-offset-4"
             >
               Answer a few questions instead
@@ -356,23 +369,5 @@ export function CvFlow({ userId, initialTemplateId, fontClassName }: CvFlowProps
         ) : null}
       </div>
     </MotionConfig>
-  );
-}
-
-type ScreenProps = {
-  eyebrow: string;
-  title: ReactNode;
-  description?: string;
-  children: ReactNode;
-};
-
-function Screen({ eyebrow, title, description, children }: ScreenProps) {
-  return (
-    <section>
-      <p className="eyebrow">{eyebrow}</p>
-      <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
-      {description ? <p className="mt-4 max-w-2xl text-lead text-muted-foreground">{description}</p> : null}
-      <div className="mt-10">{children}</div>
-    </section>
   );
 }

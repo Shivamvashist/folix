@@ -2,7 +2,7 @@ import { ArrowRight, Briefcase, type LucideIcon, NotebookText, Sparkles } from '
 import type { Route } from 'next';
 import Link from 'next/link';
 
-import { plural } from '@/components/intake/import/describe-entry';
+import { plural } from '@/lib/format';
 import type { ImportSource } from '@/server/intake/import-data';
 import { cn } from '@/lib/utils';
 

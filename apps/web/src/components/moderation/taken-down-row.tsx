@@ -2,6 +2,7 @@
 
 import { useModeration } from '@/components/moderation/use-moderation';
 import { Button } from '@/components/ui/button';
+import { formatDay } from '@/lib/format';
 import { REPORT_REASON_LABELS } from '@/lib/report-reasons';
 import type { ModerationQueue } from '@/server/moderation/moderation-data';
 
@@ -9,13 +10,6 @@ type TakenDownRowProps = {
   page: ModerationQueue['takenDown'][number];
   onDone: (message: string) => void;
 };
-
-const DATE_FORMAT = new Intl.DateTimeFormat('en', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
 
 /** A page that is down, with the two ways back: it was a mistake, or the owner has fixed it. */
 export function TakenDownRow({ page, onDone }: TakenDownRowProps) {
@@ -42,7 +36,7 @@ export function TakenDownRow({ page, onDone }: TakenDownRowProps) {
           {page.takenDownAt ? (
             <>
               {', '}
-              <time dateTime={page.takenDownAt}>{DATE_FORMAT.format(new Date(page.takenDownAt))}</time>
+              <time dateTime={page.takenDownAt}>{formatDay(page.takenDownAt)}</time>
             </>
           ) : null}
         </p>

@@ -13,7 +13,7 @@ export function LimitReached() {
         You can have {MAX_PORTFOLIOS_PER_USER} portfolios. Delete one from its editor to start another.
       </p>
       <LinkButton href={ROUTES.appHome} className="mt-6">
-        Back to dashboard
+        Back to your portfolios
       </LinkButton>
     </Panel>
   );

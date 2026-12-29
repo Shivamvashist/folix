@@ -1,7 +1,7 @@
 'use client';
 
 import type { PortfolioContent, Theme } from '@folix/schema';
-import { STATIC_UI, type TemplateDefinition } from '@folix/templates';
+import { DEMO_UI, type TemplateDefinition } from '@folix/templates';
 import { ArrowRight, Eye } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
@@ -10,7 +10,7 @@ import { PeekMeter, usePreviewPeek } from '@/components/templates/preview-peek';
 import { ScaledPreview } from '@/components/templates/scaled-preview';
 import { buttonVariants } from '@/components/ui/button';
 import { getTemplatePreviewRoute, ROUTES } from '@/config/routes';
-import { TEMPLATE_PARAM } from '@/lib/template-param';
+import { withTemplateParam } from '@/lib/template-param';
 import { cn } from '@/lib/utils';
 
 type TemplateCardProps = {
@@ -50,7 +50,7 @@ export function TemplateCard({ template, content, theme, canCreate, isWide, isFo
           progress={progress}
           placeholder={<span className="font-display text-5xl">{template.mark}</span>}
         >
-          <template.Component content={content} theme={theme} ui={STATIC_UI} />
+          <template.Component content={content} theme={theme} ui={DEMO_UI} />
         </ScaledPreview>
         {/* An overlay, not a wrapper: the preview contains links of its own. */}
         <Link
@@ -81,7 +81,7 @@ export function TemplateCard({ template, content, theme, canCreate, isWide, isFo
         <div className={cn('mt-auto flex flex-wrap gap-2', isWide && 'lg:mt-0')}>
           {canCreate ? (
             <Link
-              href={`${ROUTES.newPortfolio}?${TEMPLATE_PARAM}=${template.id}` as Route}
+              href={withTemplateParam(ROUTES.newPortfolio, template.id)}
               className={buttonVariants({ size: 'sm' })}
             >
               Use {template.name}

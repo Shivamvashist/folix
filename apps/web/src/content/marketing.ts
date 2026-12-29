@@ -217,7 +217,6 @@ export const FOOTER = {
 export const SAMPLE = {
   slug: 'folix/shivam',
   name: 'Shivam',
-  headline: 'Frontend engineer who makes slow products feel instant.',
   cvFileName: 'cv-final-v3.pdf',
   cvLines: ['Responsible for checkout page improvements', 'Worked with the team on performance'],
   questionLabel: 'Quick form',
@@ -231,7 +230,6 @@ export const SAMPLE = {
       { label: 'What I did', text: 'Moved rendering to the server and cut the bundle by 60%.' },
       { label: 'Result', text: 'Load time down to 1.1s. Drop-off down 20%.' },
     ],
-    stack: ['React', 'Next.js', 'TypeScript'],
   },
   gapQuestion: 'What changed because of it? The result is what readers remember most.',
   editLabel: 'Your words, always',

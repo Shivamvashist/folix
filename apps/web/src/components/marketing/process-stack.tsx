@@ -5,7 +5,6 @@ import {
   motion,
   type MotionValue,
   useMotionValueEvent,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -16,6 +15,7 @@ import { Container } from '@/components/layout/container';
 import { PROCESS_CARDS } from '@/components/marketing/process-cards';
 import { PROCESS } from '@/content/marketing';
 import { cn } from '@/lib/utils';
+import { REDUCED_MOTION, useMediaQuery } from '@/hooks/use-media-query';
 
 const STEPS = PROCESS.steps;
 /** Scroll distance given to each step, in viewport heights. */
@@ -32,7 +32,7 @@ const CARD_SHELL = 'rounded-3xl border border-border bg-card p-6 shadow-lift sm:
  * faces you, and its neighbours tilt away above and below. The section pins while it turns.
  */
 export function ProcessStack() {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useMediaQuery(REDUCED_MOTION);
   if (shouldReduceMotion) return <ProcessList />;
   return <ScrollingStack />;
 }

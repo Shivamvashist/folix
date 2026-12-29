@@ -1,9 +1,12 @@
+import type { TemplateId } from '@folix/schema';
 import { ArrowRight, MessagesSquare, SendHorizontal, Sparkles } from 'lucide-react';
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 
 import { LinkButton } from '@/components/shared/link-button';
 import { Highlight, Note } from '@/components/shared/marks';
 import { ROUTES } from '@/config/routes';
+import { parseTemplateParam, TEMPLATE_PARAM, withTemplateParam } from '@/lib/template-param';
 
 export const metadata: Metadata = { title: 'AI interview' };
 
@@ -21,7 +24,7 @@ const PREVIEW_MESSAGES = [
  * arrives with the AI work (Milestone 7). Until then, it previews how it will feel and points
  * to the paths that work today.
  */
-export default function InterviewPage() {
+export default function InterviewPage({ searchParams }: PageProps<'/app/new/interview'>) {
   return (
     <div className="mx-auto grid max-w-5xl gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center">
       <div>
@@ -37,13 +40,9 @@ export default function InterviewPage() {
           make it onto your page. The interview opens soon.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <LinkButton href={ROUTES.quickForm} variant="brand" size="lg">
-            Use the quick form
-            <ArrowRight aria-hidden="true" />
-          </LinkButton>
-          <LinkButton href={ROUTES.cvUpload} variant="outline" size="lg">
-            Upload a CV
-          </LinkButton>
+          <Suspense fallback={<OtherWays />}>
+            <OtherWaysWithTemplate searchParams={searchParams} />
+          </Suspense>
         </div>
       </div>
 
@@ -88,4 +87,25 @@ export default function InterviewPage() {
       </div>
     </div>
   );
+}
+
+/** The paths that work today. A template picked in the gallery comes along. */
+function OtherWays({ templateId }: { templateId?: TemplateId }) {
+  return (
+    <>
+      <LinkButton href={withTemplateParam(ROUTES.quickForm, templateId)} variant="brand" size="lg">
+        Use the quick form
+        <ArrowRight aria-hidden="true" />
+      </LinkButton>
+      <LinkButton href={withTemplateParam(ROUTES.cvUpload, templateId)} variant="outline" size="lg">
+        Upload a CV
+      </LinkButton>
+    </>
+  );
+}
+
+async function OtherWaysWithTemplate({
+  searchParams,
+}: Pick<PageProps<'/app/new/interview'>, 'searchParams'>) {
+  return <OtherWays templateId={parseTemplateParam((await searchParams)[TEMPLATE_PARAM])} />;
 }

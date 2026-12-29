@@ -6,11 +6,12 @@ import { Button } from '@/components/ui/button';
 
 type ErrorPageProps = {
   error: Error & { digest?: string };
-  reset: () => void;
+  /** Fetches the page again and renders it: `reset` would only render the same failure. */
+  retry: () => void;
 };
 
 /** Catches unexpected errors below the root layout. Never shows the raw error to the user. */
-export default function ErrorPage({ error, reset }: ErrorPageProps) {
+export default function ErrorPage({ error, retry }: ErrorPageProps) {
   useEffect(() => {
     // Sentry replaces this at Milestone 9. The digest matches the server log entry.
     console.error('[app error]', error.digest ?? error);
@@ -23,7 +24,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
       <p className="mt-4 max-w-md text-lead text-muted-foreground">
         Your saved work is safe. Try again, and if it keeps happening, come back in a few minutes.
       </p>
-      <Button className="mt-8" onClick={reset}>
+      <Button className="mt-8" onClick={retry}>
         Try again
       </Button>
     </main>

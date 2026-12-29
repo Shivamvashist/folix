@@ -3,14 +3,13 @@
 import { useMutation } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 
+import { ActionFailure, retryUnlessActionFailure, toFailureMessage } from '@/lib/action-failure';
 import { setSearchHiddenAction } from '@/server/portfolio/set-search-hidden.action';
 
 type SearchVisibilityProps = {
   portfolioId: string;
   initialIsSearchHidden: boolean;
 };
-
-class SettingFailure extends Error {}
 
 /**
  * "Hide from search engines". The switch moves at once; if the save fails it moves back and
@@ -23,9 +22,9 @@ export function SearchVisibility({ portfolioId, initialIsSearchHidden }: SearchV
   const save = useMutation({
     mutationFn: async (next: boolean) => {
       const result = await setSearchHiddenAction({ portfolioId, isSearchHidden: next });
-      if (!result.ok) throw new SettingFailure(result.error.message);
+      if (!result.ok) throw new ActionFailure(result.error.message);
     },
-    retry: (failureCount, error) => !(error instanceof SettingFailure) && failureCount < 1,
+    retry: retryUnlessActionFailure,
     onMutate: (next) => setIsHidden(next),
     onError: (_error, next) => setIsHidden(!next),
   });
@@ -50,9 +49,7 @@ export function SearchVisibility({ portfolioId, initialIsSearchHidden }: SearchV
       </p>
       {save.isError ? (
         <p role="alert" className="mt-2 text-sm text-destructive">
-          {save.error instanceof SettingFailure
-            ? save.error.message
-            : 'That setting did not save. Check your connection and try again.'}
+          {toFailureMessage(save.error)}
         </p>
       ) : null}
     </div>

@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 
 import { CvFlow } from '@/components/intake/cv/cv-flow';
 import { LimitReached } from '@/components/intake/limit-reached';
+import { ROUTES } from '@/config/routes';
 import { parseTemplateParam, TEMPLATE_PARAM } from '@/lib/template-param';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
 import { requireUser } from '@/server/auth/session';
@@ -20,7 +21,9 @@ export default function CvUploadPage({ searchParams }: PageProps<'/app/new/cv'>)
 }
 
 async function CvLoader({ searchParams }: Pick<PageProps<'/app/new/cv'>, 'searchParams'>) {
-  const [user, portfolios, params] = await Promise.all([requireUser(), listMyPortfolios(), searchParams]);
+  // First and alone: it is the one check that knows which page to come back to.
+  const user = await requireUser(ROUTES.cvUpload);
+  const [portfolios, params] = await Promise.all([listMyPortfolios(), searchParams]);
   if (portfolios.length >= MAX_PORTFOLIOS_PER_USER) return <LimitReached />;
   return (
     <CvFlow

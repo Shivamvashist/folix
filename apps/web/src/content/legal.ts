@@ -1,5 +1,5 @@
 /** The shape of a legal page. The words are in privacy.ts and terms.ts. */
-export type LegalSection = {
+type LegalSection = {
   /** Also the link to this section, so keep it when the title changes. */
   id: string;
   title: string;

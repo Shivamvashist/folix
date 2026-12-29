@@ -6,6 +6,7 @@ import { Minus, Plus, RotateCcw } from 'lucide-react';
 
 import { useEditorStore } from '@/components/editor/editor-context';
 import { SidebarGroup } from '@/components/editor/sidebar-group';
+import { moveInRadioGroup } from '@/lib/radio-keys';
 import { cn } from '@/lib/utils';
 
 const PACE_LABELS: Record<ReelPace, { label: string; hint: string }> = {
@@ -61,6 +62,7 @@ export function ReelTiming() {
 
       <div
         role="radiogroup"
+        onKeyDown={moveInRadioGroup}
         aria-label="Reading pace"
         className="mt-4 grid grid-cols-3 gap-1 rounded-2xl bg-muted p-1"
       >
@@ -70,6 +72,7 @@ export function ReelTiming() {
             type="button"
             role="radio"
             aria-checked={option === pace}
+            tabIndex={option === pace ? 0 : -1}
             title={PACE_LABELS[option].hint}
             onClick={() => save(option, theme.reel?.seconds ?? {})}
             className={cn(
@@ -116,8 +119,10 @@ export function ReelTiming() {
                 defaultValue={plan.duration}
                 aria-label={`Seconds for ${plan.label}`}
                 onBlur={(event) => {
-                  const value = Number(event.currentTarget.value);
-                  if (Number.isFinite(value) && value !== plan.duration) setLength(plan.id, value);
+                  const input = event.currentTarget;
+                  // Emptied means nothing was chosen, not the shortest clip.
+                  if (input.value.trim() === '') input.value = String(plan.duration);
+                  else if (Number(input.value) !== plan.duration) setLength(plan.id, Number(input.value));
                 }}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') event.currentTarget.blur();

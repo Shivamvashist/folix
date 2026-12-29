@@ -1,5 +1,6 @@
 import 'server-only';
 
+import type { Route } from 'next';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
@@ -29,9 +30,13 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 /**
  * The authorisation check. Call it at the top of every signed-in page, server action,
  * route handler and data function: a layout check alone does not protect its children.
+ *
+ * A page passes its own address as `returnTo`, so signing in again leads back to it.
  */
-export async function requireUser(): Promise<CurrentUser> {
+export async function requireUser(returnTo?: string): Promise<CurrentUser> {
   const user = await getCurrentUser();
-  if (!user) redirect(ROUTES.login);
+  if (!user) {
+    redirect((returnTo ? `${ROUTES.login}?next=${encodeURIComponent(returnTo)}` : ROUTES.login) as Route);
+  }
   return user;
 }

@@ -1,7 +1,8 @@
-import type { IntakeAnswers } from '@folix/schema';
+import { clip, type IntakeAnswers, LIST_LIMITS, TEXT_LIMITS } from '@folix/schema';
 
 /**
  * Reads and writes one answer by path, such as `name`, `links.github` or `projects.0.title`.
+ * A list of points reads as text with one point per line.
  * Paths come from the step definitions in code, never from user input.
  */
 
@@ -17,12 +18,21 @@ export function readAnswer(answers: IntakeAnswers, path: string): string {
     if (current === null || typeof current !== 'object') return '';
     current = (current as Record<Segment, unknown>)[segment];
   }
+  if (Array.isArray(current)) return current.filter((line) => typeof line === 'string').join('\n');
   return typeof current === 'string' ? current : '';
+}
+
+/** Points as typed, one per line, inside what an answer may hold. */
+function toPoints(text: string): string[] {
+  return text
+    .split('\n')
+    .slice(0, LIST_LIMITS.highlights)
+    .map((line) => clip(line, TEXT_LIMITS.line));
 }
 
 function writeAt(target: unknown, segments: Segment[], value: string): unknown {
   const [head, ...rest] = segments;
-  if (head === undefined) return value;
+  if (head === undefined) return Array.isArray(target) ? toPoints(value) : value;
   if (Array.isArray(target) && typeof head === 'number') {
     const copy = [...target];
     copy[head] = writeAt(target[head], rest, value);

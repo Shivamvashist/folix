@@ -11,19 +11,20 @@ import { Highlight } from '@/components/shared/marks';
 import { PageHeader, SectionHeader } from '@/components/shared/page-header';
 import { Panel } from '@/components/shared/panel';
 import { getPortfolioEditorRoute, getPublicPortfolioRoute, ROUTES } from '@/config/routes';
+import { formatDay } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { requireUser } from '@/server/auth/session';
 import { listMyPortfolios } from '@/server/portfolio/portfolio-data';
 
-export default function DashboardPage() {
+export default function PortfoliosPage() {
   return (
-    <Suspense fallback={<DashboardSkeleton />}>
-      <Dashboard />
+    <Suspense fallback={<PortfoliosSkeleton />}>
+      <Portfolios />
     </Suspense>
   );
 }
 
-async function Dashboard() {
+async function Portfolios() {
   const [user, portfolios] = await Promise.all([requireUser(), listMyPortfolios()]);
   const firstName = user.name.trim().split(/\s+/)[0] ?? '';
   const emptySlots = Math.max(0, MAX_PORTFOLIOS_PER_USER - portfolios.length);
@@ -118,13 +119,6 @@ async function Dashboard() {
   );
 }
 
-const DATE_FORMAT = new Intl.DateTimeFormat('en', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
 function PortfolioCard({ portfolio }: { portfolio: PortfolioSummary }) {
   const template = getTemplate(portfolio.templateId);
   const isLive = portfolio.status === 'published' && portfolio.slug;
@@ -150,13 +144,12 @@ function PortfolioCard({ portfolio }: { portfolio: PortfolioSummary }) {
       </div>
 
       <div className="mt-auto pt-10">
-        <p className="font-display text-2xl leading-tight font-semibold tracking-tight">
+        <p className="font-display text-2xl leading-tight font-semibold tracking-tight wrap-anywhere">
           {portfolio.name || 'Untitled portfolio'}
         </p>
-        {portfolio.role ? <p className="mt-1 text-muted-foreground">{portfolio.role}</p> : null}
+        {portfolio.role ? <p className="mt-1 wrap-anywhere text-muted-foreground">{portfolio.role}</p> : null}
         <p className="mt-4 font-mono text-xs text-muted-foreground">
-          Edited{' '}
-          <time dateTime={portfolio.updatedAt.toISOString()}>{DATE_FORMAT.format(portfolio.updatedAt)}</time>
+          Edited <time dateTime={portfolio.updatedAt.toISOString()}>{formatDay(portfolio.updatedAt)}</time>
         </p>
       </div>
 
@@ -189,9 +182,9 @@ function PortfolioCard({ portfolio }: { portfolio: PortfolioSummary }) {
   );
 }
 
-function DashboardSkeleton() {
+function PortfoliosSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading your dashboard" className="animate-pulse">
+    <div aria-busy="true" aria-label="Loading your portfolios" className="animate-pulse">
       <div className="h-4 w-24 rounded-full bg-muted" />
       <div className="mt-4 h-14 w-80 max-w-full rounded-2xl bg-muted" />
       <div className="mt-16 grid gap-4 md:grid-cols-2">

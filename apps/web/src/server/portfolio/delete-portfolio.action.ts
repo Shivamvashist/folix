@@ -21,7 +21,7 @@ export async function deletePortfolioAction(input: unknown): Promise<ActionResul
   if (!parsed.success) return fail('validation', 'That portfolio is not valid.');
 
   const result = await deletePortfolio(db, user.id, parsed.data.portfolioId, SLUG_HOLD_DAYS);
-  if (!result) return fail('notFound', 'This portfolio no longer exists.');
-  refreshPublicPages(parsed.data.portfolioId, [result.slug]);
+  // Already gone is what was asked for: the first reply may have been lost.
+  if (result) refreshPublicPages(parsed.data.portfolioId, [result.slug]);
   return ok();
 }

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
-type LinkButtonVariant = 'primary' | 'brand' | 'outline' | 'ghost' | 'inverse';
+type LinkButtonVariant = 'primary' | 'brand' | 'outline' | 'ghost';
 type LinkButtonSize = 'md' | 'lg';
 
 type LinkButtonProps = {
@@ -24,7 +24,6 @@ const VARIANTS: Record<LinkButtonVariant, string> = {
   brand: 'bg-brand text-brand-foreground hover:bg-brand/90 shadow-soft',
   outline: 'border-input bg-background hover:bg-accent border',
   ghost: 'hover:bg-accent',
-  inverse: 'bg-inverse-foreground text-inverse hover:bg-inverse-foreground/90',
 };
 
 // Both sizes meet the 44px touch target on touch screens.

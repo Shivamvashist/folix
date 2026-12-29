@@ -9,7 +9,13 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: [ROUTES.appHome, '/api/', '/preview/', ROUTES.login, ROUTES.styleGuide],
+        // `$` ends the match. Without it, `/app` would also block a portfolio at `/apple-dev`.
+        disallow: [
+          `${ROUTES.appHome}/`,
+          ...[ROUTES.appHome, ROUTES.login, ROUTES.styleGuide].map((route) => `${route}$`),
+          '/api/',
+          '/preview/',
+        ],
       },
     ],
     sitemap: `${SITE.url}/sitemap.xml`,

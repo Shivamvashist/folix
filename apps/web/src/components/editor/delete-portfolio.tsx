@@ -52,12 +52,17 @@ export function DeletePortfolio({ portfolioId, isDisabled }: DeletePortfolioProp
         <Button
           variant="destructive"
           size="sm"
-          disabled={isDisabled || remove.isPending}
+          disabled={isDisabled || remove.isPending || remove.isSuccess}
           onClick={() => remove.mutate()}
         >
-          {remove.isPending ? 'Deleting...' : 'Yes, delete'}
+          {remove.isPending || remove.isSuccess ? 'Deleting...' : 'Yes, delete'}
         </Button>
-        <Button variant="ghost" size="sm" disabled={remove.isPending} onClick={() => setIsConfirming(false)}>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={remove.isPending || remove.isSuccess}
+          onClick={() => setIsConfirming(false)}
+        >
           Keep it
         </Button>
       </div>

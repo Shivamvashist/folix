@@ -7,6 +7,7 @@ import { ViewsPanel } from '@/components/dashboard/views-panel';
 import { Highlight } from '@/components/shared/marks';
 import { PageHeader, SectionHeader } from '@/components/shared/page-header';
 import { ROUTES } from '@/config/routes';
+import { requireUser } from '@/server/auth/session';
 import { getDashboardData } from '@/server/engagement/dashboard-data';
 
 export const metadata: Metadata = { title: 'Dashboard' };
@@ -32,6 +33,7 @@ export default function DashboardPage() {
 }
 
 async function DashboardContent() {
+  await requireUser(ROUTES.dashboard);
   const data = await getDashboardData();
 
   if (data.pages.length === 0) {
@@ -67,7 +69,7 @@ async function DashboardContent() {
           meta={data.unreadCount === 1 ? '1 unread' : `${data.unreadCount} unread`}
         />
         <div className="mt-5">
-          <Inbox inbox={data.inbox} archived={data.archived} />
+          <Inbox inbox={data.inbox} archived={data.archived} unreadCount={data.unreadCount} />
         </div>
       </section>
     </>

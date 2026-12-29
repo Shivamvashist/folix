@@ -8,13 +8,14 @@ import { type FormEvent, use, useId, useRef, useState } from 'react';
 
 import { DeletePortfolio } from '@/components/editor/delete-portfolio';
 import { EditorStoreContext, useEditorStore } from '@/components/editor/editor-context';
+import { LivePageActions } from '@/components/editor/live-page-actions';
 import { PublishButton } from '@/components/editor/publish-button';
 import { SearchVisibility } from '@/components/editor/search-visibility';
 import { SidebarGroup } from '@/components/editor/sidebar-group';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { getPublicPortfolioRoute } from '@/config/routes';
+import { SITE } from '@/config/site';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { usePublishPortfolio } from '@/hooks/use-publish-portfolio';
 import { ActionFailure, retryUnlessActionFailure, toFailureMessage } from '@/lib/action-failure';
@@ -35,8 +36,8 @@ type PublishPanelProps = {
   /** Used to suggest an address the first time. */
   ownerName: string;
   hasUnsavedChanges: boolean;
-  /** Saves the draft now. Publishing waits for it, so what goes live is what is on screen. */
-  onFlush: () => Promise<boolean>;
+  /** Saves the draft now. Resolves with the saved version, or null when it did not save. */
+  onFlush: () => Promise<string | null>;
 };
 
 async function fetchSlugAvailability(slug: string, portfolioId: string): Promise<SlugAvailability> {
@@ -90,10 +91,10 @@ export function PublishPanel({
   const publish = usePublishPortfolio({
     portfolioId,
     onFlush: async () => {
-      const isSaved = await onFlush();
+      const version = await onFlush();
       // What is on screen as the save finishes is what the server copies.
       sentDocument.current = store.getState().document;
-      return isSaved;
+      return version;
     },
     onPublished: (result) => {
       setSlug(result.slug);
@@ -257,9 +258,12 @@ export function PublishPanel({
                 ? 'The live page shows your last published version.'
                 : 'Edits stay in your draft until you publish again.'}
           </p>
-          <Button variant="ghost" size="sm" disabled={isBusy} onClick={() => unpublish.mutate()}>
-            {unpublish.isPending ? 'Unpublishing...' : 'Unpublish'}
-          </Button>
+          <LivePageActions
+            url={`${SITE.url}${getPublicPortfolioRoute(liveSlug)}`}
+            isBusy={isBusy}
+            isUnpublishing={unpublish.isPending}
+            onUnpublish={() => unpublish.mutate()}
+          />
         </div>
       ) : (
         <p className="mt-3 text-sm text-muted-foreground">Nothing is public until you publish.</p>

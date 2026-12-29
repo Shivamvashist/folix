@@ -15,8 +15,8 @@ const DONE_MS = 2600;
 
 type UsePublishOptions = {
   portfolioId: string;
-  /** Saves the draft now. Publishing waits for it, so what goes live is what is on screen. */
-  onFlush: () => Promise<boolean>;
+  /** Saves the draft now and names the saved version, so what goes live is what is on screen. */
+  onFlush: () => Promise<string | null>;
   onPublished: (result: PublishResult) => void;
 };
 
@@ -28,12 +28,12 @@ export function usePublishPortfolio({ portfolioId, onFlush, onPublished }: UsePu
     mutationKey: ['portfolio', portfolioId, 'publish'],
     mutationFn: async (address: string) => {
       setStage('saving');
-      const isSaved = await onFlush();
-      if (!isSaved)
+      const baseUpdatedAt = await onFlush();
+      if (!baseUpdatedAt)
         throw new ActionFailure('Your latest changes could not be saved, so nothing was published.');
       setStage('publishing');
       const [result] = await Promise.all([
-        publishPortfolioAction({ portfolioId, slug: address }),
+        publishPortfolioAction({ portfolioId, baseUpdatedAt, slug: address }),
         new Promise((resolve) => setTimeout(resolve, MIN_PUBLISH_MS)),
       ]);
       if (!result.ok) throw new ActionFailure(result.error.message);

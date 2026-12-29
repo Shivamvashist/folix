@@ -7,16 +7,16 @@ import { getReportRoute, ROUTES } from '@/config/routes';
 type PublicPageFooterProps = {
   slug: string;
   ownerName: string;
-  /** Whether the owner takes messages from visitors. */
-  acceptsMessages: boolean;
+  /** The owner takes messages, and the page has no Contact section to write in. */
+  hasMessageLink: boolean;
 };
 
 /**
  * Folix's own line under every public portfolio, outside the template, so it is there whichever
- * template the owner picks: where the page was made, a way to write to the owner (when they
- * take messages) and a way to report the page.
+ * template the owner picks: where the page was made and a way to report it. The message box is in the
+ * template's Contact section. Only when that is hidden does this line hold a link to one.
  */
-export function PublicPageFooter({ slug, ownerName, acceptsMessages }: PublicPageFooterProps) {
+export function PublicPageFooter({ slug, ownerName, hasMessageLink }: PublicPageFooterProps) {
   return (
     <footer className="border-t border-border bg-background">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-4 text-xs text-muted-foreground">
@@ -24,7 +24,7 @@ export function PublicPageFooter({ slug, ownerName, acceptsMessages }: PublicPag
           Made with <span className="font-display font-semibold text-foreground">Folix</span>
         </Link>
         <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          {acceptsMessages ? <MessageDialog slug={slug} ownerName={ownerName} /> : null}
+          {hasMessageLink ? <MessageDialog slug={slug} ownerName={ownerName} /> : null}
           <Link
             href={getReportRoute(slug)}
             rel="nofollow"

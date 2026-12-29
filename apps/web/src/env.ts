@@ -1,6 +1,15 @@
 import { createEnv } from '@t3-oss/env-nextjs';
 import { z } from 'zod';
 
+/** The second is needed as soon as the first is set. A sender without a mail key does no harm. */
+const NEEDS = [
+  ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'],
+  ['GOOGLE_CLIENT_SECRET', 'GOOGLE_CLIENT_ID'],
+  ['GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET'],
+  ['GITHUB_CLIENT_SECRET', 'GITHUB_CLIENT_ID'],
+  ['RESEND_API_KEY', 'EMAIL_FROM'],
+] as const;
+
 /**
  * The only file that reads process.env. Everything else imports `env` from here,
  * so a missing or malformed variable fails at startup with a clear message.
@@ -22,15 +31,25 @@ export const env = createEnv({
 
     // Without a key, magic links are printed to the server console (development only).
     RESEND_API_KEY: z.string().min(1).optional(),
-    EMAIL_FROM: z.string().min(1).default('Folix <onboarding@resend.dev>'),
+    EMAIL_FROM: z.string().min(1).optional(),
 
     // Public: shown on the legal pages and to owners of a page that was taken down. Until it is
     // set, the legal pages say they are a draft and stay out of search engines.
     CONTACT_EMAIL: z.email().optional(),
   },
   client: {
-    NEXT_PUBLIC_APP_URL: z.url(),
+    // Addresses are built by adding a path, so a slash at the end would be doubled.
+    NEXT_PUBLIC_APP_URL: z.url().transform((url) => url.replace(/\/+$/, '')),
   },
+  createFinalSchema: (shape, isServer) =>
+    z.object(shape).superRefine((values, context) => {
+      if (!isServer) return;
+      // Half a setup fails quietly later: a missing button, or email that reaches nobody.
+      for (const [setting, needed] of NEEDS) {
+        if (!values[setting] || values[needed]) continue;
+        context.addIssue({ code: 'custom', path: [needed], message: `Needed together with ${setting}` });
+      }
+    }),
   experimental__runtimeEnv: {
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
   },

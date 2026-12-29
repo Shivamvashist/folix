@@ -1,6 +1,6 @@
 'use server';
 
-import { findPortfolioIdBySlug, REPORT_REASONS, takeDownPortfolio } from '@folix/db';
+import { findPortfolioIdBySlug, findSlugRedirect, REPORT_REASONS, takeDownPortfolio } from '@folix/db';
 import { normalizeSlug } from '@folix/schema';
 import { z } from 'zod';
 
@@ -18,6 +18,12 @@ const inputSchema = z.strictObject({
   reason: z.enum(REPORT_REASONS),
 });
 
+/** The page an address leads to, also when it has moved since someone wrote to us about it. */
+async function findPageAt(address: string): Promise<string | null> {
+  const slug = normalizeSlug(address);
+  return (await findPortfolioIdBySlug(db, slug)) ?? (await findSlugRedirect(db, slug))?.portfolioId ?? null;
+}
+
 /**
  * Takes a page offline at once and closes its reports. The owner keeps their draft, sees why,
  * and cannot publish it again until an admin allows it. Admins only.
@@ -29,8 +35,7 @@ export async function takeDownAction(input: unknown): Promise<ActionResult> {
   if (!parsed.success) return fail('validation', 'Enter an address and choose a reason.');
 
   const { target, reason } = parsed.data;
-  const portfolioId =
-    'slug' in target ? await findPortfolioIdBySlug(db, normalizeSlug(target.slug)) : target.portfolioId;
+  const portfolioId = 'slug' in target ? await findPageAt(target.slug) : target.portfolioId;
   if (!portfolioId) return fail('notFound', 'There is no page at that address.');
 
   const result = await takeDownPortfolio(db, portfolioId, reason);

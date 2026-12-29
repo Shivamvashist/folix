@@ -17,9 +17,9 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   poweredByHeader: false,
   typedRoutes: true,
-  // Workspace packages ship TypeScript source and are compiled by Next.
   // Native-style libraries that read files: load them from node_modules instead of bundling.
   serverExternalPackages: ['unpdf', 'mammoth'],
+  // Workspace packages ship TypeScript source and are compiled by Next.
   transpilePackages: ['@folix/db', '@folix/schema', '@folix/ai', '@folix/templates'],
   turbopack: {
     rules: {

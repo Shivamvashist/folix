@@ -1,6 +1,6 @@
 'use client';
 
-import type { IntakeAnswers } from '@folix/schema';
+import { getAnswerLimit, type IntakeAnswers } from '@folix/schema';
 import { CornerDownLeft } from 'lucide-react';
 import { motion } from 'motion/react';
 import { type KeyboardEvent, useEffect, useId, useRef } from 'react';
@@ -41,7 +41,8 @@ export function QuestionStep({ step, answers, onChange, onSubmit, error }: Quest
   }, [step.id]);
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>, field: IntakeField) {
-    if (event.key !== 'Enter') return;
+    // While a word is being composed, Enter picks a suggestion.
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
     const isLongAnswer = field.kind === 'textarea';
     if (isLongAnswer && !(event.ctrlKey || event.metaKey)) return;
     event.preventDefault();
@@ -54,7 +55,7 @@ export function QuestionStep({ step, answers, onChange, onSubmit, error }: Quest
 
       <h1
         id={titleId}
-        className="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-tight sm:text-5xl"
+        className="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-tight wrap-anywhere sm:text-5xl"
       >
         <span className="sr-only">{question}</span>
         <span aria-hidden="true">
@@ -133,6 +134,8 @@ const BIG_FIELD = 'h-14 rounded-2xl px-5 text-lg md:text-lg placeholder:text-mut
 
 function FieldInput({ field, value, inputRef, errorId, onChange, onKeyDown }: FieldInputProps) {
   const id = useId();
+  const limit = getAnswerLimit(field.path);
+  const left = limit - value.length;
   const isInvalid = Boolean(errorId) && field.isRequired === true && value.trim() === '';
 
   return (
@@ -154,6 +157,7 @@ function FieldInput({ field, value, inputRef, errorId, onChange, onKeyDown }: Fi
           ref={inputRef}
           value={value}
           rows={3}
+          maxLength={limit}
           placeholder={field.placeholder}
           aria-invalid={isInvalid || undefined}
           aria-describedby={errorId}
@@ -171,6 +175,7 @@ function FieldInput({ field, value, inputRef, errorId, onChange, onKeyDown }: Fi
           autoCapitalize={field.kind === 'url' || field.kind === 'email' ? 'none' : undefined}
           spellCheck={field.kind === 'url' || field.kind === 'email' ? false : undefined}
           value={value}
+          maxLength={limit}
           placeholder={field.placeholder}
           aria-invalid={isInvalid || undefined}
           aria-describedby={errorId}
@@ -179,6 +184,12 @@ function FieldInput({ field, value, inputRef, errorId, onChange, onKeyDown }: Fi
           className={BIG_FIELD}
         />
       )}
+
+      {left <= limit / 10 ? (
+        <p role="status" className="mt-2 text-sm text-muted-foreground tabular-nums">
+          {left === 0 ? `That is the most it holds: ${limit} characters.` : `${left} characters left`}
+        </p>
+      ) : null}
 
       {field.suggestions && field.suggestions.length > 0 ? (
         <ul className="mt-3 flex flex-wrap gap-2" aria-label={`Suggestions for ${field.label}`}>

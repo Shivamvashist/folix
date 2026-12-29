@@ -9,15 +9,13 @@ import { type FormEvent, useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { ActionFailure, retryUnlessActionFailure, toFailureMessage } from '@/lib/action-failure';
 import { updateProfileAction } from '@/server/account/update-profile.action';
 
 type ProfileFormProps = {
   initialName: string;
   email: string;
 };
-
-/** A failure the person can act on, carrying the server's message. Never retried. */
-class ProfileFailure extends Error {}
 
 export function ProfileForm({ initialName, email }: ProfileFormProps) {
   const router = useRouter();
@@ -32,23 +30,20 @@ export function ProfileForm({ initialName, email }: ProfileFormProps) {
     mutationKey: ['account', 'profile'],
     mutationFn: async (nextName: string) => {
       const result = await updateProfileAction({ name: nextName });
-      if (!result.ok) throw new ProfileFailure(result.error.message);
+      if (!result.ok) throw new ActionFailure(result.error.message);
       return result.data;
     },
-    retry: (failureCount, error) => !(error instanceof ProfileFailure) && failureCount < 1,
-    onSuccess: (data) => {
-      setName(data.name);
+    retry: retryUnlessActionFailure,
+    onSuccess: (data, sentName) => {
+      // Not over what has been typed since.
+      setName((current) => (current === sentName ? data.name : current));
       setSavedName(data.name);
       // Other parts of the app (the dashboard greeting) read the name on the server.
       router.refresh();
     },
   });
 
-  const errorMessage = save.error
-    ? save.error instanceof ProfileFailure
-      ? save.error.message
-      : 'Your details could not be saved. Check your connection and try again.'
-    : null;
+  const errorMessage = toFailureMessage(save.error);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

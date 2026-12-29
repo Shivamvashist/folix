@@ -3,7 +3,9 @@
 import type { PublicContent, TemplateId, Theme } from '@folix/schema';
 import { STATIC_UI, type TemplateProps } from '@folix/templates';
 import dynamic from 'next/dynamic';
-import type { ComponentType } from 'react';
+import { type ComponentType, useMemo } from 'react';
+
+import { type MessageTarget, useMessageLine } from '@/components/public/use-message-line';
 
 /**
  * Every template as a download of its own, so a visitor gets the code of the one on the page and
@@ -32,10 +34,14 @@ type PublicTemplateProps = {
   /** Goes to the browser as data, so only what the owner shows: see `toPublicContent`. */
   content: PublicContent;
   theme: Theme;
+  /** Null when the owner takes no messages. */
+  messagesTo: MessageTarget | null;
 };
 
 /** A portfolio as visitors see it. The whole page is in the server's HTML. */
-export function PublicTemplate({ templateId, content, theme }: PublicTemplateProps) {
+export function PublicTemplate({ templateId, content, theme, messagesTo }: PublicTemplateProps) {
   const Template = TEMPLATES[templateId];
-  return <Template content={content} theme={theme} ui={STATIC_UI} />;
+  const messages = useMessageLine(messagesTo);
+  const ui = useMemo(() => ({ ...STATIC_UI, messages }), [messages]);
+  return <Template content={content} theme={theme} ui={ui} />;
 }

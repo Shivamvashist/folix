@@ -34,7 +34,21 @@ const PROVIDER_LABELS: Record<SocialProvider, string> = {
 };
 
 const GENERIC_ERROR = 'Something went wrong. Please try again.';
+const OFFLINE_ERROR = 'We could not reach Folix. Check your connection and try again.';
 const emailSchema = z.email();
+
+/** Why a sign-in that left this page came back without working. */
+function getReturnMessage(code: string | null): string {
+  switch (code?.toLowerCase()) {
+    case 'invalid_token':
+    case 'expired_token':
+      return 'That sign-in link has expired or was already used. Enter your email for a new one.';
+    case 'account_not_linked':
+      return 'That email address already has a Folix account. Sign in the way you did before.';
+    default:
+      return 'That sign-in did not complete. Please try again.';
+  }
+}
 
 export function LoginForm({ socialProviders, isEmailEnabled }: LoginFormProps) {
   const searchParams = useSearchParams();
@@ -42,25 +56,28 @@ export function LoginForm({ socialProviders, isEmailEnabled }: LoginFormProps) {
   const errorId = useId();
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<Status>(() =>
-    // The auth callback returns here with ?error= when a provider sign-in fails.
+    // A provider sign-in or an email link that fails comes back here with ?error=.
     searchParams.has('error')
-      ? { kind: 'error', message: 'That sign-in did not complete. Please try again.' }
+      ? { kind: 'error', message: getReturnMessage(searchParams.get('error')) }
       : { kind: 'idle' },
   );
 
   const callbackURL = getSafeRedirectPath(searchParams.get('next'), DEFAULT_SIGNED_IN_ROUTE);
   const isPending = status.kind === 'pending';
+  // Coming back after a failure keeps the page they were on their way to.
+  const next = searchParams.get('next');
+  const errorCallbackURL = next ? `${ROUTES.login}?next=${encodeURIComponent(next)}` : ROUTES.login;
 
   async function handleSocialSignIn(provider: SocialProvider) {
     if (isPending) return;
     setStatus({ kind: 'pending', method: provider });
-    const { error } = await authClient.signIn.social({
-      provider,
-      callbackURL,
-      errorCallbackURL: ROUTES.login,
-    });
-    // On success the browser is already navigating to the provider.
-    if (error) setStatus({ kind: 'error', message: GENERIC_ERROR });
+    try {
+      const { error } = await authClient.signIn.social({ provider, callbackURL, errorCallbackURL });
+      // On success the browser is already navigating to the provider.
+      if (error) setStatus({ kind: 'error', message: GENERIC_ERROR });
+    } catch {
+      setStatus({ kind: 'error', message: OFFLINE_ERROR });
+    }
   }
 
   async function handleEmailSubmit(event: FormEvent<HTMLFormElement>) {
@@ -74,21 +91,25 @@ export function LoginForm({ socialProviders, isEmailEnabled }: LoginFormProps) {
     }
 
     setStatus({ kind: 'pending', method: 'email' });
-    const { error } = await authClient.signIn.magicLink({ email: parsed.data, callbackURL });
-    setStatus(
-      error
-        ? {
-            kind: 'error',
-            message: error.status === 429 ? 'Too many attempts. Wait a minute and try again.' : GENERIC_ERROR,
-          }
-        : { kind: 'sent', email: parsed.data },
-    );
+    try {
+      const { error } = await authClient.signIn.magicLink({
+        email: parsed.data,
+        callbackURL,
+        errorCallbackURL,
+      });
+      if (!error) setStatus({ kind: 'sent', email: parsed.data });
+      else if (error.status === 429)
+        setStatus({ kind: 'error', message: 'Too many attempts. Wait a minute and try again.' });
+      else setStatus({ kind: 'error', message: GENERIC_ERROR });
+    } catch {
+      setStatus({ kind: 'error', message: OFFLINE_ERROR });
+    }
   }
 
   if (status.kind === 'sent') {
     return (
       <div role="status" className="rounded-2xl border border-border bg-card p-6 text-center">
-        <span className="mx-auto flex size-11 items-center justify-center rounded-full bg-brand-soft text-brand">
+        <span className="mx-auto flex size-11 items-center justify-center rounded-full bg-brand-soft text-brand-text">
           <MailCheck aria-hidden="true" className="size-5" />
         </span>
         <p className="mt-4 font-display text-xl font-semibold tracking-tight">Check your inbox</p>

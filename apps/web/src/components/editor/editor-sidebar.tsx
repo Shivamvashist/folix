@@ -10,6 +10,7 @@ import { useEditorStore } from '@/components/editor/editor-context';
 import { MessageSetting } from '@/components/editor/message-setting';
 import { PreviewButton } from '@/components/editor/preview-button';
 import { PublishPanel } from '@/components/editor/publish-panel';
+import { SaveStatus } from '@/components/editor/save-status';
 import { TakedownNotice } from '@/components/editor/takedown-notice';
 import { Button } from '@/components/ui/button';
 import type { SaveState } from '@/hooks/use-autosave';
@@ -22,22 +23,15 @@ type EditorSidebarProps = {
   isInitiallyPublished: boolean;
   isInitiallyUpToDate: boolean;
   isInitiallySearchHidden: boolean;
-  initialAcceptsMessages: boolean;
+  acceptsMessages: boolean;
+  onAcceptsMessagesChange: (accepts: boolean) => void;
   initialChangesLeft: number;
   /** Set while an admin has the page taken down. */
   takedown: { reason: ReportReason | null; contactEmail: string | null } | null;
   saveState: SaveState;
-  saveMessage: string | null;
-  onFlush: () => Promise<boolean>;
+  /** Saves the draft now. Resolves with the saved version, or null when it did not save. */
+  onFlush: () => Promise<string | null>;
   onPreview: () => void;
-};
-
-const SAVE_LABELS: Record<SaveState, string> = {
-  saved: 'Saved',
-  unsaved: 'Unsaved',
-  saving: 'Saving',
-  error: 'Not saved',
-  conflict: 'Conflict',
 };
 
 const TABS = [
@@ -59,11 +53,11 @@ export function EditorSidebar({
   isInitiallyPublished,
   isInitiallyUpToDate,
   isInitiallySearchHidden,
-  initialAcceptsMessages,
+  acceptsMessages,
+  onAcceptsMessagesChange,
   initialChangesLeft,
   takedown,
   saveState,
-  saveMessage,
   onFlush,
   onPreview,
 }: EditorSidebarProps) {
@@ -75,7 +69,6 @@ export function EditorSidebar({
   const redo = useEditorStore((state) => state.redo);
   // A page that was taken down opens on the reason, not on colours.
   const [tab, setTab] = useState<TabId>(takedown ? 'publish' : 'design');
-  const isTroubled = saveState === 'error' || saveState === 'conflict';
 
   // Arrow keys move between tabs, as the tabs pattern expects.
   function handleTabKey(event: KeyboardEvent<HTMLDivElement>) {
@@ -91,18 +84,7 @@ export function EditorSidebar({
   return (
     <aside aria-label="Portfolio settings" className={cn('space-y-3', className)}>
       <div className="flex items-center justify-between gap-3 rounded-3xl border border-border bg-card py-2 pr-2 pl-5">
-        <p role="status" className={cn('flex items-center gap-2 text-sm', isTroubled && 'text-destructive')}>
-          <span
-            aria-hidden="true"
-            className={cn(
-              'size-2 rounded-full',
-              saveState === 'saved' && 'bg-success',
-              (saveState === 'unsaved' || saveState === 'saving') && 'animate-pulse bg-muted-foreground',
-              isTroubled && 'bg-destructive',
-            )}
-          />
-          {SAVE_LABELS[saveState]}
-        </p>
+        <SaveStatus state={saveState} />
         <div className="flex items-center">
           <Button
             variant="ghost"
@@ -127,11 +109,6 @@ export function EditorSidebar({
           <PreviewButton onClick={onPreview} className="ml-1.5 h-9" />
         </div>
       </div>
-      {isTroubled && saveMessage ? (
-        <p role="alert" className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
-          {saveMessage}
-        </p>
-      ) : null}
 
       <div
         role="tablist"
@@ -199,7 +176,11 @@ export function EditorSidebar({
               hasUnsavedChanges={saveState !== 'saved'}
               onFlush={onFlush}
             />
-            <MessageSetting portfolioId={portfolioId} initialAcceptsMessages={initialAcceptsMessages} />
+            <MessageSetting
+              portfolioId={portfolioId}
+              accepts={acceptsMessages}
+              onChange={onAcceptsMessagesChange}
+            />
           </>
         )}
       </div>

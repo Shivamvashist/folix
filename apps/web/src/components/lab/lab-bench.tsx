@@ -28,6 +28,7 @@ import { useState } from 'react';
 import { CameoBench } from '@/components/lab/cameo-bench';
 import { EditorBench } from '@/components/lab/editor-bench';
 import { LoupeBench } from '@/components/lab/loupe-bench';
+import { MessageBench } from '@/components/lab/message-bench';
 import { NovaBench } from '@/components/lab/nova-bench';
 import { Specimen } from '@/components/lab/specimen';
 import { WeftBench } from '@/components/lab/weft-bench';
@@ -54,6 +55,7 @@ export function LabBench({ fontClassName }: { fontClassName: string }) {
       <div className="sticky top-4 z-30 w-fit rounded-full border border-border bg-background/85 p-2 shadow-soft backdrop-blur-xl">
         <AccentDots value={accent} onChange={setAccent} />
       </div>
+      <MessageBench accent={accent} className={BENCH} titleClassName={TITLE} />
       <CameoBench accent={accent} className={BENCH} titleClassName={TITLE} />
       <NovaBench accent={accent} className={BENCH} titleClassName={TITLE} />
       <LoupeBench accent={accent} className={BENCH} titleClassName={TITLE} />

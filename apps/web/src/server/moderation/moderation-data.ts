@@ -3,6 +3,7 @@ import 'server-only';
 import { countReportedPages, listOpenReports, listTakenDownPages, type TakenDownPage } from '@folix/db';
 
 import { groupReports, type ReportedPage } from '@/lib/group-reports';
+import { REASONS_BY_HARM } from '@/lib/report-reasons';
 import { findAdmin, requireAdmin } from '@/server/auth/admin';
 import { db } from '@/server/db';
 
@@ -14,7 +15,10 @@ export type ModerationQueue = {
 /** Everything on the moderation screen. Admins only. */
 export async function getModerationQueue(): Promise<ModerationQueue> {
   await requireAdmin();
-  const [reports, takenDown] = await Promise.all([listOpenReports(db), listTakenDownPages(db)]);
+  const [reports, takenDown] = await Promise.all([
+    listOpenReports(db, REASONS_BY_HARM),
+    listTakenDownPages(db),
+  ]);
   return {
     reported: groupReports(reports),
     takenDown: takenDown.map((page) => ({ ...page, takenDownAt: page.takenDownAt?.toISOString() ?? null })),

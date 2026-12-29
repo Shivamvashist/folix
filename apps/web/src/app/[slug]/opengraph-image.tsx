@@ -1,5 +1,6 @@
 import type { AccentId } from '@folix/schema';
-import { normalizeSlug, SLUG_PATTERN } from '@folix/schema';
+import { clip, normalizeSlug, SLUG_PATTERN, toPublicContent } from '@folix/schema';
+import { notFound } from 'next/navigation';
 import { ImageResponse } from 'next/og';
 
 import { SITE } from '@/config/site';
@@ -23,8 +24,8 @@ export const alt = `A portfolio on ${SITE.name}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-function clip(text: string, length: number): string {
-  return text.length > length ? `${text.slice(0, length - 1).trimEnd()}...` : text;
+function shorten(text: string, length: number): string {
+  return text.length > length ? `${clip(text, length - 1).trimEnd()}...` : text;
 }
 
 /**
@@ -35,11 +36,13 @@ export default async function PortfolioImage({ params }: { params: Promise<{ slu
   const slug = normalizeSlug(decodeURIComponent((await params).slug));
   const page = SLUG_PATTERN.test(slug) ? await findPublicPage(slug) : null;
 
-  const basics = page?.kind === 'portfolio' ? page.snapshot.content.basics : null;
-  const accent = ACCENT_HEX[page?.kind === 'portfolio' ? page.snapshot.theme.accent : 'lime'];
-  const name = clip(basics?.name || SITE.name, 40);
-  const detail = [basics?.role, basics?.location].filter(Boolean).join('  /  ');
-  const headline = clip(basics?.headline.text || SITE.tagline, 110);
+  if (page?.kind !== 'portfolio') notFound();
+
+  const { basics } = toPublicContent(page.snapshot.content);
+  const accent = ACCENT_HEX[page.snapshot.theme.accent];
+  const name = shorten(basics.name, 40);
+  const detail = shorten([basics.role, basics.location].filter(Boolean).join('  /  '), 60);
+  const headline = shorten(basics.headline.text, 110);
 
   return new ImageResponse(
     <div
@@ -70,7 +73,15 @@ export default async function PortfolioImage({ params }: { params: Promise<{ slu
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column' }}>
-        <div style={{ display: 'flex', fontSize: 112, fontWeight: 700, letterSpacing: -5, lineHeight: 1 }}>
+        <div
+          style={{
+            display: 'flex',
+            fontSize: name.length > 16 ? 76 : 112,
+            fontWeight: 700,
+            letterSpacing: -5,
+            lineHeight: 1,
+          }}
+        >
           {name}
         </div>
         <div
@@ -98,7 +109,7 @@ export default async function PortfolioImage({ params }: { params: Promise<{ slu
             fontSize: 28,
           }}
         >
-          folix/{page?.kind === 'portfolio' ? slug : ''}
+          folix/{slug}
         </div>
         <div style={{ display: 'flex', fontSize: 26, color: MUTED }}>Made with {SITE.name}</div>
       </div>

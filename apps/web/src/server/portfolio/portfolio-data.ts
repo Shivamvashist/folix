@@ -6,6 +6,7 @@ import {
   countSlugChanges,
   findSlugRedirect,
   listPortfoliosByUser,
+  listPublishedSlugs,
   type PortfolioRow,
   type PortfolioSummary,
   type PublishedSnapshot,
@@ -48,7 +49,7 @@ export async function getMySlugChangesLeft(): Promise<number> {
   return Math.max(0, SLUG_CHANGES_PER_WINDOW - changes);
 }
 
-export type PublicPortfolio = {
+type PublicPortfolio = {
   /** Needed for the report link. */
   portfolioId: string;
   snapshot: PublishedSnapshot;
@@ -94,4 +95,11 @@ export async function findPublicPage(slug: string): Promise<PublicPage> {
   if (!redirect) return null;
   cacheTag(getPortfolioIdTag(redirect.portfolioId));
   return { kind: 'redirect', slug: redirect.slug };
+}
+
+/** Every page search engines may list. Kept for an hour, so crawlers do not reach the database. */
+export async function listSearchablePages(): Promise<{ slug: string; publishedAt: Date | null }[]> {
+  'use cache';
+  cacheLife('hours');
+  return listPublishedSlugs(db);
 }

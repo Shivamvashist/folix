@@ -5,6 +5,7 @@ import { BODY_FONTS, HEADING_FONTS } from '@folix/templates';
 
 import { useEditorStore } from '@/components/editor/editor-context';
 import { SidebarGroup } from '@/components/editor/sidebar-group';
+import { moveInRadioGroup } from '@/lib/radio-keys';
 import { cn } from '@/lib/utils';
 
 type FontRowProps<TId extends string> = {
@@ -29,7 +30,12 @@ function FontRow<TId extends string>({ label, ids, fonts, value, onChange }: Fon
         <span className="font-medium">{label}</span>
         <span className="truncate text-muted-foreground">{selected?.name}</span>
       </p>
-      <div role="radiogroup" aria-label={label} className="mt-2 grid grid-cols-5 gap-1.5">
+      <div
+        role="radiogroup"
+        onKeyDown={moveInRadioGroup}
+        aria-label={label}
+        className="mt-2 grid grid-cols-5 gap-1.5"
+      >
         {options.map((option) => {
           const isSelected = option.id === value;
           return (
@@ -38,6 +44,7 @@ function FontRow<TId extends string>({ label, ids, fonts, value, onChange }: Fon
               type="button"
               role="radio"
               aria-checked={isSelected}
+              tabIndex={isSelected ? 0 : -1}
               aria-label={option.name}
               title={option.name}
               onClick={() => onChange(option.id)}

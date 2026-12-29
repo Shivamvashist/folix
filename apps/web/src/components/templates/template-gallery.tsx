@@ -50,7 +50,8 @@ export function TemplateGallery({ fontClassName, canCreate }: TemplateGalleryPro
     const card = document.getElementById(toCardId(found));
     const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     card?.scrollIntoView({ behavior: isReduced ? 'auto' : 'smooth', block: 'center' });
-    card?.querySelector('a')?.focus({ preventScroll: true });
+    // The preview is full of links too, but it is inert: only the card's own can take the focus.
+    card?.querySelector<HTMLElement>('a:not([inert] a)')?.focus({ preventScroll: true });
     const timer = setTimeout(() => setFound(null), FOUND_MS);
     return () => clearTimeout(timer);
   }, [found]);

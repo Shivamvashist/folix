@@ -19,7 +19,7 @@ import { createStore, type Mutate, type StoreApi } from 'zustand/vanilla';
  */
 
 export const IMPORT_PHASES = ['review', 'template'] as const;
-export type ImportPhase = (typeof IMPORT_PHASES)[number];
+type ImportPhase = (typeof IMPORT_PHASES)[number];
 
 const importKeySchema = z.union([
   z.literal(IMPORT_BIO_KEY),

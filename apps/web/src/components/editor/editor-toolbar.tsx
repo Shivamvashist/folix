@@ -4,6 +4,7 @@ import { PanelRightClose, PanelRightOpen } from 'lucide-react';
 
 import { DeviceToggle, type PreviewDevice, TOOL_PILL } from '@/components/editor/device-toggle';
 import { PreviewButton } from '@/components/editor/preview-button';
+import { SaveStatus } from '@/components/editor/save-status';
 import type { SaveState } from '@/hooks/use-autosave';
 import { cn } from '@/lib/utils';
 
@@ -33,28 +34,16 @@ export function EditorToolbar({
     <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
       <p className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
         <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-brand" />
-        <span className="truncate">Click any text to edit it. Hover an item to move or remove it.</span>
+        <span className="truncate pointer-coarse:hidden">
+          Click any text to edit it. Hover an item to move or remove it.
+        </span>
+        <span className="hidden pointer-coarse:inline">
+          Tap any text to edit it. Buttons to move or remove its item show above it.
+        </span>
       </p>
 
       <div className="flex items-center gap-2">
-        {!isPanelOpen ? (
-          <span
-            className={cn(
-              'hidden items-center gap-1.5 text-xs text-muted-foreground lg:flex',
-              (saveState === 'error' || saveState === 'conflict') && 'text-destructive',
-            )}
-          >
-            <span
-              aria-hidden="true"
-              className={cn(
-                'size-1.5 rounded-full',
-                saveState === 'saved' ? 'bg-success' : 'animate-pulse bg-muted-foreground',
-                (saveState === 'error' || saveState === 'conflict') && 'animate-none bg-destructive',
-              )}
-            />
-            {saveState === 'saved' ? 'Saved' : saveState === 'saving' ? 'Saving' : 'Unsaved'}
-          </span>
-        ) : null}
+        {!isPanelOpen ? <SaveStatus state={saveState} className="hidden lg:flex" /> : null}
 
         <DeviceToggle value={device} onChange={onDeviceChange} />
         {!isPanelOpen ? <PreviewButton onClick={onPreview} className="hidden lg:flex" /> : null}

@@ -24,11 +24,11 @@ const ITEMS: readonly { href: Route; label: string; isActive: (path: string) => 
 ];
 
 /** The signed-in navigation. The current page is marked for sight and for screen readers. */
-export function AppNav() {
+export function AppNav({ isStacked = false }: { isStacked?: boolean }) {
   const pathname = usePathname();
   return (
     <nav aria-label="App">
-      <ul className="flex items-center gap-0.5">
+      <ul className={cn('flex gap-0.5', isStacked ? 'flex-col' : 'items-center')}>
         {ITEMS.map((item) => {
           const isActive = item.isActive(pathname);
           return (
@@ -41,6 +41,7 @@ export function AppNav() {
                   isActive
                     ? 'bg-foreground text-background'
                     : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+                  isStacked && 'flex min-h-12 items-center px-5 text-base',
                 )}
               >
                 {item.label}

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useLayoutEffect, useRef } from 'react';
 
 import { getPortfolioEditorRoute } from '@/config/routes';
-import { ActionFailure, retryUnlessActionFailure } from '@/lib/action-failure';
+import { ActionFailure, retryUnlessActionFailure, toFailureMessage } from '@/lib/action-failure';
 import type { ActionResult } from '@/lib/action-result';
 import { createId } from '@/lib/create-id';
 
@@ -15,6 +15,8 @@ type UseCreatePortfolioInput = {
   action: (input: unknown) => Promise<ActionResult<{ portfolioId: string }>>;
   /** Clears what the flow saved in the browser. */
   onCreated: () => void;
+  /** Empties the flow itself, once its portfolio is made and the screen is left. */
+  onLeave: () => void;
 };
 
 /**
@@ -27,9 +29,12 @@ type UseCreatePortfolioInput = {
 export function useCreatePortfolio<TInput extends { templateId: TemplateId }>({
   action,
   onCreated,
+  onLeave,
 }: UseCreatePortfolioInput) {
   const router = useRouter();
   const nextId = useRef<string | null>(null);
+  const isMade = useRef(false);
+  const leave = useRef(onLeave);
   const mutation = useMutation({
     mutationKey: ['portfolio', 'create'],
     mutationFn: async (input: TInput) => {
@@ -41,24 +46,33 @@ export function useCreatePortfolio<TInput extends { templateId: TemplateId }>({
     retry: retryUnlessActionFailure,
     onSuccess: ({ portfolioId }) => {
       nextId.current = null;
+      isMade.current = true;
       onCreated();
-      router.push(getPortfolioEditorRoute(portfolioId));
+      // Replaces this screen, so Back does not lead to a finished form that would build it again.
+      router.replace(getPortfolioEditorRoute(portfolioId));
     },
   });
 
-  // Next keeps this screen alive after leaving it. Coming back must not find it still "Building".
-  const { reset } = mutation;
-  useLayoutEffect(() => () => reset(), [reset]);
+  useLayoutEffect(() => {
+    leave.current = onLeave;
+  });
 
-  const errorMessage = mutation.error
-    ? mutation.error instanceof ActionFailure
-      ? mutation.error.message
-      : 'Your portfolio could not be created. Check your connection and try again.'
-    : null;
+  // Next keeps this screen alive after leaving it. Coming back must not find it still "Building",
+  // or holding the answers of a portfolio that exists.
+  const { reset } = mutation;
+  useLayoutEffect(
+    () => () => {
+      reset();
+      if (!isMade.current) return;
+      isMade.current = false;
+      leave.current();
+    },
+    [reset],
+  );
 
   return {
     create: mutation.mutate,
     isCreating: mutation.isPending || mutation.isSuccess,
-    errorMessage,
+    errorMessage: toFailureMessage(mutation.error),
   };
 }

@@ -23,6 +23,10 @@ type EditorState = {
   future: EditorDocument[];
   /** Whether locked text is outlined on the page. A view setting: not saved, not in undo. */
   isShowingLocks: boolean;
+  /** The field being typed in. Every key it takes is one step back in undo, not one each. */
+  typingPath: string | null;
+  /** What of the text being typed will not be kept. Shown until it is put right. */
+  notice: string | null;
 };
 
 type EditorActions = {
@@ -30,6 +34,11 @@ type EditorActions = {
   change: (next: (current: EditorDocument) => EditorDocument) => void;
   /** Applies a pure content edit, such as `setText` or `addItem` from @folix/schema. */
   updateContent: (edit: (content: PortfolioContent) => PortfolioContent) => void;
+  /** Applies what has been typed into one field so far. */
+  type: (path: string, edit: (content: PortfolioContent) => PortfolioContent) => void;
+  /** Ends typing in a field. `keep: false` puts back what was there, as if nothing was typed. */
+  endTyping: (path: string, options: { keep: boolean }) => void;
+  setNotice: (notice: string | null) => void;
   setTemplate: (templateId: TemplateId) => void;
   setTheme: (theme: Theme) => void;
   undo: () => void;
@@ -47,12 +56,19 @@ export function createEditorStore(initial: EditorDocument): EditorStore {
     past: [],
     future: [],
     isShowingLocks: false,
+    typingPath: null,
+    notice: null,
 
     change: (next) => {
       const { document, past } = get();
       const updated = next(document);
       if (updated === document) return;
-      set({ document: updated, past: [...past.slice(-(MAX_HISTORY - 1)), document], future: [] });
+      set({
+        document: updated,
+        past: [...past.slice(-(MAX_HISTORY - 1)), document],
+        future: [],
+        typingPath: null,
+      });
     },
 
     updateContent: (edit) => {
@@ -62,26 +78,52 @@ export function createEditorStore(initial: EditorDocument): EditorStore {
       });
     },
 
+    type: (path, edit) => {
+      const { document, typingPath } = get();
+      if (typingPath !== path) {
+        get().updateContent(edit);
+        if (get().document !== document) set({ typingPath: path });
+        return;
+      }
+      const content = edit(document.content);
+      if (content !== document.content) set({ document: { ...document, content } });
+    },
+
+    endTyping: (path, { keep }) => {
+      const { past, typingPath } = get();
+      if (typingPath !== path) return;
+      const before = past.at(-1);
+      set({
+        typingPath: null,
+        ...(!keep && before ? { document: before, past: past.slice(0, -1) } : {}),
+      });
+    },
+
+    setNotice: (notice) => set({ notice }),
+
     setTemplate: (templateId) => {
       get().change((current) => (current.templateId === templateId ? current : { ...current, templateId }));
     },
 
     setTheme: (theme) => {
-      get().change((current) => ({ ...current, theme }));
+      // The same choice again is not a change, so it is not a step in undo either.
+      get().change((current) =>
+        JSON.stringify(current.theme) === JSON.stringify(theme) ? current : { ...current, theme },
+      );
     },
 
     undo: () => {
       const { document, past, future } = get();
       const previous = past.at(-1);
       if (!previous) return;
-      set({ document: previous, past: past.slice(0, -1), future: [document, ...future] });
+      set({ document: previous, past: past.slice(0, -1), future: [document, ...future], typingPath: null });
     },
 
     redo: () => {
       const { document, past, future } = get();
       const [next, ...rest] = future;
       if (!next) return;
-      set({ document: next, past: [...past, document], future: rest });
+      set({ document: next, past: [...past, document], future: rest, typingPath: null });
     },
 
     setShowingLocks: (isShowing) => set({ isShowingLocks: isShowing }),

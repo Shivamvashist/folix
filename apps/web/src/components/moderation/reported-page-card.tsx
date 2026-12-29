@@ -8,6 +8,7 @@ import { useModeration } from '@/components/moderation/use-moderation';
 import { Panel } from '@/components/shared/panel';
 import { Button } from '@/components/ui/button';
 import { getPublicPortfolioRoute } from '@/config/routes';
+import { formatDay } from '@/lib/format';
 import type { ReportedPage } from '@/lib/group-reports';
 import { REPORT_REASON_LABELS } from '@/lib/report-reasons';
 
@@ -15,13 +16,6 @@ type ReportedPageCardProps = {
   page: ReportedPage;
   onDone: (message: string) => void;
 };
-
-const DATE_FORMAT = new Intl.DateTimeFormat('en', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
 
 /** One reported page: what people said about it, and the two things to do about it. */
 export function ReportedPageCard({ page, onDone }: ReportedPageCardProps) {
@@ -70,7 +64,7 @@ export function ReportedPageCard({ page, onDone }: ReportedPageCardProps) {
             <div>
               <p className="text-sm font-medium">{REPORT_REASON_LABELS[report.reason]}</p>
               <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-                <time dateTime={report.createdAt}>{DATE_FORMAT.format(new Date(report.createdAt))}</time>
+                <time dateTime={report.createdAt}>{formatDay(report.createdAt)}</time>
                 {report.reportedSlug === page.slug ? null : `, as folix/${report.reportedSlug}`}
               </p>
             </div>

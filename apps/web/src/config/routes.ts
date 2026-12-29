@@ -24,8 +24,6 @@ export const ROUTES = {
   /** Developer page of micro interactions. Answers 404 in production. */
   lab: '/lab',
   api: {
-    auth: '/api/auth',
-    health: '/api/health',
     views: '/api/views',
     accountExport: '/api/account/export',
   },

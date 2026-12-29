@@ -83,13 +83,23 @@ export function createCvFlowStore({
         migrate: (saved) => stateSchema.parse({ ...(saved as object), templateId: null }),
         storage: createJSONStorage(() => sessionStorage),
         skipHydration: true,
-        partialize: (state) => stateSchema.parse(state),
+        // Checked when it is read back. Checking here would throw while someone types.
+        partialize: ({ phase, fileName, answers, found, followUpIds, questionIndex, templateId }) => ({
+          phase,
+          fileName,
+          answers,
+          found,
+          followUpIds,
+          questionIndex,
+          templateId,
+        }),
         merge: (persisted, current) => {
           const parsed = stateSchema.safeParse(persisted);
           if (!parsed.success) return current;
           // A scan cut short by a refresh cannot resume: the file is gone. Start again.
           if (parsed.data.phase === 'scanning' || !parsed.data.answers) return current;
-          return { ...current, ...parsed.data, templateId: parsed.data.templateId ?? current.templateId };
+          // A template chosen in the gallery wins over the one in the saved flow.
+          return { ...current, ...parsed.data, templateId: initialTemplateId ?? parsed.data.templateId };
         },
       },
     ),

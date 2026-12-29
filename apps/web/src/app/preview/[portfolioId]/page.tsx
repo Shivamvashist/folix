@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
+import { hasContact } from '@/components/public/has-contact';
 import { PublicPageFooter } from '@/components/public/public-page-footer';
 import { PublicTemplate } from '@/components/public/public-template';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
@@ -46,21 +47,23 @@ async function Preview({ params }: Pick<PreviewPageProps, 'params'>) {
     throw new Error('This portfolio could not be opened.');
   }
 
+  const content = toPublicContent(stored.content);
   return (
     <>
       <main id="main" className={`grid flex-1 ${TEMPLATE_FONT_CLASS}`}>
         <PublicTemplate
           templateId={stored.templateId}
-          content={toPublicContent(stored.content)}
+          content={content}
           theme={stored.theme}
+          messagesTo={portfolio.acceptsMessages ? 'draft' : null}
         />
       </main>
-      {/* Shown for the full picture, but messages and reports need a published page. */}
+      {/* Shown for the full picture, but its links need a published page. */}
       <div inert>
         <PublicPageFooter
           slug={portfolio.slug ?? portfolio.id}
           ownerName={stored.content.basics.name}
-          acceptsMessages={portfolio.acceptsMessages}
+          hasMessageLink={portfolio.acceptsMessages && !hasContact(content)}
         />
       </div>
     </>

@@ -5,6 +5,7 @@ import { AVATAR_NAMES, getAvatarUrl } from '@folix/templates';
 
 import { useEditorStore } from '@/components/editor/editor-context';
 import { SidebarGroup } from '@/components/editor/sidebar-group';
+import { moveInRadioGroup } from '@/lib/radio-keys';
 import { cn } from '@/lib/utils';
 
 /** The character that stands for the owner in Cameo. Shown only while Cameo is the template. */
@@ -16,7 +17,12 @@ export function AvatarPicker() {
   return (
     <SidebarGroup title="Character">
       <p className="text-sm text-muted-foreground">Who says hello on your page?</p>
-      <div role="radiogroup" aria-label="Character" className="mt-4 grid grid-cols-4 gap-2">
+      <div
+        role="radiogroup"
+        onKeyDown={moveInRadioGroup}
+        aria-label="Character"
+        className="mt-4 grid grid-cols-4 gap-2"
+      >
         {AVATAR_IDS.map((avatarId) => {
           const isSelected = avatarId === selected;
           return (
@@ -25,6 +31,7 @@ export function AvatarPicker() {
               type="button"
               role="radio"
               aria-checked={isSelected}
+              tabIndex={isSelected ? 0 : -1}
               aria-label={AVATAR_NAMES[avatarId]}
               title={AVATAR_NAMES[avatarId]}
               onClick={() => setTheme({ ...theme, avatar: avatarId })}

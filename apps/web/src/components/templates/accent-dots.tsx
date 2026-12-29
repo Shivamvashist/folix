@@ -3,6 +3,7 @@
 import { ACCENT_IDS, type AccentId } from '@folix/schema';
 import { ACCENTS } from '@folix/templates';
 
+import { moveInRadioGroup } from '@/lib/radio-keys';
 import { cn } from '@/lib/utils';
 
 type AccentDotsProps = {
@@ -13,13 +14,19 @@ type AccentDotsProps = {
 /** The accent colours as a row of dots to try on. */
 export function AccentDots({ value, onChange }: AccentDotsProps) {
   return (
-    <div role="radiogroup" aria-label="Accent colour" className="flex gap-1.5 px-2">
+    <div
+      role="radiogroup"
+      onKeyDown={moveInRadioGroup}
+      aria-label="Accent colour"
+      className="flex gap-1.5 px-2"
+    >
       {ACCENT_IDS.map((accentId) => (
         <button
           key={accentId}
           type="button"
           role="radio"
           aria-checked={accentId === value}
+          tabIndex={accentId === value ? 0 : -1}
           aria-label={ACCENTS[accentId].name}
           title={ACCENTS[accentId].name}
           onClick={() => onChange(accentId)}

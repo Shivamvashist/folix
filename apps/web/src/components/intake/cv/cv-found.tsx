@@ -15,27 +15,12 @@ import {
   Wrench,
 } from 'lucide-react';
 import { motion } from 'motion/react';
-
-/** The field keys the extractor reports, in the order they pop out. */
-export type FoundField =
-  | 'name'
-  | 'role'
-  | 'headline'
-  | 'bio'
-  | 'email'
-  | 'links'
-  | 'skills'
-  | 'experience'
-  | 'education'
-  | 'projects';
+import { plural } from '@/lib/format';
+import type { FoundField } from '@/stores/cv-flow-store';
 
 type FoundItem = { icon: LucideIcon; label: string; value: string };
 
-function plural(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`;
-}
-
-export function describeFound(field: FoundField, answers: IntakeAnswers): FoundItem {
+function describeFound(field: FoundField, answers: IntakeAnswers): FoundItem {
   switch (field) {
     case 'name':
       return { icon: User, label: 'Name', value: answers.name };
@@ -47,7 +32,7 @@ export function describeFound(field: FoundField, answers: IntakeAnswers): FoundI
       return {
         icon: Sparkles,
         label: 'About you',
-        value: `${answers.bio.slice(0, 60)}${answers.bio.length > 60 ? '...' : ''}`,
+        value: answers.bio,
       };
     case 'email':
       return { icon: AtSign, label: 'Email', value: answers.email };
@@ -61,13 +46,13 @@ export function describeFound(field: FoundField, answers: IntakeAnswers): FoundI
     }
     case 'skills': {
       const count = answers.skills.split(',').filter((skill) => skill.trim()).length;
-      return { icon: Wrench, label: 'Skills', value: plural(count, 'skill', 'skills') };
+      return { icon: Wrench, label: 'Skills', value: plural(count, 'skill') };
     }
     case 'experience':
       return {
         icon: Briefcase,
         label: 'Experience',
-        value: plural(answers.experience.length, 'role', 'roles'),
+        value: plural(answers.experience.length, 'role'),
       };
     case 'education':
       return {
@@ -79,7 +64,7 @@ export function describeFound(field: FoundField, answers: IntakeAnswers): FoundI
       return {
         icon: NotebookText,
         label: 'Projects',
-        value: plural(answers.projects.length, 'project', 'projects'),
+        value: plural(answers.projects.length, 'project'),
       };
     default: {
       const unhandled: never = field;

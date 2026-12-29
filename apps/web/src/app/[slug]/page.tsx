@@ -1,8 +1,8 @@
-import { listPublishedSlugs } from '@folix/db';
-import { normalizeSlug, SLUG_PATTERN, toPublicContent } from '@folix/schema';
+import { clip, normalizeSlug, SLUG_PATTERN, toPublicContent } from '@folix/schema';
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 
+import { hasContact } from '@/components/public/has-contact';
 import { PublicPageFooter } from '@/components/public/public-page-footer';
 import { PublicTemplate } from '@/components/public/public-template';
 import { ViewBeacon } from '@/components/public/view-beacon';
@@ -10,7 +10,6 @@ import { JsonLd } from '@/components/shared/json-ld';
 import { getPublicPortfolioRoute } from '@/config/routes';
 import { SITE } from '@/config/site';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
-import { db } from '@/server/db';
 import { findPublicPage } from '@/server/portfolio/portfolio-data';
 
 type PublicPageProps = PageProps<'/[slug]'>;
@@ -40,9 +39,9 @@ export async function generateMetadata({ params }: PublicPageProps): Promise<Met
   const page = slug ? await findPublicPage(slug) : null;
   if (!slug || page?.kind !== 'portfolio') return { title: 'Not found', robots: { index: false } };
 
-  const { basics } = page.snapshot.content;
+  const { basics } = toPublicContent(page.snapshot.content);
   const title = basics.role ? `${basics.name}, ${basics.role}` : basics.name;
-  const description = basics.headline.text || basics.bio.text.slice(0, 160);
+  const description = basics.headline.text || clip(basics.bio.text, 160);
   return {
     // The owner's name is the brand on their own page.
     title: { absolute: title },
@@ -55,19 +54,14 @@ export async function generateMetadata({ params }: PublicPageProps): Promise<Met
 }
 
 /**
- * Sample addresses for the build. Providing them lets the page read its address before
- * anything streams, so a missing page answers with a real 404 and an old address with a real
- * 307, which search engines need. Other addresses render on their first visit and are cached
- * under the same tags, so publishing refreshes them.
+ * One sample address for the build, which lets the page read its address before anything
+ * streams: a missing page answers with a real 404 and an old address with a real 307, which
+ * search engines need. The sample belongs to nobody and renders the not-found page.
+ *
+ * Never list real pages here. One taken down or deleted after the build would come back online
+ * with the deployment. Real pages render on their first visit and are cached under their tags.
  */
-export async function generateStaticParams(): Promise<{ slug: string }[]> {
-  try {
-    const published = await listPublishedSlugs(db);
-    if (published.length > 0) return published.slice(0, 50).map(({ slug }) => ({ slug }));
-  } catch (error) {
-    console.error('[public page] could not list addresses for the build', error);
-  }
-  // The build needs at least one sample. A free address renders the not-found page.
+export function generateStaticParams(): { slug: string }[] {
   return [{ slug: 'folix-sample' }];
 }
 
@@ -81,7 +75,8 @@ export default async function PublicPortfolioPage({ params }: PublicPageProps) {
   if (page.kind === 'redirect') redirect(getPublicPortfolioRoute(page.slug));
 
   const { content, templateId, theme } = page.snapshot;
-  const { basics } = content;
+  const publicContent = toPublicContent(content);
+  const { basics } = publicContent;
   const sameAs = basics.links.map((link) => link.url).filter((url) => /^https?:\/\//.test(url));
 
   return (
@@ -104,9 +99,18 @@ export default async function PublicPortfolioPage({ params }: PublicPageProps) {
             },
           }}
         />
-        <PublicTemplate templateId={templateId} content={toPublicContent(content)} theme={theme} />
+        <PublicTemplate
+          templateId={templateId}
+          content={publicContent}
+          theme={theme}
+          messagesTo={page.acceptsMessages ? { slug } : null}
+        />
       </main>
-      <PublicPageFooter slug={slug} ownerName={basics.name} acceptsMessages={page.acceptsMessages} />
+      <PublicPageFooter
+        slug={slug}
+        ownerName={basics.name}
+        hasMessageLink={page.acceptsMessages && !hasContact(publicContent)}
+      />
       <ViewBeacon slug={slug} />
     </>
   );

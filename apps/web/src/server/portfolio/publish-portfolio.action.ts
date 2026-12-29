@@ -5,6 +5,7 @@ import {
   SLUG_CHANGE_WINDOW_DAYS,
   SLUG_CHANGES_PER_WINDOW,
   SLUG_HOLD_DAYS,
+  SLUG_RELEASES_PER_WINDOW,
   slugSchema,
   type SlugIssue,
 } from '@folix/schema';
@@ -19,6 +20,8 @@ import { refreshPublicPages } from '@/server/portfolio/public-cache';
 
 const inputSchema = z.strictObject({
   portfolioId: z.uuid(),
+  /** ISO time of the version on the editor's screen. */
+  baseUpdatedAt: z.iso.datetime(),
   slug: z.string().max(100),
 });
 
@@ -29,6 +32,14 @@ const FAILURES: Record<
   takenDown: {
     code: 'forbidden',
     message: 'This page was taken down for breaking the rules, so it cannot be published.',
+  },
+  stale: {
+    code: 'conflict',
+    message: 'This portfolio was changed in another tab. Reload to see the latest, then publish.',
+  },
+  releaseLimit: {
+    code: 'limitReached',
+    message: 'This account has given up a lot of addresses lately. Try again in a few weeks.',
   },
   slugTaken: { code: 'conflict', message: 'That address is taken. Try another.' },
   slugHeld: {
@@ -67,6 +78,11 @@ export async function publishPortfolioAction(input: unknown): Promise<ActionResu
   const portfolio = await findPortfolioForUser(db, user.id, parsed.data.portfolioId);
   if (!portfolio) return fail('notFound', 'This portfolio no longer exists.');
 
+  const { updatedAt } = portfolio;
+  if (updatedAt.toISOString() !== parsed.data.baseUpdatedAt) {
+    return fail(FAILURES.stale.code, FAILURES.stale.message);
+  }
+
   // Publish only what reads cleanly in today's shape, so the public page can always render it.
   const snapshot = parseStoredPortfolio({
     content: portfolio.draftContent,
@@ -74,20 +90,25 @@ export async function publishPortfolioAction(input: unknown): Promise<ActionResu
     theme: portfolio.theme,
   });
   if (!snapshot) return fail('validation', 'This draft has a problem and cannot be published yet.');
+  if (snapshot.content.basics.name.trim() === '') {
+    return fail('validation', 'Add your name before you publish. It is the title of your page.');
+  }
 
   const result = await publishPortfolio(db, {
     userId: user.id,
     portfolioId: portfolio.id,
     slug: slug.data,
     snapshot,
+    draftUpdatedAt: updatedAt,
     holdDays: SLUG_HOLD_DAYS,
     maxChanges: SLUG_CHANGES_PER_WINDOW,
+    maxReleases: SLUG_RELEASES_PER_WINDOW,
     changeWindowDays: SLUG_CHANGE_WINDOW_DAYS,
   });
   if (!result.ok) {
     if (result.reason === 'notFound') return fail('notFound', 'This portfolio no longer exists.');
     const failure = FAILURES[result.reason];
-    return fail(failure.code, failure.message, { slug: [failure.message] });
+    return fail(failure.code, failure.message);
   }
 
   refreshPublicPages(portfolio.id, [result.slug, result.previousSlug]);

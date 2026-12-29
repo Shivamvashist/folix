@@ -11,7 +11,7 @@ type CvDropzoneProps = {
   error: string | null;
 };
 
-export const CV_ACCEPT =
+const CV_ACCEPT =
   '.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const MAX_MB = 4;
 

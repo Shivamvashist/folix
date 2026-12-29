@@ -4,6 +4,7 @@ import type { PortfolioContent, TemplateId } from '@folix/schema';
 import { TEMPLATE_COLLECTIONS } from '@folix/templates';
 
 import { TemplateTile } from '@/components/intake/template-tile';
+import { moveInRadioGroup } from '@/lib/radio-keys';
 
 type TemplateChoiceProps = {
   content: PortfolioContent;
@@ -16,7 +17,7 @@ type TemplateChoiceProps = {
 /** Each template rendered with the person's own details, so they choose by seeing their page. */
 export function TemplateChoice({ content, value, onChange, fontClassName }: TemplateChoiceProps) {
   return (
-    <div role="radiogroup" aria-label="Template" className="space-y-10">
+    <div role="radiogroup" onKeyDown={moveInRadioGroup} aria-label="Template" className="space-y-10">
       {TEMPLATE_COLLECTIONS.map((collection) => (
         <div key={collection.id} role="group" aria-label={collection.name}>
           <div aria-hidden="true" className="mb-4 flex flex-wrap items-baseline gap-x-3">

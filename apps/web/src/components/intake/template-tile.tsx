@@ -1,7 +1,7 @@
 'use client';
 
 import { DEFAULT_THEME, type PortfolioContent } from '@folix/schema';
-import { STATIC_UI, type TemplateDefinition } from '@folix/templates';
+import { DEMO_UI, type TemplateDefinition } from '@folix/templates';
 import { Check } from 'lucide-react';
 import { motion } from 'motion/react';
 
@@ -48,6 +48,7 @@ export function TemplateTile({
         type="button"
         role="radio"
         aria-checked={isSelected}
+        tabIndex={isSelected ? 0 : -1}
         aria-label={`${template.name}: ${template.description}`}
         onClick={onSelect}
         {...handlers}
@@ -59,7 +60,7 @@ export function TemplateTile({
           progress={progress}
           placeholder={<span className="font-display text-5xl">{template.mark}</span>}
         >
-          <template.Component content={content} theme={DEFAULT_THEME} ui={STATIC_UI} />
+          <template.Component content={content} theme={DEFAULT_THEME} ui={DEMO_UI} />
         </ScaledPreview>
         <PeekMeter progress={progress} />
       </div>

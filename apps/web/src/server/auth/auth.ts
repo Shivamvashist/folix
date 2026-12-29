@@ -35,12 +35,15 @@ export const auth = betterAuth({
       : {}),
   },
   account: {
-    // The same verified email on Google and GitHub is one Folix account, not two.
-    accountLinking: { enabled: true, trustedProviders: ['google', 'github'] },
+    // The same verified email on Google and GitHub is one Folix account, not two. No provider is
+    // named as trusted: that would link an address the provider never verified.
+    accountLinking: { enabled: true },
+    encryptOAuthTokens: true,
   },
   plugins: [
     magicLink({
       expiresIn: MAGIC_LINK_TTL_SECONDS,
+      storeToken: 'hashed',
       sendMagicLink: async ({ email, url }) => {
         await sendMagicLinkEmail({ to: email, url });
       },

@@ -1,15 +1,17 @@
-import { listPublishedSlugs } from '@folix/db';
 import type { MetadataRoute } from 'next';
+import { connection } from 'next/server';
 
 import { getPublicPortfolioRoute, ROUTES } from '@/config/routes';
 import { SITE } from '@/config/site';
 import { PRIVACY } from '@/content/privacy';
 import { TERMS } from '@/content/terms';
 import { env } from '@/env';
-import { db } from '@/server/db';
+import { listSearchablePages } from '@/server/portfolio/portfolio-data';
 
 /** The landing page, the legal pages, and every published portfolio that has not opted out of search. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Never made at build time, when a database that is asleep would leave it empty.
+  await connection();
   const pages: MetadataRoute.Sitemap = [{ url: SITE.url, changeFrequency: 'weekly', priority: 1 }];
   // The legal pages are drafts until there is an address to write to.
   if (env.CONTACT_EMAIL) {
@@ -19,7 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     );
   }
   try {
-    const portfolios = await listPublishedSlugs(db);
+    const portfolios = await listSearchablePages();
     return [
       ...pages,
       ...portfolios.map((portfolio) => ({

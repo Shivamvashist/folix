@@ -11,6 +11,7 @@ import { ReelTiming } from '@/components/editor/reel-timing';
 import { SidebarGroup } from '@/components/editor/sidebar-group';
 import { SwitchTemplateButton } from '@/components/editor/switch-template-button';
 import { TemplatePicker } from '@/components/editor/template-picker';
+import { moveInRadioGroup } from '@/lib/radio-keys';
 import { cn } from '@/lib/utils';
 
 /**
@@ -36,7 +37,12 @@ export function DesignPanel() {
     <div className="space-y-3">
       {templateId === 'cameo' ? <AvatarPicker /> : null}
       <SidebarGroup title="Accent">
-        <div role="radiogroup" aria-label="Accent colour" className="flex flex-wrap gap-2.5">
+        <div
+          role="radiogroup"
+          onKeyDown={moveInRadioGroup}
+          aria-label="Accent colour"
+          className="flex flex-wrap gap-2.5"
+        >
           {ACCENT_IDS.map((accentId) => {
             const isSelected = accentId === theme.accent;
             return (
@@ -45,6 +51,7 @@ export function DesignPanel() {
                 type="button"
                 role="radio"
                 aria-checked={isSelected}
+                tabIndex={isSelected ? 0 : -1}
                 aria-label={ACCENTS[accentId].name}
                 title={ACCENTS[accentId].name}
                 onClick={() => setTheme({ ...theme, accent: accentId })}

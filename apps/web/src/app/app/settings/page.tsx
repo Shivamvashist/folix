@@ -81,17 +81,18 @@ export default function SettingsPage() {
 }
 
 async function Profile() {
-  const user = await requireUser();
+  const user = await requireUser(ROUTES.settings);
   return <ProfileForm initialName={user.name} email={user.email} />;
 }
 
 async function DeleteMyAccount() {
-  const user = await requireUser();
+  const user = await requireUser(ROUTES.settings);
   return <DeleteAccount accountId={user.id} />;
 }
 
 /** Only admins see that this exists. */
 async function ModerationLink() {
+  await requireUser(ROUTES.settings);
   const count = await getMyModerationCount();
   if (count === null) return null;
   return (

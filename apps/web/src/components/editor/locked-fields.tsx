@@ -34,8 +34,7 @@ export function LockedFields() {
   return (
     <SidebarGroup title="Your wording">
       <p className="text-sm text-muted-foreground">
-        Text you edit is locked. When Folix writes or rewrites copy, locked text stays exactly as you wrote
-        it.
+        Text you edit is yours, so it is locked. Nothing Folix does later will change it.
       </p>
 
       <label className="mt-4 flex cursor-pointer items-center justify-between gap-3 text-sm font-medium">
@@ -80,7 +79,7 @@ export function LockedFields() {
                   variant="ghost"
                   size="icon-sm"
                   aria-label={`Unlock ${field.label}, ${field.group}`}
-                  title="Unlock: let Folix rewrite this"
+                  title="Unlock"
                   onClick={() => updateContent((current) => setFieldLock(current, field.path, false))}
                 >
                   <LockOpen aria-hidden="true" />

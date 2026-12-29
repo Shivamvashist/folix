@@ -34,6 +34,8 @@ type QuickFormActions = {
   clearAnswers: (paths: readonly string[]) => void;
   goTo: (stepIndex: number) => void;
   setTemplate: (templateId: TemplateId) => void;
+  /** Back to an empty form, once its portfolio is made. */
+  reset: () => void;
 };
 
 /** The store, with the persist API used to restore and clear the saved copy. */
@@ -63,10 +65,6 @@ function createInitialDraft({
   return { answers, stepIndex: 0, templateId: initialTemplateId ?? null };
 }
 
-export function getQuickFormStorageKey(userId: string): string {
-  return `folix:quick-form:${userId}`;
-}
-
 export function createQuickFormStore(input: QuickFormStoreInput): QuickFormStore {
   return createStore<QuickFormDraft & QuickFormActions>()(
     persist(
@@ -79,9 +77,10 @@ export function createQuickFormStore(input: QuickFormStoreInput): QuickFormStore
           })),
         goTo: (stepIndex) => set({ stepIndex: Math.max(0, stepIndex) }),
         setTemplate: (templateId) => set({ templateId }),
+        reset: () => set({ ...createInitialDraft(input), templateId: null }),
       }),
       {
-        name: getQuickFormStorageKey(input.userId),
+        name: `folix:quick-form:${input.userId}`,
         version: 3,
         // Version 2 chose a template for the person. Keep the answers and let them pick.
         migrate: (saved) => draftSchema.parse({ ...(saved as object), templateId: null }),

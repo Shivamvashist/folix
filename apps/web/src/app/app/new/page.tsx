@@ -12,6 +12,7 @@ import { Reveal } from '@/components/shared/reveal';
 import { getImportRoute, ROUTES } from '@/config/routes';
 import { parseTemplateParam, TEMPLATE_PARAM, withTemplateParam } from '@/lib/template-param';
 import { cn } from '@/lib/utils';
+import { requireUser } from '@/server/auth/session';
 import { listMyImportSources } from '@/server/intake/import-data';
 import { listMyPortfolios } from '@/server/portfolio/portfolio-data';
 
@@ -62,6 +63,7 @@ export default function NewPortfolioPage({ searchParams }: PageProps<'/app/new'>
 }
 
 async function NewPortfolio({ searchParams }: Pick<PageProps<'/app/new'>, 'searchParams'>) {
+  await requireUser(ROUTES.newPortfolio);
   const [portfolios, importSources, params] = await Promise.all([
     listMyPortfolios(),
     listMyImportSources(),

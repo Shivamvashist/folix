@@ -2,37 +2,37 @@
 
 import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useId, useState } from 'react';
+import { useId } from 'react';
 
 import { SidebarGroup } from '@/components/editor/sidebar-group';
 import { ROUTES } from '@/config/routes';
+import { ActionFailure, retryUnlessActionFailure } from '@/lib/action-failure';
 import { setAcceptsMessagesAction } from '@/server/engagement/set-accepts-messages.action';
 
-class SettingFailure extends Error {}
-
 /**
- * Whether visitors see "Send a message" under the public page. Messages arrive in the Dashboard.
+ * Whether the Contact section has a box where visitors write to the owner. Messages arrive in the Dashboard.
  * The switch moves at once; if the save fails it moves back and says why. Takes effect on the
  * live page straight away, with no need to publish again.
  */
 export function MessageSetting({
   portfolioId,
-  initialAcceptsMessages,
+  accepts,
+  onChange,
 }: {
   portfolioId: string;
-  initialAcceptsMessages: boolean;
+  accepts: boolean;
+  onChange: (accepts: boolean) => void;
 }) {
   const hintId = useId();
-  const [accepts, setAccepts] = useState(initialAcceptsMessages);
 
   const save = useMutation({
     mutationFn: async (next: boolean) => {
       const result = await setAcceptsMessagesAction({ portfolioId, acceptsMessages: next });
-      if (!result.ok) throw new SettingFailure(result.error.message);
+      if (!result.ok) throw new ActionFailure(result.error.message);
     },
-    retry: (failureCount, error) => !(error instanceof SettingFailure) && failureCount < 1,
-    onMutate: (next) => setAccepts(next),
-    onError: (_error, next) => setAccepts(!next),
+    retry: retryUnlessActionFailure,
+    onMutate: (next) => onChange(next),
+    onError: (_error, next) => onChange(!next),
   });
 
   return (
@@ -51,7 +51,7 @@ export function MessageSetting({
       <p id={hintId} className="mt-1.5 text-sm text-muted-foreground">
         {accepts ? (
           <>
-            A &ldquo;Send a message&rdquo; link sits under your page. Messages arrive in your{' '}
+            Your Contact section has a box to write in. Messages arrive in your{' '}
             <Link
               href={ROUTES.dashboard}
               className="font-medium text-foreground underline underline-offset-4"
@@ -66,7 +66,7 @@ export function MessageSetting({
       </p>
       {save.isError ? (
         <p role="alert" className="mt-2 text-sm text-destructive">
-          {save.error instanceof SettingFailure
+          {save.error instanceof ActionFailure
             ? save.error.message
             : 'That setting did not save. Check your connection and try again.'}
         </p>

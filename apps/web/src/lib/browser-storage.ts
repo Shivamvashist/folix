@@ -1,7 +1,7 @@
 /** Every key Folix saves drafts under starts with this. The light or dark choice does not. */
 const DRAFT_PREFIX = 'folix:';
 
-/** Removes unfinished forms and CV details this browser kept, for when the account is deleted. */
+/** Removes unfinished forms and CV details this browser kept, for when someone signs out or deletes their account. */
 export function clearSavedDrafts(): void {
   for (const getStorage of [() => window.localStorage, () => window.sessionStorage]) {
     try {

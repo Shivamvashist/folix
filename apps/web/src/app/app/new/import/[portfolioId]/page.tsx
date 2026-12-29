@@ -6,7 +6,7 @@ import { ImportFlow } from '@/components/intake/import/import-flow';
 import { LimitReached } from '@/components/intake/limit-reached';
 import { LinkButton } from '@/components/shared/link-button';
 import { Panel } from '@/components/shared/panel';
-import { ROUTES } from '@/config/routes';
+import { getImportRoute, ROUTES } from '@/config/routes';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
 import { parseTemplateParam, TEMPLATE_PARAM, withTemplateParam } from '@/lib/template-param';
 import { requireUser } from '@/server/auth/session';
@@ -26,12 +26,10 @@ export default function ImportPage({ params, searchParams }: ImportPageProps) {
 }
 
 async function ImportLoader({ params, searchParams }: Pick<ImportPageProps, 'params' | 'searchParams'>) {
-  const [user, portfolios, { portfolioId }, search] = await Promise.all([
-    requireUser(),
-    listMyPortfolios(),
-    params,
-    searchParams,
-  ]);
+  const { portfolioId } = await params;
+  // First and alone: it is the one check that knows which page to come back to.
+  const user = await requireUser(getImportRoute(portfolioId));
+  const [portfolios, search] = await Promise.all([listMyPortfolios(), searchParams]);
   if (portfolios.length >= MAX_PORTFOLIOS_PER_USER) return <LimitReached />;
 
   const source = await findMyImportSource(portfolioId);

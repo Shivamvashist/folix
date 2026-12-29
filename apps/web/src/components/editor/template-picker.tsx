@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from 'motion/react';
 
 import { useEditorStore } from '@/components/editor/editor-context';
 import { SidebarGroup } from '@/components/editor/sidebar-group';
+import { moveInRadioGroup } from '@/lib/radio-keys';
 import { cn } from '@/lib/utils';
 
 /** The place of each template in the whole list, so the tiles are dealt one after another. */
@@ -25,7 +26,7 @@ export function TemplatePicker({ id }: { id: string }) {
 
   return (
     <SidebarGroup title="Template" id={id}>
-      <div role="radiogroup" aria-label="Template" className="space-y-4">
+      <div role="radiogroup" onKeyDown={moveInRadioGroup} aria-label="Template" className="space-y-4">
         {TEMPLATE_COLLECTIONS.map((collection) => (
           <div key={collection.id} role="group" aria-label={collection.name}>
             <p aria-hidden="true" className="mb-2 text-xs text-muted-foreground">
@@ -48,6 +49,7 @@ export function TemplatePicker({ id }: { id: string }) {
                     type="button"
                     role="radio"
                     aria-checked={isSelected}
+                    tabIndex={isSelected ? 0 : -1}
                     aria-describedby={isSelected ? 'template-description' : undefined}
                     title={template.description}
                     onClick={() => setTemplate(template.id)}

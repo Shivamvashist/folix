@@ -5,9 +5,10 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { PortfolioEditor } from '@/components/editor/portfolio-editor';
-import { ROUTES } from '@/config/routes';
+import { getPortfolioEditorRoute, ROUTES } from '@/config/routes';
 import { env } from '@/env';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
+import { requireUser } from '@/server/auth/session';
 import { parseStoredPortfolio } from '@/server/portfolio/parse-stored';
 import { findMyPortfolio, getMySlugChangesLeft } from '@/server/portfolio/portfolio-data';
 
@@ -34,6 +35,7 @@ export default function EditPortfolioPage({ params }: PageProps<'/app/portfolios
 
 async function Editor({ params }: Pick<PageProps<'/app/portfolios/[portfolioId]'>, 'params'>) {
   const { portfolioId } = await params;
+  await requireUser(getPortfolioEditorRoute(portfolioId));
   const portfolio = await findMyPortfolio(portfolioId);
   if (!portfolio) notFound();
 

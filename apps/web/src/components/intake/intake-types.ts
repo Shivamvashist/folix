@@ -23,6 +23,8 @@ export type IntakeStep = {
   /** A line of help under the question. */
   hint?: string;
   fields: readonly IntakeField[];
+  /** Whether the question makes sense after the answers so far. Without it, always. */
+  isAsked?: (answers: IntakeAnswers) => boolean;
   /** Optional steps show a Skip button. */
   isOptional?: boolean;
   /** A gentle, non-blocking nudge shown when an answer could be stronger. */

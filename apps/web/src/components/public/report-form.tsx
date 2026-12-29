@@ -9,6 +9,8 @@ import { type FormEvent, useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { getPublicPortfolioRoute } from '@/config/routes';
+import { ActionFailure, retryUnlessActionFailure, toFailureMessage } from '@/lib/action-failure';
+import { moveInRadioGroup } from '@/lib/radio-keys';
 import { REPORT_REASON_LABELS } from '@/lib/report-reasons';
 import { cn } from '@/lib/utils';
 import { submitReportAction } from '@/server/report/submit-report.action';
@@ -21,8 +23,6 @@ const REASONS: { id: ReportReason; hint: string }[] = [
   { id: 'other', hint: 'Tell us below' },
 ];
 
-class ReportFailure extends Error {}
-
 /** The report form for one public page. Sends the report with no details about the reporter. */
 export function ReportForm({ slug }: { slug: string }) {
   const detailsId = useId();
@@ -33,9 +33,9 @@ export function ReportForm({ slug }: { slug: string }) {
   const report = useMutation({
     mutationFn: async () => {
       const result = await submitReportAction({ slug, reason, details, website });
-      if (!result.ok) throw new ReportFailure(result.error.message);
+      if (!result.ok) throw new ActionFailure(result.error.message);
     },
-    retry: (failureCount, error) => !(error instanceof ReportFailure) && failureCount < 1,
+    retry: retryUnlessActionFailure,
   });
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -58,11 +58,7 @@ export function ReportForm({ slug }: { slug: string }) {
     );
   }
 
-  const failure = report.error
-    ? report.error instanceof ReportFailure
-      ? report.error.message
-      : 'The report did not send. Check your connection and try again.'
-    : null;
+  const failure = toFailureMessage(report.error);
 
   return (
     <form onSubmit={handleSubmit} noValidate className="mt-10 space-y-8">
@@ -78,8 +74,8 @@ export function ReportForm({ slug }: { slug: string }) {
 
       <fieldset>
         <legend className="text-sm font-medium">What is wrong?</legend>
-        <div role="radiogroup" aria-label="Reason" className="mt-3 grid gap-2">
-          {REASONS.map((item) => {
+        <div role="radiogroup" onKeyDown={moveInRadioGroup} aria-label="Reason" className="mt-3 grid gap-2">
+          {REASONS.map((item, index) => {
             const isSelected = item.id === reason;
             return (
               <button
@@ -87,6 +83,7 @@ export function ReportForm({ slug }: { slug: string }) {
                 type="button"
                 role="radio"
                 aria-checked={isSelected}
+                tabIndex={isSelected || (reason === null && index === 0) ? 0 : -1}
                 onClick={() => setReason(item.id)}
                 className={cn(
                   'flex items-start gap-3 rounded-2xl border p-4 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',

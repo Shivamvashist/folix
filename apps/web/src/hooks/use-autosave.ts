@@ -2,9 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-export type SaveState = 'saved' | 'unsaved' | 'saving' | 'error' | 'conflict';
+export type SaveState = 'saved' | 'unsaved' | 'saving' | 'error' | 'signedOut' | 'conflict';
 
-type SaveOutcome = { ok: true } | { ok: false; isConflict: boolean; message: string };
+/** Why a save did not work. `conflict` ends saving: once more would overwrite someone's work. */
+export type SaveFailure = { reason: 'error' | 'signedOut' | 'conflict'; message: string };
+
+type SaveOutcome = { ok: true } | ({ ok: false } & SaveFailure);
 
 type UseAutosaveOptions<TValue> = {
   /** The value to save. A new object identity means "changed". */
@@ -22,10 +25,12 @@ type UseAutosaveResult = {
   flush: () => Promise<boolean>;
 };
 
+const OFFLINE: SaveFailure = { reason: 'error', message: 'Could not save. Check your connection.' };
+
 /**
- * Saves a value shortly after it stops changing. Saves never overlap: a change made during a
- * save is saved straight after it. After a conflict it stops, because saving again would
- * overwrite someone else's work.
+ * Saves a value shortly after it stops changing, and at once when the page is left or hidden.
+ * Saves never overlap: a change made during a save is saved straight after it. After a conflict
+ * it stops, because saving again would overwrite someone else's work.
  */
 export function useAutosave<TValue>({
   value,
@@ -55,25 +60,24 @@ export function useAutosave<TValue>({
     while (latest.current !== saved.current) {
       if (isBlocked.current) return false;
       const attempt = latest.current;
+      const fail = (failure: SaveFailure) => {
+        isBlocked.current = failure.reason === 'conflict';
+        setMessage(failure.message);
+        setState(failure.reason);
+        return false;
+      };
+      // Without a connection a save would hang rather than fail. `online` below tries again.
+      if (!navigator.onLine) return fail(OFFLINE);
       setState('saving');
       const promise = saveRef.current(attempt).then(
         (outcome) => {
-          if (outcome.ok) {
-            saved.current = attempt;
-            setMessage(null);
-            setState(latest.current === attempt ? 'saved' : 'unsaved');
-            return true;
-          }
-          isBlocked.current = outcome.isConflict;
-          setMessage(outcome.message);
-          setState(outcome.isConflict ? 'conflict' : 'error');
-          return false;
+          if (!outcome.ok) return fail(outcome);
+          saved.current = attempt;
+          setMessage(null);
+          setState(latest.current === attempt ? 'saved' : 'unsaved');
+          return true;
         },
-        () => {
-          setMessage('Could not save. Check your connection.');
-          setState('error');
-          return false;
-        },
+        () => fail(OFFLINE),
       );
       inFlight.current = promise;
       const isSaved = await promise;
@@ -85,11 +89,42 @@ export function useAutosave<TValue>({
 
   useEffect(() => {
     latest.current = value;
-    if (value === saved.current || isBlocked.current) return;
+    if (isBlocked.current) return;
+    if (value === saved.current) {
+      // Undone back to what is stored: there is nothing left to save.
+      setState((current) => (current === 'saving' ? current : 'saved'));
+      return;
+    }
     setState((current) => (current === 'saving' ? current : 'unsaved'));
     const timer = setTimeout(() => void run(), delay);
     return () => clearTimeout(timer);
   }, [value, delay, run]);
+
+  // Leaving the editor, switching to another tab or app, and coming back online all save now
+  // instead of waiting out the delay.
+  useEffect(() => {
+    const saveNow = () => void run();
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') saveNow();
+    };
+    // One that was under way goes on when the connection is back: until then, say it is stuck.
+    const handleOffline = () => {
+      if (!inFlight.current) return;
+      setMessage(OFFLINE.message);
+      setState('error');
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('pagehide', saveNow);
+    window.addEventListener('online', saveNow);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('pagehide', saveNow);
+      window.removeEventListener('online', saveNow);
+      saveNow();
+    };
+  }, [run]);
 
   // Warn before the tab closes with unsaved work.
   useEffect(() => {

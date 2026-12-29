@@ -1,13 +1,10 @@
 import { type ImportList, LIST_LIMITS, type PortfolioContent, TEXT_LIMITS } from '@folix/schema';
 
 import type { ImportFieldSpec } from '@/components/intake/import/import-field';
+import { plural } from '@/lib/format';
 
 /** How one entry reads in the review, and which of its fields can be changed there. */
 export type EntryDescription = { title: string; detail: string; fields: ImportFieldSpec[] };
-
-export function plural(count: number, one: string, many = `${one}s`): string {
-  return `${count} ${count === 1 ? one : many}`;
-}
 
 /** Points with something in them, in words. A new entry starts with one blank point. */
 function countPoints(points: readonly { text: string }[]): string {
