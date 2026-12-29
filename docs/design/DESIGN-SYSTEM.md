@@ -68,6 +68,7 @@ Rules:
 ## 4. Space and layout
 
 - **`Container`** sets the page width (`max-w-6xl`) and gutters (`px-5`, `sm:px-8`). Every full-width section uses it.
+- **The editor is the one exception:** it uses the whole window (`app/app/(editor)/layout.tsx`), so the page being edited is close to its real width. From `lg` up the settings panel is as tall as the window and scrolls by itself, with its status and tabs fixed on top and space at the end. Every other app page sits in `app/app/(pages)`.
 - **Section rhythm:** `py-20 sm:py-28` between marketing sections. App pages use `py-10 sm:py-14`.
 - **Scale:** use Tailwind's spacing steps. Common gaps: 4 (16px) between cards, 6 to 8 inside cards, 12 between a heading and its content.
 - **Grid:** content sits on a 12-column feel without a literal grid class. Prefer two clear columns to many small ones.

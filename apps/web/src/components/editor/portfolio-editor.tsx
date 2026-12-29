@@ -8,6 +8,7 @@ import { useStore } from 'zustand';
 
 import { EDITING_UI } from '@/components/editor/editable-ui';
 import { EditorStoreContext } from '@/components/editor/editor-context';
+import { EDITOR_GRID } from '@/components/editor/editor-grid';
 import { EditorNotice } from '@/components/editor/editor-notice';
 import { EditorSidebar } from '@/components/editor/editor-sidebar';
 import type { PreviewDevice } from '@/components/editor/device-toggle';
@@ -137,13 +138,7 @@ export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorPro
   return (
     <EditorStoreContext value={store}>
       {/* The font class covers the panel too: its font picker shows each font in its own letters. */}
-      <div
-        className={cn(
-          'grid grid-cols-1 gap-5 lg:items-start',
-          isPanelOpen && 'lg:grid-cols-[minmax(0,1fr)_21rem]',
-          fontClassName,
-        )}
-      >
+      <div className={cn(EDITOR_GRID, !isPanelOpen && 'lg:grid-cols-1 2xl:grid-cols-1', fontClassName)}>
         <div className="order-2 min-w-0 lg:order-1">
           <EditorToolbar
             device={device}
@@ -170,10 +165,7 @@ export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorPro
         </div>
 
         <EditorSidebar
-          className={cn(
-            'order-1 lg:sticky lg:top-24 lg:order-2 lg:max-h-[calc(100svh-7rem)] lg:overflow-y-auto lg:pb-2',
-            !isPanelOpen && 'lg:hidden',
-          )}
+          className={cn('order-1 lg:order-2', !isPanelOpen && 'lg:hidden')}
           portfolioId={portfolio.id}
           initialSlug={portfolio.slug}
           isInitiallyPublished={portfolio.isPublished}

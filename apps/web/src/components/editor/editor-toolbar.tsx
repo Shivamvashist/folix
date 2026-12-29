@@ -2,6 +2,7 @@
 
 import { PanelRightClose, PanelRightOpen } from 'lucide-react';
 
+import { BackToPortfolios } from '@/components/editor/back-to-portfolios';
 import { DeviceToggle, type PreviewDevice, TOOL_PILL } from '@/components/editor/device-toggle';
 import { PreviewButton } from '@/components/editor/preview-button';
 import { SaveStatus } from '@/components/editor/save-status';
@@ -31,8 +32,9 @@ export function EditorToolbar({
   onPreview,
 }: EditorToolbarProps) {
   return (
-    <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-      <p className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+    <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-3 lg:flex-nowrap">
+      <BackToPortfolios className="hidden lg:inline-flex" />
+      <p className="mr-auto flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
         <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-brand" />
         <span className="truncate pointer-coarse:hidden">
           Click any text to edit it. Hover an item to move or remove it.
@@ -42,7 +44,7 @@ export function EditorToolbar({
         </span>
       </p>
 
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         {!isPanelOpen ? <SaveStatus state={saveState} className="hidden lg:flex" /> : null}
 
         <DeviceToggle value={device} onChange={onDeviceChange} />
@@ -62,7 +64,7 @@ export function EditorToolbar({
           ) : (
             <PanelRightOpen aria-hidden="true" className="size-3.5" />
           )}
-          {isPanelOpen ? 'Full width' : 'Show panel'}
+          {isPanelOpen ? 'Hide panel' : 'Show panel'}
         </button>
       </div>
     </div>

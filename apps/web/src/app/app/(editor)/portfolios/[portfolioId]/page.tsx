@@ -1,11 +1,11 @@
-import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
+import { BackToPortfolios } from '@/components/editor/back-to-portfolios';
+import { EDITOR_GRID } from '@/components/editor/editor-grid';
 import { PortfolioEditor } from '@/components/editor/portfolio-editor';
-import { getPortfolioEditorRoute, ROUTES } from '@/config/routes';
+import { getPortfolioEditorRoute } from '@/config/routes';
 import { env } from '@/env';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
 import { requireUser } from '@/server/auth/session';
@@ -23,13 +23,7 @@ export const metadata: Metadata = {
 export default function EditPortfolioPage({ params }: PageProps<'/app/portfolios/[portfolioId]'>) {
   return (
     <>
-      <Link
-        href={ROUTES.appHome}
-        className="mb-6 inline-flex items-center gap-2 rounded-full text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        Portfolios
-      </Link>
+      <BackToPortfolios className="mb-4 lg:hidden" />
       <Suspense fallback={<EditorSkeleton />}>
         <Editor params={params} />
       </Suspense>
@@ -88,18 +82,21 @@ async function Editor({ params }: Pick<PageProps<'/app/portfolios/[portfolioId]'
   );
 }
 
+/** The same places as the editor, so nothing moves when it arrives. */
 function EditorSkeleton() {
   return (
-    <div
-      aria-busy="true"
-      aria-label="Loading the editor"
-      className="grid animate-pulse gap-5 lg:grid-cols-[1fr_21rem]"
-    >
-      <div className="h-[70vh] rounded-3xl bg-muted" />
-      <div className="space-y-3">
+    <div aria-busy="true" aria-label="Loading the editor" className={EDITOR_GRID}>
+      <div className="order-2 min-w-0 lg:order-1">
+        <div className="mb-3 flex h-9 items-center">
+          <BackToPortfolios className="hidden lg:inline-flex" />
+        </div>
+        <div className="h-[calc(100svh-9.5rem)] animate-pulse rounded-3xl bg-muted" />
+      </div>
+      <div className="order-1 animate-pulse space-y-3 lg:order-2">
         <div className="h-14 rounded-3xl bg-muted" />
+        <div className="h-11 rounded-full bg-muted" />
         <div className="h-48 rounded-3xl bg-muted" />
-        <div className="h-64 rounded-3xl bg-muted" />
+        <div className="hidden h-64 rounded-3xl bg-muted lg:block" />
       </div>
     </div>
   );

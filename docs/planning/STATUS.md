@@ -60,6 +60,7 @@ The current state of the build. Update it when a milestone starts or finishes, s
 - **Inbox** (26 Dec): older messages can be reached, 30 at a time.
 - **Safety round before launch** (29 Dec): publishing is blocked for an owner while a page of theirs is taken down; limits on sign-in, sign-in emails, CV uploads, reports, visits, address checks and downloads, counted in our own database (migration 0005, applied to the development database); a security policy (CSP) on every page; a daily clean-up. Decisions 186 to 190.
 - **Sessions** (29 Dec): people were signed out after 7 days however active they were. They now stay signed in for 30 days after their last visit, and Settings can sign out every other device.
+- **Wide editor** (29 Dec): the edit screen uses the whole window (a 1440px screen shows the page at 1048px). The settings panel scrolls by itself, its status and tabs stay in reach, and its last item comes up to the middle (decision 192).
 - **Keys checklist:** `docs-local/keys-and-accounts.md` (git-ignored) lists every outside service still to set up.
 
 Verified in a real browser against Neon (11 Dec 2026), 23 checks for locks and publishing and 22 for the templates: locking on edit, unlock surviving a reload, Lock all and undo, the address change notice, the 307 from an old address, a held address refused to another portfolio, the fourth change blocked, noindex, a stored report, the share image, 404 after delete; both new templates in the gallery, preview, editor and public page, Canvas drag, Ctrl+wheel zoom, "See everything" and "Get in touch", Index click, arrow keys, hash links, no sideways scroll at 390px, reduced motion. No console errors. `pnpm check` (88 tests) and `pnpm build` pass. Test accounts were deleted.
@@ -137,7 +138,7 @@ Verified 17 Nov 2026: `pnpm check` passes (format, em-dash scan, lint, typecheck
 - There is no unread count on the Dashboard nav item yet.
 - Admins are not told when a report arrives. They have to look at `/app/moderation`. With Resend, send an email for the serious reasons.
 - After a schema change the dev server kept an old database client (fixed, decision 130). The server running during this change still holds one idle stale pool until it restarts.
-- In the editor with the panel open (about 730px wide) Reel shows its narrow layout. Full width mode shows the timeline.
+- On a window near 1024px the editor's page is about 630px wide with the panel open, so templates show a narrow layout there. Hide panel gives them the full width.
 - What is tried on in the gallery (accent, font) is not carried into a new portfolio by "Use this template". Only the template is.
 - Canvas measures frames after load, so on a slow phone the first frame position can settle a moment after paint. Acceptable, but worth a look on real devices.
 - The `pg` driver warns that `sslmode=require` will change meaning in its next major version. Switch the connection string to `sslmode=verify-full` when updating `pg`.
