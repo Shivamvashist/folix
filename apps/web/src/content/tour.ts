@@ -9,17 +9,38 @@ import type { PortfolioContent } from '@folix/schema';
 export const TOUR = {
   /** Not from SITE: that file reads the settings, and the settings check is Zod. */
   home: 'Folix home',
-  steps: { read: 'Read', build: 'Build', page: 'Your page' },
+  steps: { drop: 'Drop', read: 'Read', taste: 'Taste', build: 'Build', page: 'Your page' },
+  drop: {
+    title: 'Every portfolio starts as a CV.',
+    lead: 'Folix turns a CV into a portfolio website you can edit and publish. Feed it this one and see.',
+    button: 'Drop the CV',
+    status: 'The CV is falling into the machine.',
+    slogan: 'CV in. Website out.',
+    waiting: 'hungry',
+    fed: 'yum!',
+  },
   scan: {
-    title: 'First, Folix reads your CV.',
+    title: 'First, it reads every line.',
     titleDone: 'Everything it needs, found.',
-    lead: 'Folix turns a CV into a portfolio website you can edit and publish. Watch it do one.',
+    lead: 'Names, jobs, projects, skills. You check it all before anything is built.',
     fileName: 'shivam-cv-final-final.pdf',
     disclaimer: 'Shivam is real. The jobs are not.',
     foundLabel: 'What Folix found in the example CV',
     foundProjects: 'Folix and two cooler ones',
     foundSkills: 'React, Motion, Exiting Vim',
-    continue: 'See the page it becomes',
+    continue: 'Pick a taste',
+  },
+  tastes: {
+    title: 'Pick a taste.',
+    lead: 'The words stay the same. Everything around them changes.',
+    options: [
+      { id: 'quiet', name: 'Quiet', line: 'A letter on good paper' },
+      { id: 'playful', name: 'Playful', line: 'A character says hello' },
+      { id: 'dreamy', name: 'Dreamy', line: 'A night sky of your years' },
+      { id: 'sunny', name: 'Sunny', line: 'A sun you can move' },
+      { id: 'calm', name: 'Calm', line: 'A pond with koi to feed' },
+    ],
+    surprise: 'Surprise me',
   },
   build: {
     captions: ['Taking the CV apart', 'Trying a few looks on', 'This one fits'],
@@ -32,11 +53,11 @@ export const TOUR = {
   },
   failed: { title: 'That page did not load.', body: 'Check your connection, then try once more.' },
   skip: 'Skip',
-  replay: 'Play again',
+  again: 'Another taste',
   cta: 'Build mine',
   outro: {
     note: 'your turn',
-    title: 'That was one CV.',
+    title: ['That was', 'one CV.'],
     lead: 'Yours takes a few minutes, and nothing goes online until you say so.',
     steps: [
       {

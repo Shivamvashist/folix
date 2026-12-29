@@ -10,6 +10,7 @@ import {
   User,
   Wrench,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useEffect, useEffectEvent, useState } from 'react';
 
 import { CvScanner } from '@/components/intake/cv/cv-scanner';
@@ -63,7 +64,7 @@ type TourScanProps = {
   onDone: () => void;
 };
 
-/** The first part of the tour: the example CV under the beam, and what comes off the page. */
+/** Inside the machine: the example CV lands under the beam, and what is on it comes off the page. */
 export function TourScan({ isStill, onDone }: TourScanProps) {
   const [isScanning, setIsScanning] = useState(true);
   const finish = useEffectEvent(onDone);
@@ -80,9 +81,23 @@ export function TourScan({ isStill, onDone }: TourScanProps) {
   return (
     <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-5 py-8 sm:px-8 lg:grid-cols-[18rem_1fr] lg:gap-16">
       <div className="mx-auto w-full max-w-64 lg:max-w-none">
-        <CvScanner fileName={TOUR.scan.fileName} isScanning={isScanning}>
-          <TourSheet />
-        </CvScanner>
+        <div className="relative">
+          {/* The slot is up there: its light, and the rails the paper came down on. */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-2 -top-[100vh] bottom-1/2 border-x border-foreground/15 bg-linear-to-b from-brand/25 to-transparent max-lg:hidden"
+          />
+          <motion.div
+            className="relative"
+            initial={{ y: '-90vh' }}
+            animate={{ y: 0 }}
+            transition={{ type: 'spring', stiffness: 170, damping: 19 }}
+          >
+            <CvScanner fileName={TOUR.scan.fileName} isScanning={isScanning} isPaper>
+              <TourSheet />
+            </CvScanner>
+          </motion.div>
+        </div>
         <p className="note mt-1 -rotate-2 text-center whitespace-nowrap max-lg:text-xl">
           {TOUR.scan.disclaimer}
         </p>

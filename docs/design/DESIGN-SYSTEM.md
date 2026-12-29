@@ -82,34 +82,36 @@ Rules:
 
 Every building block is shown live, in both themes, at `/styleguide` (`apps/web/src/app/styleguide/page.tsx`). Build new screens from these blocks. When you create a new block, add it there and to this table. Small interactive pieces are collected at `/lab` (development only).
 
-| Component                     | Where                                          | Use for                                                          |
-| ----------------------------- | ---------------------------------------------- | ---------------------------------------------------------------- |
-| `Button`                      | `components/ui/button.tsx`                     | Actions: submit, toggle, open                                    |
-| `LinkButton`                  | `components/shared/link-button.tsx`            | Navigation that looks like a button                              |
-| `Input`, `Label`              | `components/ui/`                               | Form fields. Always paired.                                      |
-| `Badge`                       | `components/ui/`                               | Status pills                                                     |
-| `Container`                   | `components/layout/container.tsx`              | Page width and gutters                                           |
-| `SectionHeading`              | `components/layout/section-heading.tsx`        | Eyebrow, title and lead that open a marketing section            |
-| `Logo`, `LogoMark`            | `components/brand/logo.tsx`                    | The mark and wordmark                                            |
-| `Panel`                       | `components/shared/panel.tsx`                  | The one container shape: card, muted, brand, inverse, dashed     |
-| `PageHeader`, `SectionHeader` | `components/shared/page-header.tsx`            | The top of every app screen, and of each section in it           |
-| `Highlight`, `Struck`, `Note` | `components/shared/marks.tsx`                  | The three editing marks                                          |
-| `IconTile`                    | `components/shared/icon-tile.tsx`              | An icon in a rounded square, at the top of a panel               |
-| `ThemeToggle`                 | `components/shared/theme-toggle.tsx`           | Light and dark switch. One in every header.                      |
-| `Reveal`                      | `components/shared/reveal.tsx`                 | Fades and lifts content in when it scrolls into view             |
-| `DraggableFloat`              | `components/shared/draggable-float.tsx`        | A decorative card that bobs, drags and springs back              |
-| `PublishButton`               | `components/editor/publish-button.tsx`         | The publish key, driven by a stage and an up-to-date flag        |
-| `SwitchTemplateButton`        | `components/editor/switch-template-button.tsx` | A hand of cards that opens the template list                     |
-| `Checkbox`, `Textarea`        | `components/ui/`                               | A pen-drawn tick, and longer text. Always with a label           |
-| `ReviewGroup`                 | `components/intake/review-group.tsx`           | A titled block on a screen where details are checked             |
-| `FloatingActionBar`           | `components/intake/floating-action-bar.tsx`    | Back and forward on a long screen. Settles at the end            |
-| `JsonLd`                      | `components/shared/json-ld.tsx`                | Structured data for search engines                               |
-| `AppMenu`                     | `components/app/app-menu.tsx`                  | The app's pages on a phone                                       |
-| `StepScreen`, `StepTitle`     | `components/intake/step-screen.tsx`            | One step of a flow. Moves focus to its title                     |
-| `EditorNotice`                | `components/editor/editor-notice.tsx`          | What went wrong while saving, and what to do                     |
-| `MessageBox`                  | `packages/templates/src/message/`              | The form in a template's Contact section, with four send buttons |
-| `LampGrid`, `LampSheet`       | `components/shared/lamp-grid.tsx`              | Cards with one light under them that follows the pointer         |
-| `FoundChip`                   | `components/intake/cv/found-chip.tsx`          | One detail read from a CV                                        |
+| Component                     | Where                                          | Use for                                                               |
+| ----------------------------- | ---------------------------------------------- | --------------------------------------------------------------------- |
+| `Button`                      | `components/ui/button.tsx`                     | Actions: submit, toggle, open                                         |
+| `LinkButton`                  | `components/shared/link-button.tsx`            | Navigation that looks like a button                                   |
+| `Input`, `Label`              | `components/ui/`                               | Form fields. Always paired.                                           |
+| `Badge`                       | `components/ui/`                               | Status pills                                                          |
+| `Container`                   | `components/layout/container.tsx`              | Page width and gutters                                                |
+| `SectionHeading`              | `components/layout/section-heading.tsx`        | Eyebrow, title and lead that open a marketing section                 |
+| `Logo`, `LogoMark`            | `components/brand/logo.tsx`                    | The mark and wordmark                                                 |
+| `Panel`                       | `components/shared/panel.tsx`                  | The one container shape: card, muted, brand, inverse, dashed          |
+| `PageHeader`, `SectionHeader` | `components/shared/page-header.tsx`            | The top of every app screen, and of each section in it                |
+| `Highlight`, `Struck`, `Note` | `components/shared/marks.tsx`                  | The three editing marks                                               |
+| `IconTile`                    | `components/shared/icon-tile.tsx`              | An icon in a rounded square, at the top of a panel                    |
+| `ThemeToggle`                 | `components/shared/theme-toggle.tsx`           | Light and dark switch. One in every header.                           |
+| `Reveal`                      | `components/shared/reveal.tsx`                 | Fades and lifts content in when it scrolls into view                  |
+| `DraggableFloat`              | `components/shared/draggable-float.tsx`        | A decorative card that bobs, drags and springs back                   |
+| `PublishButton`               | `components/editor/publish-button.tsx`         | The publish key, driven by a stage and an up-to-date flag             |
+| `SwitchTemplateButton`        | `components/editor/switch-template-button.tsx` | A hand of cards that opens the template list                          |
+| `Checkbox`, `Textarea`        | `components/ui/`                               | A pen-drawn tick, and longer text. Always with a label                |
+| `ReviewGroup`                 | `components/intake/review-group.tsx`           | A titled block on a screen where details are checked                  |
+| `FloatingActionBar`           | `components/intake/floating-action-bar.tsx`    | Back and forward on a long screen. Settles at the end                 |
+| `JsonLd`                      | `components/shared/json-ld.tsx`                | Structured data for search engines                                    |
+| `AppMenu`                     | `components/app/app-menu.tsx`                  | The app's pages on a phone                                            |
+| `StepScreen`, `StepTitle`     | `components/intake/step-screen.tsx`            | One step of a flow. Moves focus to its title                          |
+| `EditorNotice`                | `components/editor/editor-notice.tsx`          | What went wrong while saving, and what to do                          |
+| `MessageBox`                  | `packages/templates/src/message/`              | The form in a template's Contact section, with four send buttons      |
+| `LampGrid`, `LampSheet`       | `components/shared/lamp-grid.tsx`              | Cards with one light under them that follows the pointer              |
+| `FoundChip`                   | `components/intake/cv/found-chip.tsx`          | One detail read from a CV                                             |
+| `TasteTile`                   | `components/tour/taste-tile.tsx`               | A template as one small picture that answers when picked              |
+| `Machine`, `Claw`, `Gear`     | `components/tour/`                             | The Folix machine of the tour. Sized in em, so it scales as one piece |
 
 - Buttons are pills. `brand` is the one key action on a screen, `default` (ink) is every other solid action. The default size is already 44px tall: do not pass height classes.
 - Do not hand-write a card: use `Panel`. Do not hand-write a page title: use `PageHeader`.

@@ -2,24 +2,27 @@
 
 import type { TemplateId } from '@folix/schema';
 import { DEMO_UI, type TemplateProps } from '@folix/templates';
-import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import { AnimatePresence, MotionConfig } from 'motion/react';
 import { type ComponentType, type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { TourBar } from '@/components/tour/tour-bar';
 import { BUILD_MS, TourBuild } from '@/components/tour/tour-build';
-import { pickLook, type TourLook } from '@/components/tour/tour-looks';
+import { TourDrop } from '@/components/tour/tour-drop';
+import { TourInside } from '@/components/tour/tour-inside';
+import type { TourLook } from '@/components/tour/tour-looks';
 import { TourScan } from '@/components/tour/tour-scan';
+import { TourTastes } from '@/components/tour/tour-tastes';
 import { Button } from '@/components/ui/button';
 import { TOUR, TOUR_CONTENT } from '@/content/tour';
 import { REDUCED_MOTION, useMediaQuery } from '@/hooks/use-media-query';
 
 type Stage =
-  | { name: 'scan' }
+  | { name: 'drop' }
+  | { name: 'read' }
+  | { name: 'taste' }
   | { name: 'build'; look: TourLook }
   | { name: 'page'; look: TourLook; Template: ComponentType<TemplateProps> }
-  | { name: 'failed' };
-
-const STEP_OF: Record<Stage['name'], number> = { scan: 0, failed: 1, build: 1, page: 2 };
+  | { name: 'failed'; look: TourLook };
 
 type TourProps = {
   /** The fonts of every template: the browser fetches only the ones the page uses. */
@@ -29,69 +32,89 @@ type TourProps = {
 };
 
 /**
- * What Folix does, shown instead of told: a CV is read, taken apart and put back together as a
- * website, and then the visitor is on that website. A different one of five templates each time.
+ * What Folix does, played instead of told: a CV falls into a machine, is read inside it, the
+ * visitor picks a taste, and then they are on the website it became.
  */
 export function Tour({ fontClassName, children }: TourProps) {
-  const [stage, setStage] = useState<Stage>({ name: 'scan' });
-  const [run, setRun] = useState(0);
+  const [stage, setStage] = useState<Stage>({ name: 'drop' });
+  const [shown, setShown] = useState<TemplateId | null>(null);
   const isStill = useMediaQuery(REDUCED_MOTION);
-  const upcoming = useRef<TourLook | null>(null);
-  const shown = useRef<TemplateId | null>(null);
   /** Counts up whenever the tour moves on, so a page that arrives late is not shown any more. */
   const ticket = useRef(0);
+  const page = useRef<HTMLDivElement>(null);
+  const isInside = stage.name === 'read' || stage.name === 'taste' || stage.name === 'build';
 
-  // The next page is chosen and downloaded while the CV is being read.
-  useEffect(() => {
-    const look = pickLook(shown.current);
-    upcoming.current = look;
-    look.load().catch(() => undefined);
-    return () => {
-      ticket.current += 1;
-    };
-  }, [run]);
+  function go(next: Stage) {
+    ticket.current += 1;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    setStage(next);
+  }
 
-  async function open({ isDirect }: { isDirect: boolean }) {
-    const look = upcoming.current ?? pickLook(shown.current);
+  async function open(look: TourLook, { isDirect }: { isDirect: boolean }) {
+    if (!isDirect) go({ name: 'build', look });
     const mine = ++ticket.current;
-    if (!isDirect) setStage({ name: 'build', look });
     try {
       const [Template] = await Promise.all([look.load(), wait(isDirect ? 0 : BUILD_MS)]);
       if (mine !== ticket.current) return;
-      shown.current = look.templateId;
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      setStage({ name: 'page', look, Template });
+      setShown(look.templateId);
+      go({ name: 'page', look, Template });
     } catch {
-      if (mine === ticket.current) setStage({ name: 'failed' });
+      if (mine === ticket.current) go({ name: 'failed', look });
     }
   }
 
-  function replay() {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    setStage({ name: 'scan' });
-    setRun((count) => count + 1);
+  // The tile that was pressed is gone by now, so the keyboard goes on at the page it led to.
+  useEffect(() => {
+    if (stage.name !== 'page') return;
+    const isFocusLost = document.activeElement === null || document.activeElement === document.body;
+    if (isFocusLost) page.current?.focus({ preventScroll: true });
+  }, [stage.name]);
+
+  function skip() {
+    if (stage.name === 'build') void open(stage.look, { isDirect: true });
+    else go({ name: 'taste' });
   }
 
   return (
     <MotionConfig reducedMotion="user">
-      <TourBar current={STEP_OF[stage.name]} onSkip={() => void open({ isDirect: true })} onReplay={replay} />
-      <main id="main" className="flex flex-1 flex-col">
-        {stage.name === 'scan' ? (
-          <motion.div
-            key={run}
-            className="flex flex-1 items-center overflow-x-clip"
-            initial={false}
-            animate={{ opacity: 1 }}
+      <TourBar
+        current={stage.name === 'failed' ? 'build' : stage.name}
+        isInside={isInside}
+        onSkip={stage.name === 'taste' || stage.name === 'failed' ? undefined : skip}
+        onAgain={() => go({ name: 'taste' })}
+      />
+      {isInside ? <TourInside /> : null}
+      <main id="main" className="relative flex flex-1 flex-col">
+        {stage.name === 'drop' ? (
+          <div className="flex flex-1 items-center overflow-x-clip">
+            <TourDrop isStill={isStill} onEntered={() => go({ name: 'read' })} />
+          </div>
+        ) : null}
+
+        {stage.name === 'read' ? (
+          <div data-theme="dark" className="flex flex-1 items-center overflow-x-clip text-foreground">
+            <TourScan isStill={isStill} onDone={() => go({ name: 'taste' })} />
+          </div>
+        ) : null}
+
+        {stage.name === 'taste' ? (
+          <div
+            data-theme="dark"
+            className={`flex flex-1 items-center overflow-x-clip text-foreground ${fontClassName}`}
           >
-            <TourScan isStill={isStill} onDone={() => void open({ isDirect: isStill })} />
-          </motion.div>
+            <TourTastes
+              isStill={isStill}
+              previous={shown}
+              onPick={(look) => void open(look, { isDirect: isStill })}
+            />
+          </div>
         ) : null}
 
         {stage.name === 'failed' ? (
           <div role="alert" className="m-auto max-w-md px-5 py-20 text-center">
             <h1 className="font-display text-3xl font-semibold tracking-tight">{TOUR.failed.title}</h1>
             <p className="mt-3 text-muted-foreground">{TOUR.failed.body}</p>
-            <Button className="mt-6" onClick={() => void open({ isDirect: true })}>
+            <Button className="mt-6" onClick={() => void open(stage.look, { isDirect: true })}>
               Try again
             </Button>
           </div>
@@ -104,7 +127,9 @@ export function Tour({ fontClassName, children }: TourProps) {
             </p>
             {/* `--page-top` keeps the template's own sticky parts below the bar. */}
             <div
-              className={`mt-3 grid overflow-clip rounded-t-3xl [--page-top:4.75rem] ${fontClassName}`}
+              ref={page}
+              tabIndex={-1}
+              className={`mt-3 grid overflow-clip rounded-t-3xl outline-none [--page-top:4.75rem] ${fontClassName}`}
               data-tour-template={stage.look.templateId}
             >
               <stage.Template content={TOUR_CONTENT} theme={stage.look.theme} ui={DEMO_UI} />

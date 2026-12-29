@@ -10,6 +10,8 @@ type CvScannerProps = {
   fileName: string;
   /** True while reading. When false the beam stops and the page settles. */
   isScanning: boolean;
+  /** White paper in the dark theme too. */
+  isPaper?: boolean;
   /** What is written on the page. Without it the page shows grey lines: a real CV is never displayed. */
   children?: ReactNode;
 };
@@ -46,7 +48,7 @@ const LINES = [
  * A sheet of paper with a scanning beam sweeping over it. The lines brighten as the beam
  * passes. Decorative: the status text says what is happening for screen readers.
  */
-export function CvScanner({ fileName, isScanning, children }: CvScannerProps) {
+export function CvScanner({ fileName, isScanning, isPaper = false, children }: CvScannerProps) {
   const shouldReduceMotion = useMediaQuery(REDUCED_MOTION);
   const [statusIndex, setStatusIndex] = useState(0);
 
@@ -79,6 +81,7 @@ export function CvScanner({ fileName, isScanning, children }: CvScannerProps) {
 
         <motion.div
           aria-hidden="true"
+          data-theme={isPaper ? 'light' : undefined}
           className="relative aspect-[8.5/11] overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-lift"
           initial={{ opacity: 0, y: 24, rotate: -3 }}
           animate={{ opacity: 1, y: 0, rotate: isScanning ? 0 : -2 }}

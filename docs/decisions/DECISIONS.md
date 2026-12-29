@@ -237,6 +237,9 @@ A decision belongs here when it is hard to reverse, when someone would otherwise
 196. The example person is Shivam, with invented jobs at Google and Microsoft. The page says so while the CV is read and above the finished page, so nobody can take it for a real career or for a link with those companies. Its message box sends nothing.
 197. Cards on the landing page do not move under the pointer. One lamp lies under the whole grid: it shines through the gaps, warms the sheets and shows a pencil mark on the back. In the dark theme less light comes through, to keep text at 4.5:1.
 198. The terms and the privacy policy no longer set a lowest age. It was there because data protection laws treat children's data separately. Removing the sentence does not remove those duties, so it stays on the launch list for a lawyer.
+199. The tour starts with an action and has a choice in the middle. The visitor drops the CV into a machine, sees it read inside, and picks a taste: Quiet (Ink), Playful (Cameo), Dreamy (Nova), Sunny (Alcove) or Calm (Pond). "Surprise me" picks one of the five. Replaces the random page of decision 195. Ink took the place of Loupe, whose zooming lens asks for more attention than a first look gives.
+200. The taste tiles live in `packages/templates/src/tastes` and use the templates' own colours and fonts, so a tile cannot promise something its template is not. The template is downloaded when its tile is pressed, not before (decision 164).
+201. Paper stays white in the dark theme: `data-theme="light"` works on any element, not only on the page.
 
 ## Still open
 

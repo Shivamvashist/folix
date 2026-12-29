@@ -16,7 +16,7 @@ export function TourOutro() {
         <div>
           <Note className="-rotate-3 text-3xl">{outro.note}</Note>
           <h2 id="outro-title" className="mt-4 font-display text-title font-semibold">
-            <Highlight>{outro.title}</Highlight>
+            {outro.title[0]} <Highlight className="whitespace-nowrap">{outro.title[1]}</Highlight>
           </h2>
           <p className="mt-6 max-w-md text-lead text-muted-foreground">{outro.lead}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">

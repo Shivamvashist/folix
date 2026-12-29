@@ -1,8 +1,8 @@
 import { portfolioContentSchema, themeSchema } from '@folix/schema';
 import { describe, expect, it } from 'vitest';
 
-import { pickLook, TOUR_LOOKS } from '@/components/tour/tour-looks';
-import { TOUR_CONTENT } from '@/content/tour';
+import { getTasteLook, pickLook, TOUR_LOOKS } from '@/components/tour/tour-looks';
+import { TOUR, TOUR_CONTENT } from '@/content/tour';
 
 describe('the tour', () => {
   it('shows an example every template can render', () => {
@@ -11,6 +11,11 @@ describe('the tour', () => {
 
   it('dresses each look in a theme an owner could pick', () => {
     for (const look of TOUR_LOOKS) expect(themeSchema.safeParse(look.theme).success).toBe(true);
+  });
+
+  it('has one look for every taste, and no two alike', () => {
+    const picked = TOUR.tastes.options.map((option) => getTasteLook(option.id).templateId);
+    expect(new Set(picked).size).toBe(TOUR_LOOKS.length);
   });
 
   it('can reach every look, and never repeats the one just shown', () => {

@@ -181,7 +181,9 @@
 }
 
 /* Light: bone paper, ink text, one highlighter-lime brand colour. */
-:root {
+/* Also on an element: paper stays paper inside something dark. */
+:root,
+[data-theme='light'] {
   color-scheme: light;
   --radius: 0.875rem;
 
@@ -343,7 +345,8 @@
   .highlight::before {
     content: '';
     position: absolute;
-    inset: 12% -0.12em 4% -0.12em;
+    /* In em, not in percent: on two lines a percentage grows and the first line sticks out. */
+    inset: -0.02em -0.12em 0.02em;
     z-index: -1;
     background: var(--brand);
     border-radius: 0.14em 0.3em 0.18em 0.34em;

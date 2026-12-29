@@ -32,6 +32,7 @@ import { LoupeBench } from '@/components/lab/loupe-bench';
 import { MessageBench } from '@/components/lab/message-bench';
 import { NovaBench } from '@/components/lab/nova-bench';
 import { Specimen } from '@/components/lab/specimen';
+import { TasteBench } from '@/components/lab/taste-bench';
 import { WeftBench } from '@/components/lab/weft-bench';
 import { AccentDots } from '@/components/templates/accent-dots';
 import { type CollectionChoice, CollectionFilter } from '@/components/templates/collection-filter';
@@ -63,6 +64,7 @@ export function LabBench({ fontClassName }: { fontClassName: string }) {
       <WeftBench accent={accent} className={BENCH} titleClassName={TITLE} />
       <AlcoveBench accent={accent} />
       <PondBench accent={accent} />
+      <TasteBench className={BENCH} titleClassName={TITLE} />
       <LampBench className={BENCH} titleClassName={TITLE} />
       <GalleryBench />
       <EditorBench />

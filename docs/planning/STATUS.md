@@ -63,7 +63,7 @@ The current state of the build. Update it when a milestone starts or finishes, s
 - **Wide editor** (29 Dec): the edit screen uses the whole window (a 1440px screen shows the page at 1048px). The settings panel scrolls by itself, its status and tabs stay in reach, and its last item comes up to the middle (decision 192).
 - **Vercel and search basics** (29 Dec): Node 22 and the framework are fixed in the repo, icons exist as ICO and PNG, and each page has its own address and share title. Every page was opened and reloaded on a production build (decision 193).
 - **Live** (30 Dec): the app is at folix-in.vercel.app. Sign-up waits for the GitHub and Google keys.
-- **See how it works** (30 Dec): a public page at `/how-it-works` plays the whole flow. An invented CV is read by the scanner from the CV flow, taken apart, and becomes a full example page in one of five templates (Cameo, Nova, Weft, Loupe, Pond), a different one each time (decisions 195 and 196).
+- **See how it works** (30 Dec): a public page at `/how-it-works` plays the whole flow. An invented CV hangs in a claw over the Folix machine. The visitor drops it in, the camera follows it through the window, the scanner from the CV flow reads it, the visitor picks one of five tastes, and it becomes a full example page in that template (Ink, Cameo, Nova, Alcove or Pond). Decisions 195, 196 and 199 to 201.
 - **Landing page** (30 Dec): cards no longer jump. A lamp under them follows the pointer (`LampGrid`, in `/lab`). The "Portfolio builder" label is gone. The lowest age is out of the terms and the privacy policy (decisions 197 and 198).
 - **Keys checklist:** `docs-local/keys-and-accounts.md` (git-ignored) lists every outside service still to set up.
 

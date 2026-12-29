@@ -13,10 +13,14 @@ export type Arrangement = Record<BlockId, Place> & {
 };
 export type SheetTone = 'paper' | 'night' | 'brand';
 
+export type TasteId = 'quiet' | 'playful' | 'dreamy' | 'sunny' | 'calm';
+
 export type TourLook = {
   templateId: TemplateId;
   theme: Theme;
   tone: SheetTone;
+  /** What a visitor picks to get here. */
+  taste: TasteId;
   /** The template's own first screen, roughly, so the last move of the build leads into it. */
   arrangement: Arrangement;
   /** One download per template: a visitor gets the one that is shown (decision 164). */
@@ -68,12 +72,13 @@ export const TRIED_ON: readonly { tone: SheetTone; arrangement: Arrangement }[] 
   },
 ];
 
-/** The five templates the tour picks from: the ones with the most to discover. */
+/** The five templates the tour can end on: the ones with the most to discover. */
 export const TOUR_LOOKS: readonly TourLook[] = [
   {
     templateId: 'cameo',
-    theme: { accent: 'lime', avatar: 'bucket' },
+    theme: { accent: 'violet', avatar: 'bucket' },
     tone: 'night',
+    taste: 'playful',
     arrangement: {
       name: [18, 8, 36],
       photo: [31, 33, 38],
@@ -91,6 +96,7 @@ export const TOUR_LOOKS: readonly TourLook[] = [
     templateId: 'nova',
     theme: { accent: 'sky' },
     tone: 'night',
+    taste: 'dreamy',
     arrangement: {
       name: [4, 55, 28],
       role: [4, 5, 20, 3],
@@ -105,43 +111,46 @@ export const TOUR_LOOKS: readonly TourLook[] = [
     load: () => import('@folix/templates/nova').then((module) => module.NovaTemplate),
   },
   {
-    templateId: 'weft',
+    templateId: 'alcove',
     theme: { accent: 'lime' },
-    tone: 'brand',
+    tone: 'paper',
+    taste: 'sunny',
     arrangement: {
-      name: [5, 17, 42],
-      role: [5, 72, 40, 6],
-      lineA: [5, 84, 44, 2.5],
-      lineB: [5, 90, 36, 2.5],
-      photo: [77, 66, 17],
-      cardA: [0, 60, 32, 5],
-      cardB: [34, 60, 32, 5],
-      cardC: [68, 60, 32, 5],
-      button: [56, 74, 12, 5],
+      name: [9, 22, 19],
+      role: [9, 43, 20, 3],
+      lineA: [9, 52, 40, 5],
+      lineB: [9, 61, 36, 5],
+      photo: [60, 20, 30],
+      cardA: [9, 78, 26, 18],
+      cardB: [37, 78, 18, 18],
+      cardC: [60, 78, 30, 18],
+      button: [80, 7, 10, 5],
     },
-    load: () => import('@folix/templates/weft').then((module) => module.WeftTemplate),
+    load: () => import('@folix/templates/alcove').then((module) => module.AlcoveTemplate),
   },
   {
-    templateId: 'loupe',
-    theme: { accent: 'amber' },
+    templateId: 'ink',
+    theme: { accent: 'coral' },
     tone: 'paper',
+    taste: 'quiet',
     arrangement: {
-      photo: [5, 6, 11],
-      cardA: [5, 24, 13, 64],
-      cardB: [19.5, 24, 13, 64],
-      cardC: [34, 24, 13, 64],
-      role: [54, 10, 18, 3],
-      name: [54, 21, 21],
-      lineA: [54, 50, 40, 2.5],
-      lineB: [54, 56, 32, 2.5],
-      button: [54, 66, 14, 7],
+      photo: [29.5, 11.5, 1.2],
+      name: [29.5, 17, 11],
+      role: [29.5, 32, 18, 2],
+      lineA: [29.5, 38, 38, 4],
+      lineB: [29.5, 47, 40, 7],
+      cardA: [29.5, 68, 41, 7],
+      cardB: [29.5, 78, 41, 7],
+      cardC: [29.5, 88, 41, 7],
+      button: [29.5, 62, 12, 1.5],
     },
-    load: () => import('@folix/templates/loupe').then((module) => module.LoupeTemplate),
+    load: () => import('@folix/templates/ink').then((module) => module.InkTemplate),
   },
   {
     templateId: 'pond',
     theme: { accent: 'coral' },
     tone: 'paper',
+    taste: 'calm',
     arrangement: {
       role: [41, 20, 18, 3],
       name: [27, 26, 26],
@@ -162,5 +171,11 @@ export function pickLook(previous: TemplateId | null, random: () => number = Mat
   const choices = TOUR_LOOKS.filter((look) => look.templateId !== previous);
   const look = choices[Math.floor(random() * choices.length)] ?? TOUR_LOOKS[0];
   if (!look) throw new Error('The tour has no looks.');
+  return look;
+}
+
+export function getTasteLook(taste: TasteId): TourLook {
+  const look = TOUR_LOOKS.find((candidate) => candidate.taste === taste);
+  if (!look) throw new Error(`The tour has no look for the taste "${taste}".`);
   return look;
 }

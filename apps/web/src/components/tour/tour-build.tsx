@@ -96,15 +96,10 @@ export function TourBuild({ look }: { look: TourLook }) {
 
   return (
     <motion.div
-      className="fixed inset-0 z-30 flex flex-col items-center justify-center gap-8 pt-18"
+      data-theme="dark"
+      className="fixed inset-0 z-30 flex flex-col items-center justify-center gap-8 pt-18 text-foreground"
       exit={{ opacity: 0, transition: { delay: 0.42, duration: 0.35 } }}
     >
-      <motion.div
-        className="absolute inset-0 -z-10 bg-background"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.2 }}
-      />
       <motion.div
         layout
         aria-hidden="true"

@@ -8,22 +8,28 @@ import { ROUTES } from '@/config/routes';
 import { TOUR } from '@/content/tour';
 import { cn } from '@/lib/utils';
 
-const STEPS = [TOUR.steps.read, TOUR.steps.build, TOUR.steps.page] as const;
+export const STEPS = ['drop', 'read', 'taste', 'build', 'page'] as const;
+export type TourStep = (typeof STEPS)[number];
 
 type TourBarProps = {
-  /** Which of the three steps is on screen, from 0. */
-  current: number;
-  onSkip: () => void;
-  onReplay: () => void;
+  current: TourStep;
+  /** Inside the machine the bar is dark too. */
+  isInside: boolean;
+  /** Missing where there is nothing to skip: the visitor has to choose. */
+  onSkip?: () => void;
+  onAgain: () => void;
 };
 
 /** The pill over the tour: where it is, a way past it, and on the example page what that page is. */
-export function TourBar({ current, onSkip, onReplay }: TourBarProps) {
-  const isOnPage = current === STEPS.length - 1;
+export function TourBar({ current, isInside, onSkip, onAgain }: TourBarProps) {
+  const isOnPage = current === 'page';
 
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 rounded-full border border-border/70 bg-background/90 pr-1.5 pl-5 shadow-soft backdrop-blur-xl">
+    <header
+      data-theme={isInside ? 'dark' : undefined}
+      className="sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4"
+    >
+      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 rounded-full border border-border/70 bg-background/90 pr-1.5 pl-5 text-foreground shadow-soft backdrop-blur-xl">
         <Link
           href={ROUTES.home}
           aria-label={TOUR.home}
@@ -33,23 +39,23 @@ export function TourBar({ current, onSkip, onReplay }: TourBarProps) {
         </Link>
 
         {isOnPage ? (
-          <p className="min-w-0 truncate text-sm text-muted-foreground">
+          <p className="min-w-0 truncate text-sm text-muted-foreground max-[359px]:sr-only">
             <span className="sm:hidden">{TOUR.page.shortLabel}</span>
             <span className="hidden sm:inline">{TOUR.page.label}</span>
           </p>
         ) : (
           <ol className="flex items-center gap-1.5 sm:gap-3">
-            {STEPS.map((name, index) => (
+            {STEPS.map((step, index) => (
               <li
-                key={name}
-                aria-current={index === current ? 'step' : undefined}
+                key={step}
+                aria-current={step === current ? 'step' : undefined}
                 className={cn(
                   'flex items-center gap-1.5 text-sm transition-colors duration-300 sm:gap-3',
-                  index === current ? 'font-medium' : 'text-muted-foreground max-sm:sr-only',
+                  step === current ? 'font-medium' : 'text-muted-foreground max-sm:sr-only',
                 )}
               >
                 {index > 0 ? <span aria-hidden="true" className="h-px w-5 bg-border max-sm:hidden" /> : null}
-                {name}
+                {TOUR.steps[step]}
               </li>
             ))}
           </ol>
@@ -58,9 +64,9 @@ export function TourBar({ current, onSkip, onReplay }: TourBarProps) {
         <div className="flex items-center gap-1">
           {isOnPage ? (
             <>
-              <Button variant="ghost" onClick={onReplay}>
+              <Button variant="ghost" onClick={onAgain}>
                 <RotateCcw aria-hidden="true" />
-                <span className="max-sm:sr-only">{TOUR.replay}</span>
+                <span className="max-sm:sr-only">{TOUR.again}</span>
               </Button>
               <LinkButton href={ROUTES.login} variant="brand">
                 {TOUR.cta}
@@ -68,7 +74,7 @@ export function TourBar({ current, onSkip, onReplay }: TourBarProps) {
               </LinkButton>
             </>
           ) : (
-            <Button variant="ghost" onClick={onSkip}>
+            <Button variant="ghost" onClick={onSkip} className={cn(!onSkip && 'invisible')}>
               {TOUR.skip}
               <SkipForward aria-hidden="true" />
             </Button>
