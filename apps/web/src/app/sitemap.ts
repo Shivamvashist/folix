@@ -12,7 +12,10 @@ import { listSearchablePages } from '@/server/portfolio/portfolio-data';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Never made at build time, when a database that is asleep would leave it empty.
   await connection();
-  const pages: MetadataRoute.Sitemap = [{ url: SITE.url, changeFrequency: 'weekly', priority: 1 }];
+  const pages: MetadataRoute.Sitemap = [
+    { url: SITE.url, changeFrequency: 'weekly', priority: 1 },
+    { url: `${SITE.url}${ROUTES.howItWorks}`, changeFrequency: 'monthly', priority: 0.8 },
+  ];
   // The legal pages are drafts until there is an address to write to.
   if (env.CONTACT_EMAIL) {
     pages.push(

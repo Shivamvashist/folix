@@ -26,6 +26,7 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   'checkout',
   'templates',
   'examples',
+  'how-it-works',
   'styleguide',
   'lab',
   'preview',

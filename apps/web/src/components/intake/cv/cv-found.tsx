@@ -15,6 +15,8 @@ import {
   Wrench,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+
+import { FoundChip } from '@/components/intake/cv/found-chip';
 import { plural } from '@/lib/format';
 import type { FoundField } from '@/stores/cv-flow-store';
 
@@ -98,26 +100,9 @@ export function CvFound({ found, answers }: CvFoundProps) {
 
   return (
     <ul className="grid gap-3 sm:grid-cols-2" aria-label="What we found in your CV">
-      {found.map((field, index) => {
-        const item = describeFound(field, answers);
-        return (
-          <motion.li
-            key={field}
-            initial={{ opacity: 0, x: -90, y: 20, scale: 0.6, rotate: -8 }}
-            animate={{ opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
-            transition={{ type: 'spring', stiffness: 220, damping: 17, delay: 0.15 + index * 0.13 }}
-            className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-soft"
-          >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand text-brand-foreground">
-              <item.icon aria-hidden="true" className="size-4.5" />
-            </span>
-            <span className="min-w-0">
-              <span className="eyebrow block">{item.label}</span>
-              <span className="block truncate font-medium">{item.value}</span>
-            </span>
-          </motion.li>
-        );
-      })}
+      {found.map((field, index) => (
+        <FoundChip key={field} {...describeFound(field, answers)} delay={0.15 + index * 0.13} />
+      ))}
     </ul>
   );
 }

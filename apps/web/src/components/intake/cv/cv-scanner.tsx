@@ -1,13 +1,17 @@
 'use client';
 
 import { FileText } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { type ReactNode, useEffect, useState } from 'react';
+
+import { REDUCED_MOTION, useMediaQuery } from '@/hooks/use-media-query';
 
 type CvScannerProps = {
   fileName: string;
   /** True while reading. When false the beam stops and the page settles. */
   isScanning: boolean;
+  /** What is written on the page. Without it the page shows grey lines: a real CV is never displayed. */
+  children?: ReactNode;
 };
 
 const STATUS_LINES = [
@@ -42,8 +46,8 @@ const LINES = [
  * A sheet of paper with a scanning beam sweeping over it. The lines brighten as the beam
  * passes. Decorative: the status text says what is happening for screen readers.
  */
-export function CvScanner({ fileName, isScanning }: CvScannerProps) {
-  const shouldReduceMotion = useReducedMotion();
+export function CvScanner({ fileName, isScanning, children }: CvScannerProps) {
+  const shouldReduceMotion = useMediaQuery(REDUCED_MOTION);
   const [statusIndex, setStatusIndex] = useState(0);
 
   useEffect(() => {
@@ -84,24 +88,26 @@ export function CvScanner({ fileName, isScanning }: CvScannerProps) {
             <FileText className="size-3.5 shrink-0" />
             {fileName}
           </p>
-          <div className="mt-5 space-y-2.5">
-            {LINES.map((width, index) =>
-              width === 'w-0' ? (
-                <div key={index} className="h-2" />
-              ) : (
-                <motion.div
-                  key={index}
-                  className={`h-2 rounded-full bg-muted-foreground/20 ${width}`}
-                  animate={
-                    isScanning && !shouldReduceMotion
-                      ? { opacity: [0.5, 1, 0.5] }
-                      : { opacity: isScanning ? 0.7 : 1 }
-                  }
-                  transition={{ duration: 1.8, repeat: isScanning ? Infinity : 0, delay: index * 0.09 }}
-                />
-              ),
-            )}
-          </div>
+          {children ?? (
+            <div className="mt-5 space-y-2.5">
+              {LINES.map((width, index) =>
+                width === 'w-0' ? (
+                  <div key={index} className="h-2" />
+                ) : (
+                  <motion.div
+                    key={index}
+                    className={`h-2 rounded-full bg-muted-foreground/20 ${width}`}
+                    animate={
+                      isScanning && !shouldReduceMotion
+                        ? { opacity: [0.5, 1, 0.5] }
+                        : { opacity: isScanning ? 0.7 : 1 }
+                    }
+                    transition={{ duration: 1.8, repeat: isScanning ? Infinity : 0, delay: index * 0.09 }}
+                  />
+                ),
+              )}
+            </div>
+          )}
 
           {/* The beam */}
           <AnimatePresence>

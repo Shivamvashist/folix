@@ -6,6 +6,8 @@
  */
 export const ROUTES = {
   home: '/',
+  /** The public tour: a CV read, a page built, and the page itself. */
+  howItWorks: '/how-it-works',
   login: '/login',
   appHome: '/app',
   dashboard: '/app/dashboard',

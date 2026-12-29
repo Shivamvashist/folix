@@ -1,0 +1,166 @@
+import type { TemplateId, Theme } from '@folix/schema';
+import type { TemplateProps } from '@folix/templates';
+import type { ComponentType } from 'react';
+
+/** Where a block of the page sits: left, top, width and height, in percent of the sheet. */
+type Place = readonly [x: number, y: number, width: number, height: number];
+export type BlockId = 'role' | 'lineA' | 'lineB' | 'button' | 'cardA' | 'cardB' | 'cardC';
+export type Arrangement = Record<BlockId, Place> & {
+  /** Left and top, and the size of the letters in percent of a wide sheet's height. */
+  name: readonly [x: number, y: number, size: number];
+  /** Left, top and width. Always square, so the face is never stretched on the way. */
+  photo: readonly [x: number, y: number, width: number];
+};
+export type SheetTone = 'paper' | 'night' | 'brand';
+
+export type TourLook = {
+  templateId: TemplateId;
+  theme: Theme;
+  tone: SheetTone;
+  /** The template's own first screen, roughly, so the last move of the build leads into it. */
+  arrangement: Arrangement;
+  /** One download per template: a visitor gets the one that is shown (decision 164). */
+  load: () => Promise<ComponentType<TemplateProps>>;
+};
+
+/** A page of text, which is where every CV starts. */
+export const CV_ARRANGEMENT: Arrangement = {
+  name: [10, 7, 16.5],
+  role: [10, 15, 30, 2.5],
+  photo: [74, 7, 16],
+  lineA: [10, 23, 80, 2],
+  lineB: [10, 27, 64, 2],
+  cardA: [10, 34, 80, 15],
+  cardB: [10, 53, 80, 15],
+  cardC: [10, 72, 80, 15],
+  button: [10, 91, 22, 2],
+};
+
+/** Looks that are tried on before the right one. */
+export const TRIED_ON: readonly { tone: SheetTone; arrangement: Arrangement }[] = [
+  {
+    tone: 'paper',
+    arrangement: {
+      name: [6, 12, 22],
+      role: [6, 37, 28, 4],
+      lineA: [6, 45, 42, 2.5],
+      lineB: [6, 50, 34, 2.5],
+      button: [6, 57, 16, 8],
+      photo: [62, 12, 32],
+      cardA: [6, 72, 28, 20],
+      cardB: [36, 72, 28, 20],
+      cardC: [66, 72, 28, 20],
+    },
+  },
+  {
+    tone: 'brand',
+    arrangement: {
+      photo: [6, 9, 21],
+      name: [6, 46, 26],
+      role: [6, 74, 24, 4],
+      lineA: [6, 82, 34, 2.5],
+      lineB: [6, 87, 26, 2.5],
+      cardA: [54, 10, 40, 24],
+      cardB: [54, 38, 40, 24],
+      cardC: [54, 66, 40, 24],
+      button: [32, 10, 14, 7],
+    },
+  },
+];
+
+/** The five templates the tour picks from: the ones with the most to discover. */
+export const TOUR_LOOKS: readonly TourLook[] = [
+  {
+    templateId: 'cameo',
+    theme: { accent: 'lime', avatar: 'bucket' },
+    tone: 'night',
+    arrangement: {
+      name: [18, 8, 36],
+      photo: [31, 33, 38],
+      role: [5, 84, 18, 3],
+      lineA: [5, 89, 22, 2.5],
+      lineB: [5, 94, 16, 2.5],
+      button: [82, 86, 13, 8],
+      cardA: [5, 4, 8, 2],
+      cardB: [46, 4, 8, 2],
+      cardC: [87, 4, 8, 2],
+    },
+    load: () => import('@folix/templates/cameo').then((module) => module.CameoTemplate),
+  },
+  {
+    templateId: 'nova',
+    theme: { accent: 'sky' },
+    tone: 'night',
+    arrangement: {
+      name: [4, 55, 28],
+      role: [4, 5, 20, 3],
+      lineA: [4, 88, 34, 2.5],
+      lineB: [4, 93, 26, 2.5],
+      photo: [66, 46, 2.5],
+      cardA: [48, 22, 34, 1],
+      cardB: [56, 32, 30, 1],
+      cardC: [52, 70, 28, 1],
+      button: [84, 5, 12, 5],
+    },
+    load: () => import('@folix/templates/nova').then((module) => module.NovaTemplate),
+  },
+  {
+    templateId: 'weft',
+    theme: { accent: 'lime' },
+    tone: 'brand',
+    arrangement: {
+      name: [5, 17, 42],
+      role: [5, 72, 40, 6],
+      lineA: [5, 84, 44, 2.5],
+      lineB: [5, 90, 36, 2.5],
+      photo: [77, 66, 17],
+      cardA: [0, 60, 32, 5],
+      cardB: [34, 60, 32, 5],
+      cardC: [68, 60, 32, 5],
+      button: [56, 74, 12, 5],
+    },
+    load: () => import('@folix/templates/weft').then((module) => module.WeftTemplate),
+  },
+  {
+    templateId: 'loupe',
+    theme: { accent: 'amber' },
+    tone: 'paper',
+    arrangement: {
+      photo: [5, 6, 11],
+      cardA: [5, 24, 13, 64],
+      cardB: [19.5, 24, 13, 64],
+      cardC: [34, 24, 13, 64],
+      role: [54, 10, 18, 3],
+      name: [54, 21, 21],
+      lineA: [54, 50, 40, 2.5],
+      lineB: [54, 56, 32, 2.5],
+      button: [54, 66, 14, 7],
+    },
+    load: () => import('@folix/templates/loupe').then((module) => module.LoupeTemplate),
+  },
+  {
+    templateId: 'pond',
+    theme: { accent: 'coral' },
+    tone: 'paper',
+    arrangement: {
+      role: [41, 20, 18, 3],
+      name: [27, 26, 26],
+      lineA: [32, 54, 36, 2.5],
+      lineB: [36, 60, 28, 2.5],
+      button: [43, 69, 14, 7],
+      photo: [9, 58, 8],
+      cardA: [6, 14, 9, 5],
+      cardB: [84, 30, 9, 5],
+      cardC: [78, 78, 9, 5],
+    },
+    load: () => import('@folix/templates/pond').then((module) => module.PondTemplate),
+  },
+];
+
+/** One look at random, and never the one that was just shown. */
+export function pickLook(previous: TemplateId | null, random: () => number = Math.random): TourLook {
+  const choices = TOUR_LOOKS.filter((look) => look.templateId !== previous);
+  const look = choices[Math.floor(random() * choices.length)] ?? TOUR_LOOKS[0];
+  if (!look) throw new Error('The tour has no looks.');
+  return look;
+}
