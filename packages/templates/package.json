@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./lab": "./src/lab.ts",
+    "./message": "./src/message/index.ts",
     "./folio": "./src/folio/folio.tsx",
     "./console": "./src/console/console.tsx",
     "./canvas": "./src/canvas/canvas.tsx",

@@ -6,9 +6,8 @@
       "dependsOn": ["^transit"]
     },
     "build": {
+      "cache": false,
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", ".env*", "!**/*.test.ts", "!**/*.test.tsx"],
-      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"],
       "env": [
         "SKIP_ENV_VALIDATION",
         "NEXT_PUBLIC_APP_URL",

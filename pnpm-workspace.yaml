@@ -13,6 +13,14 @@ catalog:
   vitest: ^5.1.0
   zod: ^4.6.7
 
+# Fixed versions for packages our tools bring along. None of them reaches the live site. Drop a
+# line once `pnpm audit` stays quiet without it.
+overrides:
+  cross-spawn@^7: ^7.1.1
+  minimatch@^10: ^11.0.10
+  minimatch@^11: ^11.0.10
+  '@esbuild-kit/core-utils>esbuild': ^0.25.0
+
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver

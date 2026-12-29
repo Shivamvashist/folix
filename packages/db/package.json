@@ -5,12 +5,12 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts",
-    "./schema": "./src/schema/index.ts"
+    ".": "./src/index.ts"
   },
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
@@ -22,12 +22,14 @@
     "pg": "^8.16.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@folix/eslint-config": "workspace:*",
     "@folix/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "@types/pg": "^8.15.0",
     "drizzle-kit": "^0.31.11",
     "eslint": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }
