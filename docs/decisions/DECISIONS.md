@@ -232,6 +232,7 @@ A decision belongs here when it is hard to reverse, when someone would otherwise
 191. The dev server keeps no saved cache either (`turbopackFileSystemCacheForDev: false`). It grew past 1 GB, broke once so that no page compiled, and reading it back from a hard disk took two minutes against seven seconds without it. Turn it on again if the project moves to an SSD and starting feels slow.
 192. The editor uses the whole window and every other app page keeps the centred column. Two route groups, `(editor)` and `(pages)`, each bring their own header width and layout; addresses are unchanged. On wide screens the settings panel is its own scrolling area and its content is always at least as tall as the panel, so the wheel over it never moves the page behind.
 193. Node is pinned to 22 in `package.json` (Vercel would take 26, which nothing here is tested on). The root layout sets no canonical address and no share title: pages inherited them and claimed to be the home page. The logo also exists as ICO and PNG, because Google does not list SVG as a supported icon.
+194. The Vercel build checks its settings before the migrations, names every missing one, and takes Vercel's own address when `NEXT_PUBLIC_APP_URL` is not set. The first deployment had changed the database and then failed on two missing settings. A secret is never made up by the build: a new one each time would sign everyone out.
 
 ## Still open
 

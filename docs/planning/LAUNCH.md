@@ -8,7 +8,7 @@ What is left before Folix can go live, in plain words. Updated 29 Dec 2026, afte
 
 - [ ] **Neon:** a new, empty database for the live site. Not the one you develop with.
 - [ ] **Vercel:** connect the repo ("Setting up Vercel" below).
-- [ ] **Settings:** every name is in [`.env.example`](../../.env.example) in the root. The first four are required.
+- [ ] **Settings:** every name is in [`.env.example`](../../.env.example) in the root. The first group is required, and the build names whatever is missing.
 - [ ] **One way to sign in.** GitHub keys are the quickest: no domain needed.
 - [ ] **Try it on your own phone**, and in Safari if you can: sign in, build, publish, send yourself a message.
 
