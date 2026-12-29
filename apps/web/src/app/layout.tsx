@@ -13,6 +13,8 @@ const caveat = Caveat({ variable: '--font-caveat', subsets: ['latin'], weight: [
 
 const TITLE = `${SITE.name}: ${SITE.tagline}`;
 
+// No page address and no share title here: every page would inherit them and tell search engines it
+// is the home page. Next fills in the share title and text from each page's own.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
@@ -25,7 +27,6 @@ export const metadata: Metadata = {
   creator: SITE.author,
   keywords: [...SITE.keywords],
   category: 'technology',
-  alternates: { canonical: '/' },
   robots: {
     index: true,
     follow: true,
@@ -35,15 +36,8 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en',
     siteName: SITE.name,
-    title: TITLE,
-    description: SITE.description,
-    url: SITE.url,
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: TITLE,
-    description: SITE.description,
-  },
+  twitter: { card: 'summary_large_image' },
   formatDetection: { telephone: false, email: false, address: false },
 };
 

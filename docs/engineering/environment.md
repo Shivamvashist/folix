@@ -34,7 +34,7 @@ It copies `DATABASE_URL` and `DATABASE_URL_UNPOOLED` across and leaves every oth
 
 ## Vercel
 
-- **Root Directory** is `apps/web`. `apps/web/vercel.json` sets the build command to `scripts/vercel-build.mjs`.
+- **Root Directory** is `apps/web`. `apps/web/vercel.json` sets the framework, the build command (`scripts/vercel-build.mjs`) and the daily clean-up. Node 22 comes from `engines` in `package.json`.
 - A production build applies migrations first, using `DATABASE_URL_UNPOOLED` when set, then builds. If a migration fails the build fails and the old version stays up.
 - A preview build never applies migrations. Give previews their own database, already migrated.
 - The sign-in page and the legal pages are built once. After adding or changing `RESEND_API_KEY`, a Google or GitHub key, or `CONTACT_EMAIL`, redeploy.

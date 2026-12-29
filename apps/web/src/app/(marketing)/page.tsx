@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+
 import { Features } from '@/components/marketing/features';
 import { FinalCta } from '@/components/marketing/final-cta';
 import { Hero } from '@/components/marketing/hero';
@@ -6,8 +8,11 @@ import { Marquee } from '@/components/marketing/marquee';
 import { Principles } from '@/components/marketing/principles';
 import { ProcessStack } from '@/components/marketing/process-stack';
 import { JsonLd } from '@/components/shared/json-ld';
+import { ROUTES } from '@/config/routes';
 import { SITE } from '@/config/site';
 import { FEATURES, PROCESS } from '@/content/marketing';
+
+export const metadata: Metadata = { alternates: { canonical: ROUTES.home } };
 
 /** Structured data: what the site is, what the product is, and how it works. */
 const STRUCTURED_DATA = {
@@ -26,7 +31,7 @@ const STRUCTURED_DATA = {
       '@id': `${SITE.url}/#organization`,
       name: SITE.name,
       url: SITE.url,
-      logo: `${SITE.url}/icon.svg`,
+      logo: `${SITE.url}/icon-512.png`,
       founder: { '@type': 'Person', name: SITE.author },
     },
     {

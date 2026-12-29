@@ -22,6 +22,8 @@ What is left before Folix can go live, in plain words. Updated 29 Dec 2026, afte
 - [ ] **Google sign-in:** press **Publish app** in Google's console. While it says "Testing", it is meant for 100 test users. Folix asks only for name and email, so Google's long review is not needed.
 - [ ] **`CRON_SECRET`:** starts the daily clean-up.
 - [ ] **Make yourself admin** after your first sign-in, so you can take bad pages down (command below).
+- [ ] **Make the GitHub repo private.** It was public on 29 Dec 2026. No keys were found in its history, but the docs describe weak spots. Keep it under your own account: Vercel's free plan does not deploy a private repo that belongs to a GitHub organisation.
+- [ ] **One address only.** Once you have a domain, send the `www` and `.vercel.app` addresses to it (Vercel > Settings > Domains).
 - [ ] **Replace the GitHub token** saved in this project's git settings. Turn on two-step sign-in for GitHub, Vercel, Neon, Resend, Google and the domain seller: whoever gets into one of these gets Folix.
 
 ### Legal
@@ -47,7 +49,7 @@ What is left before Folix can go live, in plain words. Updated 29 Dec 2026, afte
 Free public pages attract scams, and one bad page can get the whole address marked as dangerous by browsers.
 
 - [ ] **Look at `/app/moderation` every day** at first. Nothing tells you yet when a report arrives.
-- [ ] **Google Search Console:** add the domain. It writes to you if Google finds something harmful.
+- [ ] **Google Search Console:** add the domain and give it `/sitemap.xml`. It shows how people find you, and writes to you if Google finds something harmful.
 - [ ] **Vercel Firewall:** switch on its bot rules, in "log" mode first. The free plan includes one rate limit rule: use it on `/api/`.
 
 ## 3. What the code already does
@@ -81,7 +83,7 @@ Can wait:
 
 ## Setting up Vercel
 
-1. Import the GitHub repo and set **Root Directory** to `apps/web`. Leave the build command alone: the repo sets it.
+1. Import the GitHub repo and set **Root Directory** to `apps/web`. Leave everything else alone: `apps/web/vercel.json` sets the framework, the build command and the daily clean-up, and `package.json` sets Node 22.
 2. Add the settings from [`.env.example`](../../.env.example) for **Production**.
 3. For Preview use a different database, never the live one.
 4. Deploy. The build creates the tables by itself.
@@ -94,6 +96,8 @@ $env:DATABASE_URL = "<live DATABASE_URL>"
 pnpm admin:grant you@example.com
 Remove-Item Env:DATABASE_URL
 ```
+
+**A 404 after reloading a page?** That is a known problem of single-page apps (React with Vite, for example), where only `index.html` exists. The fix there is a rewrite to `/index.html`. Folix does not need it: Next.js answers every address itself. Do not add that rewrite here. If Folix ever shows Vercel's own 404, check that Root Directory is `apps/web`.
 
 If a release goes wrong: Vercel > Deployments > an older one > **Instant Rollback**. It brings back the code, not the database.
 
