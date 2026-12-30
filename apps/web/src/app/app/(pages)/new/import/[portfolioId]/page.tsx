@@ -6,6 +6,7 @@ import { ImportFlow } from '@/components/intake/import/import-flow';
 import { LimitReached } from '@/components/intake/limit-reached';
 import { LinkButton } from '@/components/shared/link-button';
 import { Panel } from '@/components/shared/panel';
+import { LiveTemplates } from '@/components/templates/live-templates';
 import { getImportRoute, ROUTES } from '@/config/routes';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
 import { parseTemplateParam, TEMPLATE_PARAM, withTemplateParam } from '@/lib/template-param';
@@ -52,14 +53,16 @@ async function ImportLoader({ params, searchParams }: Pick<ImportPageProps, 'par
   }
 
   return (
-    <ImportFlow
-      key={portfolioId}
-      userId={user.id}
-      portfolioId={portfolioId}
-      source={source}
-      backHref={backHref}
-      initialTemplateId={templateId}
-      fontClassName={TEMPLATE_FONT_CLASS}
-    />
+    <LiveTemplates>
+      <ImportFlow
+        key={portfolioId}
+        userId={user.id}
+        portfolioId={portfolioId}
+        source={source}
+        backHref={backHref}
+        initialTemplateId={templateId}
+        fontClassName={TEMPLATE_FONT_CLASS}
+      />
+    </LiveTemplates>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReportReason } from '@folix/db';
+import { DEFAULT_TEMPLATE_ID, type TemplateId } from '@folix/schema';
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useRef, useState } from 'react';
 import { useStore } from 'zustand';
@@ -9,15 +10,17 @@ import { EditorStoreContext } from '@/components/editor/editor-context';
 import { EditorDock } from '@/components/editor/editor-dock';
 import { EDITOR_GRID } from '@/components/editor/editor-grid';
 import { EditorNotice } from '@/components/editor/editor-notice';
-import { EditorSidebar } from '@/components/editor/editor-sidebar';
+import { EditorSidebar, type EditorTab } from '@/components/editor/editor-sidebar';
 import type { PreviewDevice } from '@/components/editor/device-toggle';
 import { EditorToolbar } from '@/components/editor/editor-toolbar';
 import { LiveAnnouncer } from '@/components/editor/live-note';
+import { OffTemplateNotice } from '@/components/editor/off-template-notice';
 import { PageStage } from '@/components/editor/page-stage';
 import { PanelCover } from '@/components/editor/panel-cover';
 import { PreviewDialog } from '@/components/editor/preview-dialog';
 import { ViewBar } from '@/components/editor/view-bar';
 import { LaunchScreen } from '@/components/launch/launch-screen';
+import { useTemplates } from '@/components/templates/templates-context';
 import { getPortfolioEditorRoute } from '@/config/routes';
 import { type SaveFailure, useAutosave } from '@/hooks/use-autosave';
 import { useEditorMode } from '@/hooks/use-editor-mode';
@@ -47,6 +50,8 @@ type EditorPortfolio = EditorDocument & {
   isPublishingBlocked: boolean;
   /** Set while an admin has the page taken down. */
   takedown: { reason: ReportReason | null; contactEmail: string | null } | null;
+  /** The template the owner chose, while an admin has it switched off. The page wears another. */
+  offTemplate: TemplateId | null;
   updatedAt: string;
 };
 
@@ -85,6 +90,12 @@ export function PortfolioEditor({ portfolio, fontClassName, isLaunch = false }: 
   const [acceptsMessages, setAcceptsMessages] = useState(portfolio.acceptsMessages);
   const [autoPublishes, setAutoPublishes] = useState(portfolio.autoPublishes);
 
+  const [offTemplate, setOffTemplate] = useState(portfolio.offTemplate);
+  const [isChoosingTemplate, setIsChoosingTemplate] = useState(false);
+  // A page that was taken down opens on the reason, not on colours.
+  const [tab, setTab] = useState<EditorTab>(portfolio.takedown ? 'publish' : 'design');
+  const { setOff } = useTemplates();
+
   const saveMutation = useMutation({
     mutationKey: ['portfolio', portfolio.id, 'save-draft'],
     mutationFn: (value: EditorDocument) =>
@@ -97,6 +108,11 @@ export function PortfolioEditor({ portfolio, fontClassName, isLaunch = false }: 
       const result = await mutateAsync(value);
       if (result.ok) {
         baseUpdatedAt.current = result.data.updatedAt;
+        const { offTemplates } = result.data;
+        setOff(offTemplates);
+        const { document: current, dropTemplates } = store.getState();
+        if (offTemplates.includes(current.templateId)) setOffTemplate(current.templateId);
+        dropTemplates(offTemplates);
         return { ok: true as const };
       }
       return {
@@ -105,7 +121,7 @@ export function PortfolioEditor({ portfolio, fontClassName, isLaunch = false }: 
         message: result.error.message,
       };
     },
-    [mutateAsync],
+    [mutateAsync, setOff, store],
   );
 
   const autosave = useAutosave({ value: document, save });
@@ -153,6 +169,20 @@ export function PortfolioEditor({ portfolio, fontClassName, isLaunch = false }: 
               livePage={livePage}
               onPreview={() => setIsPreviewing(true)}
             />
+            {offTemplate && document.templateId === DEFAULT_TEMPLATE_ID ? (
+              <OffTemplateNotice
+                templateId={offTemplate}
+                onKeep={() => {
+                  setOffTemplate(null);
+                  store.getState().touch();
+                }}
+                onChoose={() => {
+                  setTab('design');
+                  setIsChoosingTemplate(true);
+                  mode.setIsEditing(true);
+                }}
+              />
+            ) : null}
             <PageStage device={device} isEditing={isEditing} acceptsMessages={acceptsMessages} />
           </div>
 
@@ -162,6 +192,10 @@ export function PortfolioEditor({ portfolio, fontClassName, isLaunch = false }: 
               key={launched?.slug}
               dock={mode.dock}
               isEditing={isEditing}
+              tab={tab}
+              onTabChange={setTab}
+              isChoosingTemplate={isChoosingTemplate}
+              onChoosingTemplateChange={setIsChoosingTemplate}
               onDone={() => mode.setIsEditing(false)}
               portfolioId={portfolio.id}
               initialSlug={launched?.slug ?? portfolio.slug}

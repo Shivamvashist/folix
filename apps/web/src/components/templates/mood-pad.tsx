@@ -1,11 +1,12 @@
 'use client';
 
 import type { TemplateId } from '@folix/schema';
-import { type TemplateDefinition, TEMPLATE_LIST } from '@folix/templates';
+import type { TemplateDefinition } from '@folix/templates';
 import { ArrowDown } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { type PointerEvent, useRef, useState } from 'react';
 
+import { useTemplates } from '@/components/templates/templates-context';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -26,10 +27,10 @@ const toLeft = (mood: Mood) => `${INSET + mood.energy * (100 - INSET * 2)}%`;
 const toTop = (mood: Mood) => `${INSET + (1 - mood.tech) * (100 - INSET * 2)}%`;
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
-function getClosest(mood: Mood): TemplateDefinition | undefined {
+function getClosest(list: readonly TemplateDefinition[], mood: Mood): TemplateDefinition | undefined {
   const distance = ({ mood: at }: TemplateDefinition) =>
     Math.hypot(at.energy - mood.energy, at.tech - mood.tech);
-  return [...TEMPLATE_LIST].sort((a, b) => distance(a) - distance(b))[0];
+  return [...list].sort((a, b) => distance(a) - distance(b))[0];
 }
 
 /**
@@ -41,7 +42,8 @@ export function MoodPad({ onShow }: MoodPadProps) {
   const padRef = useRef<HTMLDivElement>(null);
   const [mood, setMood] = useState(START);
   const [isDragging, setIsDragging] = useState(false);
-  const match = getClosest(mood);
+  const { list } = useTemplates();
+  const match = getClosest(list, mood);
   if (!match) return null;
 
   function moveTo(event: PointerEvent) {
@@ -120,7 +122,7 @@ export function MoodPad({ onShow }: MoodPadProps) {
           <span className="absolute top-1/2 left-3 -translate-y-1/2">still</span>
           <span className="absolute top-1/2 right-3 -translate-y-1/2">playful</span>
         </span>
-        {TEMPLATE_LIST.map((template) => {
+        {list.map((template) => {
           const isMatch = template.id === match.id;
           return (
             <button

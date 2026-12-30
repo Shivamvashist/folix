@@ -1,7 +1,7 @@
 'use client';
 
 import { DEFAULT_THEME, type PortfolioContent, type TemplateId } from '@folix/schema';
-import { DEMO_UI, getTemplate, TEMPLATE_COLLECTIONS } from '@folix/templates';
+import { DEMO_UI, getTemplate } from '@folix/templates';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Ref } from 'react';
@@ -10,11 +10,8 @@ import { LiveTemplate } from '@/components/templates/live-template';
 import { PeekMeter, usePreviewPeek } from '@/components/templates/preview-peek';
 import { ScaledPreview } from '@/components/templates/scaled-preview';
 import { TemplatePoster } from '@/components/templates/template-poster';
+import { useTemplates } from '@/components/templates/templates-context';
 import { Button } from '@/components/ui/button';
-
-const ORDER: readonly TemplateId[] = TEMPLATE_COLLECTIONS.flatMap((collection) =>
-  collection.templates.map((template) => template.id),
-);
 
 type FittingRoomProps = {
   ref?: Ref<HTMLElement>;
@@ -29,10 +26,13 @@ type FittingRoomProps = {
 export function FittingRoom({ ref, content, value, onChange, fontClassName }: FittingRoomProps) {
   const { progress, handlers } = usePreviewPeek();
   const template = value ? getTemplate(value) : null;
-  const at = value ? ORDER.indexOf(value) : -1;
+  const order = useTemplates().collections.flatMap(({ templates }) => templates.map(({ id }) => id));
+  const at = value ? order.indexOf(value) : -1;
 
   function step(by: 1 | -1) {
-    const next = ORDER[(at + by + ORDER.length) % ORDER.length];
+    // From nothing, back is the last one and on is the first.
+    const from = at === -1 && by === -1 ? 0 : at;
+    const next = order[(from + by + order.length) % order.length];
     if (next) onChange(next);
   }
 

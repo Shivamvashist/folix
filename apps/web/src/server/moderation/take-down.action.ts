@@ -38,7 +38,11 @@ export async function takeDownAction(input: unknown): Promise<ActionResult> {
   const portfolioId = 'slug' in target ? await findPageAt(target.slug) : target.portfolioId;
   if (!portfolioId) return fail('notFound', 'There is no page at that address.');
 
-  const result = await takeDownPortfolio(db, portfolioId, reason);
+  const result = await takeDownPortfolio(db, {
+    portfolioId,
+    reason,
+    by: { via: 'app', actor: admin.id, note: '' },
+  });
   if (!result) return fail('notFound', 'That page no longer exists.');
   refreshPublicPages(portfolioId, [result.slug]);
   console.warn('[moderation] page taken down', { portfolioId, reason, adminId: admin.id });

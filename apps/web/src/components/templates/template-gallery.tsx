@@ -1,13 +1,13 @@
 'use client';
 
 import { createDemoContent, type TemplateId, type Theme } from '@folix/schema';
-import { TEMPLATE_COLLECTIONS } from '@folix/templates';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 
 import { type CollectionChoice, CollectionFilter } from '@/components/templates/collection-filter';
 import { DEMO_THEME } from '@/components/templates/demo-theme';
 import { MoodPad } from '@/components/templates/mood-pad';
 import { TemplateCard, toCardId } from '@/components/templates/template-card';
+import { useTemplates } from '@/components/templates/templates-context';
 import { type Look, TryOnBar } from '@/components/templates/try-on-bar';
 
 type TemplateGalleryProps = {
@@ -63,7 +63,7 @@ export function TemplateGallery({ fontClassName, canCreate }: TemplateGalleryPro
     setFound(templateId);
   }
 
-  const collections = TEMPLATE_COLLECTIONS.filter(({ id }) => choice === 'all' || choice === id);
+  const collections = useTemplates().collections.filter(({ id }) => choice === 'all' || choice === id);
 
   return (
     // The font class covers the controls too: they show a font in its own letters.

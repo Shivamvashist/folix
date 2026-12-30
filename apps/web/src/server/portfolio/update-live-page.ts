@@ -34,6 +34,6 @@ export async function updateLivePage({
   const mode = isAutomatic ? 'automatic' : 'update';
   const result = await publishDraft({ portfolio, slug: portfolio.slug, mode });
   if (!result.ok) return result;
-  expirePublicPages(portfolio.id, result.data.slug);
+  expirePublicPages(portfolio.id, [result.data.slug]);
   return ok({ slug: result.data.slug });
 }

@@ -173,10 +173,16 @@ export const TASTE_LOOKS: readonly TasteLook[] = [
   },
 ];
 
-/** One look at random, and never the one that was just shown. */
-export function pickLook(previous: TemplateId | null, random: () => number = Math.random): TasteLook {
-  const choices = TASTE_LOOKS.filter((look) => look.templateId !== previous);
-  const look = choices[Math.floor(random() * choices.length)] ?? TASTE_LOOKS[0];
+type PickOptions = { random?: () => number; isOff?: (templateId: TemplateId) => boolean };
+
+/** One look at random that can be had, and not the one that was just shown while there is another. */
+export function pickLook(
+  previous: TemplateId | null,
+  { random = Math.random, isOff = () => false }: PickOptions = {},
+): TasteLook {
+  const open = TASTE_LOOKS.filter((look) => !isOff(look.templateId));
+  const others = open.filter((look) => look.templateId !== previous);
+  const look = others[Math.floor(random() * others.length)] ?? open[0];
   if (!look) throw new Error('There are no looks.');
   return look;
 }

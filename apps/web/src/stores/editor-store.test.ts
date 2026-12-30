@@ -46,6 +46,19 @@ describe('the editor store', () => {
     expect(store.getState().past).toEqual([]);
   });
 
+  it('leaves no way back to a template that was switched off', () => {
+    const store = createStore();
+    store.getState().setTemplate('kiln');
+    store.getState().setTheme({ accent: 'violet' });
+    store.getState().undo();
+    store.getState().dropTemplates(['kiln']);
+    const ids = () => [...store.getState().past, store.getState().document, ...store.getState().future];
+    expect(ids().map((page) => page.templateId)).toEqual(['folio', 'ink', 'ink']);
+    const { document } = store.getState();
+    store.getState().dropTemplates(['nova']);
+    expect(store.getState().document).toBe(document);
+  });
+
   it('knows the live page again when an edit is undone', () => {
     const start = { content: createDemoContent(), templateId: 'folio', theme: { accent: 'lime' } } as const;
     const store = createEditorStore(start, { slug: 'shivam', isUpToDate: true });

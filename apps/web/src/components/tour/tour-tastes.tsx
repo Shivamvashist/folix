@@ -6,11 +6,12 @@ import { Shuffle } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
-import { getTasteLook, pickLook, type TasteLook } from '@/components/tastes/looks';
+import { pickLook, type TasteLook } from '@/components/tastes/looks';
 import { SCENES } from '@/components/tastes/scenes';
+import { getTasteTiles } from '@/components/tastes/taste-grid';
 import { TasteTile } from '@/components/tastes/taste-tile';
+import { useTemplates } from '@/components/templates/templates-context';
 import { Button } from '@/components/ui/button';
-import { TASTES } from '@/content/tastes';
 import { TOUR } from '@/content/tour';
 import { cn } from '@/lib/utils';
 
@@ -24,6 +25,8 @@ type TourTastesProps = {
 /** Five tastes, each a small picture of its template that answers when it is picked. */
 export function TourTastes({ isStill, previous, onPick }: TourTastesProps) {
   const [picked, setPicked] = useState<TasteLook | null>(null);
+  const { isOff } = useTemplates();
+  const { gridClassName, tiles } = getTasteTiles(isOff);
   const title = useRef<HTMLHeadingElement>(null);
   const leave = useEffectEvent(onPick);
 
@@ -52,17 +55,14 @@ export function TourTastes({ isStill, previous, onPick }: TourTastesProps) {
           </h1>
           <p className="mt-3 text-muted-foreground sm:text-lead">{TOUR.tastes.lead}</p>
         </div>
-        <Button variant="outline" onClick={() => pick(pickLook(previous))}>
+        <Button variant="outline" onClick={() => pick(pickLook(previous, { isOff }))}>
           <Shuffle aria-hidden="true" />
           {TOUR.tastes.surprise}
         </Button>
       </div>
 
-      <ul className="mt-7 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-5">
-        {TASTES.map((option, index) => {
-          const look = getTasteLook(option.id);
-          // An odd one out would leave a hole in the rows of a small screen.
-          const isWide = index === TASTES.length - 1;
+      <ul className={cn('mt-7 grid gap-x-3 gap-y-6 sm:gap-x-4', gridClassName)}>
+        {tiles.map(({ taste: option, look, isWide }, index) => {
           const isPicked = picked?.taste === option.id;
           return (
             <motion.li

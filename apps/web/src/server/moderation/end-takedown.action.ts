@@ -22,7 +22,11 @@ export async function endTakedownAction(input: unknown): Promise<ActionResult> {
   if (!parsed.success) return fail('validation', 'That page is not valid.');
 
   const { portfolioId, outcome } = parsed.data;
-  const result = await endTakedown(db, portfolioId, outcome);
+  const result = await endTakedown(db, {
+    portfolioId,
+    outcome,
+    by: { via: 'app', actor: admin.id, note: '' },
+  });
   if (!result) return fail('notFound', 'That page is not taken down any more. Reload to see the latest.');
   refreshPublicPages(portfolioId, [result.slug]);
   console.warn('[moderation] takedown ended', { portfolioId, isLive: result.isLive, adminId: admin.id });

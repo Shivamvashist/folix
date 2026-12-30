@@ -1,15 +1,23 @@
 'use client';
 
+import { REPORT_REASONS } from '@folix/schema';
 import { MailCheck } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { type FormEvent, useId, useState } from 'react';
 import { z } from 'zod';
 
+import { BannedNotice } from '@/components/auth/banned-notice';
 import { GitHubIcon, GoogleIcon } from '@/components/auth/provider-icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ACCOUNT_DELETED_PARAM, DEFAULT_SIGNED_IN_ROUTE, ROUTES } from '@/config/routes';
+import {
+  ACCOUNT_DELETED_PARAM,
+  BAN_REASON_PARAM,
+  BANNED_ERROR,
+  DEFAULT_SIGNED_IN_ROUTE,
+  ROUTES,
+} from '@/config/routes';
 import { authClient } from '@/lib/auth-client';
 import { getSafeRedirectPath } from '@/lib/safe-redirect';
 
@@ -20,6 +28,8 @@ type LoginFormProps = {
   socialProviders: readonly SocialProvider[];
   /** Whether the server can send sign-in links. */
   isEmailEnabled: boolean;
+  /** Where a banned person can write to. */
+  contactEmail: string | null;
 };
 
 type Status =
@@ -51,14 +61,16 @@ function getReturnMessage(code: string | null): string {
   }
 }
 
-export function LoginForm({ socialProviders, isEmailEnabled }: LoginFormProps) {
+export function LoginForm({ socialProviders, isEmailEnabled, contactEmail }: LoginFormProps) {
   const searchParams = useSearchParams();
+  const isBanned = searchParams.get('error') === BANNED_ERROR;
+  const banReason = REPORT_REASONS.find((reason) => reason === searchParams.get(BAN_REASON_PARAM));
   const emailId = useId();
   const errorId = useId();
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<Status>(() =>
     // A provider sign-in or an email link that fails comes back here with ?error=.
-    searchParams.has('error')
+    searchParams.has('error') && !isBanned
       ? { kind: 'error', message: getReturnMessage(searchParams.get('error')) }
       : { kind: 'idle' },
   );
@@ -126,6 +138,8 @@ export function LoginForm({ socialProviders, isEmailEnabled }: LoginFormProps) {
 
   return (
     <div className="space-y-6">
+      {/* The ways to sign in stay: somebody may have another account. */}
+      {isBanned ? <BannedNotice reason={banReason ?? 'other'} contactEmail={contactEmail} /> : null}
       {searchParams.has(ACCOUNT_DELETED_PARAM) ? (
         <p role="status" className="rounded-2xl bg-muted px-4 py-3.5 text-sm leading-relaxed">
           Your account and everything in it is deleted. Thank you for trying Folix.

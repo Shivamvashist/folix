@@ -56,7 +56,9 @@ export const TERMS: LegalDocument = {
       short: 'We can take a page offline, and you can ask us to look again.',
       body: [
         'Every public page has a “Report this page” link. We review reports, and take a page offline when we believe it breaks these terms or the law. We can do this without warning when people could be harmed.',
-        'If it happens to your page, the editor tells you why. You keep your draft, and you can write to us if you have fixed it or think we got it wrong. We can close accounts that break the rules badly or again and again.',
+        'If it happens to your page, the editor tells you why. You keep your draft, and you can write to us if you have fixed it or think we got it wrong.',
+        'We can ban accounts that break the rules badly or again and again. A banned person cannot sign in and their pages are offline, but nothing is deleted. The sign-in page says why, and you can write to us about it, also to get a copy of your details.',
+        'We can take a template away when something is wrong with it. Your page then wears another one until you choose, and nothing you wrote changes.',
       ],
     },
     {

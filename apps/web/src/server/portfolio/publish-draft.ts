@@ -26,6 +26,7 @@ const FAILURES: Record<
     code: 'forbidden',
     message: 'One of your pages was taken down, so you cannot publish until that is sorted out.',
   },
+  banned: { code: 'forbidden', message: 'This account was closed for breaking the rules.' },
   stale: {
     code: 'conflict',
     message: 'This portfolio was changed in another tab. Reload to see the latest, then publish.',

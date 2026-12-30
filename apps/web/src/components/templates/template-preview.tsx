@@ -7,7 +7,7 @@ import {
   type HeadingFontId,
   type TemplateId,
 } from '@folix/schema';
-import { DEMO_UI, getTemplate, TEMPLATE_COLLECTIONS } from '@folix/templates';
+import { DEMO_UI, getTemplate } from '@folix/templates';
 import { ArrowRight } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
@@ -21,6 +21,7 @@ import { DEMO_THEME } from '@/components/templates/demo-theme';
 import { FontCycle } from '@/components/templates/font-cycle';
 import { LiveTemplate } from '@/components/templates/live-template';
 import { PreviewLoading } from '@/components/templates/preview-loading';
+import { useTemplates } from '@/components/templates/templates-context';
 import { buttonVariants } from '@/components/ui/button';
 import { getTemplatePreviewRoute, ROUTES } from '@/config/routes';
 import { withTemplateParam } from '@/lib/template-param';
@@ -42,6 +43,7 @@ export function TemplatePreview({ templateId, fontClassName, canCreate }: Templa
   const [font, setFont] = useState<HeadingFontId | undefined>();
   const [avatar, setAvatar] = useState<AvatarId>(DEMO_THEME.avatar);
   const template = getTemplate(templateId);
+  const { collections } = useTemplates();
 
   const theme = { accent, avatar, ...(font ? { fonts: { heading: font } } : {}) };
 
@@ -51,22 +53,24 @@ export function TemplatePreview({ templateId, fontClassName, canCreate }: Templa
         <nav aria-label="Templates" className="min-w-0 basis-full xl:grow xl:basis-0">
           <ScrollRow label="templates" current={templateId}>
             <ul className="flex w-max gap-0.5 p-0.5">
-              {TEMPLATE_COLLECTIONS.flatMap((collection) => collection.templates).map((item) => (
-                <li key={item.id}>
-                  <Link
-                    href={getTemplatePreviewRoute(item.id) as Route}
-                    aria-current={item.id === templateId ? 'page' : undefined}
-                    className={cn(
-                      'inline-flex h-9 items-center rounded-full px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                      item.id === templateId
-                        ? 'bg-foreground text-background'
-                        : 'text-muted-foreground hover:bg-accent',
-                    )}
-                  >
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
+              {collections
+                .flatMap((collection) => collection.templates)
+                .map((item) => (
+                  <li key={item.id}>
+                    <Link
+                      href={getTemplatePreviewRoute(item.id) as Route}
+                      aria-current={item.id === templateId ? 'page' : undefined}
+                      className={cn(
+                        'inline-flex h-9 items-center rounded-full px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                        item.id === templateId
+                          ? 'bg-foreground text-background'
+                          : 'text-muted-foreground hover:bg-accent',
+                      )}
+                    >
+                      {item.name}
+                    </Link>
+                  </li>
+                ))}
             </ul>
           </ScrollRow>
         </nav>

@@ -31,7 +31,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     headers: await headers(),
     query: { disableRefresh: true },
   });
-  if (!session) return null;
+  if (!session || session.user.bannedAt) return null;
   const { id, name, email, image } = session.user;
   return { id, name, email, image: image ?? null };
 });

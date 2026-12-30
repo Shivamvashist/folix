@@ -19,6 +19,6 @@ export async function dismissReportsAction(input: unknown): Promise<ActionResult
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) return fail('validation', 'Those reports are not valid.');
 
-  await dismissReports(db, parsed.data.reportIds);
+  await dismissReports(db, parsed.data.reportIds, { via: 'app', actor: admin.id, note: '' });
   return ok();
 }

@@ -2,7 +2,7 @@
 
 import type { ReportReason } from '@folix/db';
 import { Check, Redo2, Undo2 } from 'lucide-react';
-import { type KeyboardEvent, useRef, useState } from 'react';
+import { type KeyboardEvent, useRef } from 'react';
 
 import { ContentPanel } from '@/components/editor/content-panel';
 import { DesignPanel } from '@/components/editor/design-panel';
@@ -24,6 +24,11 @@ type EditorSidebarProps = {
   dock: Dock;
   /** False while the page is only looked at. */
   isEditing: boolean;
+  tab: EditorTab;
+  onTabChange: (tab: EditorTab) => void;
+  /** Whether the list of templates is open in the Design tab. */
+  isChoosingTemplate: boolean;
+  onChoosingTemplateChange: (isChoosing: boolean) => void;
   /** Back to looking at the page. */
   onDone: () => void;
   portfolioId: string;
@@ -53,7 +58,7 @@ const TABS = [
   { id: 'publish', label: 'Publish' },
 ] as const;
 
-type TabId = (typeof TABS)[number]['id'];
+export type EditorTab = (typeof TABS)[number]['id'];
 
 /** For what is below the tabs: nothing of it shows at the edge of the screen while the drawer is shut. */
 const BELOW = 'transition-opacity duration-200 max-lg:inert:opacity-0';
@@ -69,6 +74,10 @@ const BELOW = 'transition-opacity duration-200 max-lg:inert:opacity-0';
 export function EditorSidebar({
   dock,
   isEditing,
+  tab,
+  onTabChange,
+  isChoosingTemplate,
+  onChoosingTemplateChange,
   onDone,
   portfolioId,
   initialSlug,
@@ -93,12 +102,10 @@ export function EditorSidebar({
   const redo = useEditorStore((state) => state.redo);
   const isBehind = livePage !== null && livePage.status !== 'current' && livePage.status !== 'updating';
   const panel = useRef<HTMLElement>(null);
-  // A page that was taken down opens on the reason, not on colours.
-  const [tab, setTab] = useState<TabId>(takedown ? 'publish' : 'design');
 
   /** Each tab starts at its top, not where the last one was left. */
-  function openTab(id: TabId) {
-    setTab(id);
+  function openTab(id: EditorTab) {
+    onTabChange(id);
     dock.open();
     panel.current?.scrollTo({ top: 0 });
   }
@@ -256,7 +263,7 @@ export function EditorSidebar({
           aria-labelledby="editor-tab-design"
           hidden={tab !== 'design'}
         >
-          <DesignPanel />
+          <DesignPanel isChoosing={isChoosingTemplate} onChoosingChange={onChoosingTemplateChange} />
         </div>
         <div
           id="editor-panel-content"

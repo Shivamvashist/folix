@@ -1,4 +1,5 @@
 import type { PortfolioSummary } from '@folix/db';
+import { DEFAULT_TEMPLATE_ID } from '@folix/schema';
 import { getTemplate } from '@folix/templates';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
@@ -16,15 +17,20 @@ import { cn } from '@/lib/utils';
 
 type PortfolioCardProps = {
   portfolio: PortfolioSummary;
+  /** An admin has switched its template off, so it wears the fallback. */
+  isTemplateOff: boolean;
   /** In the last 30 days. */
   visits: number;
   messages: number;
 };
 
 /** One portfolio: how it looks, whether people can see it, how it is doing, and the ways into it. */
-export function PortfolioCard({ portfolio, visits, messages }: PortfolioCardProps) {
+export function PortfolioCard({ portfolio, isTemplateOff, visits, messages }: PortfolioCardProps) {
   const state = getPageState(portfolio);
   const publicRoute = state === 'live' && portfolio.slug ? getPublicPortfolioRoute(portfolio.slug) : null;
+
+  const template = getTemplate(portfolio.templateId).name;
+  const fallback = getTemplate(DEFAULT_TEMPLATE_ID).name;
 
   return (
     <Panel className="group relative flex h-full flex-col p-2 transition-[border-color,box-shadow] duration-300 hover:border-foreground/25 hover:shadow-lift sm:p-2">
@@ -59,6 +65,12 @@ export function PortfolioCard({ portfolio, visits, messages }: PortfolioCardProp
           </p>
         ) : null}
 
+        {isTemplateOff ? (
+          <p className="mt-2 text-sm">
+            <span className="font-medium">We took down {template}.</span> This page wears {fallback} for now.
+          </p>
+        ) : null}
+
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
           {state === 'live' ? (
             <>
@@ -68,7 +80,7 @@ export function PortfolioCard({ portfolio, visits, messages }: PortfolioCardProp
               <span>{plural(messages, 'message')}</span>
             </>
           ) : null}
-          <span>{getTemplate(portfolio.templateId).name} template</span>
+          <span>{isTemplateOff ? fallback : template} template</span>
           <span>
             Edited <time dateTime={portfolio.updatedAt.toISOString()}>{formatDay(portfolio.updatedAt)}</time>
           </span>

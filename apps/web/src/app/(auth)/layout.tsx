@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { Logo } from '@/components/brand/logo';
 import { ThemeToggle } from '@/components/shared/theme-toggle';
+import { VisitBeacon } from '@/components/shared/visit-beacon';
 import { ROUTES } from '@/config/routes';
 import { SITE } from '@/config/site';
 import { PRINCIPLES, SAMPLE } from '@/content/marketing';
@@ -25,6 +26,7 @@ export default function AuthLayout({ children }: LayoutProps<'/'>) {
         </main>
       </div>
 
+      <VisitBeacon area="login" />
       {/* The brand panel: one sample result and the two promises. */}
       <aside className="hidden p-3 lg:block">
         <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[2rem] bg-inverse p-12 text-inverse-foreground">

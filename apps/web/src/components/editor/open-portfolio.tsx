@@ -3,6 +3,7 @@ import 'server-only';
 import { notFound } from 'next/navigation';
 
 import { PortfolioEditor } from '@/components/editor/portfolio-editor';
+import { TemplatesProvider } from '@/components/templates/templates-context';
 import { getPortfolioEditorRoute } from '@/config/routes';
 import { env } from '@/env';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
@@ -14,6 +15,7 @@ import {
   isMyPublishingBlocked,
   suggestFreeSlug,
 } from '@/server/portfolio/portfolio-data';
+import { listOffTemplateIds, toWorn } from '@/server/templates/template-availability';
 
 type OpenPortfolioProps = {
   params: Promise<{ portfolioId: string }>;
@@ -40,10 +42,11 @@ export async function OpenPortfolio({ params, isLaunch = false }: OpenPortfolioP
     throw new Error('This portfolio could not be opened.');
   }
 
-  const [slugChangesLeft, isPublishingBlocked, suggestedSlug] = await Promise.all([
+  const [slugChangesLeft, isPublishingBlocked, suggestedSlug, off] = await Promise.all([
     getMySlugChangesLeft(),
     isMyPublishingBlocked(),
     portfolio.slug ?? suggestFreeSlug(stored.content.basics.name, portfolio.id),
+    listOffTemplateIds(),
   ]);
   const live =
     portfolio.status === 'published' && portfolio.publishedSnapshot
@@ -51,28 +54,31 @@ export async function OpenPortfolio({ params, isLaunch = false }: OpenPortfolioP
       : null;
 
   return (
-    <PortfolioEditor
-      fontClassName={TEMPLATE_FONT_CLASS}
-      isLaunch={isLaunch && portfolio.status === 'draft' && !isPublishingBlocked}
-      portfolio={{
-        id: portfolio.id,
-        slug: portfolio.slug,
-        suggestedSlug,
-        isPublished: portfolio.status === 'published',
-        // Both sides come from the database through the same schema, so their keys are in order.
-        isUpToDate: JSON.stringify(live) === JSON.stringify(stored),
-        isSearchHidden: portfolio.isSearchHidden,
-        acceptsMessages: portfolio.acceptsMessages,
-        autoPublishes: portfolio.autoPublishes,
-        slugChangesLeft,
-        isPublishingBlocked,
-        takedown:
-          portfolio.status === 'takenDown'
-            ? { reason: portfolio.takedownReason, contactEmail: env.CONTACT_EMAIL ?? null }
-            : null,
-        updatedAt: portfolio.updatedAt.toISOString(),
-        ...stored,
-      }}
-    />
+    <TemplatesProvider off={off}>
+      <PortfolioEditor
+        fontClassName={TEMPLATE_FONT_CLASS}
+        isLaunch={isLaunch && portfolio.status === 'draft' && !isPublishingBlocked}
+        portfolio={{
+          id: portfolio.id,
+          slug: portfolio.slug,
+          suggestedSlug,
+          isPublished: portfolio.status === 'published',
+          offTemplate: off.includes(stored.templateId) ? stored.templateId : null,
+          // The choices are compared, not what is worn while one of them is off. Both sides come from the database through the same schema, so their keys are in order.
+          isUpToDate: JSON.stringify(live) === JSON.stringify(stored),
+          isSearchHidden: portfolio.isSearchHidden,
+          acceptsMessages: portfolio.acceptsMessages,
+          autoPublishes: portfolio.autoPublishes,
+          slugChangesLeft,
+          isPublishingBlocked,
+          takedown:
+            portfolio.status === 'takenDown'
+              ? { reason: portfolio.takedownReason, contactEmail: env.CONTACT_EMAIL ?? null }
+              : null,
+          updatedAt: portfolio.updatedAt.toISOString(),
+          ...toWorn(stored, off),
+        }}
+      />
+    </TemplatesProvider>
   );
 }

@@ -31,6 +31,7 @@ export function getPrivacy({ readsCvWithGemini }: { readsCvWithGemini: boolean }
             'Your name and email address, and your profile picture if Google or GitHub shares one.',
             'If you sign in with Google or GitHub, the account number and access keys they give us. We use them only to sign you in.',
             'A record of each sign-in: when it started, your network (IP) address and your browser type. It keeps you signed in and helps us spot misuse.',
+            'The days on which you used Folix, for up to 13 months, so we can see how many people come back. Not what you did on them.',
           ],
           'We never see or store a password, because Folix does not use them.',
         ],
@@ -70,12 +71,29 @@ export function getPrivacy({ readsCvWithGemini }: { readsCvWithGemini: boolean }
         ],
       },
       {
+        id: 'folix-visits',
+        title: 'Visits to Folix itself',
+        short: 'Numbers per day, and nothing about you.',
+        body: [
+          'We count how many visits our own pages get each day, which part of the site they begin on, and what kind of place they come from: a search engine, a social network, a portfolio, another site, or nowhere we know. Your browser works out that one word and sends only that. We never receive the address you came from through it, and we do not keep who you are.',
+        ],
+      },
+      {
+        id: 'admins',
+        title: 'What our admins can see and do',
+        short: 'Enough to keep Folix safe, and every change is written down.',
+        body: [
+          'Whoever runs Folix can see your name, email address, picture, how you sign in, when you joined and were last here, your pages with their address, visits and reports, and how much AI reading your CVs used. They do not see your messages in it, or your drafts beyond the name on them.',
+          'They can take a page down and ban an account. Each time we write down what was done, when, by whom and why. That record names accounts by number, not by name or email, and stays after an account is deleted, so that we can answer for our decisions.',
+        ],
+      },
+      {
         id: 'browser',
         title: 'Cookies and your browser',
         short: 'One cookie, to keep you signed in.',
         body: [
           'We use cookies only to sign you in and keep you signed in. There are no advertising or tracking cookies, so there is no cookie banner.',
-          'Your browser itself also remembers your light or dark choice, whether the menu is folded, that you are signed in, half-finished forms, and which public pages it has already counted as visited. This stays on your device.',
+          'Your browser itself also remembers your light or dark choice, whether the menu is folded, that you are signed in, half-finished forms, and which visits it has already counted. This stays on your device.',
         ],
       },
       {

@@ -2,7 +2,7 @@
 
 import { ACCENT_IDS } from '@folix/schema';
 import { ACCENTS, getTemplate } from '@folix/templates';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 import { AvatarPicker } from '@/components/editor/avatar-picker';
 import { useEditorStore } from '@/components/editor/editor-context';
@@ -14,24 +14,29 @@ import { TemplatePicker } from '@/components/editor/template-picker';
 import { moveInRadioGroup } from '@/lib/radio-keys';
 import { cn } from '@/lib/utils';
 
+type DesignPanelProps = {
+  /** Whether the list of templates is open. */
+  isChoosing: boolean;
+  onChoosingChange: (isChoosing: boolean) => void;
+};
+
 /**
  * The Design tab: accent, fonts and settings that belong to one template (Cameo's
  * character, Reel's timing), then
  * the way to another template. The list of templates stays away until it is asked for. Every
  * change is an undoable edit that autosaves with the draft.
  */
-export function DesignPanel() {
+export function DesignPanel({ isChoosing, onChoosingChange }: DesignPanelProps) {
   const templateId = useEditorStore((state) => state.document.templateId);
   const theme = useEditorStore((state) => state.document.theme);
   const setTheme = useEditorStore((state) => state.setTheme);
-  const [isSwitching, setIsSwitching] = useState(false);
   const pickerId = useId();
   const switcherRef = useRef<HTMLDivElement>(null);
 
   // The list opens below the fold of the panel, so bring it up.
   useEffect(() => {
-    if (isSwitching) switcherRef.current?.scrollIntoView({ block: 'nearest' });
-  }, [isSwitching]);
+    if (isChoosing) switcherRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [isChoosing]);
 
   return (
     <div className="space-y-3">
@@ -73,11 +78,11 @@ export function DesignPanel() {
       <div ref={switcherRef} className="space-y-3">
         <SwitchTemplateButton
           current={getTemplate(templateId)}
-          isOpen={isSwitching}
-          onToggle={() => setIsSwitching((open) => !open)}
+          isOpen={isChoosing}
+          onToggle={() => onChoosingChange(!isChoosing)}
           controls={pickerId}
         />
-        {isSwitching ? <TemplatePicker id={pickerId} /> : null}
+        {isChoosing ? <TemplatePicker id={pickerId} /> : null}
       </div>
     </div>
   );

@@ -1,10 +1,10 @@
 import { MAX_PORTFOLIOS_PER_USER } from '@folix/schema';
-import { TEMPLATE_COLLECTIONS, TEMPLATE_LIST } from '@folix/templates';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { Highlight } from '@/components/shared/marks';
 import { PageHeader } from '@/components/shared/page-header';
+import { LiveTemplates } from '@/components/templates/live-templates';
 import { TemplateGallery } from '@/components/templates/template-gallery';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
 import { listMyPortfolios } from '@/server/portfolio/portfolio-data';
@@ -20,7 +20,7 @@ export default function TemplatesPage() {
             Same words, <Highlight>different look.</Highlight>
           </>
         }
-        description={`${TEMPLATE_LIST.length} live templates in ${TEMPLATE_COLLECTIONS.length} collections. Try your name, a colour and a font on all of them at once. Switch any time without losing a word.`}
+        description="Every template is live. Try your name, a colour and a font on all of them at once. Switch any time without losing a word."
       />
       <div className="mt-8">
         <Suspense fallback={<GallerySkeleton />}>
@@ -34,10 +34,12 @@ export default function TemplatesPage() {
 async function Gallery() {
   const portfolios = await listMyPortfolios();
   return (
-    <TemplateGallery
-      fontClassName={TEMPLATE_FONT_CLASS}
-      canCreate={portfolios.length < MAX_PORTFOLIOS_PER_USER}
-    />
+    <LiveTemplates>
+      <TemplateGallery
+        fontClassName={TEMPLATE_FONT_CLASS}
+        canCreate={portfolios.length < MAX_PORTFOLIOS_PER_USER}
+      />
+    </LiveTemplates>
   );
 }
 

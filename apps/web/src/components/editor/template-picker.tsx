@@ -1,21 +1,14 @@
 'use client';
 
-import { getTemplate, TEMPLATE_COLLECTIONS } from '@folix/templates';
+import { getTemplate } from '@folix/templates';
 import { Check } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 
 import { useEditorStore } from '@/components/editor/editor-context';
 import { SidebarGroup } from '@/components/editor/sidebar-group';
+import { useTemplates } from '@/components/templates/templates-context';
 import { moveInRadioGroup } from '@/lib/radio-keys';
 import { cn } from '@/lib/utils';
-
-/** The place of each template in the whole list, so the tiles are dealt one after another. */
-const DEAL_ORDER = new Map(
-  TEMPLATE_COLLECTIONS.flatMap((collection) => collection.templates).map((template, index) => [
-    template.id,
-    index,
-  ]),
-);
 
 /** Every template as a small tile, grouped by collection, with the chosen one described below. */
 export function TemplatePicker({ id }: { id: string }) {
@@ -23,11 +16,14 @@ export function TemplatePicker({ id }: { id: string }) {
   const templateId = useEditorStore((state) => state.document.templateId);
   const setTemplate = useEditorStore((state) => state.setTemplate);
   const selected = getTemplate(templateId);
+  const { collections } = useTemplates();
+  /** The place of each template in the whole list, so the tiles are dealt one after another. */
+  const order = collections.flatMap((collection) => collection.templates.map((template) => template.id));
 
   return (
     <SidebarGroup title="Template" id={id}>
       <div role="radiogroup" onKeyDown={moveInRadioGroup} aria-label="Template" className="space-y-4">
-        {TEMPLATE_COLLECTIONS.map((collection) => (
+        {collections.map((collection) => (
           <div key={collection.id} role="group" aria-label={collection.name}>
             <p aria-hidden="true" className="mb-2 text-xs text-muted-foreground">
               {collection.name}
@@ -43,7 +39,7 @@ export function TemplatePicker({ id }: { id: string }) {
                       type: 'spring',
                       stiffness: 300,
                       damping: 22,
-                      delay: (DEAL_ORDER.get(template.id) ?? 0) * 0.035,
+                      delay: order.indexOf(template.id) * 0.035,
                     }}
                     key={template.id}
                     type="button"

@@ -1,4 +1,4 @@
-import type { PortfolioContent, TemplateId, Theme } from '@folix/schema';
+import { DEFAULT_TEMPLATE_ID, type PortfolioContent, type TemplateId, type Theme } from '@folix/schema';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 /**
@@ -47,6 +47,10 @@ type EditorActions = {
   setNotice: (notice: string | null) => void;
   setTemplate: (templateId: TemplateId) => void;
   setTheme: (theme: Theme) => void;
+  /** Takes templates that are switched off out of the page and its history. */
+  dropTemplates: (off: readonly TemplateId[]) => void;
+  /** Saves the page as it is, although nothing in it was changed. */
+  touch: () => void;
   undo: () => void;
   redo: () => void;
   setShowingLocks: (isShowing: boolean) => void;
@@ -130,6 +134,16 @@ export function createEditorStore(
         JSON.stringify(current.theme) === JSON.stringify(theme) ? current : { ...current, theme },
       );
     },
+
+    dropTemplates: (off) => {
+      const { document, past, future } = get();
+      const drop = (page: EditorDocument) =>
+        off.includes(page.templateId) ? { ...page, templateId: DEFAULT_TEMPLATE_ID } : page;
+      if (![document, ...past, ...future].some((page) => off.includes(page.templateId))) return;
+      set({ document: drop(document), past: past.map(drop), future: future.map(drop) });
+    },
+
+    touch: () => set({ document: { ...get().document } }),
 
     undo: () => {
       const { document, past, future } = get();

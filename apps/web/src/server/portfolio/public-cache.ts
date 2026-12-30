@@ -15,8 +15,10 @@ export function refreshPublicPages(portfolioId: string, slugs: readonly (string 
   }
 }
 
-/** The same for one address, outside a server action, where `updateTag` is not allowed. */
-export function expirePublicPages(portfolioId: string, slug: string): void {
+/** The same outside a server action, where `updateTag` is not allowed. */
+export function expirePublicPages(portfolioId: string, slugs: readonly (string | null)[]): void {
   revalidateTag(getPortfolioIdTag(portfolioId), { expire: 0 });
-  revalidateTag(getPortfolioTag(slug), { expire: 0 });
+  for (const slug of new Set(slugs)) {
+    if (slug) revalidateTag(getPortfolioTag(slug), { expire: 0 });
+  }
 }

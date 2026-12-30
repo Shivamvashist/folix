@@ -18,6 +18,7 @@ import { ChoicePillsDemo } from '@/components/styleguide/choice-pills-demo';
 import { ScrollRow } from '@/components/shared/scroll-row';
 import { PreviewLoading } from '@/components/templates/preview-loading';
 import { TemplatePoster } from '@/components/templates/template-poster';
+import { AdminNoticesDemo } from '@/components/styleguide/admin-notices-demo';
 import { AddressDemo } from '@/components/styleguide/address-demo';
 import { SelectDemo } from '@/components/styleguide/select-demo';
 import { LiveNoteDemo } from '@/components/styleguide/live-note-demo';
@@ -214,6 +215,7 @@ export default function StyleGuidePage() {
               <CopyButton text={ROUTES.home} label="Copy link" />
             </div>
             <LiveNoteDemo />
+            <AdminNoticesDemo />
             <AddressDemo />
             <ScrollRow label="templates">
               <ul className="flex w-max gap-2">

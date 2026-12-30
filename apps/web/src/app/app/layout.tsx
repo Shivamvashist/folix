@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { KeepSignedIn } from '@/components/app/keep-signed-in';
+import { VisitBeacon } from '@/components/shared/visit-beacon';
 
 export const metadata: Metadata = {
   title: { default: 'Portfolios', template: '%s | Folix' },
@@ -18,6 +19,7 @@ export default function AppLayout({ children }: LayoutProps<'/app'>) {
   return (
     <>
       <KeepSignedIn />
+      <VisitBeacon area="app" />
       {children}
     </>
   );

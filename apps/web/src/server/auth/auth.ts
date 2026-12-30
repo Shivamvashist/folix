@@ -8,6 +8,7 @@ import { nextCookies } from 'better-auth/next-js';
 import { magicLink } from 'better-auth/plugins/magic-link';
 
 import { env } from '@/env';
+import { banChecks } from '@/server/auth/ban-check';
 import { db } from '@/server/db';
 import { sendMagicLinkEmail } from '@/server/email/send-magic-link-email';
 import { authRateLimitStorage, checkRateLimit } from '@/server/rate-limit/rate-limit';
@@ -51,6 +52,9 @@ export const auth = betterAuth({
     expiresIn: 30 * DAY,
     updateAge: DAY,
   },
+  // Read with every session, so a banned account is refused even if a session of it were left over.
+  user: { additionalFields: { bannedAt: { type: 'date', required: false, input: false } } },
+  databaseHooks: { session: { create: banChecks } },
   // On in production only. Counted in our database, so all servers share one count.
   rateLimit: {
     customStorage: authRateLimitStorage,

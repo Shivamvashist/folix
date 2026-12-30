@@ -1,12 +1,13 @@
 'use server';
 
 import { saveDraft } from '@folix/db';
-import { portfolioContentSchema, templateIdSchema, themeSchema } from '@folix/schema';
+import { portfolioContentSchema, type TemplateId, templateIdSchema, themeSchema } from '@folix/schema';
 import { z } from 'zod';
 
 import { type ActionResult, fail, ok } from '@/lib/action-result';
 import { getCurrentUser } from '@/server/auth/session';
 import { db } from '@/server/db';
+import { listOffTemplateIds } from '@/server/templates/template-availability';
 
 const inputSchema = z.strictObject({
   portfolioId: z.uuid(),
@@ -21,7 +22,9 @@ const inputSchema = z.strictObject({
  * Saves the editor's draft. The public page is not touched. If the draft was saved from
  * somewhere else since the editor loaded it, the save is refused so nothing is overwritten.
  */
-export async function saveDraftAction(input: unknown): Promise<ActionResult<{ updatedAt: string }>> {
+export async function saveDraftAction(
+  input: unknown,
+): Promise<ActionResult<{ updatedAt: string; offTemplates: TemplateId[] }>> {
   // Not `requireUser()`: it would send the browser away from the editor, and the edit with it.
   const user = await getCurrentUser();
   if (!user) {
@@ -46,5 +49,6 @@ export async function saveDraftAction(input: unknown): Promise<ActionResult<{ up
       ? fail('conflict', 'This portfolio was changed in another tab. Reload to get the latest version.')
       : fail('notFound', 'This portfolio no longer exists.');
   }
-  return ok({ updatedAt: result.updatedAt.toISOString() });
+  // An editor can be open for hours. This is how it hears that a template was switched off meanwhile.
+  return ok({ updatedAt: result.updatedAt.toISOString(), offTemplates: await listOffTemplateIds() });
 }

@@ -14,6 +14,7 @@ function report(
   return {
     id: `report-${next}`,
     portfolioId,
+    userId: 'an-owner',
     reportedSlug: 'shivam',
     reason,
     details: '',

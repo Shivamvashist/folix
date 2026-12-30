@@ -1,9 +1,10 @@
 'use client';
 
-import { TEMPLATE_COLLECTIONS, type TemplateDefinition } from '@folix/templates';
+import type { TemplateDefinition } from '@folix/templates';
 import { ChevronDown } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react';
 
+import { useTemplates } from '@/components/templates/templates-context';
 import { cn } from '@/lib/utils';
 
 type SwitchTemplateButtonProps = {
@@ -13,8 +14,6 @@ type SwitchTemplateButtonProps = {
   /** Id of the list this opens. */
   controls: string;
 };
-
-const DECK = TEMPLATE_COLLECTIONS.flatMap((collection) => collection.templates);
 
 const SPRING = { type: 'spring', stiffness: 320, damping: 20 } as const;
 
@@ -46,8 +45,13 @@ export function SwitchTemplateButton({ current, isOpen, onToggle, controls }: Sw
   const shouldReduceMotion = useReducedMotion();
   // The gestures stay on either way: taking them off changes the server's markup.
   const transition = shouldReduceMotion ? { duration: 0 } : SPRING;
-  const at = DECK.findIndex((template) => template.id === current.id);
-  const hand = [0, 1, 2].flatMap((step) => DECK[(at + step) % DECK.length] ?? []);
+  const deck = useTemplates().collections.flatMap((collection) => collection.templates);
+  const at = Math.max(
+    0,
+    deck.findIndex((template) => template.id === current.id),
+  );
+  // With one or two templates left the same card is not dealt twice.
+  const hand = deck.slice(at).concat(deck.slice(0, at)).slice(0, CARDS.length);
 
   return (
     <motion.button

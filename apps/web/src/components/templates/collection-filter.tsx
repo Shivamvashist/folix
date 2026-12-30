@@ -1,8 +1,9 @@
 'use client';
 
-import { type CollectionId, TEMPLATE_COLLECTIONS, TEMPLATE_LIST } from '@folix/templates';
+import type { CollectionId } from '@folix/templates';
 import { motion, useReducedMotion } from 'motion/react';
 
+import { useTemplates } from '@/components/templates/templates-context';
 import { moveInRadioGroup } from '@/lib/radio-keys';
 import { cn } from '@/lib/utils';
 
@@ -13,14 +14,14 @@ type CollectionFilterProps = {
   onChange: (choice: CollectionChoice) => void;
 };
 
-const CHOICES: readonly { id: CollectionChoice; name: string; count: number }[] = [
-  { id: 'all', name: 'All', count: TEMPLATE_LIST.length },
-  ...TEMPLATE_COLLECTIONS.map(({ id, name, templates }) => ({ id, name, count: templates.length })),
-];
-
 /** Which collection to show. The ink pill slides to the chosen one. */
 export function CollectionFilter({ value, onChange }: CollectionFilterProps) {
   const shouldReduceMotion = useReducedMotion();
+  const { list, collections } = useTemplates();
+  const choices: readonly { id: CollectionChoice; name: string; count: number }[] = [
+    { id: 'all', name: 'All', count: list.length },
+    ...collections.map(({ id, name, templates }) => ({ id, name, count: templates.length })),
+  ];
 
   return (
     <div
@@ -29,7 +30,7 @@ export function CollectionFilter({ value, onChange }: CollectionFilterProps) {
       aria-label="Collection"
       className="flex flex-wrap gap-1"
     >
-      {CHOICES.map((choice) => {
+      {choices.map((choice) => {
         const isSelected = choice.id === value;
         return (
           <button

@@ -28,12 +28,21 @@ export const ROUTES = {
   lab: '/lab',
   api: {
     views: '/api/views',
+    visits: '/api/visits',
     accountExport: '/api/account/export',
   },
 } as const;
 
 /** Added to the sign-in address after an account is deleted, so the page can say so. */
 export const ACCOUNT_DELETED_PARAM = 'deleted';
+
+/** Sent to the sign-in page instead of signing in: this account is banned, and why. */
+export const BANNED_ERROR = 'banned';
+export const BAN_REASON_PARAM = 'reason';
+
+export function getBannedRoute(reason: string) {
+  return `${ROUTES.login}?error=${BANNED_ERROR}&${BAN_REASON_PARAM}=${reason}` as const;
+}
 
 /** Which message is open, in the address of the messages page. */
 export const MESSAGE_PARAM = 'm';

@@ -22,6 +22,7 @@ import { suggestOtherSlugs, suggestSlug } from '@/lib/slug-messages';
 import { requireUser } from '@/server/auth/session';
 import { db } from '@/server/db';
 import { parseStoredPortfolio } from '@/server/portfolio/parse-stored';
+import { listOffTemplateIds, TEMPLATES_TAG, toWorn } from '@/server/templates/template-availability';
 
 /** The cache tag for a public portfolio page. Publishing and unpublishing update it. */
 export function getPortfolioTag(slug: string): string {
@@ -94,7 +95,7 @@ export async function findPublicPage(slug: string): Promise<PublicPage> {
 
   const row = await findPublishedBySlug(db, slug);
   if (row) {
-    cacheTag(getPortfolioIdTag(row.id));
+    cacheTag(getPortfolioIdTag(row.id), TEMPLATES_TAG);
     cacheLife('days');
     const snapshot = parseStoredPortfolio(row.snapshot);
     if (!snapshot) {
@@ -104,7 +105,7 @@ export async function findPublicPage(slug: string): Promise<PublicPage> {
     return {
       kind: 'portfolio',
       portfolioId: row.id,
-      snapshot,
+      snapshot: toWorn(snapshot, await listOffTemplateIds()),
       isSearchHidden: row.isSearchHidden,
       acceptsMessages: row.acceptsMessages,
     };

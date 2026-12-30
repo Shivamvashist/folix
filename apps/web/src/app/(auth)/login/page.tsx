@@ -7,6 +7,7 @@ import { ForgetSignedIn } from '@/components/auth/forget-signed-in';
 import { LoginForm } from '@/components/auth/login-form';
 import { DEFAULT_SIGNED_IN_ROUTE, ROUTES } from '@/config/routes';
 import { SITE } from '@/config/site';
+import { env } from '@/env';
 import { getSafeRedirectPath } from '@/lib/safe-redirect';
 import { getEnabledSocialProviders, isEmailSignInEnabled } from '@/server/auth/auth';
 import { getCurrentUser } from '@/server/auth/session';
@@ -29,7 +30,11 @@ export default function LoginPage({ searchParams }: PageProps<'/login'>) {
       <div className="mt-8">
         {/* The form reads the URL (?next=, ?error=), so it renders behind a boundary. */}
         <Suspense fallback={<div className="h-56 animate-pulse rounded-2xl bg-muted" />}>
-          <LoginForm socialProviders={socialProviders} isEmailEnabled={isEmailSignInEnabled()} />
+          <LoginForm
+            socialProviders={socialProviders}
+            isEmailEnabled={isEmailSignInEnabled()}
+            contactEmail={env.CONTACT_EMAIL ?? null}
+          />
         </Suspense>
       </div>
 

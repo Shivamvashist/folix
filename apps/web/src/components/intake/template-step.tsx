@@ -1,7 +1,7 @@
 'use client';
 
 import type { PortfolioContent, TemplateId } from '@folix/schema';
-import { getTemplate, TEMPLATE_LIST } from '@folix/templates';
+import { getTemplate } from '@folix/templates';
 import { TASTE_ANSWER_MS } from '@folix/templates/tastes';
 import { useEffect, useRef } from 'react';
 
@@ -10,6 +10,7 @@ import { FittingRoom } from '@/components/intake/fitting-room';
 import { TasteChoice } from '@/components/intake/taste-choice';
 import { TemplateActionBar } from '@/components/intake/template-action-bar';
 import { TemplateChoice } from '@/components/intake/template-choice';
+import { useTemplates } from '@/components/templates/templates-context';
 import { REDUCED_MOTION, useMediaQuery } from '@/hooks/use-media-query';
 
 type TemplateStepProps = {
@@ -32,7 +33,7 @@ type TemplateStepProps = {
  */
 export function TemplateStep({
   content,
-  value,
+  value: picked,
   onChange,
   fontClassName,
   isCreating,
@@ -40,6 +41,9 @@ export function TemplateStep({
   onBack,
   onCreate,
 }: TemplateStepProps) {
+  const { list, isOff } = useTemplates();
+  // Picked in the gallery or on an earlier visit, and switched off since.
+  const value = picked && !isOff(picked) ? picked : null;
   const room = useRef<HTMLElement>(null);
   const answering = useRef<ReturnType<typeof setTimeout>>(undefined);
   const isStill = useMediaQuery(REDUCED_MOTION);
@@ -75,7 +79,7 @@ export function TemplateStep({
           />
         </div>
         <h2 className="mt-16 mb-8 font-display text-3xl font-semibold tracking-tight">
-          Or look at all {TEMPLATE_LIST.length}
+          Or look at all {list.length}
         </h2>
         <TemplateChoice content={content} value={value} onChange={onChange} fontClassName={fontClassName} />
       </div>

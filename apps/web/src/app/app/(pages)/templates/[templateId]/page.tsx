@@ -6,10 +6,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
+import { LiveTemplates } from '@/components/templates/live-templates';
 import { TemplatePreview } from '@/components/templates/template-preview';
 import { ROUTES } from '@/config/routes';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
 import { listMyPortfolios } from '@/server/portfolio/portfolio-data';
+import { listOffTemplateIds } from '@/server/templates/template-availability';
 
 type PreviewPageProps = PageProps<'/app/templates/[templateId]'>;
 
@@ -39,11 +41,14 @@ async function Preview({ params }: Pick<PreviewPageProps, 'params'>) {
   const parsed = templateIdSchema.safeParse((await params).templateId);
   if (!parsed.success) notFound();
   const portfolios = await listMyPortfolios();
+  if ((await listOffTemplateIds()).includes(parsed.data)) notFound();
   return (
-    <TemplatePreview
-      templateId={parsed.data}
-      fontClassName={TEMPLATE_FONT_CLASS}
-      canCreate={portfolios.length < MAX_PORTFOLIOS_PER_USER}
-    />
+    <LiveTemplates>
+      <TemplatePreview
+        templateId={parsed.data}
+        fontClassName={TEMPLATE_FONT_CLASS}
+        canCreate={portfolios.length < MAX_PORTFOLIOS_PER_USER}
+      />
+    </LiveTemplates>
   );
 }

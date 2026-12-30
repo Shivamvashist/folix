@@ -9,6 +9,7 @@ import { PublicTemplate } from '@/components/public/public-template';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
 import { parseStoredPortfolio } from '@/server/portfolio/parse-stored';
 import { findMyPortfolio } from '@/server/portfolio/portfolio-data';
+import { listOffTemplateIds, toWorn } from '@/server/templates/template-availability';
 
 export const metadata: Metadata = {
   title: 'Preview',
@@ -52,7 +53,7 @@ async function Preview({ params }: Pick<PreviewPageProps, 'params'>) {
     <>
       <main id="main" className={`grid flex-1 ${TEMPLATE_FONT_CLASS}`}>
         <PublicTemplate
-          templateId={stored.templateId}
+          templateId={toWorn(stored, await listOffTemplateIds()).templateId}
           content={content}
           theme={stored.theme}
           messagesTo={portfolio.acceptsMessages ? 'draft' : null}

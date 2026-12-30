@@ -14,6 +14,7 @@ import { sum } from '@/lib/activity';
 import { requireUser } from '@/server/auth/session';
 import { getMyActivity } from '@/server/engagement/activity-data';
 import { listMyPortfolios } from '@/server/portfolio/portfolio-data';
+import { listOffTemplateIds } from '@/server/templates/template-availability';
 
 /** How far back the figures on a card look, in days. */
 const RECENT = 30;
@@ -32,6 +33,7 @@ async function Portfolios() {
     listMyPortfolios(),
     getMyActivity(),
   ]);
+  const offTemplates = await listOffTemplateIds();
   const firstName = user.name.trim().split(/\s+/)[0] ?? '';
   const emptySlots = Math.max(0, MAX_PORTFOLIOS_PER_USER - portfolios.length);
   const activityOf = new Map(activity.pages.map((page) => [page.id, page]));
@@ -82,6 +84,7 @@ async function Portfolios() {
             <li key={portfolio.id} className="min-w-0">
               <PortfolioCard
                 portfolio={portfolio}
+                isTemplateOff={offTemplates.includes(portfolio.templateId)}
                 visits={sum(page?.views.slice(-RECENT) ?? [])}
                 messages={sum(page?.messages.slice(-RECENT) ?? [])}
               />

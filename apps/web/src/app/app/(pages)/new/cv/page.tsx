@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { CvFlow } from '@/components/intake/cv/cv-flow';
 import { CvLoading } from '@/components/intake/cv/cv-loading';
 import { LimitReached } from '@/components/intake/limit-reached';
+import { LiveTemplates } from '@/components/templates/live-templates';
 import { ROUTES } from '@/config/routes';
 import { parseTemplateParam, TEMPLATE_PARAM } from '@/lib/template-param';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
@@ -28,11 +29,13 @@ async function CvLoader({ searchParams }: Pick<PageProps<'/app/new/cv'>, 'search
   const [portfolios, params] = await Promise.all([listMyPortfolios(), searchParams]);
   if (portfolios.length >= MAX_PORTFOLIOS_PER_USER) return <LimitReached />;
   return (
-    <CvFlow
-      userId={user.id}
-      initialTemplateId={parseTemplateParam(params[TEMPLATE_PARAM])}
-      fontClassName={TEMPLATE_FONT_CLASS}
-      readsWithGemini={READS_CV_WITH_GEMINI}
-    />
+    <LiveTemplates>
+      <CvFlow
+        userId={user.id}
+        initialTemplateId={parseTemplateParam(params[TEMPLATE_PARAM])}
+        fontClassName={TEMPLATE_FONT_CLASS}
+        readsWithGemini={READS_CV_WITH_GEMINI}
+      />
+    </LiveTemplates>
   );
 }
