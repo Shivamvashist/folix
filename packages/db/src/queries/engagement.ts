@@ -1,5 +1,5 @@
-import type { MessageStatus, MessageView } from '@folix/schema';
-import { and, count, desc, eq, gte, inArray, ne, sql } from 'drizzle-orm';
+import type { MessageSort, MessageStatus, MessageView } from '@folix/schema';
+import { and, asc, count, desc, eq, gte, ilike, inArray, ne, or, sql } from 'drizzle-orm';
 
 import type { Database } from '../client';
 import { messages, portfolioViews } from '../schema/engagement';
@@ -148,41 +148,112 @@ export type InboxMessage = {
 /** A place in the list: the last message already shown. */
 export type MessageCursor = { createdAt: Date; id: string };
 
-/**
- * The user's messages across their portfolios, newest first, a page at a time. Archived ones
- * only when asked.
- */
+const MESSAGE_FIELDS = {
+  id: messages.id,
+  portfolioId: messages.portfolioId,
+  slug: portfolios.slug,
+  senderName: messages.senderName,
+  senderEmail: messages.senderEmail,
+  body: messages.body,
+  status: messages.status,
+  createdAt: messages.createdAt,
+};
+
+export type MessageQuery = {
+  view: MessageView;
+  limit: number;
+  sort?: MessageSort;
+  /** Only messages with this text in the name, the address or the message, in any case. */
+  search?: string;
+  /** Only messages to this one page. */
+  portfolioId?: string;
+  after?: MessageCursor;
+};
+
+const VIEW_FILTERS = {
+  inbox: ne(messages.status, 'archived'),
+  unread: eq(messages.status, 'unread'),
+  archived: eq(messages.status, 'archived'),
+} as const;
+
+/** `%` and `_` mean "anything" to the database. Typed by a person they are just characters. */
+function toPattern(search: string): string {
+  return `%${search.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
+}
+
+/** The user's messages across their portfolios, a page at a time. */
 export async function listMessages(
   db: Database,
   userId: string,
-  view: MessageView,
-  limit: number,
-  after?: MessageCursor,
+  { view, limit, sort = 'newest', search, portfolioId, after }: MessageQuery,
 ): Promise<InboxMessage[]> {
+  // A cursor made in JavaScript has milliseconds, the database has finer ones.
+  const sentAt = sql`date_trunc('milliseconds', ${messages.createdAt})`;
+  const direction = sort === 'newest' ? desc : asc;
+  const pattern = search ? toPattern(search) : undefined;
   return db
-    .select({
-      id: messages.id,
-      portfolioId: messages.portfolioId,
-      slug: portfolios.slug,
-      senderName: messages.senderName,
-      senderEmail: messages.senderEmail,
-      body: messages.body,
-      status: messages.status,
-      createdAt: messages.createdAt,
-    })
+    .select(MESSAGE_FIELDS)
     .from(messages)
     .innerJoin(portfolios, eq(portfolios.id, messages.portfolioId))
     .where(
       and(
         eq(portfolios.userId, userId),
-        view === 'archived' ? eq(messages.status, 'archived') : ne(messages.status, 'archived'),
+        VIEW_FILTERS[view],
+        portfolioId ? eq(messages.portfolioId, portfolioId) : undefined,
+        pattern
+          ? or(
+              ilike(messages.senderName, pattern),
+              ilike(messages.senderEmail, pattern),
+              ilike(messages.body, pattern),
+            )
+          : undefined,
         after
-          ? sql`(date_trunc('milliseconds', ${messages.createdAt}), ${messages.id}) < (${after.createdAt.toISOString()}::timestamptz, ${after.id}::uuid)`
+          ? sql`(${sentAt}, ${messages.id}) ${sort === 'newest' ? sql`<` : sql`>`} (${after.createdAt.toISOString()}::timestamptz, ${after.id}::uuid)`
           : undefined,
       ),
     )
-    .orderBy(desc(sql`date_trunc('milliseconds', ${messages.createdAt})`), desc(messages.id))
+    .orderBy(direction(sentAt), direction(messages.id))
     .limit(limit);
+}
+
+/** One message to the user, or null. Someone else's message is also null. */
+export async function findMessage(
+  db: Database,
+  userId: string,
+  messageId: string,
+): Promise<InboxMessage | null> {
+  const [row] = await db
+    .select(MESSAGE_FIELDS)
+    .from(messages)
+    .innerJoin(portfolios, eq(portfolios.id, messages.portfolioId))
+    .where(and(eq(portfolios.userId, userId), eq(messages.id, messageId)))
+    .limit(1);
+  return row ?? null;
+}
+
+export type DailyMessages = { portfolioId: string; day: string; messages: number };
+
+/** Messages per day (UTC) for every portfolio the user owns, from `since` (a `YYYY-MM-DD` day) on. */
+export async function listDailyMessages(
+  db: Database,
+  userId: string,
+  since: string,
+): Promise<DailyMessages[]> {
+  const day = sql<string>`to_char(${messages.createdAt} at time zone 'utc', 'YYYY-MM-DD')`;
+  return (
+    db
+      .select({ portfolioId: messages.portfolioId, day, messages: sql<number>`count(*)::int` })
+      .from(messages)
+      .innerJoin(portfolios, eq(portfolios.id, messages.portfolioId))
+      .where(
+        and(
+          eq(portfolios.userId, userId),
+          gte(messages.createdAt, sql`${since}::timestamp at time zone 'utc'`),
+        ),
+      )
+      // By position: the day is an expression with parameters, which the database would not see as the same.
+      .groupBy(sql`1`, sql`2`)
+  );
 }
 
 export async function countUnreadMessages(db: Database, userId: string): Promise<number> {
@@ -218,6 +289,17 @@ export async function setMessagesStatus(
     .update(messages)
     .set({ status, readAt: status === 'unread' ? null : sql`coalesce(${messages.readAt}, now())` })
     .where(inArray(messages.id, ids))
+    .returning({ id: messages.id });
+  return rows.length;
+}
+
+/** Marks everything the user has not read yet as read. Returns how many changed. */
+export async function markAllMessagesRead(db: Database, userId: string): Promise<number> {
+  const mine = db.select({ id: portfolios.id }).from(portfolios).where(eq(portfolios.userId, userId));
+  const rows = await db
+    .update(messages)
+    .set({ status: 'read', readAt: sql`coalesce(${messages.readAt}, now())` })
+    .where(and(eq(messages.status, 'unread'), inArray(messages.portfolioId, mine)))
     .returning({ id: messages.id });
   return rows.length;
 }

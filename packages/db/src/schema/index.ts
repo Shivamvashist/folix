@@ -1,4 +1,5 @@
 // Every table, one file per domain. drizzle-kit reads this file to generate migrations.
+export { AI_FEATURES, AI_OUTCOMES, type AiFeature, type AiOutcome, aiUsage } from './ai-usage';
 export { accounts, sessions, USER_ROLES, type UserRole, users, verifications } from './auth';
 export { messages, portfolioViews } from './engagement';
 export {

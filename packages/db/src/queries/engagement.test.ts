@@ -5,9 +5,13 @@ import { messages, type ReportReason, slugHistory, users, verifications } from '
 import { addUser, createTestDb, newPortfolio } from '../testing/create-test-db';
 import { deleteAccount, getAccountExport } from './account';
 import {
+  countUnreadMessages,
   createMessage,
   deleteMessages,
+  findMessage,
+  listDailyMessages,
   listMessages,
+  markAllMessagesRead,
   recordView,
   setAcceptsMessages,
   setMessagesStatus,
@@ -61,7 +65,7 @@ describe('messages', () => {
     const { userId } = await addPage('mail-twice');
     await write('mail-twice', 'same words', 'twice');
     expect(await write('mail-twice', 'same words', 'twice')).toEqual({ ok: true });
-    expect(await listMessages(db, userId, 'inbox', 10)).toHaveLength(1);
+    expect(await listMessages(db, userId, { view: 'inbox', limit: 10 })).toHaveLength(1);
   });
 
   it('refuses a page that is closed to messages or not there', async () => {
@@ -71,8 +75,8 @@ describe('messages', () => {
     expect(await write('nobody-here', 'hello', 'c')).toEqual({ ok: false, reason: 'notFound' });
   });
 
-  it('pages through every message once, also when several share a moment', async () => {
-    const { userId, portfolioId } = await addPage('mail-pages');
+  it.each(['newest', 'oldest'] as const)('pages through every message once, %s first', async (sort) => {
+    const { userId, portfolioId } = await addPage(`mail-pages-${sort}`);
     const createdAt = new Date('2026-01-01T00:00:00Z');
     await db.insert(messages).values(
       Array.from({ length: 7 }, (_, index) => ({
@@ -86,7 +90,7 @@ describe('messages', () => {
     const seen: string[] = [];
     let after: { createdAt: Date; id: string } | undefined;
     for (let page = 0; page < 4; page += 1) {
-      const rows = await listMessages(db, userId, 'inbox', 3, after);
+      const rows = await listMessages(db, userId, { view: 'inbox', limit: 3, sort, after });
       seen.push(...rows.map((row) => row.body));
       after = rows.at(-1) ?? after;
     }
@@ -94,15 +98,63 @@ describe('messages', () => {
     expect(seen).toHaveLength(7);
   });
 
+  it('finds messages by view, page, words and order', async () => {
+    const { userId, portfolioId } = await addPage('mail-find');
+    const add = (senderName: string, body: string, status: 'unread' | 'read' | 'archived', day: number) => ({
+      portfolioId,
+      senderName,
+      body,
+      status,
+      senderHash: 'find',
+      createdAt: new Date(Date.UTC(2026, 0, day)),
+    });
+    await db
+      .insert(messages)
+      .values([
+        add('Shivam', 'about the 100% remote role', 'unread', 1),
+        add('Someone', 'about 100 other things', 'read', 2),
+        add('Someone', 'an old one', 'archived', 3),
+      ]);
+    const bodies = async (query: Omit<Parameters<typeof listMessages>[2], 'limit'>) =>
+      (await listMessages(db, userId, { limit: 10, ...query })).map((row) => row.body);
+
+    expect(await bodies({ view: 'inbox' })).toEqual(['about 100 other things', 'about the 100% remote role']);
+    expect(await bodies({ view: 'inbox', sort: 'oldest' })).toEqual([
+      'about the 100% remote role',
+      'about 100 other things',
+    ]);
+    expect(await bodies({ view: 'unread' })).toEqual(['about the 100% remote role']);
+    expect(await bodies({ view: 'archived' })).toEqual(['an old one']);
+    expect(await bodies({ view: 'inbox', search: 'SHIVAM' })).toEqual(['about the 100% remote role']);
+    // The sign is a character to find, not "anything".
+    expect(await bodies({ view: 'inbox', search: '100%' })).toEqual(['about the 100% remote role']);
+    expect(await bodies({ view: 'inbox', portfolioId: '00000000-0000-4000-8000-000000000000' })).toEqual([]);
+
+    expect(await listDailyMessages(db, userId, '2026-01-02')).toHaveLength(2);
+    expect(await listDailyMessages(db, await addUser(db), '2026-01-01')).toEqual([]);
+  });
+
+  it('marks everything read, for one account only', async () => {
+    const mine = await addPage('mail-all-mine');
+    const other = await addPage('mail-all-other');
+    await write('mail-all-mine', 'one for me', 'all');
+    await write('mail-all-other', 'one for them', 'all');
+    expect(await markAllMessagesRead(db, mine.userId)).toBe(1);
+    expect(await countUnreadMessages(db, mine.userId)).toBe(0);
+    expect(await countUnreadMessages(db, other.userId)).toBe(1);
+  });
+
   it('never lets another account change or delete one', async () => {
     const { userId } = await addPage('mail-owned');
     await write('mail-owned', 'private', 'owned');
-    const [message] = await listMessages(db, userId, 'inbox', 1);
+    const [message] = await listMessages(db, userId, { view: 'inbox', limit: 1 });
     const stranger = await addUser(db);
     const ids = [message?.id ?? ''];
     expect(await setMessagesStatus(db, stranger, ids, 'archived')).toBe(0);
     expect(await deleteMessages(db, stranger, ids)).toBe(0);
-    expect(await listMessages(db, stranger, 'inbox', 10)).toEqual([]);
+    expect(await findMessage(db, stranger, ids[0] ?? '')).toBeNull();
+    expect((await findMessage(db, userId, ids[0] ?? ''))?.body).toBe('private');
+    expect(await listMessages(db, stranger, { view: 'inbox', limit: 10 })).toEqual([]);
     expect(await deleteMessages(db, userId, ids)).toBe(1);
   });
 });

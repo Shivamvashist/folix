@@ -51,6 +51,12 @@ export function findMessageErrors(draft: Pick<MessageDraft, MessageField>): Mess
   return errors;
 }
 
-/** The two lists of messages an owner has. */
-export const MESSAGE_VIEWS = ['inbox', 'archived'] as const;
+/** The lists of messages an owner can look at. The inbox is everything that is not archived. */
+export const MESSAGE_VIEWS = ['inbox', 'unread', 'archived'] as const;
 export type MessageView = (typeof MESSAGE_VIEWS)[number];
+
+export const MESSAGE_SORTS = ['newest', 'oldest'] as const;
+export type MessageSort = (typeof MESSAGE_SORTS)[number];
+
+/** The longest text an owner can search their messages for. */
+export const MESSAGE_SEARCH_MAX = 80;

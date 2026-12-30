@@ -41,6 +41,8 @@ export const portfolios = pgTable(
     takenDownAt: timestamp({ withTimezone: true }),
     takedownReason: text().$type<ReportReason>(),
     isSearchHidden: boolean().notNull().default(false),
+    /** Edits to a live page go live by themselves, once its owner pauses or leaves the editor. */
+    autoPublishes: boolean().notNull().default(false),
     /** Whether visitors see a "Send a message" button on the public page. */
     acceptsMessages: boolean().notNull().default(true),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

@@ -1,10 +1,10 @@
-import { and, desc, eq, gt, ne, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, gte, lte, ne, sql } from 'drizzle-orm';
 import type { Database } from '../client';
 import { users } from '../schema/auth';
 import { portfolios, type PublishedSnapshot } from '../schema/portfolios';
 import { slugHistory } from '../schema/slug-history';
 import { countSlugChanges, daysFromNow, isSlugHeld } from './slugs';
-import { isVersion } from './portfolios';
+import { isBehindDraft, isVersion } from './portfolios';
 
 /**
  * What makes a portfolio public and what the public reads. Every function that takes a `userId`
@@ -21,7 +21,14 @@ function isUniqueViolation(error: unknown): boolean {
   return 'cause' in error && isUniqueViolation(error.cause);
 }
 
+/**
+ * What a publish is for. An `update` brings a live page up to date and never makes one public: its owner
+ * may have unpublished it, or moved it, since they asked. An `automatic` one also needs the setting on.
+ */
+export type PublishMode = 'publish' | 'update' | 'automatic';
+
 type PublishInput = {
+  mode?: PublishMode;
   userId: string;
   portfolioId: string;
   slug: string;
@@ -39,6 +46,8 @@ type PublishInput = {
 
 export type PublishFailure =
   | 'notFound'
+  | 'notLive'
+  | 'autoOff'
   | 'takenDown'
   | 'accountBlocked'
   | 'stale'
@@ -85,6 +94,7 @@ export async function publishPortfolio(
         .select({
           slug: portfolios.slug,
           status: portfolios.status,
+          autoPublishes: portfolios.autoPublishes,
           isCurrent: sql<boolean>`${isVersion(input.draftUpdatedAt)}`,
         })
         .from(portfolios)
@@ -94,6 +104,13 @@ export async function publishPortfolio(
       if (current.status === 'takenDown') return { ok: false as const, reason: 'takenDown' as const };
       if (await isPublishingBlocked(tx, input.userId)) {
         return { ok: false as const, reason: 'accountBlocked' as const };
+      }
+      const isUpdate = input.mode === 'update' || input.mode === 'automatic';
+      if (isUpdate && (current.status !== 'published' || current.slug !== input.slug)) {
+        return { ok: false as const, reason: 'notLive' as const };
+      }
+      if (input.mode === 'automatic' && !current.autoPublishes) {
+        return { ok: false as const, reason: 'autoOff' as const };
       }
       if (!current.isCurrent) return { ok: false as const, reason: 'stale' as const };
 
@@ -191,6 +208,45 @@ export async function setSearchHidden(
     .where(and(eq(portfolios.id, portfolioId), eq(portfolios.userId, userId)))
     .returning({ slug: portfolios.slug });
   return row ?? null;
+}
+
+/** Whether edits to a live page go live by themselves. */
+export async function setAutoPublishes(
+  db: Database,
+  userId: string,
+  portfolioId: string,
+  autoPublishes: boolean,
+): Promise<boolean> {
+  const rows = await db
+    .update(portfolios)
+    .set({ autoPublishes })
+    .where(and(eq(portfolios.id, portfolioId), eq(portfolios.userId, userId)))
+    .returning({ id: portfolios.id });
+  return rows.length > 0;
+}
+
+/**
+ * Live pages that should have been updated by themselves and were not, because the browser was gone
+ * too soon. Left alone for an hour, so nobody's page changes while they are at work on it. After a week
+ * it is no accident any more: such a page cannot be published as it is, and its editor says why.
+ */
+export async function listPagesToUpdate(
+  db: Database,
+  limit: number,
+): Promise<{ portfolioId: string; userId: string }[]> {
+  return db
+    .select({ portfolioId: portfolios.id, userId: portfolios.userId })
+    .from(portfolios)
+    .where(
+      and(
+        eq(portfolios.autoPublishes, true),
+        lte(portfolios.updatedAt, sql`now() - interval '1 hour'`),
+        gte(portfolios.updatedAt, sql`now() - interval '7 days'`),
+        isBehindDraft(),
+      ),
+    )
+    .orderBy(desc(portfolios.updatedAt))
+    .limit(limit);
 }
 
 /** The public read: only a published portfolio, and only its snapshot. */

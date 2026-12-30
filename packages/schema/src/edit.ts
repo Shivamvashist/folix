@@ -72,7 +72,8 @@ function getTextLimit(content: PortfolioContent, path: ContentPath): number | nu
   const key = String(segments.at(-1));
   if (key === 'name') return TEXT_LIMITS.name;
   if (key === 'url') return TEXT_LIMITS.url;
-  if (key === 'stackLabel') return TEXT_LIMITS.listItem;
+  if (key === 'stackLabel') return TEXT_LIMITS.label;
+  if (segments.at(-2) === 'highlights') return TEXT_LIMITS.point;
   if (key === 'year') return 20;
   if (key === 'bio' || key === 'body') return TEXT_LIMITS.paragraph;
   if (key === 'title') return TEXT_LIMITS.short;
@@ -145,13 +146,13 @@ const ITEM_FACTORIES: Record<ListKind, () => Json> = {
 
 /** Largest size each list may reach. Mirrors the limits in the content schema. */
 const LIST_LIMITS: Record<ListKind, number> = {
-  projects: 12,
-  experience: 12,
+  projects: CONTENT_LIST_LIMITS.projects,
+  experience: CONTENT_LIST_LIMITS.experience,
   highlights: CONTENT_LIST_LIMITS.highlights,
   subsections: CONTENT_LIST_LIMITS.subsections,
-  skills: 8,
-  education: 6,
-  links: 8,
+  skills: CONTENT_LIST_LIMITS.skillGroups,
+  education: CONTENT_LIST_LIMITS.education,
+  links: CONTENT_LIST_LIMITS.links,
 };
 
 function getListKind(listPath: ContentPath): ListKind {

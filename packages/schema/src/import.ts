@@ -190,7 +190,7 @@ export function setPoints(content: PortfolioContent, path: ContentPath, text: st
     .slice(0, LIST_LIMITS.highlights)
     .map((line) => {
       const match = unused.findIndex((point) => tidy(point.text) === line);
-      if (match === -1) return userText(clip(line, TEXT_LIMITS.line));
+      if (match === -1) return userText(clip(line, TEXT_LIMITS.point));
       return unused.splice(match, 1)[0];
     });
   return setAt(content, segments, points) as PortfolioContent;

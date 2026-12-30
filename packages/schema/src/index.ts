@@ -1,7 +1,7 @@
 // Public API of @folix/schema. Other packages import from here, never from files inside.
 export { normalizeWebAddress, toImportUrl } from './url';
 export { toSafeUrl } from './safe-url';
-export { cleanText, clip, splitItems, tidy } from './text';
+export { cleanText, clip, clipWords, splitItems, splitLong, tidy } from './text';
 export {
   aiText,
   CONTENT_VERSION,
@@ -47,6 +47,8 @@ export {
   getMissingRequiredFields,
   intakeAnswersSchema,
   isOutcomeVague,
+  parseSkills,
+  splitLines,
   REQUIRED_INTAKE_FIELDS,
   type IntakeAnswers,
   type IntakeExperience,
@@ -86,11 +88,14 @@ export { messageInputSchema, type MessageInput } from './message';
 export {
   findMessageErrors,
   MESSAGE_LIMITS,
+  MESSAGE_SEARCH_MAX,
+  MESSAGE_SORTS,
   MESSAGE_STATUSES,
   MESSAGE_VIEWS,
   type MessageDraft,
   type MessageErrors,
   type MessageField,
+  type MessageSort,
   type MessageStatus,
   type MessageView,
 } from './message-rules';
@@ -136,6 +141,7 @@ export {
   HEADING_FONT_IDS,
   REEL_CLIP_SECONDS,
   REEL_PACES,
+  RETIRED_AVATARS,
   TEMPLATE_IDS,
   type AccentId,
   type AvatarId,

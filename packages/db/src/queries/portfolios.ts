@@ -16,7 +16,26 @@ import { daysFromNow } from './slugs';
 export type PortfolioSummary = Pick<
   PortfolioRow,
   'id' | 'slug' | 'templateId' | 'status' | 'publishedAt' | 'updatedAt'
-> & { name: string; role: string };
+> & {
+  name: string;
+  role: string;
+  /** The page is live, and its draft has moved on since. */
+  hasUnpublishedChanges: boolean;
+};
+
+/**
+ * A live page whose draft is no longer what visitors see. The times are checked first: they settle it
+ * for most rows, and a snapshot from before a change of the content's shape is not a change.
+ */
+export function isBehindDraft() {
+  return sql<boolean>`(${portfolios.status} = 'published'
+    and ${portfolios.updatedAt} > ${portfolios.publishedAt}
+    and ${portfolios.publishedSnapshot} is distinct from jsonb_build_object(
+      'content', ${portfolios.draftContent},
+      'templateId', ${portfolios.templateId},
+      'theme', ${portfolios.theme}
+    ))`;
+}
 
 export async function listPortfoliosByUser(db: Database, userId: string): Promise<PortfolioSummary[]> {
   return db
@@ -29,6 +48,7 @@ export async function listPortfoliosByUser(db: Database, userId: string): Promis
       updatedAt: portfolios.updatedAt,
       name: sql<string>`${portfolios.draftContent} -> 'basics' ->> 'name'`,
       role: sql<string>`${portfolios.draftContent} -> 'basics' ->> 'role'`,
+      hasUnpublishedChanges: isBehindDraft(),
     })
     .from(portfolios)
     .where(eq(portfolios.userId, userId))

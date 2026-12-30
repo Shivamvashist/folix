@@ -181,7 +181,7 @@ describe('editing before importing', () => {
     content = setPoints(content, 'projects.0.highlights', `${'long '.repeat(90)}\n${'p\n'.repeat(20)}`);
     expect(content.skills[0]?.items).toHaveLength(20);
     expect(content.projects[0]?.stack).toHaveLength(12);
-    expect(content.projects[0]?.highlights).toHaveLength(8);
+    expect(content.projects[0]?.highlights).toHaveLength(12);
     expect(portfolioContentSchema.safeParse(content).success).toBe(true);
   });
 

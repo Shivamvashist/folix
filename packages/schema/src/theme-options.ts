@@ -18,6 +18,10 @@ export const TEMPLATE_IDS = [
   'loupe',
   'weft',
   'cameo',
+  'unfold',
+  'chord',
+  'kiln',
+  'mantle',
 ] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 export const DEFAULT_TEMPLATE_ID: TemplateId = 'folio';
@@ -44,6 +48,10 @@ export const HEADING_FONT_IDS = [
   'newsreader',
   'young-serif',
   'hedvig',
+  'bagel-fat',
+  'big-shoulders',
+  'gloock',
+  'grenze-gotisch',
   'jetbrains',
 ] as const;
 export type HeadingFontId = (typeof HEADING_FONT_IDS)[number];
@@ -63,18 +71,27 @@ export const REEL_CLIP_SECONDS = { min: 3, max: 60 } as const;
 export const AVATAR_IDS = [
   'bucket',
   'shades',
-  'quiff',
-  'curls',
-  'bun',
-  'beanie',
-  'bob',
+  'grillz',
   'turban',
-  'scarf',
-  'silver',
-  'robot',
-  'cat',
+  'beanie',
+  'bubblegum',
+  'headphones',
+  'wink',
+  'dandy',
 ] as const;
 export type AvatarId = (typeof AVATAR_IDS)[number];
-export const DEFAULT_AVATAR_ID: AvatarId = 'quiff';
+export const DEFAULT_AVATAR_ID: AvatarId = 'headphones';
+/** Characters that were taken out. A portfolio saved with one gets the character nearest to it. */
+export const RETIRED_AVATARS: Readonly<Record<string, AvatarId>> = {
+  quiff: 'headphones',
+  curls: 'wink',
+  bun: 'bubblegum',
+  bob: 'bubblegum',
+  scarf: 'wink',
+  butterflies: 'bubblegum',
+  silver: 'dandy',
+  robot: 'headphones',
+  cat: 'wink',
+};
 /** Who stands in for Shivam, whose name the example content uses. */
 export const DEMO_AVATAR_ID: AvatarId = 'bucket';

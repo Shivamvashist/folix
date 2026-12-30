@@ -15,10 +15,14 @@ export const TEXT_LIMITS = {
   name: 80,
   short: 120,
   line: 240,
+  /** One thing someone did. Real CVs often need three lines for it. */
+  point: 400,
   paragraph: 900,
   url: 400,
+  /** The name of a stack line. */
+  label: 40,
   /** One skill or one tool in a stack line. */
-  listItem: 40,
+  listItem: 60,
 } as const;
 
 /**
@@ -53,7 +57,12 @@ const linkSchema = z.strictObject({
 export const DEFAULT_STACK_LABEL = 'Stack';
 
 export const LIST_LIMITS = {
-  highlights: 8,
+  projects: 12,
+  experience: 12,
+  education: 6,
+  skillGroups: 8,
+  links: 8,
+  highlights: 12,
   subsections: 6,
   stack: 12,
   skillItems: 20,
@@ -61,7 +70,7 @@ export const LIST_LIMITS = {
 
 /** The tools line that sits under a project or role title. Its label is editable. */
 const stackFields = {
-  stackLabel: textSchema(40),
+  stackLabel: textSchema(TEXT_LIMITS.label),
   stack: z.array(textSchema(TEXT_LIMITS.listItem)).max(LIST_LIMITS.stack),
 };
 
@@ -72,7 +81,7 @@ const experienceSchema = z.strictObject({
   /** Free text, such as "2022 to now". */
   period: textSchema(TEXT_LIMITS.short),
   ...stackFields,
-  highlights: z.array(aiTextSchema(TEXT_LIMITS.line)).max(LIST_LIMITS.highlights),
+  highlights: z.array(aiTextSchema(TEXT_LIMITS.point)).max(LIST_LIMITS.highlights),
 });
 
 /** A section the owner adds to a project and names themselves, such as "The problem" or "What I learned". */
@@ -92,7 +101,7 @@ const projectSchema = z.strictObject({
   role: textSchema(TEXT_LIMITS.short),
   year: textSchema(20),
   ...stackFields,
-  highlights: z.array(aiTextSchema(TEXT_LIMITS.line)).max(LIST_LIMITS.highlights),
+  highlights: z.array(aiTextSchema(TEXT_LIMITS.point)).max(LIST_LIMITS.highlights),
   subsections: z.array(subsectionSchema).max(LIST_LIMITS.subsections),
   url: urlSchema,
 });
@@ -129,12 +138,12 @@ export const portfolioContentSchema = z.strictObject({
     /** Shown only when `contact.showEmail` is on. */
     email: textSchema(TEXT_LIMITS.short),
     availability: textSchema(TEXT_LIMITS.short),
-    links: z.array(linkSchema).max(8),
+    links: z.array(linkSchema).max(LIST_LIMITS.links),
   }),
-  projects: z.array(projectSchema).max(12),
-  experience: z.array(experienceSchema).max(12),
-  skills: z.array(skillGroupSchema).max(8),
-  education: z.array(educationSchema).max(6),
+  projects: z.array(projectSchema).max(LIST_LIMITS.projects),
+  experience: z.array(experienceSchema).max(LIST_LIMITS.experience),
+  skills: z.array(skillGroupSchema).max(LIST_LIMITS.skillGroups),
+  education: z.array(educationSchema).max(LIST_LIMITS.education),
   contact: z.strictObject({
     showEmail: z.boolean(),
     invitation: textSchema(TEXT_LIMITS.line),

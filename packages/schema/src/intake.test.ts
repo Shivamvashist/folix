@@ -4,9 +4,12 @@ import { portfolioContentSchema } from './content';
 import {
   buildContentFromAnswers,
   createEmptyAnswers,
+  createEmptyExperience,
+  createEmptyProject,
   getMissingRequiredFields,
   intakeAnswersSchema,
   isOutcomeVague,
+  parseSkills,
 } from './intake';
 
 function fullAnswers() {
@@ -22,14 +25,22 @@ function fullAnswers() {
       work: ['- Moved rendering to the server', '', '• Cut the bundle by 60%'].join('\n'),
       outcome: 'Down to 1.1s.',
       stack: 'React, Next.js, ',
+      year: '2024',
+      url: 'shop.example.com',
     },
-    { title: '   ', work: '', outcome: '', stack: '' },
+    { ...createEmptyProject(), title: '   ' },
   ];
   answers.experience = [
-    { company: 'Acme', role: 'Engineer', period: '2022 to now', highlights: ['Led perf work', ' '] },
+    {
+      company: 'Acme',
+      role: 'Engineer',
+      period: '2022 to now',
+      highlights: ['Led perf work', ' '],
+      stack: 'Go',
+    },
   ];
   answers.skills = 'React, TypeScript\nAccessibility';
-  answers.links = { github: 'github.com/shivam', linkedin: '', website: 'javascript:alert(1)' };
+  answers.links = { github: 'github.com/shivam', linkedin: '', website: 'javascript:alert(1)', more: '' };
   return answers;
 }
 import { normalizeWebAddress } from './url';
@@ -71,6 +82,39 @@ describe('buildContentFromAnswers', () => {
     ]);
   });
 
+  it('keeps the year, the address and the tools of the work', () => {
+    const content = buildContentFromAnswers(fullAnswers());
+    expect(content.projects[0]).toMatchObject({ year: '2024', url: 'https://shop.example.com/' });
+    expect(content.experience[0]?.stack).toEqual(['Go']);
+  });
+
+  it('names other links by where they lead, once each', () => {
+    const answers = fullAnswers();
+    answers.links.more = 'https://www.behance.net/shivam\ngithub.com/shivam\nnot a link\nblog.example.com/me';
+    expect(buildContentFromAnswers(answers).basics.links.map((link) => link.label)).toEqual([
+      'GitHub',
+      'Behance',
+      'blog.example.com',
+    ]);
+  });
+
+  it('loses no word of a point that is too long', () => {
+    const answers = fullAnswers();
+    const long = Array.from({ length: 40 }, (_, at) => `Sentence number ${at} is here.`).join(' ');
+    answers.experience = [{ ...createEmptyExperience(), company: 'Acme', highlights: [long] }];
+    const points = buildContentFromAnswers(answers).experience[0]?.highlights.map((item) => item.text) ?? [];
+    expect(points.length).toBeGreaterThan(1);
+    expect(points.join(' ')).toBe(long);
+    expect(points.every((text) => text.endsWith('.'))).toBe(true);
+  });
+
+  it('opens answers that were saved before the later fields', () => {
+    const { year: _year, url: _url, ...project } = createEmptyProject();
+    const { more: _more, ...links } = createEmptyAnswers().links;
+    const saved = { ...createEmptyAnswers(), projects: [project], links };
+    expect(intakeAnswersSchema.parse(saved)).toMatchObject({ projects: [{ year: '' }], links: { more: '' } });
+  });
+
   it('hides sections with nothing in them, and builds from the bare minimum', () => {
     const answers = createEmptyAnswers();
     answers.name = 'Shivam';
@@ -88,6 +132,16 @@ describe('buildContentFromAnswers', () => {
     expect(content.basics.headline.text).toBe('');
     expect(content.basics.bio.text).toBe('');
     expect(content.projects).toEqual([]);
+  });
+});
+
+describe('parseSkills', () => {
+  it('reads named groups, plain lists, and commas in brackets', () => {
+    expect(parseSkills('Languages: Go, SQL\nReact, Vue\nCloud: AWS (EC2, S3), Docker\nEmpty: ')).toEqual([
+      { group: 'Languages', items: ['Go', 'SQL'] },
+      { group: 'Core skills', items: ['React', 'Vue'] },
+      { group: 'Cloud', items: ['AWS (EC2, S3)', 'Docker'] },
+    ]);
   });
 });
 

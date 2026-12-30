@@ -8,6 +8,7 @@ export {
   findUserRole,
   getAccountExport,
 } from './queries/account';
+export { recordAiUsage, type AiUsage } from './queries/ai-usage';
 export {
   createPortfolioWithinLimit,
   deletePortfolio,
@@ -21,26 +22,34 @@ export {
 export {
   findPublishedBySlug,
   isPublishingBlocked,
+  listPagesToUpdate,
   listPublishedSlugs,
   publishPortfolio,
+  setAutoPublishes,
   setSearchHidden,
   unpublishPortfolio,
   type PublishFailure,
+  type PublishMode,
 } from './queries/publishing';
 export {
   countUnreadMessages,
   createMessage,
   deleteMessages,
+  findMessage,
+  listDailyMessages,
   listDailyViews,
   listMessages,
   listTotalViews,
+  markAllMessagesRead,
   recordView,
   setAcceptsMessages,
   setMessagesStatus,
   type CreateMessageResult,
+  type DailyMessages,
   type DailyViews,
   type InboxMessage,
   type MessageCursor,
+  type MessageQuery,
 } from './queries/engagement';
 export {
   countReportedPages,

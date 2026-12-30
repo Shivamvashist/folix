@@ -7,6 +7,7 @@ import {
   HEADING_FONT_IDS,
   REEL_CLIP_SECONDS,
   REEL_PACES,
+  RETIRED_AVATARS,
   TEMPLATE_IDS,
 } from './theme-options';
 
@@ -32,6 +33,12 @@ export const reelTimingSchema = z.strictObject({
 
 export type ReelTiming = z.infer<typeof reelTimingSchema>;
 
+const avatarSchema = z.preprocess(
+  (value) =>
+    typeof value === 'string' && Object.hasOwn(RETIRED_AVATARS, value) ? RETIRED_AVATARS[value] : value,
+  z.enum(AVATAR_IDS),
+);
+
 export const themeSchema = z.strictObject({
   accent: z.enum(ACCENT_IDS),
   /** Missing means the template's own fonts. */
@@ -39,7 +46,7 @@ export const themeSchema = z.strictObject({
   /** Reel only. Missing means automatic timing at the natural pace. */
   reel: reelTimingSchema.optional(),
   /** Cameo only. Missing means `DEFAULT_AVATAR_ID`. */
-  avatar: z.enum(AVATAR_IDS).optional(),
+  avatar: avatarSchema.optional(),
 });
 
 export type Theme = z.infer<typeof themeSchema>;

@@ -120,6 +120,7 @@ export async function getAccountExport(db: Database, userId: string) {
         takedownReason: portfolios.takedownReason,
         isSearchHidden: portfolios.isSearchHidden,
         acceptsMessages: portfolios.acceptsMessages,
+        autoPublishes: portfolios.autoPublishes,
         createdAt: portfolios.createdAt,
         updatedAt: portfolios.updatedAt,
       })

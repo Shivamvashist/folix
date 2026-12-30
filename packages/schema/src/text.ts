@@ -19,10 +19,32 @@ export function tidy(text: string): string {
   return text.replace(/\s+/g, ' ').trim();
 }
 
-/** Splits typed text on commas and new lines, dropping blanks. */
+/** Cuts text to a length after a whole sentence, or else after a whole word. */
+export function clipWords(text: string, maxLength: number): string {
+  if (text.length <= maxLength) return text;
+  const cut = clip(text, maxLength + 1);
+  const sentence = /^[\s\S]*[.!?](?=\s)/.exec(cut)?.[0] ?? '';
+  if (sentence.length > maxLength / 2) return sentence;
+  const words = cut.replace(/\s+\S*$/, '');
+  return clip(words, maxLength);
+}
+
+/** Text in pieces that each fit, broken between sentences or words, so nothing of it is lost. */
+export function splitLong(text: string, maxLength: number): string[] {
+  const pieces: string[] = [];
+  let rest = text.trim();
+  while (rest !== '') {
+    const piece = clipWords(rest, maxLength);
+    pieces.push(piece);
+    rest = rest.slice(piece.length).trim();
+  }
+  return pieces;
+}
+
+/** Splits typed text on commas and new lines, dropping blanks. Commas in brackets stay: "AWS (EC2, S3)". */
 export function splitItems(text: string): string[] {
   return text
-    .split(/[,\n]/)
+    .split(/,(?![^()\n]*\))|\n/)
     .map(tidy)
     .filter((item) => item !== '');
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { themeSchema } from './theme';
+import { RETIRED_AVATARS } from './theme-options';
 
 describe('themeSchema', () => {
   it('accepts a theme saved before Reel timings existed', () => {
@@ -34,6 +35,14 @@ describe('themeSchema', () => {
   it('accepts a character from the list, and nothing else', () => {
     expect(themeSchema.safeParse({ accent: 'sky', avatar: 'shades' }).success).toBe(true);
     expect(themeSchema.safeParse({ accent: 'sky', avatar: '../secret' }).success).toBe(false);
+    expect(themeSchema.safeParse({ accent: 'sky', avatar: 'toString' }).success).toBe(false);
+  });
+
+  it('gives a portfolio saved with a retired character the one nearest to it', () => {
+    for (const [retired, successor] of Object.entries(RETIRED_AVATARS)) {
+      expect(themeSchema.parse({ accent: 'sky', avatar: retired }).avatar).toBe(successor);
+    }
+    expect(themeSchema.parse({ accent: 'sky' })).toEqual({ accent: 'sky' });
   });
 
   it('rejects more clip timings than any portfolio can have', () => {

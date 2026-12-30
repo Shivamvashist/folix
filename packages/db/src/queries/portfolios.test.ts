@@ -1,12 +1,21 @@
+import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { Database } from '../client';
 import { addUser, createTestDb, newPortfolio } from '../testing/create-test-db';
-import { createPortfolioWithinLimit, deletePortfolio, findPortfolioForUser, saveDraft } from './portfolios';
+import {
+  createPortfolioWithinLimit,
+  deletePortfolio,
+  findPortfolioForUser,
+  listPortfoliosByUser,
+  saveDraft,
+} from './portfolios';
 import {
   findPublishedBySlug,
+  listPagesToUpdate,
   listPublishedSlugs,
   publishPortfolio,
+  setAutoPublishes,
   setSearchHidden,
   unpublishPortfolio,
 } from './publishing';
@@ -24,6 +33,8 @@ async function addPortfolio(userId?: string) {
   return input;
 }
 
+const LIMITS = { holdDays: 30, maxChanges: 3, maxReleases: 4, changeWindowDays: 30 };
+
 async function publish(owner: { userId: string; portfolioId: string }, slug: string, draftUpdatedAt?: Date) {
   const row = await findPortfolioForUser(db, owner.userId, owner.portfolioId);
   if (!row) throw new Error('No portfolio to publish.');
@@ -33,10 +44,7 @@ async function publish(owner: { userId: string; portfolioId: string }, slug: str
     slug,
     snapshot: { content: row.draftContent, templateId: row.templateId, theme: row.theme },
     draftUpdatedAt: draftUpdatedAt ?? row.updatedAt,
-    holdDays: 30,
-    maxChanges: 3,
-    maxReleases: 4,
-    changeWindowDays: 30,
+    ...LIMITS,
   });
 }
 
@@ -183,5 +191,87 @@ describe('publishing', () => {
     await endTakedown(db, bad.portfolioId, 'unpublished');
     expect((await publish(copy, 'scam-copy')).ok).toBe(true);
     expect((await deletePortfolio(db, userId, bad.portfolioId, 30)).ok).toBe(true);
+  });
+});
+
+describe('a live page and its draft', () => {
+  async function edit(owner: Awaited<ReturnType<typeof addPortfolio>>, name: string) {
+    const row = await findPortfolioForUser(db, owner.userId, owner.portfolioId);
+    if (!row) throw new Error('No portfolio to edit.');
+    const content = { ...row.draftContent, basics: { ...row.draftContent.basics, name } };
+    const saved = await saveDraft(db, {
+      userId: owner.userId,
+      portfolioId: owner.portfolioId,
+      baseUpdatedAt: row.updatedAt,
+      templateId: row.templateId,
+      theme: row.theme,
+      content,
+    });
+    expect(saved.ok).toBe(true);
+  }
+  const isBehind = async (userId: string) =>
+    (await listPortfoliosByUser(db, userId))[0]?.hasUnpublishedChanges;
+  /** As if the last edit was two hours ago. */
+  const age = (portfolioId: string) =>
+    db.execute(sql`update portfolios set updated_at = now() - interval '2 hours',
+      published_at = now() - interval '3 hours' where id = ${portfolioId}`);
+
+  it('says when the draft has moved on, and when it is back', async () => {
+    const owner = await addPortfolio();
+    expect(await isBehind(owner.userId)).toBe(false);
+    await publish(owner, 'behind-page');
+    expect(await isBehind(owner.userId)).toBe(false);
+    await edit(owner, 'Shivam S.');
+    expect(await isBehind(owner.userId)).toBe(true);
+    await edit(owner, 'Shivam');
+    expect(await isBehind(owner.userId)).toBe(false);
+    await edit(owner, 'Shivam S.');
+    await publish(owner, 'behind-page');
+    expect(await isBehind(owner.userId)).toBe(false);
+  });
+
+  it('lists what is left to update: only live pages that asked for it and were left alone', async () => {
+    const owner = await addPortfolio();
+    const ids = async () => (await listPagesToUpdate(db, 10)).map((page) => page.portfolioId);
+    await publish(owner, 'auto-page');
+    await edit(owner, 'Shivam S.');
+    await age(owner.portfolioId);
+    expect(await ids()).toEqual([]);
+    expect(await setAutoPublishes(db, await addUser(db), owner.portfolioId, true)).toBe(false);
+    expect(await setAutoPublishes(db, owner.userId, owner.portfolioId, true)).toBe(true);
+    expect(await ids()).toEqual([owner.portfolioId]);
+    await edit(owner, 'Shivam T.');
+    expect(await ids()).toEqual([]);
+    await age(owner.portfolioId);
+    await unpublishPortfolio(db, owner.userId, owner.portfolioId);
+    expect(await ids()).toEqual([]);
+  });
+
+  it('updates a live page only, and by itself only when that is switched on', async () => {
+    const owner = await addPortfolio();
+    const update = async (mode: 'update' | 'automatic', slug = 'mode-page') => {
+      const row = await findPortfolioForUser(db, owner.userId, owner.portfolioId);
+      if (!row) throw new Error('No portfolio to publish.');
+      const result = await publishPortfolio(db, {
+        ...LIMITS,
+        mode,
+        userId: owner.userId,
+        portfolioId: owner.portfolioId,
+        slug,
+        snapshot: { content: row.draftContent, templateId: row.templateId, theme: row.theme },
+        draftUpdatedAt: row.updatedAt,
+      });
+      return result.ok ? 'ok' : result.reason;
+    };
+    expect(await update('update')).toBe('notLive');
+    await publish(owner, 'mode-page');
+    expect(await update('update')).toBe('ok');
+    expect(await update('update', 'other-page')).toBe('notLive');
+    expect(await update('automatic')).toBe('autoOff');
+    await setAutoPublishes(db, owner.userId, owner.portfolioId, true);
+    expect(await update('automatic')).toBe('ok');
+    await unpublishPortfolio(db, owner.userId, owner.portfolioId);
+    expect(await update('automatic')).toBe('notLive');
+    expect((await findPortfolioForUser(db, owner.userId, owner.portfolioId))?.status).toBe('unpublished');
   });
 });
