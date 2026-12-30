@@ -27,6 +27,10 @@ type EditorState = {
   typingPath: string | null;
   /** What of the text being typed will not be kept. Shown until it is put right. */
   notice: string | null;
+  /** Where the page is public, or null while it is not. */
+  liveSlug: string | null;
+  /** The exact document visitors see, when known. Undoing back to it counts as up to date again. */
+  liveDocument: EditorDocument | null;
 };
 
 type EditorActions = {
@@ -38,6 +42,8 @@ type EditorActions = {
   type: (path: string, edit: (content: PortfolioContent) => PortfolioContent) => void;
   /** Ends typing in a field. `keep: false` puts back what was there, as if nothing was typed. */
   endTyping: (path: string, options: { keep: boolean }) => void;
+  /** After publishing: this document is what visitors see now. */
+  setLive: (slug: string | null, document: EditorDocument | null) => void;
   setNotice: (notice: string | null) => void;
   setTemplate: (templateId: TemplateId) => void;
   setTheme: (theme: Theme) => void;
@@ -50,7 +56,16 @@ export type EditorStore = StoreApi<EditorState & EditorActions>;
 
 const MAX_HISTORY = 50;
 
-export function createEditorStore(initial: EditorDocument): EditorStore {
+type LiveStart = {
+  slug: string | null;
+  /** The live page is the same as the draft. */
+  isUpToDate: boolean;
+};
+
+export function createEditorStore(
+  initial: EditorDocument,
+  live: LiveStart = { slug: null, isUpToDate: false },
+): EditorStore {
   return createStore<EditorState & EditorActions>()((set, get) => ({
     document: initial,
     past: [],
@@ -58,6 +73,8 @@ export function createEditorStore(initial: EditorDocument): EditorStore {
     isShowingLocks: false,
     typingPath: null,
     notice: null,
+    liveSlug: live.slug,
+    liveDocument: live.slug !== null && live.isUpToDate ? initial : null,
 
     change: (next) => {
       const { document, past } = get();
@@ -98,6 +115,8 @@ export function createEditorStore(initial: EditorDocument): EditorStore {
         ...(!keep && before ? { document: before, past: past.slice(0, -1) } : {}),
       });
     },
+
+    setLive: (liveSlug, liveDocument) => set({ liveSlug, liveDocument }),
 
     setNotice: (notice) => set({ notice }),
 

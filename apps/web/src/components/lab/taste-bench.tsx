@@ -3,10 +3,10 @@
 import { TASTE_ANSWER_MS } from '@folix/templates/tastes';
 import { useEffect, useState } from 'react';
 
-import { TasteTile } from '@/components/tour/taste-tile';
-import { getTasteLook, type TasteId } from '@/components/tour/tour-looks';
-import { SCENES } from '@/components/tour/tour-tastes';
-import { TOUR } from '@/content/tour';
+import { getTasteLook } from '@/components/tastes/looks';
+import { SCENES } from '@/components/tastes/scenes';
+import { TasteTile } from '@/components/tastes/taste-tile';
+import { type TasteId, TASTES } from '@/content/tastes';
 
 /** The taste tiles of the tour. Here a pick goes nowhere, and can be made again. */
 export function TasteBench({ className, titleClassName }: { className: string; titleClassName: string }) {
@@ -27,7 +27,7 @@ export function TasteBench({ className, titleClassName }: { className: string; t
         Point at one, then press it. Five templates in one word each.
       </p>
       <ul className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-5">
-        {TOUR.tastes.options.map((option) => (
+        {TASTES.map((option) => (
           <li key={option.id}>
             <TasteTile
               look={getTasteLook(option.id)}

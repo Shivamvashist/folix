@@ -25,14 +25,13 @@ export function TemplateChoice({ content, value, onChange, fontClassName }: Temp
             <p className="text-sm text-muted-foreground">{collection.description}</p>
           </div>
           <div className="grid gap-5 md:grid-cols-2">
-            {collection.templates.map((template, index) => (
+            {collection.templates.map((template) => (
               <TemplateTile
                 key={template.id}
                 template={template}
                 content={content}
                 isSelected={template.id === value}
                 onSelect={() => onChange(template.id)}
-                index={index}
                 fontClassName={fontClassName}
               />
             ))}

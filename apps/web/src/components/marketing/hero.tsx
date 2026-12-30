@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 
 import { Container } from '@/components/layout/container';
-import { HeroDesk } from '@/components/marketing/hero-desk';
+import { HeroMachine } from '@/components/marketing/hero-machine';
 import { LinkButton } from '@/components/shared/link-button';
 import { ROUTES } from '@/config/routes';
 import { HERO } from '@/content/marketing';
@@ -12,10 +12,11 @@ import { HERO } from '@/content/marketing';
  */
 export function Hero() {
   return (
-    <section aria-labelledby="hero-title" className="relative overflow-x-clip">
+    // Over what follows it: the camera goes into the machine, and nothing may shine through.
+    <section aria-labelledby="hero-title" className="relative z-10 overflow-x-clip">
       <div aria-hidden="true" className="ruled absolute inset-0 -z-10" />
 
-      <Container className="grid items-center gap-x-10 gap-y-14 pt-14 pb-20 sm:pt-20 lg:grid-cols-[1.15fr_0.85fr] lg:pt-24 lg:pb-28">
+      <Container className="grid items-center gap-x-10 gap-y-14 pt-14 pb-16 sm:pt-20 lg:grid-cols-[1.15fr_0.85fr] lg:pt-6 lg:pb-14">
         <div>
           <h1 id="hero-title" className="font-display text-display font-semibold">
             <span className="block animate-rise whitespace-nowrap [animation-delay:80ms]">
@@ -65,7 +66,7 @@ export function Hero() {
           </p>
         </div>
 
-        <HeroDesk />
+        <HeroMachine />
       </Container>
     </section>
   );

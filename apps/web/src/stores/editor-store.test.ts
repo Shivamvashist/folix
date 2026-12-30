@@ -45,4 +45,18 @@ describe('the editor store', () => {
     store.getState().setTemplate('folio');
     expect(store.getState().past).toEqual([]);
   });
+
+  it('knows the live page again when an edit is undone', () => {
+    const start = { content: createDemoContent(), templateId: 'folio', theme: { accent: 'lime' } } as const;
+    const store = createEditorStore(start, { slug: 'shivam', isUpToDate: true });
+    const isLive = () => store.getState().document === store.getState().liveDocument;
+    expect(isLive()).toBe(true);
+    typeName(store, 'Someone');
+    expect(isLive()).toBe(false);
+    store.getState().undo();
+    expect(isLive()).toBe(true);
+    store.getState().redo();
+    store.getState().setLive('shivam', store.getState().document);
+    expect(isLive()).toBe(true);
+  });
 });

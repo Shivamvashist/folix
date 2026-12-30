@@ -3,6 +3,9 @@ import { type IntakeAnswers, isOutcomeVague } from '@folix/schema';
 import { getFirstName } from '@/components/intake/answers-path';
 import type { IntakeStep } from '@/components/intake/intake-types';
 
+/** The parts of the quick form, in order. The last one is not a question: it is where the look is picked. */
+export const QUICK_FORM_CHAPTERS = ['You', 'Best work', 'Background', 'Look'] as const;
+
 /** Questions about a project need one: its answers have nowhere to go without a name. */
 const hasProject = (answers: IntakeAnswers) => (answers.projects[0]?.title ?? '').trim() !== '';
 
@@ -14,6 +17,7 @@ const hasProject = (answers: IntakeAnswers) => (answers.projects[0]?.title ?? ''
 export const QUICK_FORM_STEPS: readonly IntakeStep[] = [
   {
     id: 'name',
+    chapter: 'You',
     eyebrow: 'Hello',
     question: () => 'First things first. What should we call you?',
     hint: 'Your name as you want it at the top of your portfolio.',
@@ -30,6 +34,7 @@ export const QUICK_FORM_STEPS: readonly IntakeStep[] = [
   },
   {
     id: 'role',
+    chapter: 'You',
     eyebrow: 'About you',
     question: (answers) => `Nice to meet you, ${getFirstName(answers) || 'friend'}. What do you do?`,
     hint: 'The title you want people to remember you by.',
@@ -54,6 +59,7 @@ export const QUICK_FORM_STEPS: readonly IntakeStep[] = [
   },
   {
     id: 'headline',
+    chapter: 'You',
     eyebrow: 'About you',
     question: () => 'In one sentence, what are you best at?',
     hint: 'This becomes the headline of your page. Say what you do and why it matters.',
@@ -70,6 +76,7 @@ export const QUICK_FORM_STEPS: readonly IntakeStep[] = [
   },
   {
     id: 'location',
+    chapter: 'You',
     eyebrow: 'About you',
     question: () => 'Where are you based?',
     hint: 'A city is enough. Leave it out if you prefer.',
@@ -86,6 +93,7 @@ export const QUICK_FORM_STEPS: readonly IntakeStep[] = [
   },
   {
     id: 'bio',
+    chapter: 'You',
     eyebrow: 'About you',
     question: () => 'Tell us a little about how you work.',
     hint: 'Two or three sentences for the About section. What do you care about? What do people come to you for?',
@@ -103,6 +111,7 @@ export const QUICK_FORM_STEPS: readonly IntakeStep[] = [
   },
   {
     id: 'project',
+    chapter: 'Best work',
     eyebrow: 'Your best work',
     question: () => 'Now the good part. Which project are you proudest of?',
     hint: 'Just its name for now. We will ask about it next.',
@@ -118,6 +127,7 @@ export const QUICK_FORM_STEPS: readonly IntakeStep[] = [
   },
   {
     id: 'work',
+    chapter: 'Best work',
     isAsked: hasProject,
     eyebrow: 'Your best work',
     question: (answers) => `What did you do on “${answers.projects[0]?.title.trim() || 'it'}”?`,
@@ -135,6 +145,7 @@ export const QUICK_FORM_STEPS: readonly IntakeStep[] = [
   },
   {
     id: 'outcome',
+    chapter: 'Best work',
     isAsked: hasProject,
     eyebrow: 'Your best work',
     question: () => 'And what changed because of it?',
@@ -156,6 +167,7 @@ export const QUICK_FORM_STEPS: readonly IntakeStep[] = [
   },
   {
     id: 'stack',
+    chapter: 'Best work',
     isAsked: hasProject,
     eyebrow: 'Your best work',
     question: () => 'What did you build it with?',
@@ -172,6 +184,7 @@ export const QUICK_FORM_STEPS: readonly IntakeStep[] = [
   },
   {
     id: 'experience',
+    chapter: 'Background',
     eyebrow: 'Where you work',
     question: () => 'Where do you work now, or where did you last work?',
     hint: 'Skip this if you are a student or between roles. You can add more roles in the editor.',
@@ -189,6 +202,7 @@ export const QUICK_FORM_STEPS: readonly IntakeStep[] = [
   },
   {
     id: 'skills',
+    chapter: 'Background',
     eyebrow: 'Your toolkit',
     question: () => 'What are you really good with?',
     hint: 'Your strongest skills and tools, separated by commas.',
@@ -204,6 +218,7 @@ export const QUICK_FORM_STEPS: readonly IntakeStep[] = [
   },
   {
     id: 'links',
+    chapter: 'Background',
     eyebrow: 'Almost there',
     question: (answers) => `Last one, ${getFirstName(answers) || 'friend'}. Where can people find you?`,
     hint: 'Add any that apply. Your email stays off the page until you choose to show it.',

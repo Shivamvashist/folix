@@ -1,27 +1,38 @@
 'use client';
 
 import type { ReportReason } from '@folix/db';
-import { Redo2, Undo2 } from 'lucide-react';
+import { Check, Redo2, Undo2 } from 'lucide-react';
 import { type KeyboardEvent, useRef, useState } from 'react';
 
 import { ContentPanel } from '@/components/editor/content-panel';
 import { DesignPanel } from '@/components/editor/design-panel';
 import { useEditorStore } from '@/components/editor/editor-context';
+import { LiveNote } from '@/components/editor/live-note';
 import { MessageSetting } from '@/components/editor/message-setting';
 import { PreviewButton } from '@/components/editor/preview-button';
 import { PublishPanel } from '@/components/editor/publish-panel';
 import { SaveStatus } from '@/components/editor/save-status';
 import { TakedownNotice } from '@/components/editor/takedown-notice';
+import { UnpublishedDot } from '@/components/shared/unpublished-dot';
 import { Button } from '@/components/ui/button';
 import type { SaveState } from '@/hooks/use-autosave';
+import type { Dock } from '@/hooks/use-dock';
+import type { LivePage } from '@/hooks/use-live-page';
 import { cn } from '@/lib/utils';
 
 type EditorSidebarProps = {
-  className?: string;
+  dock: Dock;
+  /** False while the page is only looked at. */
+  isEditing: boolean;
+  /** Back to looking at the page. */
+  onDone: () => void;
   portfolioId: string;
   initialSlug: string | null;
-  isInitiallyPublished: boolean;
-  isInitiallyUpToDate: boolean;
+  suggestedSlug: string;
+  /** Null while the page is not public. */
+  livePage: LivePage | null;
+  autoPublishes: boolean;
+  onAutoPublishesChange: (autoPublishes: boolean) => void;
   isInitiallySearchHidden: boolean;
   acceptsMessages: boolean;
   onAcceptsMessagesChange: (accepts: boolean) => void;
@@ -44,20 +55,27 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]['id'];
 
+/** For what is below the tabs: nothing of it shows at the edge of the screen while the drawer is shut. */
+const BELOW = 'transition-opacity duration-200 max-lg:inert:opacity-0';
+
 /**
- * The editor's side panel: save status, undo and preview on top, then three tabs. Every tab stays
- * mounted and is only hidden, so a half typed address in Publish survives a look at Design.
+ * The editor's settings: save status, undo and preview on top, then three tabs and how the live page
+ * stands. Every tab stays mounted and is only hidden, so a half typed address in Publish survives a look
+ * at Design. It fills its dock and scrolls by itself, so the page beside it stays where it is.
  *
- * On wide screens it is as tall as the window below the header and scrolls by itself: the page
- * beside it stays where it is, the status and the tabs stay in reach, and the space at the end lets
- * the last setting come up to the middle.
+ * In the drawer of a narrow screen the tabs come first, with undo and Done beside them: they are what
+ * shows while the drawer is shut. Everything under them can only be reached once it is open.
  */
 export function EditorSidebar({
-  className,
+  dock,
+  isEditing,
+  onDone,
   portfolioId,
   initialSlug,
-  isInitiallyPublished,
-  isInitiallyUpToDate,
+  suggestedSlug,
+  livePage,
+  autoPublishes,
+  onAutoPublishesChange,
   isInitiallySearchHidden,
   acceptsMessages,
   onAcceptsMessagesChange,
@@ -68,12 +86,12 @@ export function EditorSidebar({
   onFlush,
   onPreview,
 }: EditorSidebarProps) {
-  const ownerName = useEditorStore((state) => state.document.content.basics.name);
   const canUndo = useEditorStore((state) => state.past.length > 0);
   const canRedo = useEditorStore((state) => state.future.length > 0);
   // Actions never change identity, so selecting them causes no re-renders.
   const undo = useEditorStore((state) => state.undo);
   const redo = useEditorStore((state) => state.redo);
+  const isBehind = livePage !== null && livePage.status !== 'current' && livePage.status !== 'updating';
   const panel = useRef<HTMLElement>(null);
   // A page that was taken down opens on the reason, not on colours.
   const [tab, setTab] = useState<TabId>(takedown ? 'publish' : 'design');
@@ -81,6 +99,7 @@ export function EditorSidebar({
   /** Each tab starts at its top, not where the last one was left. */
   function openTab(id: TabId) {
     setTab(id);
+    dock.open();
     panel.current?.scrollTo({ top: 0 });
   }
 
@@ -99,15 +118,22 @@ export function EditorSidebar({
     <aside
       ref={panel}
       aria-label="Portfolio settings"
+      inert={!isEditing}
       className={cn(
-        // The side margin gives focus rings room: a scrolling box cuts off what sticks out.
-        // The scroll padding is the height of the fixed part: a focused field stops below the tabs.
-        'lg:sticky lg:top-22 lg:-mx-1.5 lg:h-[calc(100svh-6.5rem)] lg:scroll-pt-34 lg:scrollbar-thin lg:overflow-y-auto lg:overscroll-contain lg:px-1.5',
-        className,
+        'h-full overflow-y-auto overscroll-contain max-lg:flex max-lg:flex-col max-lg:rounded-t-[1.75rem] max-lg:px-3 max-lg:*:shrink-0 lg:scrollbar-thin lg:px-1.5',
+        dock.isShut && 'max-lg:overflow-hidden',
+        // The height of the fixed part: a focused field stops below the tabs.
+        livePage ? 'scroll-pt-24 lg:scroll-pt-52' : 'scroll-pt-24 lg:scroll-pt-34',
       )}
     >
-      <div className="space-y-3 bg-background pb-3 lg:sticky lg:top-0 lg:z-10">
-        <div className="flex items-center justify-between gap-3 rounded-3xl border border-border bg-card py-2 pr-2 pl-5">
+      <div className="max-lg:contents lg:sticky lg:top-0 lg:z-10 lg:space-y-3 lg:bg-background lg:pb-3">
+        <div
+          inert={dock.isShut}
+          className={cn(
+            BELOW,
+            'flex shrink-0 items-center justify-between gap-3 rounded-3xl border border-border bg-card py-2 pr-2 pl-5',
+          )}
+        >
           <SaveStatus state={saveState} />
           <div className="flex items-center">
             <Button
@@ -117,6 +143,7 @@ export function EditorSidebar({
               title="Undo (Ctrl+Z)"
               disabled={!canUndo}
               onClick={undo}
+              className="max-lg:hidden"
             >
               <Undo2 aria-hidden="true" />
             </Button>
@@ -135,36 +162,94 @@ export function EditorSidebar({
         </div>
 
         <div
-          role="tablist"
-          aria-label="Settings"
-          onKeyDown={handleTabKey}
-          className="grid grid-cols-3 gap-1 rounded-full border border-border bg-card p-1"
+          {...dock.grip}
+          className="max-lg:sticky max-lg:top-0 max-lg:z-10 max-lg:order-first max-lg:-mx-3 max-lg:touch-none max-lg:rounded-t-[1.75rem] max-lg:bg-background max-lg:px-3 max-lg:pb-3 lg:contents"
         >
-          {TABS.map((item) => (
-            <button
-              key={item.id}
-              id={`editor-tab-${item.id}`}
-              type="button"
-              role="tab"
-              aria-selected={tab === item.id}
-              aria-controls={`editor-panel-${item.id}`}
-              tabIndex={tab === item.id ? 0 : -1}
-              onClick={() => openTab(item.id)}
-              className={cn(
-                'h-9 rounded-full text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                tab === item.id
-                  ? 'bg-foreground text-background'
-                  : 'text-muted-foreground hover:bg-accent hover:text-foreground',
-              )}
+          <button
+            type="button"
+            aria-expanded={!dock.isShut}
+            aria-label={dock.isShut ? 'Open the settings' : 'Close the settings'}
+            onClick={dock.toggle}
+            className="group mx-auto grid h-6 w-24 place-items-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset lg:hidden"
+          >
+            <span className="h-1.5 w-11 rounded-full bg-foreground/20 transition-colors group-hover:bg-foreground/40" />
+          </button>
+          <div className="flex items-center gap-2 lg:contents">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Undo"
+              disabled={!canUndo}
+              onClick={undo}
+              className="lg:hidden"
             >
-              {item.label}
-            </button>
-          ))}
+              <Undo2 aria-hidden="true" />
+            </Button>
+            <div
+              role="tablist"
+              aria-label="Settings"
+              onKeyDown={handleTabKey}
+              className="grid min-w-0 flex-1 grid-cols-3 gap-1 rounded-full border border-border bg-card p-1"
+            >
+              {TABS.map((item) => (
+                <button
+                  key={item.id}
+                  id={`editor-tab-${item.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === item.id}
+                  aria-controls={`editor-panel-${item.id}`}
+                  tabIndex={tab === item.id ? 0 : -1}
+                  onClick={() => openTab(item.id)}
+                  className={cn(
+                    'relative h-9 rounded-full text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                    tab === item.id
+                      ? 'bg-foreground text-background'
+                      : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+                  )}
+                >
+                  {item.label}
+                  {item.id === 'publish' && isBehind ? (
+                    <>
+                      <UnpublishedDot className="absolute top-1 right-3" />
+                      <span className="sr-only">, edits not live yet</span>
+                    </>
+                  ) : null}
+                </button>
+              ))}
+            </div>
+            <Button
+              variant="brand"
+              size="icon"
+              aria-label="Done editing"
+              onClick={onDone}
+              className="lg:hidden"
+            >
+              <Check aria-hidden="true" />
+            </Button>
+          </div>
         </div>
+
+        {livePage ? (
+          <div inert={dock.isShut} className={cn(BELOW, 'mt-3 shrink-0')}>
+            <LiveNote page={livePage} />
+          </div>
+        ) : null}
       </div>
 
-      {/* Always a little taller than the panel, so the wheel never moves the page behind it. */}
-      <div className="lg:min-h-full lg:pb-[45svh]">
+      {/* On wide screens always a little taller than the panel, so the wheel never moves the page behind it,
+          and the last setting can come up to the middle. In a drawer that is half open, the room at the end
+          is what is below the edge of the screen. */}
+      <div
+        inert={dock.isShut}
+        className={cn(
+          BELOW,
+          'max-lg:mt-3 lg:min-h-full lg:pb-[45svh]',
+          dock.snap === 'full'
+            ? 'max-lg:pb-[calc(2rem+env(safe-area-inset-bottom))]'
+            : 'max-lg:pb-[calc(44dvh+env(safe-area-inset-bottom))]',
+        )}
+      >
         <div
           id="editor-panel-design"
           role="tabpanel"
@@ -195,12 +280,13 @@ export function EditorSidebar({
               <PublishPanel
                 portfolioId={portfolioId}
                 initialSlug={initialSlug}
-                isInitiallyPublished={isInitiallyPublished}
-                isInitiallyUpToDate={isInitiallyUpToDate}
+                suggestedSlug={suggestedSlug}
+                autoPublishes={autoPublishes}
+                onAutoPublishesChange={onAutoPublishesChange}
+                isUpdating={livePage?.status === 'updating'}
                 isInitiallySearchHidden={isInitiallySearchHidden}
                 initialChangesLeft={initialChangesLeft}
                 isPublishingBlocked={isPublishingBlocked}
-                ownerName={ownerName}
                 hasUnsavedChanges={saveState !== 'saved'}
                 onFlush={onFlush}
               />

@@ -2,6 +2,8 @@ import type { TemplateId, Theme } from '@folix/schema';
 import type { TemplateProps } from '@folix/templates';
 import type { ComponentType } from 'react';
 
+import type { TasteId } from '@/content/tastes';
+
 /** Where a block of the page sits: left, top, width and height, in percent of the sheet. */
 type Place = readonly [x: number, y: number, width: number, height: number];
 export type BlockId = 'role' | 'lineA' | 'lineB' | 'button' | 'cardA' | 'cardB' | 'cardC';
@@ -13,16 +15,18 @@ export type Arrangement = Record<BlockId, Place> & {
 };
 export type SheetTone = 'paper' | 'night' | 'brand';
 
-export type TasteId = 'quiet' | 'playful' | 'dreamy' | 'sunny' | 'calm';
-
-export type TourLook = {
-  templateId: TemplateId;
-  theme: Theme;
+/** What the build animation needs to end up looking like a template. */
+export type BuildLook = {
   tone: SheetTone;
-  /** What a visitor picks to get here. */
-  taste: TasteId;
   /** The template's own first screen, roughly, so the last move of the build leads into it. */
   arrangement: Arrangement;
+};
+
+export type TasteLook = BuildLook & {
+  templateId: TemplateId;
+  theme: Theme;
+  /** What a person picks to get here. */
+  taste: TasteId;
   /** One download per template: a visitor gets the one that is shown (decision 164). */
   load: () => Promise<ComponentType<TemplateProps>>;
 };
@@ -40,21 +44,24 @@ export const CV_ARRANGEMENT: Arrangement = {
   button: [10, 91, 22, 2],
 };
 
+/** A page as most templates start it: the name first, the face beside it, the work in a row below. */
+export const PLAIN: Arrangement = {
+  name: [6, 12, 22],
+  role: [6, 37, 28, 4],
+  lineA: [6, 45, 42, 2.5],
+  lineB: [6, 50, 34, 2.5],
+  button: [6, 57, 16, 8],
+  photo: [62, 12, 32],
+  cardA: [6, 72, 28, 20],
+  cardB: [36, 72, 28, 20],
+  cardC: [66, 72, 28, 20],
+};
+
 /** Looks that are tried on before the right one. */
-export const TRIED_ON: readonly { tone: SheetTone; arrangement: Arrangement }[] = [
+export const TRIED_ON: readonly BuildLook[] = [
   {
     tone: 'paper',
-    arrangement: {
-      name: [6, 12, 22],
-      role: [6, 37, 28, 4],
-      lineA: [6, 45, 42, 2.5],
-      lineB: [6, 50, 34, 2.5],
-      button: [6, 57, 16, 8],
-      photo: [62, 12, 32],
-      cardA: [6, 72, 28, 20],
-      cardB: [36, 72, 28, 20],
-      cardC: [66, 72, 28, 20],
-    },
+    arrangement: PLAIN,
   },
   {
     tone: 'brand',
@@ -72,8 +79,8 @@ export const TRIED_ON: readonly { tone: SheetTone; arrangement: Arrangement }[] 
   },
 ];
 
-/** The five templates the tour can end on: the ones with the most to discover. */
-export const TOUR_LOOKS: readonly TourLook[] = [
+/** The five templates that stand for a taste: the ones with the most to discover. */
+export const TASTE_LOOKS: readonly TasteLook[] = [
   {
     templateId: 'cameo',
     theme: { accent: 'violet', avatar: 'bucket' },
@@ -167,15 +174,15 @@ export const TOUR_LOOKS: readonly TourLook[] = [
 ];
 
 /** One look at random, and never the one that was just shown. */
-export function pickLook(previous: TemplateId | null, random: () => number = Math.random): TourLook {
-  const choices = TOUR_LOOKS.filter((look) => look.templateId !== previous);
-  const look = choices[Math.floor(random() * choices.length)] ?? TOUR_LOOKS[0];
-  if (!look) throw new Error('The tour has no looks.');
+export function pickLook(previous: TemplateId | null, random: () => number = Math.random): TasteLook {
+  const choices = TASTE_LOOKS.filter((look) => look.templateId !== previous);
+  const look = choices[Math.floor(random() * choices.length)] ?? TASTE_LOOKS[0];
+  if (!look) throw new Error('There are no looks.');
   return look;
 }
 
-export function getTasteLook(taste: TasteId): TourLook {
-  const look = TOUR_LOOKS.find((candidate) => candidate.taste === taste);
-  if (!look) throw new Error(`The tour has no look for the taste "${taste}".`);
+export function getTasteLook(taste: TasteId): TasteLook {
+  const look = TASTE_LOOKS.find((candidate) => candidate.taste === taste);
+  if (!look) throw new Error(`There is no look for the taste "${taste}".`);
   return look;
 }

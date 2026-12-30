@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   poweredByHeader: false,
   typedRoutes: true,
+  // Development only. In its usual corner the badge covers the account at the foot of the sidebar.
+  devIndicators: { position: 'bottom-right' },
   // Native-style libraries that read files: load them from node_modules instead of bundling.
   serverExternalPackages: ['unpdf', 'mammoth'],
   // Workspace packages ship TypeScript source and are compiled by Next.
@@ -38,10 +40,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       // Pictures that hardly ever change: keep them a day, and after that check in the background.
-      {
-        source: '/avatars/:path*',
+      ...['/avatars/:path*', '/images/:path*'].map((source) => ({
+        source,
         headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=2592000' }],
-      },
+      })),
       { source: '/(.*)', headers: getSecurityHeaders(SECURITY) },
       // The editor shows the owner's draft in a frame. Same site only, and only this page.
       { source: '/preview/:path*', headers: getFramedPageHeaders(SECURITY) },

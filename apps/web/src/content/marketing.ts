@@ -7,6 +7,8 @@
  * (writing, rewriting, the interview) is not built yet, so nothing here mentions it.
  */
 
+import { ROUTES } from '@/config/routes';
+
 export const HERO = {
   titleLead: 'Your career,',
   /** Shown struck out: what most portfolios do. Hidden from screen readers. */
@@ -18,11 +20,14 @@ export const HERO = {
   primaryCta: 'Build my portfolio',
   secondaryCta: 'See how it works',
   footnote: 'Free to start. Not a word changes unless you change it.',
-  deskHint: 'pick these up',
+  /** On the key of the machine. The CV in it is the example one, and it is read on the tour. */
+  machineCta: 'Drop the CV',
+  machineHint: 'or pull it down',
+  machineStatus: 'The CV is falling into the machine. The tour opens next.',
 } as const;
 
 export const NAV_LINKS = [
-  { label: 'How it works', href: '/#how-it-works' },
+  { label: 'How it works', href: ROUTES.howItWorks },
   { label: 'Features', href: '/#features' },
   { label: 'Principles', href: '/#principles' },
 ] as const;
@@ -95,7 +100,7 @@ export const PROCESS = {
     {
       id: 'template',
       name: 'Pick a look',
-      description: 'Thirteen templates, from quiet paper to a koi pond. See your own page in each one.',
+      description: 'Seventeen templates, from quiet paper to a koi pond. See your own page in each one.',
     },
     {
       id: 'edit',
@@ -216,11 +221,7 @@ export const FOOTER = {
 export const SAMPLE = {
   slug: 'folix/shivam',
   name: 'Shivam',
-  cvFileName: 'cv-final-v3.pdf',
   cvLines: ['Responsible for checkout page improvements', 'Worked with the team on performance'],
-  questionLabel: 'Quick form',
-  question: 'And what changed because of it?',
-  answer: 'Checkout loaded in 1.1s instead of 3.8s, and drop-off fell by a fifth.',
   project: {
     label: 'Project',
     title: 'Rebuilding checkout for speed',
@@ -233,6 +234,5 @@ export const SAMPLE = {
   gapQuestion: 'What changed because of it? The result is what readers remember most.',
   editLabel: 'Your words, always',
   liveLabel: 'Live',
-  madeLabel: 'Made with Folix',
   exampleLabel: 'Example profile',
 } as const;

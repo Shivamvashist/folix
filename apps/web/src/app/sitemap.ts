@@ -3,9 +3,9 @@ import { connection } from 'next/server';
 
 import { getPublicPortfolioRoute, ROUTES } from '@/config/routes';
 import { SITE } from '@/config/site';
-import { PRIVACY } from '@/content/privacy';
 import { TERMS } from '@/content/terms';
 import { env } from '@/env';
+import { PRIVACY } from '@/server/legal';
 import { listSearchablePages } from '@/server/portfolio/portfolio-data';
 
 /** The landing page, the legal pages, and every published portfolio that has not opted out of search. */

@@ -1,11 +1,15 @@
-import { Gear } from '@/components/tour/gear';
+import { Gear } from '@/components/machine/gear';
 
-/** Inside the machine: dark in both themes, with its gears turning out of the way of the words. */
-export function TourInside() {
+/**
+ * Inside the machine: dark in both themes, with its gears turning out of the way of the words. Put it
+ * behind the screen, and that screen in `data-theme="dark"`. The app's header notices it.
+ */
+export function MachineInside() {
   return (
     <div
       aria-hidden="true"
       data-theme="dark"
+      data-machine-inside=""
       className="pointer-events-none fixed inset-0 overflow-hidden bg-background text-foreground/9"
     >
       <Gear teeth={16} className="absolute -right-40 -bottom-48 size-[34rem] [animation-duration:60s]" />

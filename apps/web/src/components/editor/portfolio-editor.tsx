@@ -1,33 +1,46 @@
 'use client';
 
 import type { ReportReason } from '@folix/db';
-import { getTemplate, type MessageLine } from '@folix/templates';
 import { useMutation } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 
-import { EDITING_UI } from '@/components/editor/editable-ui';
 import { EditorStoreContext } from '@/components/editor/editor-context';
+import { EditorDock } from '@/components/editor/editor-dock';
 import { EDITOR_GRID } from '@/components/editor/editor-grid';
 import { EditorNotice } from '@/components/editor/editor-notice';
 import { EditorSidebar } from '@/components/editor/editor-sidebar';
 import type { PreviewDevice } from '@/components/editor/device-toggle';
 import { EditorToolbar } from '@/components/editor/editor-toolbar';
+import { LiveAnnouncer } from '@/components/editor/live-note';
+import { PageStage } from '@/components/editor/page-stage';
+import { PanelCover } from '@/components/editor/panel-cover';
 import { PreviewDialog } from '@/components/editor/preview-dialog';
+import { ViewBar } from '@/components/editor/view-bar';
+import { LaunchScreen } from '@/components/launch/launch-screen';
+import { getPortfolioEditorRoute } from '@/config/routes';
 import { type SaveFailure, useAutosave } from '@/hooks/use-autosave';
+import { useEditorMode } from '@/hooks/use-editor-mode';
+import { useLivePage } from '@/hooks/use-live-page';
+import { useUndoKeys } from '@/hooks/use-undo-keys';
 import type { ActionErrorCode } from '@/lib/action-result';
 import { cn } from '@/lib/utils';
+import type { PublishResult } from '@/server/portfolio/publish-portfolio.action';
 import { saveDraftAction } from '@/server/portfolio/save-draft.action';
 import { createEditorStore, type EditorDocument } from '@/stores/editor-store';
 
 type EditorPortfolio = EditorDocument & {
   id: string;
   slug: string | null;
+  /** What its address starts from while it is typed: the one it has, or a free one made from the name. */
+  suggestedSlug: string;
   isPublished: boolean;
   /** The live page is the same as the draft. */
   isUpToDate: boolean;
   isSearchHidden: boolean;
   acceptsMessages: boolean;
+  /** Edits to the live page go live by themselves. */
+  autoPublishes: boolean;
   /** Address changes the owner has left in the current window. */
   slugChangesLeft: number;
   /** Another page of this owner is taken down, so nothing can be published. */
@@ -35,12 +48,6 @@ type EditorPortfolio = EditorDocument & {
   /** Set while an admin has the page taken down. */
   takedown: { reason: ReportReason | null; contactEmail: string | null } | null;
   updatedAt: string;
-};
-
-/** The message box stands in the page while editing, and sends nothing. */
-const STILL_LINE: MessageLine = {
-  send: () => Promise.resolve({ ok: false }),
-  note: 'Visitors write to you here.',
 };
 
 /** The failures that need more than another try. */
@@ -53,29 +60,30 @@ type PortfolioEditorProps = {
   portfolio: EditorPortfolio;
   /** Class that loads the template fonts, from the server. */
   fontClassName: string;
+  /** It has just been made: the screen that gives it an address comes first. */
+  isLaunch?: boolean;
 };
 
 /**
- * The editor: the real portfolio on the left, edited in place, and a panel of settings on the
- * right. Both read one store, so a change in either shows in both at once. Everything
- * autosaves as a draft. The public page only changes when the owner publishes.
+ * One portfolio, for its owner. It opens as visitors see it, and can be played with. Pressing the panel
+ * beside it makes the same page editable, in place and through the settings. Both read one store, so a
+ * change in either shows in both at once. Everything autosaves as a draft.
  */
-export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorProps) {
+export function PortfolioEditor({ portfolio, fontClassName, isLaunch = false }: PortfolioEditorProps) {
   // One store per open editor, made once from the server's data.
   const [store] = useState(() =>
-    createEditorStore({
-      content: portfolio.content,
-      templateId: portfolio.templateId,
-      theme: portfolio.theme,
-    }),
+    createEditorStore(
+      { content: portfolio.content, templateId: portfolio.templateId, theme: portfolio.theme },
+      { slug: portfolio.isPublished ? portfolio.slug : null, isUpToDate: portfolio.isUpToDate },
+    ),
   );
   const document = useStore(store, (state) => state.document);
-  const isShowingLocks = useStore(store, (state) => state.isShowingLocks);
   const baseUpdatedAt = useRef(portfolio.updatedAt);
   const [device, setDevice] = useState<PreviewDevice>('desktop');
   const [isPanelOpen, setPanelOpen] = useState(true);
   const [isPreviewing, setIsPreviewing] = useState(false);
   const [acceptsMessages, setAcceptsMessages] = useState(portfolio.acceptsMessages);
+  const [autoPublishes, setAutoPublishes] = useState(portfolio.autoPublishes);
 
   const saveMutation = useMutation({
     mutationKey: ['portfolio', portfolio.id, 'save-draft'],
@@ -104,83 +112,108 @@ export function PortfolioEditor({ portfolio, fontClassName }: PortfolioEditorPro
   const { flush } = autosave;
   // Publishing names the version it means, so a newer one from another tab never goes live unseen.
   const flushToVersion = useCallback(async () => ((await flush()) ? baseUpdatedAt.current : null), [flush]);
+  const livePage = useLivePage({
+    portfolioId: portfolio.id,
+    store,
+    autoPublishes,
+    canSave: autosave.state === 'saved' || autosave.state === 'unsaved' || autosave.state === 'saving',
+    isPublishingBlocked: portfolio.isPublishingBlocked,
+    onFlush: flushToVersion,
+  });
 
-  // Ctrl or Cmd + Z undoes, with Shift (or Ctrl + Y) it redoes. Inside a text field the
-  // browser's own undo applies to the words being typed, so the editor leaves it alone.
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (!(event.ctrlKey || event.metaKey)) return;
-      const target = event.target;
-      const isTyping =
-        target instanceof HTMLElement &&
-        (target.isContentEditable ||
-          target.matches('textarea, input:not([type="checkbox"], [type="radio"], [type="range"])'));
-      if (isTyping) return;
-      const key = event.key.toLowerCase();
-      if (key === 'z' && !event.shiftKey) {
-        event.preventDefault();
-        store.getState().undo();
-      } else if ((key === 'z' && event.shiftKey) || key === 'y') {
-        event.preventDefault();
-        store.getState().redo();
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [store]);
+  const mode = useEditorMode({ isEditingFirst: portfolio.takedown !== null });
+  const { isEditing } = mode;
+  useUndoKeys(store, isEditing);
 
-  const template = getTemplate(document.templateId);
-  const ui = useMemo(
-    () => ({ ...EDITING_UI, messages: acceptsMessages ? STILL_LINE : null }),
-    [acceptsMessages],
-  );
+  // A page without an address gets it on a screen of its own.
+  const [isLaunching, setIsLaunching] = useState(isLaunch);
+  const [isStageOn, setIsStageOn] = useState(!isLaunch);
+  const [launched, setLaunched] = useState<PublishResult | null>(null);
+  const canLaunch = livePage === null && !portfolio.isPublishingBlocked && portfolio.takedown === null;
+  const showStage = () => {
+    setIsStageOn(true);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
 
   return (
     <EditorStoreContext value={store}>
-      {/* The font class covers the panel too: its font picker shows each font in its own letters. */}
-      <div className={cn(EDITOR_GRID, !isPanelOpen && 'lg:grid-cols-1 2xl:grid-cols-1', fontClassName)}>
-        <div className="order-2 min-w-0 lg:order-1">
-          <EditorToolbar
-            device={device}
-            onDeviceChange={setDevice}
-            isPanelOpen={isPanelOpen}
-            onPanelToggle={() => setPanelOpen((open) => !open)}
-            saveState={autosave.state}
-            onPreview={() => setIsPreviewing(true)}
-          />
-          <div className={cn(device === 'phone' && 'rounded-[2.5rem] bg-muted px-4 py-8')}>
-            <div
-              data-show-locks={isShowingLocks || undefined}
-              data-preview-device={device}
-              className={cn(
-                'overflow-clip border border-border shadow-soft [--page-top:4.75rem]',
-                device === 'phone'
-                  ? 'mx-auto w-full max-w-[24.375rem] rounded-[2rem] border-4 border-foreground'
-                  : 'rounded-3xl',
-              )}
-            >
-              <template.Component content={document.content} theme={document.theme} ui={ui} />
-            </div>
+      {isStageOn ? (
+        // The font class covers the panel too: its font picker shows each font in its own letters.
+        <div className={cn(EDITOR_GRID, !isPanelOpen && 'lg:grid-cols-1 2xl:grid-cols-1', fontClassName)}>
+          {/* The room at the end is for what lies over the bottom of a narrow screen. */}
+          <div className="min-w-0 max-lg:pb-[calc(6rem+env(safe-area-inset-bottom))]">
+            <EditorToolbar
+              isEditing={isEditing}
+              onEditingChange={mode.setIsEditing}
+              device={device}
+              onDeviceChange={setDevice}
+              isPanelOpen={isPanelOpen}
+              onPanelToggle={() => setPanelOpen((open) => !open)}
+              saveState={autosave.state}
+              livePage={livePage}
+              onPreview={() => setIsPreviewing(true)}
+            />
+            <PageStage device={device} isEditing={isEditing} acceptsMessages={acceptsMessages} />
           </div>
-        </div>
 
-        <EditorSidebar
-          className={cn('order-1 lg:order-2', !isPanelOpen && 'lg:hidden')}
+          <EditorDock dock={mode.dock} isEditing={isEditing} className={cn(!isPanelOpen && 'lg:hidden')}>
+            <EditorSidebar
+              // Its address field starts from the address the page has just been given.
+              key={launched?.slug}
+              dock={mode.dock}
+              isEditing={isEditing}
+              onDone={() => mode.setIsEditing(false)}
+              portfolioId={portfolio.id}
+              initialSlug={launched?.slug ?? portfolio.slug}
+              suggestedSlug={launched?.slug ?? portfolio.suggestedSlug}
+              livePage={livePage}
+              autoPublishes={autoPublishes}
+              onAutoPublishesChange={setAutoPublishes}
+              isInitiallySearchHidden={portfolio.isSearchHidden}
+              acceptsMessages={acceptsMessages}
+              onAcceptsMessagesChange={setAcceptsMessages}
+              initialChangesLeft={launched?.changesLeft ?? portfolio.slugChangesLeft}
+              isPublishingBlocked={portfolio.isPublishingBlocked}
+              takedown={portfolio.takedown}
+              saveState={autosave.state}
+              onFlush={flushToVersion}
+              onPreview={() => setIsPreviewing(true)}
+            />
+            <PanelCover
+              isEditing={isEditing}
+              livePage={livePage}
+              onEdit={() => mode.setIsEditing(true)}
+              onPublish={canLaunch ? () => setIsLaunching(true) : null}
+            />
+          </EditorDock>
+          <ViewBar
+            isEditing={isEditing}
+            livePage={livePage}
+            onEdit={() => mode.setIsEditing(true)}
+            onPublish={canLaunch ? () => setIsLaunching(true) : null}
+          />
+        </div>
+      ) : null}
+      {isLaunching ? (
+        <LaunchScreen
           portfolioId={portfolio.id}
-          initialSlug={portfolio.slug}
-          isInitiallyPublished={portfolio.isPublished}
-          isInitiallyUpToDate={portfolio.isUpToDate}
-          isInitiallySearchHidden={portfolio.isSearchHidden}
-          acceptsMessages={acceptsMessages}
-          onAcceptsMessagesChange={setAcceptsMessages}
-          initialChangesLeft={portfolio.slugChangesLeft}
-          isPublishingBlocked={portfolio.isPublishingBlocked}
-          takedown={portfolio.takedown}
-          saveState={autosave.state}
+          suggestedSlug={portfolio.suggestedSlug}
+          fontClassName={fontClassName}
           onFlush={flushToVersion}
-          onPreview={() => setIsPreviewing(true)}
+          onPublished={(result, sent) => {
+            store.getState().setLive(result.slug, sent);
+            setLaunched(result);
+          }}
+          onCovered={showStage}
+          onDone={() => {
+            showStage();
+            setIsLaunching(false);
+            // The address of the launch would ask for it again after a reload.
+            window.history.replaceState(null, '', getPortfolioEditorRoute(portfolio.id));
+          }}
         />
-      </div>
+      ) : null}
+      <LiveAnnouncer page={livePage} />
       <EditorNotice saveState={autosave.state} saveMessage={autosave.message} onRetry={() => void flush()} />
       {isPreviewing ? (
         <PreviewDialog

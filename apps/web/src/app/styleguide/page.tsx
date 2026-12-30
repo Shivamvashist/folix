@@ -1,13 +1,26 @@
+import { TEMPLATE_LIST } from '@folix/templates';
 import { ArrowRight, FileUp, Lock, PencilLine, Plus } from 'lucide-react';
 import type { Metadata } from 'next';
 
+import { ThemeSwitch } from '@/components/app/theme-switch';
+import { UserAvatar } from '@/components/app/user-avatar';
+import { StatTile } from '@/components/dashboard/stat-tile';
 import { Container } from '@/components/layout/container';
+import { CopyButton } from '@/components/shared/copy-button';
 import { IconTile } from '@/components/shared/icon-tile';
 import { LinkButton } from '@/components/shared/link-button';
 import { Highlight, Note, Struck } from '@/components/shared/marks';
 import { PageHeader, SectionHeader } from '@/components/shared/page-header';
 import { Panel } from '@/components/shared/panel';
+import { StatusPill } from '@/components/shared/status-pill';
 import { ThemeToggle } from '@/components/shared/theme-toggle';
+import { ChoicePillsDemo } from '@/components/styleguide/choice-pills-demo';
+import { ScrollRow } from '@/components/shared/scroll-row';
+import { PreviewLoading } from '@/components/templates/preview-loading';
+import { TemplatePoster } from '@/components/templates/template-poster';
+import { AddressDemo } from '@/components/styleguide/address-demo';
+import { SelectDemo } from '@/components/styleguide/select-demo';
+import { LiveNoteDemo } from '@/components/styleguide/live-note-demo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,6 +44,7 @@ const COLOR_ROLES = [
   { name: 'success', swatch: 'bg-success' },
   { name: 'destructive', swatch: 'bg-destructive' },
   { name: 'inverse', swatch: 'bg-inverse' },
+  { name: 'sidebar', swatch: 'bg-sidebar' },
   { name: 'border', swatch: 'bg-border' },
 ] as const;
 
@@ -43,7 +57,6 @@ export default function StyleGuidePage() {
     <main id="main" className="flex-1 py-12 sm:py-16">
       <Container className="space-y-20">
         <PageHeader
-          eyebrow="Style guide"
           title={
             <>
               One look, <Highlight>everywhere.</Highlight>
@@ -180,6 +193,51 @@ export default function StyleGuidePage() {
               <p className="mt-2 text-muted-foreground">An empty slot.</p>
             </Panel>
           </div>
+        </section>
+        <section aria-labelledby="sg-app" className="space-y-5">
+          <SectionHeader
+            id="sg-app"
+            title="Pieces of the app"
+            description="Filters, figures and states, as on the dashboard."
+          />
+          <Panel className="space-y-6">
+            <div className="flex flex-wrap items-center gap-4">
+              <ChoicePillsDemo />
+              <SelectDemo />
+              <ThemeSwitch className="w-56" />
+              <UserAvatar name="Shivam" />
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <StatusPill state="live" />
+              <StatusPill state="draft" />
+              <StatusPill state="takenDown" />
+              <CopyButton text={ROUTES.home} label="Copy link" />
+            </div>
+            <LiveNoteDemo />
+            <AddressDemo />
+            <ScrollRow label="templates">
+              <ul className="flex w-max gap-2">
+                {TEMPLATE_LIST.map((template) => (
+                  <li key={template.id} className="rounded-full bg-muted px-4 py-2 text-sm">
+                    {template.name}
+                  </li>
+                ))}
+              </ul>
+            </ScrollRow>
+            <div className="grid max-w-2xl gap-4 sm:grid-cols-2">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border">
+                <PreviewLoading mark="Aa" />
+              </div>
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border">
+                <TemplatePoster templateId="kiln" sizes="20rem" isWaiting />
+              </div>
+            </div>
+            <dl className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+              <StatTile label="Visits" value="1.1K" change={9} note="vs the 30 days before" />
+              <StatTile label="Messages" value="4" change={-20} note="vs the 30 days before" />
+              <StatTile label="Best day" value="0" note="No visits yet" />
+            </dl>
+          </Panel>
         </section>
       </Container>
     </main>

@@ -23,7 +23,7 @@ export default function TemplatePreviewPage({ params }: PreviewPageProps) {
     <>
       <Link
         href={ROUTES.templates}
-        className="mb-6 inline-flex items-center gap-2 rounded-full text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="mb-4 inline-flex items-center gap-2 rounded-full text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
         All templates

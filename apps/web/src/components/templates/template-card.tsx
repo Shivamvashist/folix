@@ -6,10 +6,13 @@ import { ArrowRight, Eye } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 
+import { LiveTemplate } from '@/components/templates/live-template';
 import { PeekMeter, usePreviewPeek } from '@/components/templates/preview-peek';
 import { ScaledPreview } from '@/components/templates/scaled-preview';
+import { TemplatePoster } from '@/components/templates/template-poster';
 import { buttonVariants } from '@/components/ui/button';
 import { getTemplatePreviewRoute, ROUTES } from '@/config/routes';
+import { useLinger } from '@/hooks/use-linger';
 import { withTemplateParam } from '@/lib/template-param';
 import { cn } from '@/lib/utils';
 
@@ -17,8 +20,10 @@ type TemplateCardProps = {
   template: TemplateDefinition;
   content: PortfolioContent;
   theme: Theme;
+  /** Whether a name, a colour or a font is being tried on, which a picture cannot show. */
+  isTriedOn: boolean;
   canCreate: boolean;
-  /** Lays the card out in one row, for the odd one in a two-column grid. */
+  /** Lays the card out in one row, for the first one of a collection. */
   isWide: boolean;
   /** Briefly outlined, after the mood pad sends someone here. */
   isFound: boolean;
@@ -30,11 +35,21 @@ export function toCardId(templateId: string) {
 }
 
 /**
- * One template. Moving the pointer down the preview looks further down the page, so the
- * whole design can be seen without leaving the gallery.
+ * One template. A picture of it, until somebody looks closer: with the pointer on it the real page comes
+ * alive, and moving down the preview looks further down that page.
  */
-export function TemplateCard({ template, content, theme, canCreate, isWide, isFound }: TemplateCardProps) {
+export function TemplateCard({
+  template,
+  content,
+  theme,
+  isTriedOn,
+  canCreate,
+  isWide,
+  isFound,
+}: TemplateCardProps) {
   const { progress, handlers } = usePreviewPeek();
+  const { isOn: isLookedAt, handlers: lookHandlers } = useLinger();
+  const isLive = isTriedOn || isLookedAt;
 
   return (
     <article
@@ -48,15 +63,27 @@ export function TemplateCard({ template, content, theme, canCreate, isWide, isFo
       <div className="relative">
         <ScaledPreview
           progress={progress}
-          placeholder={<span className="font-display text-5xl">{template.mark}</span>}
+          start={isLive ? 'wait' : 'off'}
+          backdrop={
+            <TemplatePoster
+              templateId={template.id}
+              isWaiting={isLive}
+              sizes={isWide ? '(min-width: 64rem) 45rem, 95vw' : '(min-width: 64rem) 34rem, 95vw'}
+            />
+          }
         >
-          <template.Component content={content} theme={theme} ui={DEMO_UI} />
+          <LiveTemplate templateId={template.id} content={content} theme={theme} ui={DEMO_UI} />
         </ScaledPreview>
         {/* An overlay, not a wrapper: the preview contains links of its own. */}
         <Link
           href={getTemplatePreviewRoute(template.id) as Route}
           aria-label={`Preview ${template.name}`}
           {...handlers}
+          {...lookHandlers}
+          onPointerLeave={() => {
+            handlers.onPointerLeave();
+            lookHandlers.onPointerLeave();
+          }}
           className="absolute inset-0 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <PeekMeter progress={progress} />

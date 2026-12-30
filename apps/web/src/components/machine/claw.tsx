@@ -1,5 +1,7 @@
 import { motion } from 'motion/react';
 
+import { cn } from '@/lib/utils';
+
 const GRIP = { type: 'spring', stiffness: 420, damping: 13 } as const;
 
 const FINGERS = [
@@ -8,7 +10,7 @@ const FINGERS = [
 ] as const;
 
 /** The claw that holds the CV over the machine. Everything is in em, like the machine under it. */
-export function Claw({ isOpen }: { isOpen: boolean }) {
+export function Claw({ isOpen, isOnRail = false }: { isOpen: boolean; isOnRail?: boolean }) {
   return (
     <motion.div
       className="absolute inset-x-0 top-0 z-10 text-foreground"
@@ -16,7 +18,12 @@ export function Claw({ isOpen }: { isOpen: boolean }) {
       transition={{ type: 'spring', stiffness: 260, damping: 9, delay: isOpen ? 0.1 : 0 }}
     >
       {/* On a wide screen the rope comes from above the page, on a phone from a rail under the title. */}
-      <span className="absolute bottom-full left-1/2 -ml-[0.09em] h-[1.3em] w-[0.18em] bg-current lg:h-[60vh]" />
+      <span
+        className={cn(
+          'absolute bottom-full left-1/2 -ml-[0.09em] h-[1.3em] w-[0.18em] bg-current',
+          !isOnRail && 'lg:h-[60vh]',
+        )}
+      />
       {FINGERS.map((finger) => (
         <motion.span
           key={finger.side}

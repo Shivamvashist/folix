@@ -3,7 +3,8 @@
 import type { TemplateDefinition } from '@folix/templates';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 
-import { BAR_ACTION_CLASS, BAR_BACK_CLASS, FloatingActionBar } from '@/components/intake/floating-action-bar';
+import { BAR_BACK_CLASS, BAR_KEY, FloatingActionBar } from '@/components/intake/floating-action-bar';
+import { KeyButton } from '@/components/shared/key-button';
 import { Button } from '@/components/ui/button';
 
 type TemplateActionBarProps = {
@@ -35,7 +36,7 @@ export function TemplateActionBar({
             Wearing <span className="font-medium text-foreground">{selected.name}</span>
           </>
         ) : (
-          'Pick a template to continue'
+          'Pick a look to continue'
         )
       }
       back={
@@ -45,16 +46,17 @@ export function TemplateActionBar({
         </Button>
       }
       action={
-        <Button
-          variant="brand"
+        <KeyButton
+          tone="brand"
           onClick={onCreate}
           disabled={!selected || isCreating}
+          isDown={isCreating}
           aria-describedby={STATUS_ID}
-          className={BAR_ACTION_CLASS}
+          {...BAR_KEY}
         >
           {isCreating ? 'Building...' : 'Build my portfolio'}
-          <ArrowRight aria-hidden="true" className="max-sm:hidden" />
-        </Button>
+          <ArrowRight aria-hidden="true" className="group-hover/key:translate-x-1 max-sm:hidden" />
+        </KeyButton>
       }
     />
   );

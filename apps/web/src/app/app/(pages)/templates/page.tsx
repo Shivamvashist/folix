@@ -15,7 +15,6 @@ export default function TemplatesPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Templates"
         title={
           <>
             Same words, <Highlight>different look.</Highlight>
@@ -23,7 +22,7 @@ export default function TemplatesPage() {
         }
         description={`${TEMPLATE_LIST.length} live templates in ${TEMPLATE_COLLECTIONS.length} collections. Try your name, a colour and a font on all of them at once. Switch any time without losing a word.`}
       />
-      <div className="mt-12">
+      <div className="mt-8">
         <Suspense fallback={<GallerySkeleton />}>
           <Gallery />
         </Suspense>

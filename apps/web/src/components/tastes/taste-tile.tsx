@@ -2,11 +2,11 @@ import { getThemeStyle, type TasteSceneProps } from '@folix/templates/tastes';
 import { motion } from 'motion/react';
 import type { ComponentType } from 'react';
 
-import type { TourLook } from '@/components/tour/tour-looks';
+import type { TasteLook } from '@/components/tastes/looks';
 import { cn } from '@/lib/utils';
 
 type TasteTileProps = {
-  look: TourLook;
+  look: TasteLook;
   name: string;
   /** What this taste is, in a few words. */
   line: string;
@@ -15,21 +15,36 @@ type TasteTileProps = {
   state: 'open' | 'picked' | 'passed';
   /** Lies on its side until there is room for all tiles in one row. */
   isWide?: boolean;
+  /**
+   * The tiles stay open after one is picked and the choice can be changed, as in a form. Without it a
+   * pick is final.
+   */
+  isChoice?: boolean;
   onPick: () => void;
 };
 
 /** One taste as a button. The picture inside moves when it is pointed at and answers when picked. */
-export function TasteTile({ look, name, line, Scene, state, isWide = false, onPick }: TasteTileProps) {
-  const isOpen = state === 'open';
+export function TasteTile({
+  look,
+  name,
+  line,
+  Scene,
+  state,
+  isWide = false,
+  isChoice = false,
+  onPick,
+}: TasteTileProps) {
+  const isOpen = state === 'open' || isChoice;
   return (
     <motion.button
       type="button"
       onClick={onPick}
       aria-disabled={!isOpen}
+      aria-pressed={isChoice ? state === 'picked' : undefined}
       initial="rest"
       animate={state === 'picked' ? 'picked' : 'rest'}
-      whileHover={isOpen ? 'hover' : undefined}
-      whileFocus={isOpen ? 'hover' : undefined}
+      whileHover={state === 'open' ? 'hover' : undefined}
+      whileFocus={state === 'open' ? 'hover' : undefined}
       className="group block w-full rounded-3xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
     >
       <span

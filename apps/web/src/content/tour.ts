@@ -2,7 +2,8 @@ import type { PortfolioContent } from '@folix/schema';
 
 /**
  * Words and example details for the public tour at `/how-it-works`. The example is Shivam, blown up
- * on purpose: the page says so wherever the details are shown, and it has to keep saying so.
+ * on purpose: the page says so while the CV is read and above the finished page, and it has to keep
+ * saying so.
  *
  * Nothing here may load Zod in a visitor's browser (decision 185): types only from the schema.
  */
@@ -15,9 +16,7 @@ export const TOUR = {
     lead: 'Folix turns a CV into a portfolio website you can edit and publish. Feed it this one and see.',
     button: 'Drop the CV',
     status: 'The CV is falling into the machine.',
-    slogan: 'CV in. Website out.',
-    waiting: 'hungry',
-    fed: 'yum!',
+    hint: 'or pull it down',
   },
   scan: {
     title: 'First, it reads every line.',
@@ -33,13 +32,6 @@ export const TOUR = {
   tastes: {
     title: 'Pick a taste.',
     lead: 'The words stay the same. Everything around them changes.',
-    options: [
-      { id: 'quiet', name: 'Quiet', line: 'A letter on good paper' },
-      { id: 'playful', name: 'Playful', line: 'A character says hello' },
-      { id: 'dreamy', name: 'Dreamy', line: 'A night sky of your years' },
-      { id: 'sunny', name: 'Sunny', line: 'A sun you can move' },
-      { id: 'calm', name: 'Calm', line: 'A pond with koi to feed' },
-    ],
     surprise: 'Surprise me',
   },
   build: {
@@ -66,7 +58,7 @@ export const TOUR = {
       },
       {
         name: 'You check every word',
-        text: 'Pick one of thirteen templates, then click any line to change it. Switching the look keeps your wording.',
+        text: 'Pick one of seventeen templates, then click any line to change it. Switching the look keeps your wording.',
       },
       {
         name: 'You press Publish',
@@ -108,7 +100,7 @@ export const TOUR_CONTENT: PortfolioContent = {
       stack: ['Next.js', 'React', 'TypeScript', 'Postgres'],
       highlights: [
         say('Turns a CV into a page people actually finish reading.'),
-        say('Thirteen templates. One of them has fish.'),
+        say('Seventeen templates. One of them has fish.'),
         say('You are looking at it right now, which is very meta of you.'),
       ],
       subsections: [

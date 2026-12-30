@@ -1,19 +1,16 @@
 'use client';
 
-import { getAvatarUrl } from '@folix/templates';
 import { AnimatePresence, motion, useIsPresent } from 'motion/react';
-import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 
 import {
   type Arrangement,
   CV_ARRANGEMENT,
   type BlockId,
   type SheetTone,
-  type TourLook,
+  type BuildLook,
   TRIED_ON,
-} from '@/components/tour/tour-looks';
-import { TOUR, TOUR_CONTENT } from '@/content/tour';
+} from '@/components/tastes/looks';
 import { cn } from '@/lib/utils';
 
 /** How long the build takes from the first move to the page opening. */
@@ -70,12 +67,30 @@ const letters = (size: number) => `min(${size}cqh, ${size * 0.625}cqw)`;
 
 type Move = { tone: SheetTone; arrangement: Arrangement; caption: string };
 
+/** Names longer than this are set smaller, so they stay on the sheet. */
+const EASY_NAME = 7;
+
+type BuildSheetProps = {
+  /** Where it ends: see `getBuildLook`. */
+  look: BuildLook;
+  /** Whose page it is. One word reads best. */
+  name: string;
+  /** Fills the square of the face: a picture, or a letter. */
+  photo: ReactNode;
+  words: {
+    /** Taking the paper apart, trying looks on, and the one that fits. */
+    captions: readonly [string, string, string];
+    /** Said once to a screen reader. */
+    status: string;
+  };
+};
+
 /**
  * The CV becoming a website: the same name, face and blocks, moved. They leave the page of text, try two looks
  * on, and end up roughly where the chosen template has them. When this leaves the screen the sheet
  * opens to the whole window and the real page, already behind it, takes over.
  */
-export function TourBuild({ look }: { look: TourLook }) {
+export function BuildSheet({ look, name: shownName, photo: face, words }: BuildSheetProps) {
   const [step, setStep] = useState(0);
   const isPresent = useIsPresent();
 
@@ -84,7 +99,7 @@ export function TourBuild({ look }: { look: TourLook }) {
     return () => timers.forEach(clearTimeout);
   }, []);
 
-  const [cut, tryOn, fits] = TOUR.build.captions;
+  const [cut, tryOn, fits] = words.captions;
   const moves: Move[] = [
     { tone: 'paper', arrangement: CV_ARRANGEMENT, caption: cut },
     ...TRIED_ON.map((tried, index) => ({ ...tried, caption: index === 0 ? cut : tryOn })),
@@ -144,19 +159,23 @@ export function TourBuild({ look }: { look: TourLook }) {
             INK[move.tone].photo,
           )}
         >
-          <Image src={getAvatarUrl('bucket')} alt="" fill unoptimized className="object-cover" />
+          {face}
         </motion.span>
         <motion.span
           layout
           transition={isPresent ? SETTLE : OPEN}
           animate={{ opacity: isPresent ? 1 : 0 }}
-          style={{ left: `${name[0]}%`, top: `${name[1]}%`, fontSize: letters(name[2]) }}
+          style={{
+            left: `${name[0]}%`,
+            top: `${name[1]}%`,
+            fontSize: letters(name[2] * Math.min(1, EASY_NAME / shownName.length)),
+          }}
           className={cn(
             'absolute font-display leading-none font-semibold tracking-tighter whitespace-nowrap transition-colors duration-300',
             INK[move.tone].name,
           )}
         >
-          {TOUR_CONTENT.basics.name}
+          {shownName}
         </motion.span>
       </motion.div>
 
@@ -185,7 +204,7 @@ export function TourBuild({ look }: { look: TourLook }) {
         </div>
       </div>
       <p role="status" className="sr-only">
-        {TOUR.build.status}
+        {words.status}
       </p>
     </motion.div>
   );

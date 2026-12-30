@@ -1,6 +1,6 @@
 'use client';
 
-import type { IntakeAnswers } from '@folix/schema';
+import { type IntakeAnswers, parseSkills, splitLines } from '@folix/schema';
 import {
   AtSign,
   Briefcase,
@@ -44,10 +44,12 @@ function describeFound(field: FoundField, answers: IntakeAnswers): FoundItem {
         answers.links.linkedin && 'LinkedIn',
         answers.links.website && 'Website',
       ].filter(Boolean);
+      const more = splitLines(answers.links.more).length;
+      if (more > 0) names.push(names.length > 0 ? `${more} more` : plural(more, 'link'));
       return { icon: Link2, label: 'Links', value: names.join(', ') };
     }
     case 'skills': {
-      const count = answers.skills.split(',').filter((skill) => skill.trim()).length;
+      const count = parseSkills(answers.skills).flatMap((group) => group.items).length;
       return { icon: Wrench, label: 'Skills', value: plural(count, 'skill') };
     }
     case 'experience':
@@ -99,7 +101,7 @@ export function CvFound({ found, answers }: CvFoundProps) {
   }
 
   return (
-    <ul className="grid gap-3 sm:grid-cols-2" aria-label="What we found in your CV">
+    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="What we found in your CV">
       {found.map((field, index) => (
         <FoundChip key={field} {...describeFound(field, answers)} delay={0.15 + index * 0.13} />
       ))}

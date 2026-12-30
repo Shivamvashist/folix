@@ -15,7 +15,7 @@ type EditorNoticeProps = {
 };
 
 /**
- * What needs the owner's attention, at the bottom of the window in every layout: a save that did
+ * What needs the owner's attention, at the bottom of the window, above the drawer of a phone: a save that did
  * not work, with the way out of it, or text that is too long to keep. A failed save comes first.
  */
 export function EditorNotice({ saveState, saveMessage, onRetry }: EditorNoticeProps) {
@@ -24,7 +24,7 @@ export function EditorNotice({ saveState, saveMessage, onRetry }: EditorNoticePr
   if (!isTroubled && !notice) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center p-4 pb-[max(1rem,env(safe-area-inset-bottom))] max-lg:bottom-20">
       <div
         role="alert"
         className={cn(

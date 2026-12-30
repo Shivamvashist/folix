@@ -25,7 +25,6 @@ export default function LabPage() {
     <main id="main" className="flex-1 py-12 sm:py-16">
       <Container className="space-y-12">
         <PageHeader
-          eyebrow="Lab"
           title={
             <>
               Things that <Highlight>answer back.</Highlight>

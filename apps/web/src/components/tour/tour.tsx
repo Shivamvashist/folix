@@ -1,28 +1,38 @@
 'use client';
 
 import type { TemplateId } from '@folix/schema';
-import { DEMO_UI, type TemplateProps } from '@folix/templates';
+import { DEMO_UI, getAvatarUrl, type TemplateProps } from '@folix/templates';
 import { AnimatePresence, MotionConfig } from 'motion/react';
-import { type ComponentType, type ReactNode, useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import {
+  type ComponentType,
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
+import { BUILD_MS, BuildSheet } from '@/components/machine/build-sheet';
+import { MachineInside } from '@/components/machine/machine-inside';
+import type { TasteLook } from '@/components/tastes/looks';
 import { TourBar } from '@/components/tour/tour-bar';
-import { BUILD_MS, TourBuild } from '@/components/tour/tour-build';
 import { TourDrop } from '@/components/tour/tour-drop';
-import { TourInside } from '@/components/tour/tour-inside';
-import type { TourLook } from '@/components/tour/tour-looks';
 import { TourScan } from '@/components/tour/tour-scan';
 import { TourTastes } from '@/components/tour/tour-tastes';
 import { Button } from '@/components/ui/button';
 import { TOUR, TOUR_CONTENT } from '@/content/tour';
 import { REDUCED_MOTION, useMediaQuery } from '@/hooks/use-media-query';
+import { takeTourEntry } from '@/lib/tour-entry';
 
 type Stage =
   | { name: 'drop' }
   | { name: 'read' }
   | { name: 'taste' }
-  | { name: 'build'; look: TourLook }
-  | { name: 'page'; look: TourLook; Template: ComponentType<TemplateProps> }
-  | { name: 'failed'; look: TourLook };
+  | { name: 'build'; look: TasteLook }
+  | { name: 'page'; look: TasteLook; Template: ComponentType<TemplateProps> }
+  | { name: 'failed'; look: TasteLook };
 
 type TourProps = {
   /** The fonts of every template: the browser fetches only the ones the page uses. */
@@ -50,7 +60,12 @@ export function Tour({ fontClassName, children }: TourProps) {
     setStage(next);
   }
 
-  async function open(look: TourLook, { isDirect }: { isDirect: boolean }) {
+  // The CV went into the machine on the landing page: go on inside. Before the first paint, and also
+  // when Next shows this page again after an earlier visit.
+  const goInside = useEffectEvent(() => go({ name: 'read' }));
+  useLayoutEffect(() => takeTourEntry(() => goInside()), []);
+
+  async function open(look: TasteLook, { isDirect }: { isDirect: boolean }) {
     if (!isDirect) go({ name: 'build', look });
     const mine = ++ticket.current;
     try {
@@ -83,7 +98,7 @@ export function Tour({ fontClassName, children }: TourProps) {
         onSkip={stage.name === 'taste' || stage.name === 'failed' ? undefined : skip}
         onAgain={() => go({ name: 'taste' })}
       />
-      {isInside ? <TourInside /> : null}
+      {isInside ? <MachineInside /> : null}
       <main id="main" className="relative flex flex-1 flex-col">
         {stage.name === 'drop' ? (
           <div className="flex flex-1 items-center overflow-x-clip">
@@ -138,7 +153,15 @@ export function Tour({ fontClassName, children }: TourProps) {
         ) : null}
 
         <AnimatePresence>
-          {stage.name === 'build' ? <TourBuild key="build" look={stage.look} /> : null}
+          {stage.name === 'build' ? (
+            <BuildSheet
+              key="build"
+              look={stage.look}
+              name={TOUR_CONTENT.basics.name}
+              photo={<Image src={getAvatarUrl('bucket')} alt="" fill unoptimized className="object-cover" />}
+              words={TOUR.build}
+            />
+          ) : null}
         </AnimatePresence>
 
         <div hidden={stage.name !== 'page'}>{children}</div>

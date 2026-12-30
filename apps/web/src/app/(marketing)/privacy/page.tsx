@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 import { getLegalRobots, LegalPage } from '@/components/legal/legal-page';
 import { ROUTES } from '@/config/routes';
-import { PRIVACY } from '@/content/privacy';
+import { PRIVACY } from '@/server/legal';
 
 export const metadata: Metadata = {
   title: PRIVACY.title,

@@ -3,18 +3,20 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { CvFlow } from '@/components/intake/cv/cv-flow';
+import { CvLoading } from '@/components/intake/cv/cv-loading';
 import { LimitReached } from '@/components/intake/limit-reached';
 import { ROUTES } from '@/config/routes';
 import { parseTemplateParam, TEMPLATE_PARAM } from '@/lib/template-param';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
 import { requireUser } from '@/server/auth/session';
+import { READS_CV_WITH_GEMINI } from '@/server/legal';
 import { listMyPortfolios } from '@/server/portfolio/portfolio-data';
 
 export const metadata: Metadata = { title: 'CV upload' };
 
 export default function CvUploadPage({ searchParams }: PageProps<'/app/new/cv'>) {
   return (
-    <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-muted" />}>
+    <Suspense fallback={<CvLoading />}>
       <CvLoader searchParams={searchParams} />
     </Suspense>
   );
@@ -30,6 +32,7 @@ async function CvLoader({ searchParams }: Pick<PageProps<'/app/new/cv'>, 'search
       userId={user.id}
       initialTemplateId={parseTemplateParam(params[TEMPLATE_PARAM])}
       fontClassName={TEMPLATE_FONT_CLASS}
+      readsWithGemini={READS_CV_WITH_GEMINI}
     />
   );
 }

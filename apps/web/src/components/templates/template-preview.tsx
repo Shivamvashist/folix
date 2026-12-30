@@ -4,7 +4,6 @@ import {
   type AccentId,
   type AvatarId,
   createDemoContent,
-  DEMO_AVATAR_ID,
   type HeadingFontId,
   type TemplateId,
 } from '@folix/schema';
@@ -12,12 +11,16 @@ import { DEMO_UI, getTemplate, TEMPLATE_COLLECTIONS } from '@folix/templates';
 import { ArrowRight } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 
 import { Note } from '@/components/shared/marks';
+import { ScrollRow } from '@/components/shared/scroll-row';
 import { AccentDots } from '@/components/templates/accent-dots';
 import { AvatarCycle } from '@/components/templates/avatar-cycle';
+import { DEMO_THEME } from '@/components/templates/demo-theme';
 import { FontCycle } from '@/components/templates/font-cycle';
+import { LiveTemplate } from '@/components/templates/live-template';
+import { PreviewLoading } from '@/components/templates/preview-loading';
 import { buttonVariants } from '@/components/ui/button';
 import { getTemplatePreviewRoute, ROUTES } from '@/config/routes';
 import { withTemplateParam } from '@/lib/template-param';
@@ -35,48 +38,37 @@ type TemplatePreviewProps = {
  */
 export function TemplatePreview({ templateId, fontClassName, canCreate }: TemplatePreviewProps) {
   const content = useMemo(() => createDemoContent(), []);
-  const [accent, setAccent] = useState<AccentId>('lime');
+  const [accent, setAccent] = useState<AccentId>(DEMO_THEME.accent);
   const [font, setFont] = useState<HeadingFontId | undefined>();
-  const [avatar, setAvatar] = useState<AvatarId>(DEMO_AVATAR_ID);
+  const [avatar, setAvatar] = useState<AvatarId>(DEMO_THEME.avatar);
   const template = getTemplate(templateId);
-  const namesRef = useRef<HTMLElement>(null);
-
-  // The list of names scrolls sideways: start with the current one in view.
-  useEffect(() => {
-    const names = namesRef.current;
-    const current = names?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (names && current)
-      names.scrollLeft = current.offsetLeft - names.clientWidth / 2 + current.offsetWidth / 2;
-  }, [templateId]);
 
   const theme = { accent, avatar, ...(font ? { fonts: { heading: font } } : {}) };
 
   return (
     <div className={fontClassName}>
-      <div className="z-30 mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-3xl border border-border bg-background/85 p-1.5 shadow-soft backdrop-blur-xl sm:sticky sm:top-24">
-        <nav
-          ref={namesRef}
-          aria-label="Templates"
-          className="relative min-w-0 basis-full [scrollbar-width:none] overflow-x-auto overscroll-x-contain [mask-image:linear-gradient(90deg,transparent,black_1rem,black_calc(100%-1.5rem),transparent)] xl:grow xl:basis-0"
-        >
-          <ul className="flex w-max gap-0.5 p-0.5">
-            {TEMPLATE_COLLECTIONS.flatMap((collection) => collection.templates).map((item) => (
-              <li key={item.id}>
-                <Link
-                  href={getTemplatePreviewRoute(item.id) as Route}
-                  aria-current={item.id === templateId ? 'page' : undefined}
-                  className={cn(
-                    'inline-flex h-9 items-center rounded-full px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                    item.id === templateId
-                      ? 'bg-foreground text-background'
-                      : 'text-muted-foreground hover:bg-accent',
-                  )}
-                >
-                  {item.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
+      <div className="z-30 mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-3xl border border-border bg-background/85 p-1.5 shadow-soft backdrop-blur-xl sm:sticky sm:top-[calc(var(--bar)+0.75rem)]">
+        <nav aria-label="Templates" className="min-w-0 basis-full xl:grow xl:basis-0">
+          <ScrollRow label="templates" current={templateId}>
+            <ul className="flex w-max gap-0.5 p-0.5">
+              {TEMPLATE_COLLECTIONS.flatMap((collection) => collection.templates).map((item) => (
+                <li key={item.id}>
+                  <Link
+                    href={getTemplatePreviewRoute(item.id) as Route}
+                    aria-current={item.id === templateId ? 'page' : undefined}
+                    className={cn(
+                      'inline-flex h-9 items-center rounded-full px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                      item.id === templateId
+                        ? 'bg-foreground text-background'
+                        : 'text-muted-foreground hover:bg-accent',
+                    )}
+                  >
+                    {item.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </ScrollRow>
         </nav>
 
         <div className="flex flex-wrap items-center gap-1">
@@ -98,9 +90,17 @@ export function TemplatePreview({ templateId, fontClassName, canCreate }: Templa
       </div>
 
       <div className="relative">
-        {/* `--page-top`: the app header, and from `sm` up the bar above, which needs two rows below `xl`. */}
-        <div className="overflow-clip rounded-3xl border border-border shadow-lift [--page-top:4.75rem] sm:[--page-top:12.5rem] xl:[--page-top:9.75rem]">
-          <template.Component content={content} theme={theme} ui={DEMO_UI} />
+        {/* `--page-top`: the app's top bar, and from `sm` up the bar above, which needs two rows below `xl`. */}
+        <div className="overflow-clip rounded-3xl border border-border shadow-lift [--page-top:var(--bar)] sm:[--page-top:calc(var(--bar)+7.75rem)] xl:[--page-top:calc(var(--bar)+5rem)]">
+          <Suspense
+            fallback={
+              <div className="relative h-[calc(100svh-var(--page-top))] min-h-96">
+                <PreviewLoading mark={template.mark} />
+              </div>
+            }
+          >
+            <LiveTemplate templateId={templateId} content={content} theme={theme} ui={DEMO_UI} />
+          </Suspense>
         </div>
       </div>
     </div>

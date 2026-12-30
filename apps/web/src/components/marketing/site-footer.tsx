@@ -43,9 +43,9 @@ export function SiteFooter() {
               <ul className="mt-3 space-y-2.5">
                 {NAV_LINKS.map((link) => (
                   <li key={link.href}>
-                    <a href={link.href} className={LINK}>
+                    <Link href={link.href} className={LINK}>
                       {link.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>

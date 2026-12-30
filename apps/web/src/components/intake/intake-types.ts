@@ -16,7 +16,9 @@ export type IntakeField = {
 
 export type IntakeStep = {
   id: string;
-  /** Small mono label above the question: the chapter of the conversation. */
+  /** The part of the form it belongs to, as named in the progress. */
+  chapter: 'You' | 'Best work' | 'Background';
+  /** Small mono label above the question. */
   eyebrow: string;
   /** The question, written to the person. Gets their answers so far to sound natural. */
   question: (answers: IntakeAnswers) => string;

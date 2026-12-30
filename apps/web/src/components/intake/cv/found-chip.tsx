@@ -18,7 +18,7 @@ export function FoundChip({ icon: Icon, label, value, delay }: FoundChipProps) {
       initial={{ opacity: 0, x: -90, y: 20, scale: 0.6, rotate: -8 }}
       animate={{ opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
       transition={{ type: 'spring', stiffness: 220, damping: 17, delay }}
-      className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-soft"
+      className="flex min-w-0 items-center gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-soft"
     >
       <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand text-brand-foreground">
         <Icon aria-hidden="true" className="size-4.5" />

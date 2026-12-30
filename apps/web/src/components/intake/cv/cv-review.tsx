@@ -4,18 +4,19 @@ import {
   createEmptyEducation,
   createEmptyExperience,
   createEmptyProject,
-  getAnswerLimit,
   type IntakeAnswers,
+  LIST_LIMITS,
 } from '@folix/schema';
-import { Plus, Trash2 } from 'lucide-react';
-import { type ReactNode, useId } from 'react';
+import { Plus } from 'lucide-react';
 
-import { readAnswer, writeAnswer } from '@/components/intake/answers-path';
+import { writeAnswer } from '@/components/intake/answers-path';
+import {
+  ReviewEmpty as Empty,
+  ReviewEntry as Entry,
+  ReviewField as Field,
+} from '@/components/intake/cv/review-parts';
 import { ReviewGroup as Group } from '@/components/intake/review-group';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 
 type CvReviewProps = {
   answers: IntakeAnswers;
@@ -50,13 +51,21 @@ export function CvReview({ answers, onChange }: CvReviewProps) {
           <Field label="LinkedIn" path="links.linkedin" answers={answers} onChange={set} />
           <Field label="Website" path="links.website" answers={answers} onChange={set} />
         </div>
-        <Field label="Skills, separated by commas" path="skills" answers={answers} onChange={set} />
+        <Field label="Other links, one per line" path="links.more" answers={answers} onChange={set} isLong />
+        <Field
+          label="Skills, separated by commas"
+          path="skills"
+          answers={answers}
+          onChange={set}
+          isLong
+          hint="Start a line with a name and a colon to make a group, like “Tools: Figma, Git”."
+        />
       </Group>
 
       <Group
         title="Experience"
         action={
-          answers.experience.length < 8 ? (
+          answers.experience.length < LIST_LIMITS.experience ? (
             <Button
               size="sm"
               variant="ghost"
@@ -93,6 +102,12 @@ export function CvReview({ answers, onChange }: CvReviewProps) {
               onChange={set}
               isLong
             />
+            <Field
+              label="Tools you used, separated by commas"
+              path={`experience.${index}.stack`}
+              answers={answers}
+              onChange={set}
+            />
           </Entry>
         ))}
       </Group>
@@ -100,7 +115,7 @@ export function CvReview({ answers, onChange }: CvReviewProps) {
       <Group
         title="Projects"
         action={
-          answers.projects.length < 6 ? (
+          answers.projects.length < LIST_LIMITS.projects ? (
             <Button
               size="sm"
               variant="ghost"
@@ -131,6 +146,8 @@ export function CvReview({ answers, onChange }: CvReviewProps) {
                 answers={answers}
                 onChange={set}
               />
+              <Field label="Link" path={`projects.${index}.url`} answers={answers} onChange={set} />
+              <Field label="When" path={`projects.${index}.year`} answers={answers} onChange={set} />
             </div>
             <Field
               label="What you did, one point per line"
@@ -152,7 +169,7 @@ export function CvReview({ answers, onChange }: CvReviewProps) {
       <Group
         title="Education"
         action={
-          answers.education.length < 4 ? (
+          answers.education.length < LIST_LIMITS.education ? (
             <Button
               size="sm"
               variant="ghost"
@@ -190,80 +207,6 @@ export function CvReview({ answers, onChange }: CvReviewProps) {
           </Entry>
         ))}
       </Group>
-    </div>
-  );
-}
-
-function Entry({ label, onRemove, children }: { label: string; onRemove: () => void; children: ReactNode }) {
-  return (
-    <div className="space-y-4 rounded-2xl bg-muted/60 p-4">
-      <div className="flex items-center justify-between">
-        <p className="eyebrow">{label}</p>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          aria-label={`Remove ${label.toLowerCase()}`}
-          onClick={onRemove}
-        >
-          <Trash2 aria-hidden="true" />
-        </Button>
-      </div>
-      {children}
-    </div>
-  );
-}
-
-function Empty({ children }: { children: ReactNode }) {
-  return <p className="text-sm text-muted-foreground">{children}</p>;
-}
-
-type FieldProps = {
-  label: string;
-  path: string;
-  answers: IntakeAnswers;
-  onChange: (path: string, value: string) => void;
-  kind?: 'text' | 'email';
-  isLong?: boolean;
-  isRequired?: boolean;
-};
-
-function Field({
-  label,
-  path,
-  answers,
-  onChange,
-  kind = 'text',
-  isLong = false,
-  isRequired = false,
-}: FieldProps) {
-  const id = useId();
-  const value = readAnswer(answers, path);
-  const isMissing = isRequired && value.trim() === '';
-
-  return (
-    <div className="min-w-0 space-y-2">
-      <Label htmlFor={id}>
-        {label}
-        {isRequired ? <span className="text-destructive"> *</span> : null}
-      </Label>
-      {isLong ? (
-        <Textarea
-          id={id}
-          value={value}
-          rows={3}
-          maxLength={path.endsWith('.highlights') ? undefined : getAnswerLimit(path)}
-          onChange={(event) => onChange(path, event.target.value)}
-        />
-      ) : (
-        <Input
-          id={id}
-          type={kind}
-          maxLength={getAnswerLimit(path)}
-          value={value}
-          aria-invalid={isMissing || undefined}
-          onChange={(event) => onChange(path, event.target.value)}
-        />
-      )}
     </div>
   );
 }

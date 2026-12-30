@@ -52,8 +52,8 @@ function getNotice({ kind, limit = LIST_LIMITS.stack }: ImportFieldProps, typed:
     const lines = splitPoints(typed);
     if (lines.length > LIST_LIMITS.highlights)
       return `Only the first ${LIST_LIMITS.highlights} points are kept.`;
-    if (lines.some((line) => line.length > TEXT_LIMITS.line)) {
-      return `A point can be ${TEXT_LIMITS.line} characters long. The rest of the longer one is cut.`;
+    if (lines.some((line) => line.length > TEXT_LIMITS.point)) {
+      return `A point can be ${TEXT_LIMITS.point} characters long. The rest of the longer one is cut.`;
     }
   }
   if (kind === 'items') {

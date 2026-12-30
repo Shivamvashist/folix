@@ -21,7 +21,7 @@ export function AvatarPicker() {
         role="radiogroup"
         onKeyDown={moveInRadioGroup}
         aria-label="Character"
-        className="mt-4 grid grid-cols-4 gap-2"
+        className="mt-4 grid grid-cols-5 gap-2"
       >
         {AVATAR_IDS.map((avatarId) => {
           const isSelected = avatarId === selected;

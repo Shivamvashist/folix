@@ -22,7 +22,12 @@ const STATUS_LINES = [
   'Looking for your experience',
   'Picking out your skills',
   'Gathering your links',
+  'Checking it against the page',
+  'Long CVs take a few seconds more',
 ];
+
+/** Slow enough to read. The last line stays until the reading is done. */
+const STATUS_MS = 1500;
 
 /** Skeleton line widths that look like a real CV: a header, then paragraphs. */
 const LINES = [
@@ -54,8 +59,12 @@ export function CvScanner({ fileName, isScanning, isPaper = false, children }: C
 
   useEffect(() => {
     if (!isScanning) return;
-    const timer = setInterval(() => setStatusIndex((index) => (index + 1) % STATUS_LINES.length), 900);
-    return () => clearInterval(timer);
+    const next = () => setStatusIndex((index) => Math.min(index + 1, STATUS_LINES.length - 1));
+    const timer = setInterval(next, STATUS_MS);
+    return () => {
+      clearInterval(timer);
+      setStatusIndex(0);
+    };
   }, [isScanning]);
 
   return (
@@ -133,7 +142,11 @@ export function CvScanner({ fileName, isScanning, isPaper = false, children }: C
         </motion.div>
       </div>
 
-      <div className="mt-10 h-7" role="status" aria-live="polite">
+      {/* Said once, not with every line. */}
+      <p role="status" className="sr-only">
+        {isScanning ? 'Reading your CV. This can take up to a minute.' : 'Done reading'}
+      </p>
+      <div aria-hidden="true" className="mt-10 h-7">
         <AnimatePresence mode="wait">
           <motion.p
             key={isScanning ? statusIndex : 'done'}

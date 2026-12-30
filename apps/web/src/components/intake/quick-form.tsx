@@ -1,7 +1,6 @@
 'use client';
 
 import { buildContentFromAnswers, type IntakeAnswers, type TemplateId } from '@folix/schema';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { useStore } from 'zustand';
@@ -9,12 +8,12 @@ import { useStore } from 'zustand';
 import { findAnswerProblem } from '@/components/intake/check-answers';
 import { IntakeProgress } from '@/components/intake/intake-progress';
 import { ProfileCard } from '@/components/intake/profile-card';
+import { QuestionNav } from '@/components/intake/question-nav';
 import { QuestionStep } from '@/components/intake/question-step';
-import { QUICK_FORM_STEPS } from '@/components/intake/quick-form-steps';
+import { QUICK_FORM_CHAPTERS, QUICK_FORM_STEPS } from '@/components/intake/quick-form-steps';
 import { TemplateStep } from '@/components/intake/template-step';
 import { StepScreen } from '@/components/intake/step-screen';
 import { Highlight } from '@/components/shared/marks';
-import { Button } from '@/components/ui/button';
 import { useCreatePortfolio } from '@/hooks/use-create-portfolio';
 import { useOncePerPress } from '@/hooks/use-once-per-press';
 import { createFromAnswersAction } from '@/server/intake/create-from-answers.action';
@@ -32,7 +31,19 @@ type QuickFormProps = {
 };
 
 const TEMPLATE_STEP = QUICK_FORM_STEPS.length;
-const TOTAL_STEPS = QUICK_FORM_STEPS.length + 1;
+
+/** Which chapter a step is in, and how far through the questions of that chapter that will be asked. */
+function getPlace(stepIndex: number, answers: IntakeAnswers) {
+  const step = QUICK_FORM_STEPS[stepIndex];
+  if (!step) return { current: QUICK_FORM_CHAPTERS.length - 1, within: 0 };
+  const asked = QUICK_FORM_STEPS.filter(
+    (other) => other.chapter === step.chapter && other.isAsked?.(answers) !== false,
+  );
+  return {
+    current: QUICK_FORM_CHAPTERS.indexOf(step.chapter),
+    within: Math.max(0, asked.indexOf(step)) / asked.length,
+  };
+}
 
 /**
  * The quick form: a conversation, one question per screen, with the portfolio building up
@@ -124,7 +135,11 @@ export function QuickForm({
   return (
     <MotionConfig reducedMotion="user">
       <div className="mx-auto max-w-6xl">
-        <IntakeProgress current={stepIndex} total={TOTAL_STEPS} label="Quick form progress" />
+        <IntakeProgress
+          chapters={QUICK_FORM_CHAPTERS}
+          {...getPlace(stepIndex, answers)}
+          label="Quick form progress"
+        />
 
         <div className={isTemplateStep ? 'mt-12' : 'mt-12 grid gap-12 lg:grid-cols-[1fr_22rem] lg:gap-16'}>
           <div className="min-w-0">
@@ -134,7 +149,7 @@ export function QuickForm({
                 custom={direction}
                 initial={{ opacity: 0, y: direction * 28 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: direction * -20 }}
+                exit={{ opacity: 0, y: direction * -20, transition: { duration: 0.12 } }}
                 transition={{ type: 'spring', stiffness: 220, damping: 28 }}
               >
                 {isTemplateStep ? (
@@ -145,7 +160,7 @@ export function QuickForm({
                         Your page is ready to <Highlight>wear something.</Highlight>
                       </>
                     }
-                    description="Every one is built from your answers. You can switch any time without losing a word."
+                    description="Pick a taste and see your own page in it. You can switch any time without losing a word."
                   >
                     <TemplateStep
                       content={buildContentFromAnswers(answers)}
@@ -171,29 +186,17 @@ export function QuickForm({
             </AnimatePresence>
 
             {isTemplateStep ? null : (
-              <div className="mt-10 flex flex-wrap items-center gap-3">
-                {stepIndex > 0 ? (
-                  <Button variant="ghost" onClick={() => move(-1)}>
-                    <ArrowLeft aria-hidden="true" />
-                    Back
-                  </Button>
-                ) : null}
-                <div className="ml-auto flex items-center gap-2">
-                  {step?.isOptional ? (
-                    <Button variant="ghost" onClick={handleSkip}>
-                      Skip
-                    </Button>
-                  ) : null}
-                  <Button size="lg" onClick={handleContinue}>
-                    Continue
-                    <ArrowRight aria-hidden="true" />
-                  </Button>
-                </div>
-              </div>
+              <QuestionNav
+                onBack={stepIndex > 0 ? () => move(-1) : undefined}
+                onSkip={step?.isOptional ? handleSkip : undefined}
+                onContinue={handleContinue}
+              />
             )}
           </div>
 
-          {isTemplateStep ? null : <ProfileCard answers={answers} className="hidden lg:block lg:pt-6" />}
+          {isTemplateStep ? null : (
+            <ProfileCard answers={answers} swing={step?.id} className="max-lg:hidden" />
+          )}
         </div>
       </div>
     </MotionConfig>

@@ -14,7 +14,7 @@ import type { Route } from 'next';
 import { useEffect, useState } from 'react';
 import { useStore } from 'zustand';
 
-import { BAR_ACTION_CLASS, BAR_BACK_CLASS, FloatingActionBar } from '@/components/intake/floating-action-bar';
+import { BAR_BACK_CLASS, BAR_KEY, FloatingActionBar } from '@/components/intake/floating-action-bar';
 import { type EditImport, getImportFieldId } from '@/components/intake/import/import-field';
 import { ImportRestart } from '@/components/intake/import/import-restart';
 import { ImportReview } from '@/components/intake/import/import-review';
@@ -22,9 +22,9 @@ import { ImportStaleNotice } from '@/components/intake/import/import-stale-notic
 import { IntakeProgress } from '@/components/intake/intake-progress';
 import { StepScreen } from '@/components/intake/step-screen';
 import { TemplateStep } from '@/components/intake/template-step';
+import { KeyButton } from '@/components/shared/key-button';
 import { LinkButton } from '@/components/shared/link-button';
 import { Highlight } from '@/components/shared/marks';
-import { Button } from '@/components/ui/button';
 import { useCreatePortfolio } from '@/hooks/use-create-portfolio';
 import { createFromImportAction } from '@/server/intake/create-from-import.action';
 import { createImportFlowStore, IMPORT_PHASES, type ImportFlowSource } from '@/stores/import-flow-store';
@@ -132,8 +132,8 @@ export function ImportFlow({
     <MotionConfig reducedMotion="user">
       <div className="mx-auto max-w-5xl">
         <IntakeProgress
+          chapters={['Check', 'Look']}
           current={IMPORT_PHASES.indexOf(phase)}
-          total={IMPORT_PHASES.length}
           label="Import progress"
         />
         <AnimatePresence mode="wait" initial={false}>
@@ -185,15 +185,18 @@ export function ImportFlow({
                     </LinkButton>
                   }
                   action={
-                    <Button
-                      variant="brand"
+                    <KeyButton
+                      tone="brand"
                       onClick={continueToTemplates}
                       aria-describedby={STATUS_ID}
-                      className={BAR_ACTION_CLASS}
+                      {...BAR_KEY}
                     >
-                      Choose a template
-                      <ArrowRight aria-hidden="true" className="max-sm:hidden" />
-                    </Button>
+                      Choose a look
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="group-hover/key:translate-x-1 max-sm:hidden"
+                      />
+                    </KeyButton>
                   }
                 />
               </StepScreen>
@@ -205,7 +208,7 @@ export function ImportFlow({
                     Same you, <Highlight>new clothes.</Highlight>
                   </>
                 }
-                description="Every one is built from the details you just checked. You can switch any time without losing a word."
+                description="Pick a taste and see your own page in it. You can switch any time without losing a word."
               >
                 <TemplateStep
                   content={page}

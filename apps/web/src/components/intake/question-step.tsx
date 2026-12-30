@@ -34,9 +34,9 @@ export function QuestionStep({ step, answers, onChange, onSubmit, error }: Quest
   const question = step.question(answers);
   const nudge = step.nudge?.(answers) ?? null;
 
-  // Focus the first field once the question has arrived. The delay matches the entrance.
+  // Focus the first field soon after the question arrives, so typing can go on without the mouse.
   useEffect(() => {
-    const timer = setTimeout(() => firstFieldRef.current?.focus({ preventScroll: true }), 280);
+    const timer = setTimeout(() => firstFieldRef.current?.focus({ preventScroll: true }), 120);
     return () => clearTimeout(timer);
   }, [step.id]);
 

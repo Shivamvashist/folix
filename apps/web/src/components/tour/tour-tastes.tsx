@@ -1,43 +1,29 @@
 'use client';
 
 import type { TemplateId } from '@folix/schema';
-import {
-  CalmTaste,
-  DreamyTaste,
-  PlayfulTaste,
-  QuietTaste,
-  SunnyTaste,
-  TASTE_ANSWER_MS,
-  type TasteSceneProps,
-} from '@folix/templates/tastes';
+import { TASTE_ANSWER_MS } from '@folix/templates/tastes';
 import { Shuffle } from 'lucide-react';
 import { motion } from 'motion/react';
-import { type ComponentType, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
-import { TasteTile } from '@/components/tour/taste-tile';
-import { getTasteLook, pickLook, type TasteId, type TourLook } from '@/components/tour/tour-looks';
+import { getTasteLook, pickLook, type TasteLook } from '@/components/tastes/looks';
+import { SCENES } from '@/components/tastes/scenes';
+import { TasteTile } from '@/components/tastes/taste-tile';
 import { Button } from '@/components/ui/button';
+import { TASTES } from '@/content/tastes';
 import { TOUR } from '@/content/tour';
 import { cn } from '@/lib/utils';
-
-export const SCENES: Record<TasteId, ComponentType<TasteSceneProps>> = {
-  quiet: QuietTaste,
-  playful: PlayfulTaste,
-  dreamy: DreamyTaste,
-  sunny: SunnyTaste,
-  calm: CalmTaste,
-};
 
 type TourTastesProps = {
   isStill: boolean;
   /** The template that was just looked at: a surprise is a different one. */
   previous: TemplateId | null;
-  onPick: (look: TourLook) => void;
+  onPick: (look: TasteLook) => void;
 };
 
 /** Five tastes, each a small picture of its template that answers when it is picked. */
 export function TourTastes({ isStill, previous, onPick }: TourTastesProps) {
-  const [picked, setPicked] = useState<TourLook | null>(null);
+  const [picked, setPicked] = useState<TasteLook | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const leave = useEffectEvent(onPick);
 
@@ -50,7 +36,7 @@ export function TourTastes({ isStill, previous, onPick }: TourTastesProps) {
     return () => clearTimeout(timer);
   }, [picked, isStill]);
 
-  function pick(look: TourLook) {
+  function pick(look: TasteLook) {
     if (picked) return;
     // The download starts with the press, so it is there when the building ends.
     look.load().catch(() => undefined);
@@ -73,10 +59,10 @@ export function TourTastes({ isStill, previous, onPick }: TourTastesProps) {
       </div>
 
       <ul className="mt-7 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-5">
-        {TOUR.tastes.options.map((option, index) => {
+        {TASTES.map((option, index) => {
           const look = getTasteLook(option.id);
           // An odd one out would leave a hole in the rows of a small screen.
-          const isWide = index === TOUR.tastes.options.length - 1;
+          const isWide = index === TASTES.length - 1;
           const isPicked = picked?.taste === option.id;
           return (
             <motion.li

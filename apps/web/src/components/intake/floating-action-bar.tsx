@@ -75,6 +75,7 @@ export function FloatingActionBar({ statusId, status, errorMessage, back, action
   );
 }
 
-/** Shared sizes for the two buttons in the bar: compact on a phone, tall on wider screens. */
+/** The size of the way back: compact on a phone, tall on wider screens. The action is a `KeyButton`. */
 export const BAR_BACK_CLASS = 'max-sm:px-3 sm:h-12';
-export const BAR_ACTION_CLASS = 'max-sm:px-4 sm:h-12 sm:px-6 sm:text-base';
+/** The size of the key on the right, and of its face. */
+export const BAR_KEY = { className: 'h-11 sm:h-12', faceClassName: 'max-sm:px-4 max-sm:text-sm' } as const;

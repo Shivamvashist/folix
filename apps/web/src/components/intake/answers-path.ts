@@ -27,7 +27,7 @@ function toPoints(text: string): string[] {
   return text
     .split('\n')
     .slice(0, LIST_LIMITS.highlights)
-    .map((line) => clip(line, TEXT_LIMITS.line));
+    .map((line) => clip(line, TEXT_LIMITS.point));
 }
 
 function writeAt(target: unknown, segments: Segment[], value: string): unknown {

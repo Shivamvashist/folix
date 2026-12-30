@@ -1,11 +1,11 @@
 'use client';
 
-import { createDemoContent, DEMO_AVATAR_ID, type TemplateId, type Theme } from '@folix/schema';
+import { createDemoContent, type TemplateId, type Theme } from '@folix/schema';
 import { TEMPLATE_COLLECTIONS } from '@folix/templates';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 
-import { Reveal } from '@/components/shared/reveal';
 import { type CollectionChoice, CollectionFilter } from '@/components/templates/collection-filter';
+import { DEMO_THEME } from '@/components/templates/demo-theme';
 import { MoodPad } from '@/components/templates/mood-pad';
 import { TemplateCard, toCardId } from '@/components/templates/template-card';
 import { type Look, TryOnBar } from '@/components/templates/try-on-bar';
@@ -20,15 +20,15 @@ type TemplateGalleryProps = {
 const FOUND_MS = 1800;
 
 /**
- * Every template as a live page, grouped into collections. A name, accent and font can be
- * tried on all of them at once, and the mood pad suggests one by feeling.
+ * Every template, grouped into collections. They are pictures until somebody looks closer at one, or tries
+ * a name, an accent or a font on all of them at once. The mood pad suggests one by feeling.
  */
 export function TemplateGallery({ fontClassName, canCreate }: TemplateGalleryProps) {
   const [choice, setChoice] = useState<CollectionChoice>('all');
-  const [look, setLook] = useState<Look>({ name: '', accent: 'lime', font: undefined });
+  const [look, setLook] = useState<Look>({ name: '', accent: DEMO_THEME.accent, font: undefined });
   const [found, setFound] = useState<TemplateId | null>(null);
 
-  // The controls answer at once and the pages catch up: every template re-renders per change.
+  // The controls answer at once and the pages catch up: every page in view re-renders per change.
   const worn = useDeferredValue(look);
   const content = useMemo(() => {
     const demo = createDemoContent();
@@ -37,12 +37,14 @@ export function TemplateGallery({ fontClassName, canCreate }: TemplateGalleryPro
   }, [worn.name]);
   const theme = useMemo<Theme>(
     () => ({
+      ...DEMO_THEME,
       accent: worn.accent,
-      avatar: DEMO_AVATAR_ID,
       ...(worn.font ? { fonts: { heading: worn.font } } : {}),
     }),
     [worn.accent, worn.font],
   );
+
+  const isTriedOn = worn.name.trim() !== '' || worn.accent !== DEMO_THEME.accent || worn.font !== undefined;
 
   // Runs after the filter has been cleared, so the card is on the page to scroll to.
   useEffect(() => {
@@ -68,10 +70,10 @@ export function TemplateGallery({ fontClassName, canCreate }: TemplateGalleryPro
     <div className={fontClassName}>
       <MoodPad onShow={handleShow} />
 
-      <div className="mt-10">
+      <div className="mt-8">
         <CollectionFilter value={choice} onChange={setChoice} />
       </div>
-      <div className="z-20 mt-4 sm:sticky sm:top-24">
+      <div className="z-20 mt-4 sm:sticky sm:top-[calc(var(--bar)+0.75rem)]">
         <TryOnBar look={look} onChange={setLook} />
       </div>
 
@@ -87,25 +89,24 @@ export function TemplateGallery({ fontClassName, canCreate }: TemplateGalleryPro
               </h2>
               <p className="text-muted-foreground">{collection.description}</p>
             </div>
-            <ul className="mt-6 grid gap-6 lg:grid-cols-2">
+            <ul className="mt-6 grid gap-6 lg:grid-cols-6">
               {collection.templates.map((template, index) => {
-                const isWide = index === 0 && collection.templates.length % 2 === 1;
+                const isWide = index === 0;
                 return (
-                  <Reveal
-                    as="li"
+                  <li
                     key={template.id}
-                    delay={index * 0.06}
-                    className={isWide ? 'lg:col-span-2' : undefined}
+                    className={isWide ? 'lg:col-span-6' : getSpan(collection.templates.length - 1)}
                   >
                     <TemplateCard
                       template={template}
                       content={content}
                       theme={theme}
+                      isTriedOn={isTriedOn}
                       canCreate={canCreate}
                       isWide={isWide}
                       isFound={found === template.id}
                     />
-                  </Reveal>
+                  </li>
                 );
               })}
             </ul>
@@ -115,3 +116,6 @@ export function TemplateGallery({ fontClassName, canCreate }: TemplateGalleryPro
     </div>
   );
 }
+
+/** The cards under the lead stand three in a row where that comes out even, and two otherwise. */
+const getSpan = (count: number) => (count % 3 === 0 ? 'lg:col-span-2' : 'lg:col-span-3');

@@ -1,11 +1,13 @@
 import { MAX_PORTFOLIOS_PER_USER } from '@folix/schema';
-import { ArrowUpRight, FileUp, type LucideIcon, MessagesSquare, PencilLine } from 'lucide-react';
+import { ArrowUpRight, type LucideIcon, MessagesSquare, PencilLine } from 'lucide-react';
 import type { Metadata, Route } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
+import { StartWithCv } from '@/components/intake/cv/start-with-cv';
 import { ImportOffer } from '@/components/intake/import/import-offer';
 import { LimitReached } from '@/components/intake/limit-reached';
+import { IconTile } from '@/components/shared/icon-tile';
 import { Highlight } from '@/components/shared/marks';
 import { PageHeader } from '@/components/shared/page-header';
 import { Reveal } from '@/components/shared/reveal';
@@ -14,6 +16,7 @@ import { parseTemplateParam, TEMPLATE_PARAM, withTemplateParam } from '@/lib/tem
 import { cn } from '@/lib/utils';
 import { requireUser } from '@/server/auth/session';
 import { listMyImportSources } from '@/server/intake/import-data';
+import { READS_CV_WITH_GEMINI } from '@/server/legal';
 import { listMyPortfolios } from '@/server/portfolio/portfolio-data';
 
 export const metadata: Metadata = { title: 'New portfolio' };
@@ -25,24 +28,16 @@ type IntakePath = {
   time: string;
   description: string;
   badge?: string;
-  isFeatured?: boolean;
 };
 
+/** The other ways in, for who has no CV to hand. */
 const PATHS: readonly IntakePath[] = [
   {
     href: ROUTES.quickForm,
     icon: PencilLine,
-    name: 'Quick form',
+    name: 'Answer a few questions',
     time: 'About 5 minutes',
-    description: 'A short conversation, one question at a time. Watch your page take shape as you answer.',
-    isFeatured: true,
-  },
-  {
-    href: ROUTES.cvUpload,
-    icon: FileUp,
-    name: 'CV upload',
-    time: 'About 2 minutes',
-    description: 'Drop in a PDF or Word file. We pick out your details and ask only for what is missing.',
+    description: 'One question at a time, and your page takes shape beside it as you answer.',
   },
   {
     href: ROUTES.interview,
@@ -74,9 +69,8 @@ async function NewPortfolio({ searchParams }: Pick<PageProps<'/app/new'>, 'searc
   const templateId = parseTemplateParam(params[TEMPLATE_PARAM]);
 
   return (
-    <>
+    <div className="mx-auto max-w-6xl">
       <PageHeader
-        eyebrow="New portfolio"
         title={
           <>
             How do you want to <Highlight>start?</Highlight>
@@ -85,25 +79,22 @@ async function NewPortfolio({ searchParams }: Pick<PageProps<'/app/new'>, 'searc
         description="Every path ends in the same place: a designed portfolio you can edit and publish."
       />
 
-      <ul className="mt-12 grid gap-4 md:grid-cols-3">
+      <div className="mt-6">
+        <StartWithCv templateId={templateId} readsWithGemini={READS_CV_WITH_GEMINI} />
+      </div>
+
+      <ul className="mt-4 grid gap-4 md:grid-cols-2">
         {PATHS.map((path, index) => (
           <Reveal as="li" key={path.name} delay={index * 0.08} className="h-full">
             <Link
               href={withTemplateParam(path.href, templateId)}
-              className={cn(
-                'group relative flex h-full min-h-80 flex-col rounded-3xl p-7 transition-[transform,box-shadow] duration-300 outline-none hover:-translate-y-1.5 hover:shadow-lift focus-visible:ring-3 focus-visible:ring-ring/50',
-                path.isFeatured ? 'bg-brand text-brand-foreground' : 'border border-border bg-card',
-              )}
+              className="group relative flex h-full flex-col rounded-3xl border border-border bg-card p-7 transition-[transform,box-shadow] duration-300 outline-none hover:-translate-y-1.5 hover:shadow-lift focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              <div className="flex items-start justify-between">
-                <span
-                  className={cn(
-                    'flex size-12 items-center justify-center rounded-2xl',
-                    path.isFeatured ? 'bg-brand-foreground text-brand' : 'bg-muted',
-                  )}
-                >
-                  <path.icon aria-hidden="true" className="size-5" />
-                </span>
+              <span className="flex items-start justify-between">
+                <IconTile
+                  icon={path.icon}
+                  className={cn(!path.badge && 'group-hover:bg-brand group-hover:text-brand-foreground')}
+                />
                 {path.badge ? (
                   <span className="rounded-full border border-current/20 px-2.5 py-1 font-mono text-[0.65rem] tracking-wider uppercase opacity-70">
                     {path.badge}
@@ -114,24 +105,12 @@ async function NewPortfolio({ searchParams }: Pick<PageProps<'/app/new'>, 'searc
                     className="size-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   />
                 )}
-              </div>
-              <p className="mt-auto pt-10 font-display text-3xl font-semibold tracking-tight">{path.name}</p>
-              <p
-                className={cn(
-                  'mt-3 leading-relaxed',
-                  path.isFeatured ? 'opacity-80' : 'text-muted-foreground',
-                )}
-              >
-                {path.description}
-              </p>
-              <p
-                className={cn(
-                  'mt-6 border-t pt-4 font-mono text-xs tracking-wide uppercase',
-                  path.isFeatured ? 'border-current/15 opacity-70' : 'border-border text-muted-foreground',
-                )}
-              >
+              </span>
+              <span className="mt-8 font-display text-2xl font-semibold tracking-tight">{path.name}</span>
+              <span className="mt-2 leading-relaxed text-muted-foreground">{path.description}</span>
+              <span className="mt-auto pt-5 font-mono text-xs tracking-wide text-muted-foreground uppercase">
                 {path.time}
-              </p>
+              </span>
             </Link>
           </Reveal>
         ))}
@@ -149,6 +128,6 @@ async function NewPortfolio({ searchParams }: Pick<PageProps<'/app/new'>, 'searc
           ))}
         </ul>
       ) : null}
-    </>
+    </div>
   );
 }

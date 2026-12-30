@@ -26,13 +26,19 @@ import { ACCENTS } from '@folix/templates';
 import { useState } from 'react';
 
 import { CameoBench } from '@/components/lab/cameo-bench';
+import { ChordBench } from '@/components/lab/chord-bench';
 import { EditorBench } from '@/components/lab/editor-bench';
+import { KilnBench } from '@/components/lab/kiln-bench';
 import { LampBench } from '@/components/lab/lamp-bench';
+import { LaunchBench } from '@/components/lab/launch-bench';
 import { LoupeBench } from '@/components/lab/loupe-bench';
+import { MachineBench } from '@/components/lab/machine-bench';
+import { MantleBench } from '@/components/lab/mantle-bench';
 import { MessageBench } from '@/components/lab/message-bench';
 import { NovaBench } from '@/components/lab/nova-bench';
 import { Specimen } from '@/components/lab/specimen';
 import { TasteBench } from '@/components/lab/taste-bench';
+import { UnfoldBench } from '@/components/lab/unfold-bench';
 import { WeftBench } from '@/components/lab/weft-bench';
 import { AccentDots } from '@/components/templates/accent-dots';
 import { type CollectionChoice, CollectionFilter } from '@/components/templates/collection-filter';
@@ -58,16 +64,22 @@ export function LabBench({ fontClassName }: { fontClassName: string }) {
         <AccentDots value={accent} onChange={setAccent} />
       </div>
       <MessageBench accent={accent} className={BENCH} titleClassName={TITLE} />
+      <MantleBench accent={accent} />
+      <KilnBench accent={accent} className={BENCH} titleClassName={TITLE} />
+      <UnfoldBench accent={accent} className={BENCH} titleClassName={TITLE} />
+      <ChordBench accent={accent} className={BENCH} titleClassName={TITLE} />
       <CameoBench accent={accent} className={BENCH} titleClassName={TITLE} />
       <NovaBench accent={accent} className={BENCH} titleClassName={TITLE} />
       <LoupeBench accent={accent} className={BENCH} titleClassName={TITLE} />
       <WeftBench accent={accent} className={BENCH} titleClassName={TITLE} />
       <AlcoveBench accent={accent} />
       <PondBench accent={accent} />
+      <MachineBench className={BENCH} titleClassName={TITLE} />
       <TasteBench className={BENCH} titleClassName={TITLE} />
       <LampBench className={BENCH} titleClassName={TITLE} />
       <GalleryBench />
       <EditorBench />
+      <LaunchBench />
     </div>
   );
 }

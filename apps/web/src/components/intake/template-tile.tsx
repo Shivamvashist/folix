@@ -3,10 +3,11 @@
 import { DEFAULT_THEME, type PortfolioContent } from '@folix/schema';
 import { DEMO_UI, type TemplateDefinition } from '@folix/templates';
 import { Check } from 'lucide-react';
-import { motion } from 'motion/react';
 
+import { LiveTemplate } from '@/components/templates/live-template';
 import { PeekMeter, usePreviewPeek } from '@/components/templates/preview-peek';
 import { ScaledPreview } from '@/components/templates/scaled-preview';
+import { TemplatePoster } from '@/components/templates/template-poster';
 import { cn } from '@/lib/utils';
 
 type TemplateTileProps = {
@@ -14,31 +15,18 @@ type TemplateTileProps = {
   content: PortfolioContent;
   isSelected: boolean;
   onSelect: () => void;
-  /** Place in its row of tiles, so they arrive one after another. */
-  index: number;
   /** Class that loads the template fonts, from the server. */
   fontClassName: string;
 };
 
 /** One template to choose. Moving the pointer down the tile looks further down the page. */
-export function TemplateTile({
-  template,
-  content,
-  isSelected,
-  onSelect,
-  index,
-  fontClassName,
-}: TemplateTileProps) {
+export function TemplateTile({ template, content, isSelected, onSelect, fontClassName }: TemplateTileProps) {
   const { progress, handlers } = usePreviewPeek();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring', stiffness: 160, damping: 22, delay: 0.1 + index * 0.08 }}
-      whileHover={{ y: -4 }}
+    <div
       className={cn(
-        'group relative rounded-3xl border-2 bg-card p-3 text-left transition-colors focus-within:ring-3 focus-within:ring-ring/50',
+        'group relative rounded-3xl border-2 bg-card p-3 text-left transition-[border-color,translate] duration-300 focus-within:ring-3 focus-within:ring-ring/50 hover:-translate-y-1',
         isSelected ? 'border-foreground' : 'border-border hover:border-input',
       )}
     >
@@ -58,9 +46,9 @@ export function TemplateTile({
         <ScaledPreview
           fontClassName={fontClassName}
           progress={progress}
-          placeholder={<span className="font-display text-5xl">{template.mark}</span>}
+          backdrop={<TemplatePoster templateId={template.id} sizes="100vw" isBlurred isWaiting />}
         >
-          <template.Component content={content} theme={DEFAULT_THEME} ui={DEMO_UI} />
+          <LiveTemplate templateId={template.id} content={content} theme={DEFAULT_THEME} ui={DEMO_UI} />
         </ScaledPreview>
         <PeekMeter progress={progress} />
       </div>
@@ -79,6 +67,6 @@ export function TemplateTile({
           {isSelected ? <Check className="size-4" strokeWidth={3} /> : null}
         </span>
       </div>
-    </motion.div>
+    </div>
   );
 }

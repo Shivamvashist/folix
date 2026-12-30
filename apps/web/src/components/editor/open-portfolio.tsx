@@ -1,0 +1,78 @@
+import 'server-only';
+
+import { notFound } from 'next/navigation';
+
+import { PortfolioEditor } from '@/components/editor/portfolio-editor';
+import { getPortfolioEditorRoute } from '@/config/routes';
+import { env } from '@/env';
+import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
+import { requireUser } from '@/server/auth/session';
+import { parseStoredPortfolio } from '@/server/portfolio/parse-stored';
+import {
+  findMyPortfolio,
+  getMySlugChangesLeft,
+  isMyPublishingBlocked,
+  suggestFreeSlug,
+} from '@/server/portfolio/portfolio-data';
+
+type OpenPortfolioProps = {
+  params: Promise<{ portfolioId: string }>;
+  /** It has just been made, so it is asked for its address first. Not when it has one, or cannot have one. */
+  isLaunch?: boolean;
+};
+
+/** Reads one of the person's own portfolios and opens it. */
+export async function OpenPortfolio({ params, isLaunch = false }: OpenPortfolioProps) {
+  const { portfolioId } = await params;
+  await requireUser(getPortfolioEditorRoute(portfolioId));
+  const portfolio = await findMyPortfolio(portfolioId);
+  if (!portfolio) notFound();
+
+  // Older drafts are upgraded here. One that cannot be read at all is a bug: surface it,
+  // never edit it blind.
+  const stored = parseStoredPortfolio({
+    content: portfolio.draftContent,
+    templateId: portfolio.templateId,
+    theme: portfolio.theme,
+  });
+  if (!stored) {
+    console.error('[editor] draft could not be read', { portfolioId: portfolio.id });
+    throw new Error('This portfolio could not be opened.');
+  }
+
+  const [slugChangesLeft, isPublishingBlocked, suggestedSlug] = await Promise.all([
+    getMySlugChangesLeft(),
+    isMyPublishingBlocked(),
+    portfolio.slug ?? suggestFreeSlug(stored.content.basics.name, portfolio.id),
+  ]);
+  const live =
+    portfolio.status === 'published' && portfolio.publishedSnapshot
+      ? parseStoredPortfolio(portfolio.publishedSnapshot)
+      : null;
+
+  return (
+    <PortfolioEditor
+      fontClassName={TEMPLATE_FONT_CLASS}
+      isLaunch={isLaunch && portfolio.status === 'draft' && !isPublishingBlocked}
+      portfolio={{
+        id: portfolio.id,
+        slug: portfolio.slug,
+        suggestedSlug,
+        isPublished: portfolio.status === 'published',
+        // Both sides come from the database through the same schema, so their keys are in order.
+        isUpToDate: JSON.stringify(live) === JSON.stringify(stored),
+        isSearchHidden: portfolio.isSearchHidden,
+        acceptsMessages: portfolio.acceptsMessages,
+        autoPublishes: portfolio.autoPublishes,
+        slugChangesLeft,
+        isPublishingBlocked,
+        takedown:
+          portfolio.status === 'takenDown'
+            ? { reason: portfolio.takedownReason, contactEmail: env.CONTACT_EMAIL ?? null }
+            : null,
+        updatedAt: portfolio.updatedAt.toISOString(),
+        ...stored,
+      }}
+    />
+  );
+}

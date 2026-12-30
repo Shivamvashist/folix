@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, Caveat, Geist, Geist_Mono } from 'next/font/google';
 
+import { RestoreMarks } from '@/components/shared/restore-marks';
 import { SITE } from '@/config/site';
-import { THEME_INIT_SCRIPT } from '@/lib/theme';
+import { env } from '@/env';
+import { BEFORE_PAINT_SCRIPT } from '@/lib/before-paint';
 
 import './globals.css';
 
@@ -53,8 +55,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    // The inline script sets data-theme before React hydrates, so the attribute differs from
-    // the server markup on purpose.
+    // The inline script sets attributes here before React hydrates, so they differ from the server
+    // markup on purpose.
     <html
       lang="en"
       data-theme="light"
@@ -62,7 +64,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} ${caveat.variable} h-full antialiased`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: BEFORE_PAINT_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
         <a
@@ -71,6 +73,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         >
           Skip to content
         </a>
+        {env.NODE_ENV === 'development' ? <RestoreMarks /> : null}
         {children}
       </body>
     </html>
