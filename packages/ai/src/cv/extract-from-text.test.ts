@@ -1,7 +1,9 @@
 import { intakeAnswersSchema } from '@folix/schema';
 import { describe, expect, it } from 'vitest';
 
-import { extractFromCvText } from './extract-from-text';
+import { extractFromCvText as extract } from './extract-from-text';
+
+const extractFromCvText = (text: string, email?: string) => extract({ text }, email);
 
 const SAMPLE_CV = `
 Shivam Sharma
@@ -64,8 +66,8 @@ describe('extractFromCvText', () => {
     expect(answers.experience[1]).toMatchObject({ role: 'Frontend Developer', company: 'Beta Labs' });
   });
 
-  it('splits skills and drops their labels', () => {
-    expect(answers.skills).toBe('TypeScript, JavaScript, SQL, React, Next.js, Tailwind CSS');
+  it('keeps skills in their groups', () => {
+    expect(answers.skills).toBe('React, Next.js, Tailwind CSS\nLanguages: TypeScript, JavaScript, SQL');
   });
 
   it('reads projects and education', () => {
@@ -137,6 +139,59 @@ describe('extractFromCvText', () => {
     );
     expect(answers.links.website).toBe('');
     expect(extractFromCvText('Shivam Sharma\nshivam.dev | Kolkata').answers.links.website).toBe('shivam.dev');
+  });
+
+  it('finds the company or the role on the line over or under the dates', () => {
+    const { answers } = extractFromCvText(
+      [
+        'Shivam Sharma',
+        'Work experience',
+        'Acme Commerce | Bengaluru',
+        'Senior Engineer | Jan 2023 - Present',
+        'Cut the load time of the shop by half',
+        'Developer',
+        'Beta Labs, Pune | 2020 - 2022',
+        'Gamma Tech | 2018 - 2019',
+        'Software Intern',
+        'Wrote reports that ran by themselves every week',
+      ].join('\n'),
+    );
+    expect(answers.experience.map(({ role, company }) => [role, company])).toEqual([
+      ['Senior Engineer', 'Acme Commerce'],
+      ['Developer', 'Beta Labs'],
+      ['Software Intern', 'Gamma Tech'],
+    ]);
+    expect(answers.role).toBe('Senior Engineer');
+  });
+
+  it('takes the name and what follows it from beside a side column', () => {
+    const text = 'Contact\nDelhi, India\nSkills\nReact\nSHIVAM SHARMA\nProduct Designer\nProfile\nI draw.';
+    const { answers } = extract({ text, largestText: 'SHIVAM SHARMA' });
+    expect(answers).toMatchObject({
+      name: 'Shivam Sharma',
+      role: 'Product Designer',
+      location: 'Delhi, India',
+    });
+  });
+
+  it('keeps a project with its tools, its year and its points apart', () => {
+    const { answers } = extractFromCvText(
+      'Shivam Sharma\nProjects\nFolio Kit | React, Vite 2024\nA kit for pages that load fast\nQueue Watch\nShows a queue, live',
+    );
+    expect(answers.projects).toMatchObject([
+      { title: 'Folio Kit', stack: 'React, Vite', year: '2024', work: 'A kit for pages that load fast' },
+      { title: 'Queue Watch', work: 'Shows a queue, live' },
+    ]);
+  });
+
+  it('cuts a school and a degree on one line in two', () => {
+    const { answers } = extractFromCvText(
+      'Shivam Sharma\nEducation\n2016 - 2020 | B.Tech Computer Science, Delhi University\nCity School\n2014',
+    );
+    expect(answers.education).toMatchObject([
+      { qualification: 'B.Tech Computer Science', school: 'Delhi University', period: '2016 - 2020' },
+      { school: 'City School', period: '2014' },
+    ]);
   });
 
   it('stays quick on a hostile file', () => {

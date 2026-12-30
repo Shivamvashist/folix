@@ -21,8 +21,11 @@
     "vitest": "catalog:"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.150",
     "@folix/schema": "workspace:*",
+    "ai": "^7.1.23",
     "mammoth": "^1.13.0",
-    "unpdf": "1.9.1"
+    "unpdf": "1.9.1",
+    "zod": "catalog:"
   }
 }

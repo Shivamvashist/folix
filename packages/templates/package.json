@@ -21,7 +21,11 @@
     "./pond": "./src/pond/pond.tsx",
     "./loupe": "./src/loupe/loupe.tsx",
     "./weft": "./src/weft/weft.tsx",
-    "./cameo": "./src/cameo/cameo.tsx"
+    "./cameo": "./src/cameo/cameo.tsx",
+    "./unfold": "./src/unfold/unfold.tsx",
+    "./chord": "./src/chord/chord.tsx",
+    "./kiln": "./src/kiln/kiln.tsx",
+    "./mantle": "./src/mantle/mantle.tsx"
   },
   "scripts": {
     "lint": "eslint .",
@@ -31,7 +35,8 @@
   "dependencies": {
     "@folix/schema": "workspace:*",
     "@number-flow/react": "0.6.2",
-    "motion": "^14.14.0"
+    "motion": "^14.14.0",
+    "three": "0.188.0"
   },
   "peerDependencies": {
     "react": "^19.0.0"
@@ -41,6 +46,7 @@
     "@folix/tsconfig": "workspace:*",
     "@types/react": "^19",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "0.188.0",
     "eslint": "catalog:",
     "react": "19.3.0",
     "react-dom": "19.3.0",
