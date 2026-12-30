@@ -289,6 +289,18 @@ A decision belongs here when it is hard to reverse, when someone would otherwise
 248. A new portfolio is asked for its address and published on a screen of its own (`/app/portfolios/<id>/launch`), before it is seen in the app. It can be skipped, and nothing is public until the key is pressed. The first address offered is one that is free.
 249. On narrow screens the settings are a drawer with three stops, moved by `translate` alone. It is our own and not a library's: the same element is the panel on wide screens, so nothing is built twice and a half typed address survives turning a tablet.
 250. A 3D scene is made in steps: `Act.prepare` and `compile` have the graphics card build every surface before the first picture, and `pause` gives the page a turn between two heavy steps and waits for a scroll to rest. The large pieces of Mantle are kept once made. The first view of Mantle stopped the page for 4 seconds, and now for 0.3 at most.
+251. The admin panel is a repository of its own and talks to Folix through a signed API (`/api/admin/v1`). Each request is signed with Ed25519: Folix holds public keys only, so nothing that leaks here can sign. A shared secret or an admin session would have been simpler and would leak from both ends.
+252. One route file and one door for the whole admin API. Checks are not repeated per endpoint, so none can be missing. Without keys the API answers 404.
+253. Each signed request works once, for a minute, for one site. Every refusal reads the same, and the reason is only in our log.
+254. Answers of the admin API pass through a schema that drops what it does not name. No sessions, network addresses, tokens, messages or drafts leave.
+255. A ban is one fact on the account, asked for wherever it matters, and nothing is copied to pages. Lifting it brings everything back. It is checked where sessions are made, before and after, and with each request. Admins cannot be banned, and the database agrees.
+256. A banned person is told so after they have proved the account is theirs, never for typing in an email address.
+257. `admin_audit` is written in the transaction of the change and can only grow: the database refuses to change or delete a row. It names accounts by id only.
+258. Templates are switched off in the database, not in code. A page keeps its choice and wears Ink while it is off. Ink is the default template and can never be off (enforced in code and by the database).
+259. Sign-ups, new pages, first publishes and deletions are counted by triggers in Postgres, so no code path can forget one and a deleted account does not change the past.
+260. Visits to Folix are counted once a day per browser session, by area and by one of five kinds of source. The browser works out the kind and never sends the address. No analytics service.
+261. Days on which an account was used are kept for 13 months, are in the download, and go with the account.
+262. AI cost is worked out when it is asked for, from stored tokens and a price list with dates. A call without a price is reported, never counted as free.
 
 ## Still open
 

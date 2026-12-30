@@ -55,6 +55,9 @@ Folix stores CVs, publishes pages on a shared domain and spends money per AI cal
 - A per-portfolio setting hides the page from search engines (`noindex`).
 - The contact form has spam protection (rate limit plus a challenge or honeypot) and never becomes an open mail relay: fixed recipient, fixed subject format, length limits.
 - Public endpoints (events, contact, report) are rate limited by IP.
+- **What only an admin may do** goes through `findAdmin()` in the app or the signed door of the admin API, and nowhere else. It takes an `AdminActor` and writes `admin_audit` in the same transaction.
+- **A query that shows a page to the public** or acts on one for a visitor includes `ownerIsNotBanned()`.
+- **What a page wears** comes from `toWorn()`: a template that is switched off is never rendered. Lists of templates in the app come from `useTemplates()`, not from the registry.
 
 ## 8. Web platform defences
 

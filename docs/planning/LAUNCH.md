@@ -79,6 +79,8 @@ Recommended before opening to everyone, in this order:
 
 Can wait:
 
+- [ ] **The admin panel**, in its own repository ([ADMIN-PLAN.md](ADMIN-PLAN.md)). Folix is ready for it. Until it exists leave `ADMIN_API_KEYS` out.
+- [ ] **A limit on what the AI may cost in a day**, for all accounts together. Google's price doubles on 1 January 2027. Until then set a budget alert in Google Cloud.
 - [ ] AI: writing the headline, bio and projects, the rewrite button, better CV reading, the interview (needs an Anthropic key and a spending limit).
 - [ ] Photos in portfolios (needs Cloudflare R2).
 - [ ] PostHog, to see how people use the app.

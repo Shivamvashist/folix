@@ -21,6 +21,7 @@ Local values go in `apps/web/.env.local` (git-ignored). The template is [`apps/w
 | `CONTACT_EMAIL`         | No       | Public contact address                  | Shown on the privacy and terms pages. They are a draft without it. Read at build time, so redeploy after a change.                                                                                      |
 | `GEMINI_API_KEY`        | No       | Reading uploaded CVs                    | A Google AI Studio key, in a project with billing on. Used for CVs only. Without it, built-in rules read them. Also changes the privacy policy and the note at the upload, so redeploy after adding it. |
 | `CRON_SECRET`           | No       | The daily clean-up                      | At least 16 characters. Vercel sends it by itself with each scheduled call. Without it the clean-up is closed and nothing breaks.                                                                       |
+| `ADMIN_API_KEYS`        | No       | The admin API                           | Public keys, `id:read:key` or `id:full:key`, with commas between them. Made by `pnpm admin:keys`. Without it the API answers 404. See [admin-api.md](admin-api.md).                                     |
 | `SKIP_ENV_VALIDATION`   | No       | Skipping validation                     | `true` only for tooling that must load the config without real values. Never in production.                                                                                                             |
 
 ## Neon

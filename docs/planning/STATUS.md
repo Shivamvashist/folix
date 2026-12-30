@@ -115,6 +115,14 @@ Verified on a production build in Edge (30 Dec 2026): the dot, the note and its 
 
 Verified on a production build in Edge (30 Dec 2026): looking, editing and going back at 320, 390, 768, 1024, 1440 and 1920 px, with no sideways scroll and nothing editable while looking; all 17 templates both ways; the launch at the same widths, in a low window and with reduced motion; publishing, "Not now", Escape, reload and Back, which does not build again; the drawer by touch. With a processor four times slower, scrolling the gallery to the bottom blocked the page for 17.8 seconds before and 0.05 now, with 350 KB of script instead of 813. In the template step the longest stop while scrolling is 0.33 seconds. Not verified: Safari, Firefox and a real phone.
 
+- **Ready for the admin panel** (30 Dec): a signed API with figures over time, AI use and cost, accounts, bans, takedowns, templates on and off, reports and a log that can only grow. The panel is a repository of its own, Master-Control: its base is built, the Folix screens are next. Plan: [ADMIN-PLAN.md](ADMIN-PLAN.md). How it works: [admin-api.md](../engineering/admin-api.md). Decisions 251 to 262.
+- **Bans** (30 Dec): signed out everywhere, pages offline, and a notice with the reason on the sign-in page.
+- **Templates that are switched off** (30 Dec): pages wear Ink, and the owner is told on the card and in the editor, also while it is open.
+- **Figures about Folix itself** (30 Dec): visits, active people, sign-ups and pages, collected from the day this goes live. The privacy policy and the terms say so. Migration 0007, applied to the development database.
+- **Planned only:** notifications, plans, prices and payments (ADMIN-PLAN, sections 5 and 6).
+
+Verified on a production build in Edge (30 Dec 2026): about 65 requests to the API (no signature, a stranger's key, old and future times, another site, a cookie, three copies at once, a changed and a too large body, a read key that tries to change something); a takedown and a ban seen by a visitor at once, and both undone; a banned person refused at a sign-in link; a template switched off under an open editor, on the card, in the gallery, the picker and the tour, at 1440 and 390 px, light and dark. Not verified: the ban with Google and GitHub sign-in (no keys yet; it is the same check).
+
 ## What a person can do today (11 Dec 2026)
 
 1. Sign in with an email link (printed in the dev server terminal until a Resend key is added).
