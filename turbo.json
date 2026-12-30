@@ -21,7 +21,8 @@
         "EMAIL_FROM",
         "CONTACT_EMAIL",
         "GEMINI_API_KEY",
-        "CRON_SECRET"
+        "CRON_SECRET",
+        "ADMIN_API_KEYS"
       ]
     },
     "dev": {

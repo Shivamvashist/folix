@@ -1,6 +1,8 @@
 import { createEnv } from '@t3-oss/env-nextjs';
 import { z } from 'zod';
 
+import { parseAdminKeys } from './lib/admin-keys';
+
 /** The second is needed as soon as the first is set. A sender without a mail key does no harm. */
 const NEEDS = [
   ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'],
@@ -42,6 +44,13 @@ export const env = createEnv({
 
     // Lets Vercel, and nobody else, start the daily clean-up. Without it the clean-up stays closed.
     CRON_SECRET: z.string().min(16, 'Generate one with: openssl rand -base64 32').optional(),
+
+    // The public keys of the admin panel (docs/engineering/admin-api.md). Without them the admin API is
+    // not there. The private keys never come near this app.
+    ADMIN_API_KEYS: z
+      .string()
+      .refine((value) => parseAdminKeys(value) !== null, 'Write id:read:publicKey or id:full:publicKey')
+      .optional(),
   },
   client: {
     // Addresses are built by adding a path, so a slash at the end would be doubled.

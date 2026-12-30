@@ -31,6 +31,13 @@ const RATE_LIMITS = {
   report: { max: 10, windowSeconds: HOUR },
   /** Per visitor, over all pages. */
   view: { max: 120, windowSeconds: HOUR },
+  /** Per visitor, over all of Folix. */
+  visit: { max: 60, windowSeconds: HOUR },
+  /** Per account, for noting that it was used today. */
+  activeDay: { max: 30, windowSeconds: HOUR },
+  /** Per key of the admin panel. */
+  adminRead: { max: 240, windowSeconds: MINUTE },
+  adminWrite: { max: 30, windowSeconds: MINUTE },
   /** Per email address, so nobody's inbox can be flooded from many networks. */
   signInEmail: { max: 5, windowSeconds: HOUR },
 } as const;

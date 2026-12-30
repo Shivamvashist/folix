@@ -24,6 +24,8 @@
     "db:studio": "pnpm --filter @folix/db db:studio",
     "admin:grant": "pnpm --filter @folix/db run admin grant",
     "admin:revoke": "pnpm --filter @folix/db run admin revoke",
+    "admin:keys": "node scripts/admin-keys.mjs",
+    "admin:call": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/admin-call.mjs",
     "prepare": "husky"
   },
   "devDependencies": {
