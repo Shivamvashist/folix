@@ -25,11 +25,10 @@ async function Moderation() {
   return (
     <>
       <PageHeader
-        eyebrow="Moderation"
         title="Reports"
         description="What visitors have told us about public pages, the most harmful first."
       />
-      <div className="mt-12">
+      <div className="mt-8">
         <ModerationBoard queue={queue} />
       </div>
     </>

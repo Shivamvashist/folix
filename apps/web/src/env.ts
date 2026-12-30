@@ -37,6 +37,9 @@ export const env = createEnv({
     // set, the legal pages say they are a draft and stay out of search engines.
     CONTACT_EMAIL: z.email().optional(),
 
+    // Reads uploaded CVs with Google Gemini, and nothing else. Without it, built-in rules read them.
+    GEMINI_API_KEY: z.string().min(1).optional(),
+
     // Lets Vercel, and nobody else, start the daily clean-up. Without it the clean-up stays closed.
     CRON_SECRET: z.string().min(16, 'Generate one with: openssl rand -base64 32').optional(),
   },

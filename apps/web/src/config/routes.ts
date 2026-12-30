@@ -11,6 +11,7 @@ export const ROUTES = {
   login: '/login',
   appHome: '/app',
   dashboard: '/app/dashboard',
+  messages: '/app/messages',
   newPortfolio: '/app/new',
   quickForm: '/app/new/form',
   cvUpload: '/app/new/cv',
@@ -34,9 +35,22 @@ export const ROUTES = {
 /** Added to the sign-in address after an account is deleted, so the page can say so. */
 export const ACCOUNT_DELETED_PARAM = 'deleted';
 
-/** The editor for one portfolio. */
+/** Which message is open, in the address of the messages page. */
+export const MESSAGE_PARAM = 'm';
+
+/** The messages page with one message open. */
+export function getMessageRoute(messageId: string) {
+  return `${ROUTES.messages}?${MESSAGE_PARAM}=${messageId}` as const;
+}
+
+/** One portfolio, for its owner: to look at, and to edit. */
 export function getPortfolioEditorRoute(portfolioId: string) {
   return `/app/portfolios/${portfolioId}` as const;
+}
+
+/** The same portfolio, asked for its address first: the last step of making one. */
+export function getPortfolioLaunchRoute(portfolioId: string) {
+  return `/app/portfolios/${portfolioId}/launch` as const;
 }
 
 /** Starting a new portfolio from the details in one the person already has. */

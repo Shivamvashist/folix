@@ -11,6 +11,7 @@ import { getClientAddress, hashVisitor } from '@/server/engagement/visitor';
 
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
 
 /**
  * How often one account, visitor or email address may do something. Generous for a person, tight
@@ -20,6 +21,8 @@ const HOUR = 60 * MINUTE;
 const RATE_LIMITS = {
   /** Per account. Reading a file is the most work a request can ask for. */
   cvUpload: { max: 20, windowSeconds: HOUR },
+  /** Per account. Each one costs money. Past it, the built-in rules read the file. */
+  cvModel: { max: 15, windowSeconds: DAY },
   /** Per account. One check each time typing an address pauses. */
   addressCheck: { max: 60, windowSeconds: MINUTE },
   /** Per account. Reads everything the account has. */

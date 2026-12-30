@@ -3,13 +3,12 @@
 import { LogOut } from 'lucide-react';
 import { useState } from 'react';
 
-import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes';
 import { authClient } from '@/lib/auth-client';
-import { clearSavedDrafts } from '@/lib/browser-storage';
+import { forgetAccount } from '@/lib/browser-storage';
 
 /** Signs out, and leaves nothing of the account in this browser for the next person. */
-export function SignOutButton() {
+export function SignOutItem({ className }: { className: string }) {
   const [state, setState] = useState<'idle' | 'pending' | 'failed'>('idle');
   const isPending = state === 'pending';
 
@@ -25,22 +24,22 @@ export function SignOutButton() {
       setState('failed');
       return;
     }
-    clearSavedDrafts();
+    forgetAccount();
     // A full page load, so nothing about the account stays in memory.
     window.location.replace(ROUTES.home);
   }
 
   return (
     <>
-      <Button variant="ghost" className="px-3.5" disabled={isPending} onClick={handleSignOut}>
+      <button type="button" aria-disabled={isPending} onClick={handleSignOut} className={className}>
         <LogOut aria-hidden="true" />
-        <span className={state === 'failed' ? undefined : 'max-sm:sr-only'}>
-          {isPending ? 'Signing out...' : state === 'failed' ? 'Try again' : 'Sign out'}
-        </span>
-      </Button>
-      <span role="status" className="sr-only">
-        {state === 'failed' ? 'You are still signed in. Try signing out again.' : ''}
-      </span>
+        {isPending ? 'Signing out...' : state === 'failed' ? 'Try signing out again' : 'Sign out'}
+      </button>
+      {state === 'failed' ? (
+        <p role="alert" className="px-3 pb-2 text-xs text-destructive">
+          That did not work. You are still signed in.
+        </p>
+      ) : null}
     </>
   );
 }

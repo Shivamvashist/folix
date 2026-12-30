@@ -1,8 +1,14 @@
+import { forgetSignedIn } from '@/lib/before-paint';
+
 /** Every key Folix saves drafts under starts with this. The light or dark choice does not. */
 const DRAFT_PREFIX = 'folix:';
 
-/** Removes unfinished forms and CV details this browser kept, for when someone signs out or deletes their account. */
-export function clearSavedDrafts(): void {
+/**
+ * Removes what this browser kept about a person: unfinished forms, CV details, and that they were
+ * signed in. For when someone signs out or deletes their account.
+ */
+export function forgetAccount(): void {
+  forgetSignedIn();
   for (const getStorage of [() => window.localStorage, () => window.sessionStorage]) {
     try {
       const storage = getStorage();

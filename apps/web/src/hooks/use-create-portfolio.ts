@@ -5,7 +5,9 @@ import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useLayoutEffect, useRef } from 'react';
 
-import { getPortfolioEditorRoute } from '@/config/routes';
+import { getPortfolioLaunchRoute } from '@/config/routes';
+import { BUILD_MS } from '@/components/machine/build-sheet';
+import { REDUCED_MOTION, useMediaQuery } from '@/hooks/use-media-query';
 import { ActionFailure, retryUnlessActionFailure, toFailureMessage } from '@/lib/action-failure';
 import type { ActionResult } from '@/lib/action-result';
 import { createId } from '@/lib/create-id';
@@ -20,7 +22,7 @@ type UseCreatePortfolioInput = {
 };
 
 /**
- * Creates a portfolio at the end of an intake path and opens it in the editor. Shared by every
+ * Creates a portfolio at the end of an intake path and opens the screen that gives it an address. Shared by every
  * path, so they all behave the same while creating and on failure.
  *
  * The new portfolio's id is made here and kept until one is created. If the reply gets lost and
@@ -32,6 +34,7 @@ export function useCreatePortfolio<TInput extends { templateId: TemplateId }>({
   onLeave,
 }: UseCreatePortfolioInput) {
   const router = useRouter();
+  const isStill = useMediaQuery(REDUCED_MOTION);
   const nextId = useRef<string | null>(null);
   const isMade = useRef(false);
   const leave = useRef(onLeave);
@@ -39,9 +42,16 @@ export function useCreatePortfolio<TInput extends { templateId: TemplateId }>({
     mutationKey: ['portfolio', 'create'],
     mutationFn: async (input: TInput) => {
       nextId.current ??= createId();
-      const result = await action({ ...input, portfolioId: nextId.current });
-      if (!result.ok) throw new ActionFailure(result.error.message);
-      return result.data;
+      const made = action({ ...input, portfolioId: nextId.current }).then((result) => {
+        if (!result.ok) throw new ActionFailure(result.error.message);
+        return result.data;
+      });
+      // The page is seen being built, however fast it was made. What goes wrong is said at once.
+      const [created] = await Promise.all([
+        made,
+        new Promise((resolve) => setTimeout(resolve, isStill ? 0 : BUILD_MS)),
+      ]);
+      return created;
     },
     retry: retryUnlessActionFailure,
     onSuccess: ({ portfolioId }) => {
@@ -49,7 +59,7 @@ export function useCreatePortfolio<TInput extends { templateId: TemplateId }>({
       isMade.current = true;
       onCreated();
       // Replaces this screen, so Back does not lead to a finished form that would build it again.
-      router.replace(getPortfolioEditorRoute(portfolioId));
+      router.replace(getPortfolioLaunchRoute(portfolioId));
     },
   });
 

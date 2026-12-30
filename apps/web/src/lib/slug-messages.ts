@@ -1,4 +1,4 @@
-import { SLUG_MAX_LENGTH, SLUG_MIN_LENGTH, type SlugIssue } from '@folix/schema';
+import { getSlugIssue, SLUG_MAX_LENGTH, SLUG_MIN_LENGTH, type SlugIssue } from '@folix/schema';
 
 /** What to tell the user for each way an address can be wrong. Each says how to fix it. */
 export const SLUG_ISSUE_MESSAGES: Record<SlugIssue, string> = {
@@ -21,4 +21,9 @@ export function suggestSlug(name: string): string {
       .slice(0, SLUG_MAX_LENGTH)
       .replace(/-+$/g, '')
   );
+}
+
+/** Other addresses to try when that one is taken. Whether they are free is only known once one is picked. */
+export function suggestOtherSlugs(slug: string): string[] {
+  return [`hey-${slug}`, `${slug}-works`, `${slug}-folio`].filter((idea) => getSlugIssue(idea) === null);
 }

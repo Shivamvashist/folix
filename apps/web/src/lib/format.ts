@@ -12,6 +12,32 @@ export function formatDay(date: Date | string): string {
   return DAY.format(new Date(date));
 }
 
+const SHORT_DAY = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+/** "Dec 26", for lists where the year would only be in the way. */
+export function formatShortDay(date: Date | string): string {
+  return SHORT_DAY.format(new Date(date));
+}
+
+const FULL_DAY = new Intl.DateTimeFormat('en', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+
+/** "Sat, Dec 26". */
+export function formatWeekday(date: Date | string): string {
+  return FULL_DAY.format(new Date(date));
+}
+
+const NUMBER = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+
+/** "940", "12.4K". */
+export function formatCount(count: number): string {
+  return NUMBER.format(count);
+}
+
 const MOMENT = new Intl.DateTimeFormat('en', {
   day: 'numeric',
   month: 'short',

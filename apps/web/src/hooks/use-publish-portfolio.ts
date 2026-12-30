@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
 import type { PublishStage } from '@/components/editor/publish-button';
+import { getLiveMutationKey } from '@/hooks/use-live-page';
 import { ActionFailure, retryUnlessActionFailure } from '@/lib/action-failure';
 import { publishPortfolioAction, type PublishResult } from '@/server/portfolio/publish-portfolio.action';
 
@@ -25,7 +26,7 @@ export function usePublishPortfolio({ portfolioId, onFlush, onPublished }: UsePu
   const [stage, setStage] = useState<PublishStage>('idle');
 
   const mutation = useMutation({
-    mutationKey: ['portfolio', portfolioId, 'publish'],
+    mutationKey: [...getLiveMutationKey(portfolioId), 'publish'],
     mutationFn: async (address: string) => {
       setStage('saving');
       const baseUpdatedAt = await onFlush();

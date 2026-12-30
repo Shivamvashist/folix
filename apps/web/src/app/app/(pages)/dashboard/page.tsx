@@ -1,86 +1,80 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Suspense } from 'react';
 
-import { Inbox } from '@/components/dashboard/inbox';
-import { ViewsPanel } from '@/components/dashboard/views-panel';
+import { ActivityBoard } from '@/components/dashboard/activity-board';
+import { LatestMessages } from '@/components/dashboard/latest-messages';
+import { LinkButton } from '@/components/shared/link-button';
 import { Highlight } from '@/components/shared/marks';
-import { PageHeader, SectionHeader } from '@/components/shared/page-header';
+import { PageHeader } from '@/components/shared/page-header';
+import { Panel } from '@/components/shared/panel';
 import { ROUTES } from '@/config/routes';
 import { requireUser } from '@/server/auth/session';
-import { getDashboardData } from '@/server/engagement/dashboard-data';
+import { getMyActivity } from '@/server/engagement/activity-data';
 
 export const metadata: Metadata = { title: 'Dashboard' };
 
-/** How the owner's pages are doing: visits per page and the messages visitors sent. */
+/** How the owner's pages are doing: visits, messages and one page against the other. */
 export default function DashboardPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Dashboard"
         title={
           <>
             Who is <Highlight>looking.</Highlight>
           </>
         }
-        description="Visits to your published pages, and messages visitors sent you from them."
+        description="Visits to your published pages, and what visitors wrote to you."
       />
-      <Suspense fallback={<DashboardSkeleton />}>
-        <DashboardContent />
-      </Suspense>
+      <div className="mt-6">
+        <Suspense fallback={<DashboardSkeleton />}>
+          <Dashboard />
+        </Suspense>
+      </div>
     </>
   );
 }
 
-async function DashboardContent() {
+async function Dashboard() {
   await requireUser(ROUTES.dashboard);
-  const data = await getDashboardData();
+  const activity = await getMyActivity();
 
-  if (data.pages.length === 0) {
+  if (activity.pages.length === 0) {
     return (
-      <div className="mt-14 rounded-3xl border border-dashed border-input p-10 text-center">
+      <Panel tone="dashed" className="flex min-h-96 flex-col items-center justify-center text-center">
         <p className="font-display text-2xl font-semibold tracking-tight">Nothing to show yet</p>
-        <p className="mx-auto mt-2 max-w-md text-muted-foreground">
+        <p className="mt-2 max-w-md text-muted-foreground">
           Make a portfolio and publish it. Its visits and messages will show here.
         </p>
-        <Link
-          href={ROUTES.newPortfolio}
-          className="mt-6 inline-block font-medium underline underline-offset-4"
-        >
+        <LinkButton href={ROUTES.newPortfolio} variant="brand" className="mt-6">
           Make a portfolio
-        </Link>
-      </div>
+        </LinkButton>
+      </Panel>
     );
   }
 
   return (
-    <>
-      <section aria-labelledby="visits-title" className="mt-14">
-        <SectionHeader id="visits-title" title="Visits" meta="UTC days" />
-        <div className="mt-5">
-          <ViewsPanel days={data.days} pages={data.pages} />
-        </div>
-      </section>
-
-      <section aria-labelledby="messages-title" className="mt-14">
-        <SectionHeader
-          id="messages-title"
-          title="Messages"
-          meta={data.unreadCount === 1 ? '1 unread' : `${data.unreadCount} unread`}
-        />
-        <div className="mt-5">
-          <Inbox inbox={data.inbox} archived={data.archived} unreadCount={data.unreadCount} />
-        </div>
-      </section>
-    </>
+    <ActivityBoard {...activity}>
+      <Suspense fallback={<div className="min-h-80 animate-pulse rounded-3xl bg-muted" />}>
+        <LatestMessages />
+      </Suspense>
+    </ActivityBoard>
   );
 }
 
+/** The same places as the dashboard, so nothing moves when it arrives. */
 function DashboardSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading your dashboard" className="mt-14 animate-pulse space-y-14">
-      <div className="h-[26rem] rounded-3xl bg-muted" />
-      <div className="h-64 rounded-3xl bg-muted" />
+    <div aria-busy="true" aria-label="Loading your dashboard" className="animate-pulse space-y-4">
+      <div className="h-11 w-60 rounded-full bg-muted" />
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        {[1, 2, 3, 4].map((tile) => (
+          <div key={tile} className="h-32 rounded-2xl bg-muted" />
+        ))}
+      </div>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_24rem] 2xl:grid-cols-[minmax(0,1fr)_27rem]">
+        <div className="h-[28rem] rounded-3xl bg-muted" />
+        <div className="h-[28rem] rounded-3xl bg-muted" />
+      </div>
     </div>
   );
 }

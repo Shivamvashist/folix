@@ -2,27 +2,9 @@
 
 import { useId, useState } from 'react';
 
+import { getChartTop, sum } from '@/lib/activity';
+import { formatShortDay, formatWeekday, plural } from '@/lib/format';
 import { cn } from '@/lib/utils';
-
-const DAY_LABEL = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-const FULL_DAY = new Intl.DateTimeFormat('en-GB', {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'UTC',
-});
-
-function formatDay(day: string, format = DAY_LABEL): string {
-  return format.format(new Date(`${day}T00:00:00Z`));
-}
-
-/** The smallest clean number (1, 2 or 5 times a power of ten) at or above `value`. */
-function niceCeiling(value: number): number {
-  if (value <= 4) return 4;
-  const power = 10 ** Math.floor(Math.log10(value));
-  const step = [1, 2, 5, 10].find((multiple) => multiple * power >= value) ?? 10;
-  return step * power;
-}
 
 /**
  * Visits per day as columns, one per day, growing from a shared baseline. Thin columns with a
@@ -34,17 +16,18 @@ export function ViewsChart({ days, values }: { days: string[]; values: number[] 
   const titleId = useId();
   const [active, setActive] = useState<number | null>(null);
   const [isTable, setTable] = useState(false);
-  const top = niceCeiling(Math.max(0, ...values));
+  const top = getChartTop(Math.max(0, ...values));
   const ticks = [top, top / 2, 0];
-  const total = values.reduce((sum, value) => sum + value, 0);
+  const total = sum(values);
   const peak = Math.max(0, ...values);
   const peakIndex = values.indexOf(peak);
 
   return (
-    <figure className="mt-8" aria-labelledby={titleId}>
+    <figure aria-labelledby={titleId}>
       <figcaption className="flex items-baseline justify-between gap-4">
-        <span id={titleId} className="text-sm font-medium">
-          Visits per day, last 30 days
+        <span id={titleId}>
+          <span className="font-display text-xl font-semibold tracking-tight">Visits per day</span>{' '}
+          <span className="ml-1 text-sm text-muted-foreground">last {days.length} days</span>
         </span>
         <button
           type="button"
@@ -57,7 +40,7 @@ export function ViewsChart({ days, values }: { days: string[]; values: number[] 
       </figcaption>
 
       {isTable ? (
-        <div className="mt-4 max-h-72 overflow-y-auto rounded-2xl border border-border">
+        <div className="mt-5 max-h-80 overflow-y-auto rounded-2xl border border-border">
           <table className="w-full text-sm">
             <thead className="sticky top-0 bg-card text-left text-muted-foreground">
               <tr>
@@ -72,7 +55,7 @@ export function ViewsChart({ days, values }: { days: string[]; values: number[] 
             <tbody>
               {days.map((day, index) => (
                 <tr key={day} className="border-t border-border">
-                  <td className="px-4 py-1.5">{formatDay(day, FULL_DAY)}</td>
+                  <td className="px-4 py-1.5">{formatWeekday(day)}</td>
                   <td className="px-4 py-1.5 text-right tabular-nums">{values[index] ?? 0}</td>
                 </tr>
               ))}
@@ -82,12 +65,12 @@ export function ViewsChart({ days, values }: { days: string[]; values: number[] 
       ) : (
         <div
           role="img"
-          aria-label={`${total} visits in the last 30 days${peak > 0 ? `, most on ${formatDay(days[peakIndex] ?? '', FULL_DAY)} with ${peak}` : ''}.`}
-          className="mt-4 grid grid-cols-[2.25rem_1fr] gap-x-2"
+          aria-label={`${plural(total, 'visit')} in the last ${days.length} days${peak > 0 ? `, most on ${formatWeekday(days[peakIndex] ?? '')} with ${peak}` : ''}.`}
+          className="mt-6 grid grid-cols-[2.25rem_1fr] gap-x-2"
         >
           <div
             aria-hidden="true"
-            className="relative h-48 text-right text-xs text-muted-foreground tabular-nums"
+            className="relative h-56 text-right text-xs text-muted-foreground tabular-nums xl:h-72"
           >
             {ticks.map((tick, index) => (
               <span
@@ -99,7 +82,7 @@ export function ViewsChart({ days, values }: { days: string[]; values: number[] 
               </span>
             ))}
           </div>
-          <div className="relative h-48" onPointerLeave={() => setActive(null)}>
+          <div className="relative h-56 xl:h-72" onPointerLeave={() => setActive(null)}>
             {ticks.map((tick, index) => (
               <span
                 key={tick}
@@ -108,7 +91,7 @@ export function ViewsChart({ days, values }: { days: string[]; values: number[] 
                 style={{ top: `${index * 50}%` }}
               />
             ))}
-            <div className="absolute inset-0 flex items-end gap-0.5">
+            <div className={cn('absolute inset-0 flex items-end', days.length > 30 && 'gap-px')}>
               {values.map((value, index) => (
                 <div
                   key={days[index]}
@@ -117,7 +100,8 @@ export function ViewsChart({ days, values }: { days: string[]; values: number[] 
                 >
                   <span
                     className={cn(
-                      'w-full max-w-6 rounded-t-[4px] bg-chart transition-opacity',
+                      'w-[72%] max-w-7 bg-chart transition-opacity',
+                      days.length > 30 ? 'rounded-t-[2px]' : 'rounded-t-[4px]',
                       active !== null && active !== index && 'opacity-45',
                     )}
                     style={{ height: value === 0 ? 0 : `max(2px, ${(value / top) * 100}%)` }}
@@ -127,19 +111,15 @@ export function ViewsChart({ days, values }: { days: string[]; values: number[] 
                       className={cn(
                         'pointer-events-none absolute bottom-full z-10 mb-2 rounded-xl border border-border bg-popover px-3 py-2 text-xs whitespace-nowrap shadow-soft',
                         // Kept inside the chart at both ends.
-                        index < 3
+                        index < values.length * 0.1
                           ? 'left-0'
-                          : index > values.length - 4
+                          : index > values.length * 0.87
                             ? 'right-0'
                             : 'left-1/2 -translate-x-1/2',
                       )}
                     >
-                      <span className="block text-muted-foreground">
-                        {formatDay(days[index] ?? '', FULL_DAY)}
-                      </span>
-                      <span className="block font-semibold tabular-nums">
-                        {value} {value === 1 ? 'visit' : 'visits'}
-                      </span>
+                      <span className="block text-muted-foreground">{formatWeekday(days[index] ?? '')}</span>
+                      <span className="block font-semibold tabular-nums">{plural(value, 'visit')}</span>
                     </span>
                   ) : null}
                 </div>
@@ -155,8 +135,8 @@ export function ViewsChart({ days, values }: { days: string[]; values: number[] 
             aria-hidden="true"
             className="col-start-2 mt-2 flex justify-between text-xs text-muted-foreground"
           >
-            <span>{formatDay(days[0] ?? '')}</span>
-            <span>{formatDay(days[Math.floor(days.length / 2)] ?? '')}</span>
+            <span>{formatShortDay(days[0] ?? '')}</span>
+            <span>{formatShortDay(days[Math.floor(days.length / 2)] ?? '')}</span>
             <span>Today</span>
           </div>
         </div>

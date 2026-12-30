@@ -5,6 +5,7 @@ import {
   findPublishedBySlug,
   countSlugChanges,
   findSlugRedirect,
+  getSlugHolder,
   isPublishingBlocked,
   listPortfoliosByUser,
   listPublishedSlugs,
@@ -12,10 +13,12 @@ import {
   type PortfolioSummary,
   type PublishedSnapshot,
 } from '@folix/db';
-import { SLUG_CHANGE_WINDOW_DAYS, SLUG_CHANGES_PER_WINDOW } from '@folix/schema';
+import { getSlugIssue, SLUG_CHANGE_WINDOW_DAYS, SLUG_CHANGES_PER_WINDOW } from '@folix/schema';
 import { cacheLife, cacheTag } from 'next/cache';
+import { cache } from 'react';
 import { z } from 'zod';
 
+import { suggestOtherSlugs, suggestSlug } from '@/lib/slug-messages';
 import { requireUser } from '@/server/auth/session';
 import { db } from '@/server/db';
 import { parseStoredPortfolio } from '@/server/portfolio/parse-stored';
@@ -30,11 +33,11 @@ export function getPortfolioIdTag(portfolioId: string): string {
   return `portfolio-id:${portfolioId}`;
 }
 
-/** The signed-in user's portfolios, for the dashboard. */
-export async function listMyPortfolios(): Promise<PortfolioSummary[]> {
+/** The signed-in user's portfolios, newest first. Read once per request, however many parts ask. */
+export const listMyPortfolios = cache(async (): Promise<PortfolioSummary[]> => {
   const user = await requireUser();
   return listPortfoliosByUser(db, user.id);
-}
+});
 
 /** One of the signed-in user's portfolios, or null. Someone else's portfolio is also null. */
 export async function findMyPortfolio(portfolioId: string): Promise<PortfolioRow | null> {
@@ -54,6 +57,18 @@ export async function getMySlugChangesLeft(): Promise<number> {
 export async function isMyPublishingBlocked(): Promise<boolean> {
   const user = await requireUser();
   return isPublishingBlocked(db, user.id);
+}
+
+/**
+ * The address to offer for a portfolio that never had one: made from the name on it, and one that is
+ * free. The plain one when none of the ideas are, so the owner starts from something they know.
+ */
+export async function suggestFreeSlug(name: string, portfolioId: string): Promise<string> {
+  await requireUser();
+  const wanted = suggestSlug(name);
+  const ideas = [wanted, ...suggestOtherSlugs(wanted)].filter((slug) => getSlugIssue(slug) === null);
+  const holders = await Promise.all(ideas.map((slug) => getSlugHolder(db, slug, portfolioId)));
+  return ideas.find((_, index) => holders[index] === 'free') ?? wanted;
 }
 
 type PublicPortfolio = {

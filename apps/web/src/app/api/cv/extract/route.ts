@@ -1,7 +1,11 @@
-import { CV_MAX_BYTES, CV_MAX_PAGES, extractFromCvText, readCvFile } from '@folix/ai';
+import { CV_MAX_BYTES, CV_MAX_PAGES, readCv } from '@folix/ai';
 
 import { getCurrentUser } from '@/server/auth/session';
+import { getCvModel } from '@/server/intake/cv-model';
 import { checkRateLimit, getRetryHeaders } from '@/server/rate-limit/rate-limit';
+
+/** A model may think about a long CV for 50 seconds (`extract-with-model.ts`). */
+export const maxDuration = 60;
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
@@ -31,7 +35,8 @@ function errorResponse(status: number, code: string, message: string, headers = 
 
 /**
  * Reads a CV and returns what it found. The file is read in memory and never stored, so
- * nothing is kept after the response (docs/rules/06-security-privacy.md, "Uploads").
+ * nothing is kept after the response (docs/rules/06-security-privacy.md, "Uploads"). With a
+ * GEMINI_API_KEY it goes to Google Gemini to be read. Without one it never leaves this server.
  */
 export async function POST(request: Request): Promise<Response> {
   const user = await getCurrentUser();
@@ -60,12 +65,14 @@ export async function POST(request: Request): Promise<Response> {
   }
   if (file.size > CV_MAX_BYTES) return errorResponse(413, 'tooLarge', READ_ERRORS.tooLarge.message);
 
-  const result = await readCvFile(new Uint8Array(await file.arrayBuffer()));
+  const result = await readCv(new Uint8Array(await file.arrayBuffer()), {
+    accountEmail: user.email,
+    model: await getCvModel(user.id),
+  });
   if (!result.ok) {
     const { status, message } = READ_ERRORS[result.reason];
     return errorResponse(status, result.reason, message);
   }
 
-  const extraction = extractFromCvText(result.text, user.email);
-  return Response.json(extraction, { headers: NO_STORE });
+  return Response.json(result.extraction, { headers: NO_STORE });
 }

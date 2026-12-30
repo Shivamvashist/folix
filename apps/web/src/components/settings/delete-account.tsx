@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { DELETE_ACCOUNT_WORD } from '@/config/account';
 import { ACCOUNT_DELETED_PARAM, ROUTES } from '@/config/routes';
 import { ActionFailure, retryUnlessActionFailure, toFailureMessage } from '@/lib/action-failure';
-import { clearSavedDrafts } from '@/lib/browser-storage';
+import { forgetAccount } from '@/lib/browser-storage';
 import { deleteAccountAction } from '@/server/account/delete-account.action';
 
 /** Deletes the account, after saying what goes and asking for a typed word. */
@@ -26,7 +26,7 @@ export function DeleteAccount({ accountId }: { accountId: string }) {
     },
     retry: retryUnlessActionFailure,
     onSuccess: () => {
-      clearSavedDrafts();
+      forgetAccount();
       // A full page load, so nothing about the account stays in memory.
       window.location.replace(`${ROUTES.login}?${ACCOUNT_DELETED_PARAM}=1`);
     },

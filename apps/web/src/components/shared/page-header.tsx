@@ -3,8 +3,6 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 type PageHeaderProps = {
-  /** The small mono label above the title: where the user is. */
-  eyebrow: string;
   /** The page's one `h1`. Pass a node to highlight a word with `Highlight`. */
   title: ReactNode;
   description?: string;
@@ -13,16 +11,18 @@ type PageHeaderProps = {
   className?: string;
 };
 
-/** The top of every screen inside the app: eyebrow, large display title, lead, actions. */
-export function PageHeader({ eyebrow, title, description, actions, className }: PageHeaderProps) {
+/**
+ * The top of every screen inside the app: title, one line about it, actions. Smaller than a heading on
+ * the landing page, because people come here to do something. The top bar says where they are.
+ */
+export function PageHeader({ title, description, actions, className }: PageHeaderProps) {
   return (
-    <header className={cn('flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between', className)}>
-      <div>
-        <p className="eyebrow">{eyebrow}</p>
-        <h1 className="mt-3 font-display text-5xl font-semibold tracking-tight sm:text-6xl">{title}</h1>
-        {description ? <p className="mt-5 max-w-xl text-lead text-muted-foreground">{description}</p> : null}
+    <header className={cn('flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between', className)}>
+      <div className="min-w-0">
+        <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
+        {description ? <p className="mt-2 max-w-2xl text-muted-foreground">{description}</p> : null}
       </div>
-      {actions ? <div className="flex shrink-0 flex-wrap gap-2">{actions}</div> : null}
+      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
   );
 }
@@ -41,14 +41,14 @@ export function SectionHeader({ id, title, description, meta }: SectionHeaderPro
   return (
     <div>
       <div className="flex items-baseline justify-between gap-4">
-        <h2 id={id} className="font-display text-2xl font-semibold tracking-tight">
+        <h2 id={id} className="font-display text-xl font-semibold tracking-tight">
           {title}
         </h2>
         {meta ? (
           <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">{meta}</p>
         ) : null}
       </div>
-      {description ? <p className="mt-2 text-muted-foreground">{description}</p> : null}
+      {description ? <p className="mt-1.5 text-muted-foreground">{description}</p> : null}
     </div>
   );
 }

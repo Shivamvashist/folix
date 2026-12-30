@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
+import { ForgetSignedIn } from '@/components/auth/forget-signed-in';
 import { LoginForm } from '@/components/auth/login-form';
 import { DEFAULT_SIGNED_IN_ROUTE, ROUTES } from '@/config/routes';
 import { SITE } from '@/config/site';
@@ -54,7 +55,6 @@ export default function LoginPage({ searchParams }: PageProps<'/login'>) {
 /** Sends a signed-in visitor to where they were going, without blocking the page for everyone else. */
 async function RedirectIfSignedIn({ searchParams }: Pick<PageProps<'/login'>, 'searchParams'>) {
   const [user, { next }] = await Promise.all([getCurrentUser(), searchParams]);
-  if (user)
-    redirect(getSafeRedirectPath(Array.isArray(next) ? next[0] : next, DEFAULT_SIGNED_IN_ROUTE) as Route);
-  return null;
+  if (!user) return <ForgetSignedIn />;
+  redirect(getSafeRedirectPath(Array.isArray(next) ? next[0] : next, DEFAULT_SIGNED_IN_ROUTE) as Route);
 }

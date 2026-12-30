@@ -2,8 +2,12 @@ import {
   Anybody,
   Archivo,
   Atkinson_Hyperlegible_Next,
+  Bagel_Fat_One,
+  Big_Shoulders,
   Fraunces,
   Gabarito,
+  Gloock,
+  Grenze_Gotisch,
   Hedvig_Letters_Serif,
   Instrument_Sans,
   Instrument_Serif,
@@ -85,6 +89,27 @@ const specialGothic = Special_Gothic_Expanded_One({
 /** Cameo: every letter can be narrow or very wide, so any name fills its line and gives under a pointer. */
 const anybody = Anybody({ variable: '--font-anybody', subsets: ['latin'], axes: ['wdth'], preload: false });
 
+/** Unfold: fat and round, so its letters can be cut out of card and stand. */
+const bagelFat = Bagel_Fat_One({
+  variable: '--font-bagel-fat',
+  subsets: ['latin'],
+  weight: '400',
+  preload: false,
+});
+
+/** Chord: tall and narrow like a printed poster, so a name fills the page from edge to edge. */
+const bigShoulders = Big_Shoulders({ variable: '--font-big-shoulders', subsets: ['latin'], preload: false });
+
+/** Kiln: heavy where a letter is full and thin where it closes, like the outline of a pot. */
+const gloock = Gloock({ variable: '--font-gloock', subsets: ['latin'], weight: '400', preload: false });
+
+/** Mantle: a blackletter that can still be read. */
+const grenzeGotisch = Grenze_Gotisch({
+  variable: '--font-grenze-gotisch',
+  subsets: ['latin'],
+  preload: false,
+});
+
 /** Offered to owners as a choice. No template uses these by default. */
 const spaceGrotesk = Space_Grotesk({ variable: '--font-space-grotesk', subsets: ['latin'], preload: false });
 const oxanium = Oxanium({ variable: '--font-oxanium', subsets: ['latin'], preload: false });
@@ -108,6 +133,10 @@ export const TEMPLATE_FONT_CLASS = [
   hedvig.variable,
   atkinson.variable,
   specialGothic.variable,
+  bagelFat.variable,
+  bigShoulders.variable,
+  gloock.variable,
+  grenzeGotisch.variable,
   spaceGrotesk.variable,
   instrumentSans.variable,
 ].join(' ');
