@@ -6,12 +6,10 @@ import { MessageBox } from '../message/message-box';
 import { SignalSend } from '../message/signal-send';
 import { getMailto, isBetween, ProjectLink, toAnchorId, toIndexLabel } from '../parts';
 import type { TemplateProps } from '../types';
-import { ConsolePointers, ConsoleStack, ConsoleSubsections } from './blocks';
+import { ConsolePointers, ConsoleStack, ConsoleSubsections, ConsoleTools, EdgeLight } from './blocks';
 import { SCROLL_TOP } from '../page';
-
-const DIM = 'text-[oklch(0.62_0.015_250)]';
-const RULE = 'border-[oklch(1_0_0)]/10';
-const BRIGHT = 'text-white';
+import { BRIGHT, DIM, FOCUS, RULE } from './style';
+import { LogLine } from './typed';
 
 /** The command each section is the output of. */
 export const CONSOLE_COMMANDS: Record<SectionId, string> = {
@@ -47,8 +45,10 @@ function Projects({ content, ui }: TemplateProps) {
             <li
               key={project.id}
               id={toAnchorId('work', project.id)}
+              data-lit
               className={`group relative ${SCROLL_TOP} rounded-xl border ${RULE}`}
             >
+              {ui.isEditing ? null : <EdgeLight />}
               <ui.ItemActions list="projects" index={index} label="project" />
               <p className={`flex flex-wrap gap-x-4 border-b px-4 py-2.5 text-xs ${RULE} ${DIM}`}>
                 <span className="text-(--t-accent-text) tabular-nums">{toIndexLabel(index)}</span>
@@ -77,7 +77,7 @@ function Projects({ content, ui }: TemplateProps) {
                   path={`${path}.url`}
                   url={project.url}
                   label="open ↗"
-                  className="mt-5 inline-block text-xs text-(--t-accent-text) underline-offset-4 hover:underline"
+                  className={`mt-5 inline-block text-xs text-(--t-accent-text) underline-offset-4 hover:underline ${FOCUS}`}
                 />
               </div>
             </li>
@@ -93,14 +93,15 @@ function Projects({ content, ui }: TemplateProps) {
 function Experience({ content, ui }: TemplateProps) {
   return (
     <div>
-      <ol className={`border-l ${RULE}`}>
+      <ol className="relative">
+        <LogLine />
         {content.experience.map((job, index) => {
           const path = `experience.${index}`;
           return (
             <li key={job.id} className="group relative pb-8 pl-6 last:pb-0">
               <span
                 aria-hidden="true"
-                className="absolute top-1.5 -left-[5px] size-2.5 rounded-full bg-(--t-accent) ring-4 ring-[oklch(0.165_0.01_250)]"
+                className="absolute top-1.5 -left-[5px] size-2.5 rounded-full bg-(--t-accent) ring-4 ring-[oklch(0.165_0.01_250)] transition-[scale,box-shadow] duration-200 ease-out group-hover:scale-125 group-hover:ring-(--t-accent)/25 motion-reduce:transition-none"
               />
               <ui.ItemActions list="experience" index={index} label="role" />
               <ui.Text
@@ -137,7 +138,7 @@ function Skills({ content, ui }: TemplateProps) {
         {content.skills.map((group, index) => (
           <div
             key={group.id}
-            className="group relative grid gap-x-6 gap-y-1 px-4 py-3 @2xl:grid-cols-[10rem_1fr]"
+            className="group relative grid gap-x-6 gap-y-1 px-4 py-3 transition-colors duration-150 hover:bg-white/4 @2xl:grid-cols-[10rem_1fr]"
           >
             <ui.ItemActions list="skills" index={index} label="skill group" />
             <dt className="text-(--t-accent-text)">
@@ -149,14 +150,15 @@ function Skills({ content, ui }: TemplateProps) {
                 placeholder="group"
               />
             </dt>
-            <ui.Text
-              as="dd"
-              path={`skills.${index}.items`}
-              value={group.items.join(', ')}
-              label="Skills, separated by commas"
-              placeholder="skills, separated by commas"
-              className="font-sans"
-            />
+            <dd className="font-sans">
+              <ConsoleTools
+                ui={ui}
+                path={`skills.${index}.items`}
+                items={group.items}
+                label="Skills, separated by commas"
+                placeholder="skills, separated by commas"
+              />
+            </dd>
           </div>
         ))}
       </dl>
@@ -215,6 +217,9 @@ const MESSAGE_LOOK: MessageLook = {
   send: 'rounded-lg',
 };
 
+/** The brackets around the address open up when somebody reaches for it. */
+const BRACKET = 'transition-transform duration-200 ease-out motion-reduce:transition-none';
+
 function Contact({ content, ui }: TemplateProps) {
   const mailto = getMailto(content);
   return (
@@ -240,9 +245,15 @@ function Contact({ content, ui }: TemplateProps) {
       ) : mailto ? (
         <a
           href={mailto}
-          className="mt-6 inline-block rounded-lg bg-(--t-accent) px-5 py-2.5 font-medium break-all text-(--t-on-accent) transition-transform hover:-translate-y-0.5"
+          className={`group/mail mt-6 inline-flex max-w-full gap-2 rounded-lg bg-(--t-accent) px-6 py-3 font-medium text-(--t-on-accent) transition-transform active:scale-98 ${FOCUS}`}
         >
-          [ {content.basics.email} ]
+          <span aria-hidden="true" className={`${BRACKET} group-hover/mail:-translate-x-1.5`}>
+            [
+          </span>
+          <span className="min-w-0 break-all">{content.basics.email}</span>
+          <span aria-hidden="true" className={`${BRACKET} group-hover/mail:translate-x-1.5`}>
+            ]
+          </span>
         </a>
       ) : null}
       <MessageBox

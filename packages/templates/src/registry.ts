@@ -1,25 +1,12 @@
 import { DEFAULT_TEMPLATE_ID, TEMPLATE_IDS, type TemplateId } from '@folix/schema';
 
-import { AlcoveTemplate } from './alcove/alcove';
-import { CameoTemplate } from './cameo/cameo';
-import { CanvasTemplate } from './canvas/canvas';
-import { ConsoleTemplate } from './console/console';
-import { DeckTemplate } from './deck/deck';
-import { FolioTemplate } from './folio/folio';
-import { IndexTemplate } from './index-template/index-template';
-import { InkTemplate } from './ink/ink';
-import { LoupeTemplate } from './loupe/loupe';
-import { NovaTemplate } from './nova/nova';
-import { PondTemplate } from './pond/pond';
-import { ReelTemplate } from './reel/reel';
 import type { TemplateDefinition } from './types';
-import { WeftTemplate } from './weft/weft';
 
 /**
- * Every template, by id. Adding a template is a new folder, a new id in @folix/schema, one entry
- * here, and an entry point of its own in package.json, which the app's `public-template.tsx`
- * loads so that a visitor downloads one template and not all of them. The compiler reports
- * whatever is missing.
+ * What every template is called and how it feels, by id. None of their code is here, so a page that only
+ * lists them stays light. Adding a template is a new folder, a new id in @folix/schema, one entry here,
+ * an entry point of its own in package.json, and a line in the app's `live-template.tsx`, which loads
+ * the code of one template at a time. The compiler reports whatever is missing.
  */
 export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
   folio: {
@@ -30,7 +17,6 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     collection: 'quiet',
     mark: 'Aa',
     mood: { energy: 0.1, tech: 0.3 },
-    Component: FolioTemplate,
   },
   console: {
     id: 'console',
@@ -40,7 +26,6 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     collection: 'dark',
     mark: '>_',
     mood: { energy: 0.32, tech: 0.88 },
-    Component: ConsoleTemplate,
   },
   canvas: {
     id: 'canvas',
@@ -50,7 +35,6 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     collection: 'touch',
     mark: '+',
     mood: { energy: 0.86, tech: 0.46 },
-    Component: CanvasTemplate,
   },
   index: {
     id: 'index',
@@ -60,7 +44,6 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     collection: 'quiet',
     mark: '01',
     mood: { energy: 0.3, tech: 0.58 },
-    Component: IndexTemplate,
   },
   reel: {
     id: 'reel',
@@ -70,7 +53,6 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     collection: 'dark',
     mark: '00:',
     mood: { energy: 0.6, tech: 0.72 },
-    Component: ReelTemplate,
   },
   deck: {
     id: 'deck',
@@ -80,7 +62,6 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     collection: 'touch',
     mark: '\u2660',
     mood: { energy: 0.78, tech: 0.14 },
-    Component: DeckTemplate,
   },
   ink: {
     id: 'ink',
@@ -91,7 +72,6 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     collection: 'quiet',
     mark: 'i.',
     mood: { energy: 0.36, tech: 0.12 },
-    Component: InkTemplate,
   },
   nova: {
     id: 'nova',
@@ -102,7 +82,6 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     collection: 'dark',
     mark: '\u2726',
     mood: { energy: 0.45, tech: 0.52 },
-    Component: NovaTemplate,
   },
   alcove: {
     id: 'alcove',
@@ -113,7 +92,6 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     collection: 'worlds',
     mark: '\u2229',
     mood: { energy: 0.58, tech: 0.38 },
-    Component: AlcoveTemplate,
   },
   pond: {
     id: 'pond',
@@ -124,18 +102,16 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     collection: 'worlds',
     mark: '~',
     mood: { energy: 0.57, tech: 0.06 },
-    Component: PondTemplate,
   },
   loupe: {
     id: 'loupe',
     name: 'Loupe',
     description:
-      'Everything you have done on one sheet of microfilm, with a glass to read it by. The full text runs alongside.',
+      'Your name in solid ink, until a glass passes over it: every letter is printed from your own work. Calm and large below.',
     tone: 'light',
     collection: 'glance',
     mark: '24x',
     mood: { energy: 0.14, tech: 0.76 },
-    Component: LoupeTemplate,
   },
   weft: {
     id: 'weft',
@@ -146,7 +122,6 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     collection: 'glance',
     mark: '#',
     mood: { energy: 0.44, tech: 0.27 },
-    Component: WeftTemplate,
   },
   cameo: {
     id: 'cameo',
@@ -157,7 +132,46 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
     collection: 'worlds',
     mark: 'Hi',
     mood: { energy: 0.72, tech: 0.3 },
-    Component: CameoTemplate,
+  },
+  unfold: {
+    id: 'unfold',
+    name: 'Unfold',
+    description:
+      'A pop-up book in 3D. Scrolling turns its pages, and every project stands up as a paper scene of its own.',
+    tone: 'light',
+    collection: 'touch',
+    mark: '/\\',
+    mood: { energy: 0.8, tech: 0.33 },
+  },
+  chord: {
+    id: 'chord',
+    name: 'Chord',
+    description:
+      'A concert poster you can play. Every tool is a string, every project is a chord, and one button plays your career.',
+    tone: 'light',
+    collection: 'glance',
+    mark: '|||',
+    mood: { energy: 0.93, tech: 0.6 },
+  },
+  kiln: {
+    id: 'kiln',
+    name: 'Kiln',
+    description:
+      'A potter\u2019s studio in 3D. Visitors shape a pot on the wheel, and find it glazed and fired further down. Every project is a finished piece.',
+    tone: 'light',
+    collection: 'worlds',
+    mark: '\u222a',
+    mood: { energy: 0.66, tech: 0.17 },
+  },
+  mantle: {
+    id: 'mantle',
+    name: 'Mantle',
+    description:
+      'An audience in a castle at night. A masked figure watches the visitor, puts on armour role by role, and shows each project as a forged seal.',
+    tone: 'dark',
+    collection: 'dark',
+    mark: '\u2020',
+    mood: { energy: 0.62, tech: 0.44 },
   },
 };
 

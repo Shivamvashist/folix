@@ -28,7 +28,8 @@ const NO_SCRIPT = `
 `;
 
 /**
- * Projects as a mill's sample book: a swatch for each, and one large piece on the table. Picking
+ * Projects as a mill's sample book: a swatch for each, and one large piece on the table. On a narrow
+ * screen the table is left out, so the words follow straight after the swatches. Picking
  * a swatch weaves the large piece again in that project's cloth. They work as tabs: arrow keys
  * move between swatches, `#work-<id>` opens one, and every story is in the page from the start.
  */
@@ -92,7 +93,7 @@ export function SampleBook({ samples, accent }: SampleBookProps) {
         role="tablist"
         aria-label="Projects"
         hidden={isAlone}
-        className="-mx-[4cqi] flex snap-x scroll-px-[4cqi] gap-5 overflow-x-auto px-[4cqi] pt-2 pb-4 [scrollbar-width:thin] @3xl:col-span-2 @5xl:col-span-1 @5xl:m-0 @5xl:-mt-2 @5xl:flex-col @5xl:gap-1.5 @5xl:self-start @5xl:overflow-visible @5xl:p-0"
+        className="-mx-[4cqi] flex snap-x scroll-px-[4cqi] gap-4 overflow-x-auto px-[4cqi] pt-2 pb-4 [scrollbar-width:thin] @3xl:col-span-2 @5xl:col-span-1 @5xl:m-0 @5xl:-mt-2 @5xl:flex-col @5xl:gap-1.5 @5xl:self-start @5xl:overflow-visible @5xl:p-0"
       >
         {samples.map((sample, index) => (
           <Swatch
@@ -105,13 +106,16 @@ export function SampleBook({ samples, accent }: SampleBookProps) {
             index={index}
             accent={accent}
             isOpen={sample === shown}
+            lit={sample === shown ? lit : null}
             onOpen={() => open(sample.anchorId)}
             onKeyDown={(event) => handleKeyDown(event, index)}
           />
         ))}
       </div>
 
-      <div className="@3xl:sticky @3xl:top-[calc(var(--page-top,0px)+2rem)] @3xl:self-start">
+      <div
+        className={`${isAlone ? '' : 'hidden @3xl:block'} @3xl:sticky @3xl:top-[calc(var(--page-top,0px)+2rem)] @3xl:self-start`}
+      >
         <Cloth
           recipe={shown.recipe}
           accent={accent}
@@ -119,7 +123,7 @@ export function SampleBook({ samples, accent }: SampleBookProps) {
           pinked={14}
           lit={lit}
           isPressable
-          className="aspect-square w-full touch-pan-y drop-shadow-[0_1px_1px_oklch(0.25_0.03_265/0.3)] drop-shadow-[0_18px_22px_oklch(0.25_0.03_265/0.16)] @3xl:aspect-[4/5]"
+          className="aspect-[3/1] w-full touch-pan-y drop-shadow-[0_1px_1px_oklch(0.25_0.03_265/0.3)] drop-shadow-[0_18px_22px_oklch(0.25_0.03_265/0.16)] @3xl:aspect-[4/5]"
         />
         {shown.stack.length > 0 ? (
           <p className={`mt-6 text-sm text-pretty ${MUTED}`}>
@@ -157,12 +161,14 @@ type SwatchProps = {
   index: number;
   accent: string;
   isOpen: boolean;
+  /** The stripe a visitor is asking about, on the open one. */
+  lit: number | null;
   onOpen: () => void;
   onKeyDown: (event: KeyboardEvent) => void;
   ref: (element: HTMLButtonElement | null) => void;
 };
 
-function Swatch({ sample, index, accent, isOpen, onOpen, onKeyDown, ref }: SwatchProps) {
+function Swatch({ sample, index, accent, isOpen, lit, onOpen, onKeyDown, ref }: SwatchProps) {
   return (
     <button
       ref={ref}
@@ -174,7 +180,7 @@ function Swatch({ sample, index, accent, isOpen, onOpen, onKeyDown, ref }: Swatc
       tabIndex={isOpen ? 0 : -1}
       onClick={onOpen}
       onKeyDown={onKeyDown}
-      className={`group/swatch w-28 shrink-0 snap-start text-left @5xl:grid @5xl:w-full @5xl:grid-cols-[3.75rem_minmax(0,1fr)] @5xl:items-center @5xl:gap-4 @5xl:py-1.5 ${FOCUS}`}
+      className={`group/swatch w-[min(27cqi,7rem)] shrink-0 snap-start text-left @5xl:grid @5xl:w-full @5xl:grid-cols-[3.75rem_minmax(0,1fr)] @5xl:items-center @5xl:gap-4 @5xl:py-1.5 ${FOCUS}`}
     >
       <span
         className={`block origin-top-left transition-transform duration-200 ease-out group-hover/swatch:rotate-3 motion-reduce:transition-none ${isOpen ? '-rotate-3' : ''}`}
@@ -184,6 +190,7 @@ function Swatch({ sample, index, accent, isOpen, onOpen, onKeyDown, ref }: Swatc
           accent={accent}
           pitch={3}
           pinked={6}
+          lit={lit}
           seconds={0.6}
           delay={index * 0.07}
           className="aspect-square w-full drop-shadow-[0_1px_1px_oklch(0.25_0.03_265/0.3)]"
@@ -207,7 +214,10 @@ function Tools({ sample, onLight }: { sample: Sample; onLight: (stripe: number |
   return (
     <div className="mt-6">
       <p className={`text-sm ${MUTED}`}>{sample.stackLabel}</p>
-      <ul className="mt-2 flex flex-wrap gap-x-1.5 gap-y-1.5" onPointerLeave={() => onLight(null)}>
+      <ul
+        className="mt-2 flex flex-wrap gap-x-1.5 gap-y-1.5"
+        onPointerLeave={(event) => (event.pointerType === 'mouse' ? onLight(null) : undefined)}
+      >
         {sample.stack.map((tool, index) => (
           <li
             key={`${tool}-${index}`}

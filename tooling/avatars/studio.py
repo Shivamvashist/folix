@@ -6,7 +6,7 @@ import os
 
 import bpy
 from bpy_extras.object_utils import world_to_camera_view
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 SIZE = (880, 960)
 
@@ -35,19 +35,46 @@ def light(name, at, size, power, colour=(1, 1, 1), to=(0, 0, -0.05)):
     return thing
 
 
-def set_up(scene, centre=0.13, lens=95, away=9.3, below=0):
-    """`below`: more picture under the chin, in pixels, at the same scale."""
-    light('key', (-2.6, -3.6, 3.0), 1.7, 330, (1.0, 0.95, 0.9))
-    light('fill', (3.2, -3.4, 0.3), 3.2, 70, (0.86, 0.92, 1.0))
-    light('rim-left', (-3.2, 2.4, 1.4), 1.2, 330, (0.92, 0.96, 1.0))
-    light('rim-right', (3.2, 2.2, 1.8), 1.2, 430, (1.0, 0.95, 0.88))
-    light('top', (0, 1.0, 4.0), 1.6, 120)
-    light('chin', (0, -2.5, -2.6), 2.0, 26, (1.0, 0.9, 0.84))
+def surround(scene):
+    """Almost nothing to be lit by, but for metal and hair a studio to mirror: dark, with bands of light."""
     world = bpy.data.worlds.new('world')
     scene.world = world
     world.use_nodes = True
-    world.node_tree.nodes['Background'].inputs[0].default_value = (0.5, 0.52, 0.56, 1)
-    world.node_tree.nodes['Background'].inputs[1].default_value = 0.16
+    nodes, links = world.node_tree.nodes, world.node_tree.links
+    out, plain = nodes['World Output'], nodes['Background']
+    plain.inputs[0].default_value, plain.inputs[1].default_value = (0.62, 0.5, 0.5, 1), 0.16
+    kind = lambda name: nodes.new(f'ShaderNode{name}')
+    path, mix, room, place, apart, ramp = [kind(k) for k in ('LightPath', 'MixShader', 'Background', 'TexCoord', 'SeparateXYZ', 'ValToRGB')]
+    stops = ramp.color_ramp.elements
+    stops[0].position, stops[0].color = 0.0, (0.05, 0.03, 0.035, 1)
+    stops[1].position, stops[1].color = 1.0, (0.55, 0.6, 0.7, 1)
+    for at, bright in ((0.3, 0.03), (0.42, 0.35), (0.47, 0.6), (0.5, 0.05), (0.62, 0.03), (0.72, 0.5), (0.8, 0.6), (0.86, 0.1)):
+        stops.new(at).color = (bright * 0.94, bright * 0.97, bright, 1)
+    room.inputs[1].default_value = 1.0
+    links.new(place.outputs['Generated'], apart.inputs['Vector'])
+    scale = kind('MapRange')
+    scale.inputs['From Min'].default_value = -1
+    links.new(apart.outputs['Z'], scale.inputs['Value'])
+    links.new(scale.outputs['Result'], ramp.inputs['Fac'])
+    links.new(ramp.outputs['Color'], room.inputs['Color'])
+    links.new(path.outputs['Is Glossy Ray'], mix.inputs['Fac'])
+    links.new(plain.outputs[0], mix.inputs[1])
+    links.new(room.outputs[0], mix.inputs[2])
+    links.new(mix.outputs[0], out.inputs['Surface'])
+
+
+def set_up(scene, centre=0.13, lens=95, away=9.3, below=0):
+    """`below`: more picture under the chin, in pixels, at the same scale."""
+    light('key', (2.3, -4.2, 3.4), 1.9, 430, (1.0, 0.95, 0.9))
+    light('fill', (-3.8, -3.2, 0.8), 2.6, 42, (0.72, 0.84, 1.0))
+    light('rim-left', (-3.6, 2.6, 1.2), 1.0, 190, (0.62, 0.8, 1.0))
+    light('rim-right', (3.6, 2.4, 1.6), 1.0, 190, (0.75, 0.88, 1.0))
+    light('top', (-0.6, -0.9, 4.0), 1.5, 80, (0.66, 0.82, 1.0))
+    # Red from below and from the sides: it is what makes skin look alive in its shadows.
+    light('warm-left', (-3.0, -1.0, -1.5), 1.6, 52, (1.0, 0.16, 0.09))
+    light('warm-right', (3.0, -0.9, -1.9), 1.6, 50, (1.0, 0.16, 0.09))
+    light('chin', (0, -3.0, -2.8), 1.6, 16, (1.0, 0.4, 0.32))
+    surround(scene)
     lens_data = bpy.data.cameras.new('camera')
     lens_data.lens = lens
     lens_data.sensor_fit = 'HORIZONTAL'
@@ -64,8 +91,8 @@ def set_up(scene, centre=0.13, lens=95, away=9.3, below=0):
     render.image_settings.file_format = 'PNG'
     render.image_settings.color_mode = 'RGBA'
     scene.view_settings.view_transform = 'Filmic'
-    scene.view_settings.look = 'Medium High Contrast'
-    scene.view_settings.exposure = 0.35
+    scene.view_settings.look = 'High Contrast'
+    scene.view_settings.exposure = 0.4
 
 
 def take(scene, path, samples):
@@ -109,7 +136,7 @@ def take_map(scene, path):
 def photograph(name, folder, samples=160, is_draft=False):
     scene = bpy.context.scene
     gaze = [thing for thing in bpy.data.objects if thing.name.startswith('gaze-')]
-    take(scene, os.path.join(folder, f'{name}-full.png'), 32 if is_draft else samples)
+    take(scene, os.path.join(folder, f'{name}-full.png'), 72 if is_draft else samples)
     if is_draft:
         return
     for thing in gaze:
@@ -120,13 +147,19 @@ def photograph(name, folder, samples=160, is_draft=False):
         ball = bpy.data.objects.get(f'eye{side}')
         if not ball:
             continue
-        spot = world_to_camera_view(scene, scene.camera, ball.location + Vector((0, -ball.scale.x, 0)))
-        edge = world_to_camera_view(scene, scene.camera, ball.location + Vector((ball.scale.x, -ball.scale.x, 0)))
+        spot = world_to_camera_view(scene, scene.camera, ball.matrix_world.translation + Vector((0, -ball.scale.x, 0)))
+        edge = world_to_camera_view(scene, scene.camera, ball.matrix_world.translation + Vector((ball.scale.x, -ball.scale.x, 0)))
         eyes['left' if side < 0 else 'right'] = [round(spot.x, 4), round(1 - spot.y, 4), round(edge.x - spot.x, 4)]
     with open(os.path.join(folder, f'{name}.json'), 'w', encoding='utf-8') as out:
         json.dump(eyes, out)
     take_map(scene, os.path.join(folder, f'{name}-map.png'))
 
 
-def degrees(value):
-    return math.radians(value)
+def lean(by):
+    """Tips the whole head to one side, in degrees."""
+    # Blender only knows where the last things stand once it has looked at them.
+    bpy.context.view_layer.update()
+    turn = Matrix.Rotation(math.radians(by), 4, 'Y')
+    for thing in bpy.data.objects:
+        thing.matrix_world = turn @ thing.matrix_world
+    bpy.context.view_layer.update()

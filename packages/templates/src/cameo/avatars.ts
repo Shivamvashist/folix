@@ -4,17 +4,17 @@ import type { AvatarId } from '@folix/schema';
 export const AVATAR_NAMES: Record<AvatarId, string> = {
   bucket: 'Bucket hat',
   shades: 'Shades',
-  quiff: 'Quiff',
-  curls: 'Curls',
-  bun: 'Top knot',
-  beanie: 'Beanie',
-  bob: 'Bob',
+  grillz: 'Grillz',
   turban: 'Turban',
-  scarf: 'Headscarf',
-  silver: 'Silver beard',
-  robot: 'Robot',
-  cat: 'Cat',
+  beanie: 'Beanie',
+  bubblegum: 'Bubblegum',
+  headphones: 'Headphones',
+  wink: 'Wink',
+  dandy: 'Monocle',
 };
+
+/** Goes up when a picture changes under its old name: `avatar-data.ts` only fits the picture it came with. */
+const VERSION = 2;
 
 /**
  * The pictures live in apps/web/public/avatars. `blank` has no pupils and `map` holds how near
@@ -22,5 +22,5 @@ export const AVATAR_NAMES: Record<AvatarId, string> = {
  * that turns and looks (`head-view.ts`).
  */
 export function getAvatarUrl(id: AvatarId, part?: 'blank' | 'map'): string {
-  return `/avatars/${id}${part ? `-${part}` : ''}.webp`;
+  return `/avatars/${id}${part ? `-${part}` : ''}.webp?v=${VERSION}`;
 }

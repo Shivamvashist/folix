@@ -11,21 +11,12 @@ export type AvatarData = {
   middle: number;
   /** Each eye: how far across, how far down, its radius as a share of the width, and where its lid ends. */
   eyes: readonly [Eye, Eye];
-  /** Empty for eyes that are only a pupil. */
+  /** The colour of each lid, for a blink. The founder's two have none: their eyes are drawn plainer. */
+  lids?: readonly [string, string];
   iris: string;
 };
 
 export const AVATARS: Record<AvatarId, AvatarData> = {
-  shades: {
-    width: 702,
-    height: 959,
-    middle: 0.4744,
-    eyes: [
-      [0.3471, 0.3839, 0.0852, 0.3837],
-      [0.6016, 0.3839, 0.0852, 0.3837],
-    ],
-    iris: '#35211a',
-  },
   bucket: {
     width: 798,
     height: 957,
@@ -36,104 +27,91 @@ export const AVATARS: Record<AvatarId, AvatarData> = {
     ],
     iris: '#35211a',
   },
-  quiff: {
-    width: 721,
-    height: 763,
-    middle: 0.4605,
+  shades: {
+    width: 702,
+    height: 959,
+    middle: 0.4744,
     eyes: [
-      [0.3356, 0.6085, 0.1, 0.5596],
-      [0.5855, 0.6085, 0.1, 0.5596],
+      [0.3471, 0.3839, 0.0852, 0.3837],
+      [0.6016, 0.3839, 0.0852, 0.3837],
     ],
-    iris: '#5b3820',
+    iris: '#35211a',
   },
-  curls: {
-    width: 761,
-    height: 708,
-    middle: 0.4954,
+  grillz: {
+    width: 797,
+    height: 833,
+    middle: 0.4893,
     eyes: [
-      [0.377, 0.5819, 0.0988, 0.5184],
-      [0.614, 0.5819, 0.0988, 0.5184],
+      [0.3282, 0.5305, 0.0942, 0.5306],
+      [0.6391, 0.4727, 0.0943, 0.473],
     ],
-    iris: '#3a2114',
-  },
-  bun: {
-    width: 664,
-    height: 734,
-    middle: 0.5,
-    eyes: [
-      [0.366, 0.6002, 0.1063, 0.5422],
-      [0.6341, 0.6002, 0.1063, 0.5422],
-    ],
-    iris: '#3f5a3a',
-  },
-  beanie: {
-    width: 664,
-    height: 733,
-    middle: 0.5,
-    eyes: [
-      [0.3631, 0.5354, 0.1064, 0.4939],
-      [0.637, 0.5354, 0.1064, 0.4939],
-    ],
-    iris: '#43301f',
+    lids: ['#150201', '#040101'],
+    iris: '#5a3a20',
   },
   turban: {
-    width: 664,
-    height: 822,
+    width: 690,
+    height: 958,
     middle: 0.5,
     eyes: [
-      [0.3652, 0.4908, 0.1018, 0.4416],
-      [0.6349, 0.4908, 0.1018, 0.4416],
+      [0.3296, 0.4622, 0.1115, 0.4301],
+      [0.6704, 0.4622, 0.1115, 0.4301],
     ],
-    iris: '#33201a',
+    lids: ['#d8a886', '#dcab83'],
+    iris: '#5a3722',
   },
-  scarf: {
-    width: 594,
-    height: 725,
-    middle: 0.5034,
+  beanie: {
+    width: 745,
+    height: 886,
+    middle: 0.4993,
     eyes: [
-      [0.3557, 0.45, 0.1215, 0.3876],
-      [0.6514, 0.45, 0.1215, 0.3876],
+      [0.3371, 0.5156, 0.1074, 0.5045],
+      [0.6615, 0.5156, 0.1074, 0.4853],
     ],
-    iris: '#4b3017',
+    lids: ['#e4b59b', '#e8b799'],
+    iris: '#3a7896',
   },
-  silver: {
-    width: 664,
-    height: 684,
+  bubblegum: {
+    width: 771,
+    height: 773,
+    middle: 0.5175,
+    eyes: [
+      [0.3534, 0.592, 0.1256, 0.5524],
+      [0.6824, 0.5748, 0.1256, 0.5201],
+    ],
+    lids: ['#86b3ba', '#9db0b4'],
+    iris: '#4a2a1c',
+  },
+  headphones: {
+    width: 748,
+    height: 700,
     middle: 0.5,
     eyes: [
-      [0.366, 0.432, 0.1018, 0.3728],
-      [0.6341, 0.432, 0.1018, 0.3728],
+      [0.3388, 0.5653, 0.1148, 0.55],
+      [0.6612, 0.5653, 0.1148, 0.5357],
     ],
-    iris: '#4c7396',
+    lids: ['#e8c5b3', '#ebc8b6'],
+    iris: '#3f9a5c',
   },
-  bob: {
-    width: 711,
-    height: 639,
-    middle: 0.5007,
+  wink: {
+    width: 708,
+    height: 780,
+    middle: 0.5028,
     eyes: [
-      [0.3748, 0.5533, 0.1015, 0.4804],
-      [0.6267, 0.5533, 0.1015, 0.4804],
+      [0.3247, 0.5492, 0.1361, 0.5487],
+      [0.6808, 0.5836, 0.1367, 0.5064],
     ],
-    iris: '#2b1a14',
+    lids: ['#e0a984', '#e7b490'],
+    iris: '#6a3fc4',
   },
-  robot: {
-    width: 674,
-    height: 643,
+  dandy: {
+    width: 688,
+    height: 744,
     middle: 0.5,
     eyes: [
-      [0.3448, 0.5714, 0.105, 0.4743],
-      [0.6552, 0.5714, 0.105, 0.4743],
+      [0.3383, 0.5436, 0.1071, 0.5282],
+      [0.6617, 0.5436, 0.1071, 0.4866],
     ],
-    iris: '',
-  },
-  cat: {
-    width: 666,
-    height: 613,
-    middle: 0.5,
-    eyes: [
-      [0.351, 0.5546, 0.1221, 0.4551],
-      [0.6492, 0.5546, 0.1221, 0.4551],
-    ],
-    iris: '#7fa04a',
+    lids: ['#e7bdab', '#e6b59f'],
+    iris: '#4a86bc',
   },
 };

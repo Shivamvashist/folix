@@ -2,10 +2,25 @@ import type { AiText, Subsection } from '@folix/schema';
 
 import { visiblePoints, visibleSubsections } from '../parts';
 import type { TemplateUi } from '../types';
+import { Tool } from './session';
+import { DIM } from './style';
 
 /** Console's building blocks for projects and roles: the stack line, pointers and subsections. */
 
-const DIM = 'text-[oklch(0.62_0.015_250)]';
+/** The edge of a card, lit where the pointer is. The window keeps `--x` and `--y` on the card. */
+export function EdgeLight() {
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        background:
+          'radial-gradient(18rem circle at var(--x, 50%) var(--y, 0%), var(--t-accent), transparent 70%)',
+        mask: 'linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)',
+      }}
+      className="pointer-events-none absolute -inset-px rounded-[inherit] p-px opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+    />
+  );
+}
 
 type StackLineProps = {
   ui: TemplateUi;
@@ -31,15 +46,39 @@ export function ConsoleStack({ ui, path, label, items }: StackLineProps) {
         className="text-(--t-accent-text)"
       />
       <span aria-hidden="true">: [ </span>
-      <ui.Text
+      <ConsoleTools
+        ui={ui}
         path={`${path}.stack`}
-        value={items.join(', ')}
+        items={items}
         label="Tools, separated by commas"
         placeholder="tools, separated by commas"
       />
       <span aria-hidden="true"> ]</span>
     </p>
   );
+}
+
+type ToolsProps = {
+  ui: TemplateUi;
+  path: string;
+  items: readonly string[];
+  label: string;
+  placeholder: string;
+};
+
+/** A list of tools with commas between them: one field in the editor, one word each on the page. */
+export function ConsoleTools({ ui, path, items, label, placeholder }: ToolsProps) {
+  if (ui.isEditing) {
+    return <ui.Text path={path} value={items.join(', ')} label={label} placeholder={placeholder} />;
+  }
+  return items
+    .filter((item) => item.trim() !== '')
+    .map((item, index) => (
+      <span key={`${item}-${index}`}>
+        {index > 0 ? ', ' : null}
+        <Tool>{item}</Tool>
+      </span>
+    ));
 }
 
 type PointersProps = {
@@ -57,7 +96,10 @@ export function ConsolePointers({ ui, path, items, className }: PointersProps) {
         <ul className="space-y-1 font-sans">
           {visiblePoints(ui, items).map(({ item, index }) => (
             <li key={index} className="group/point relative flex gap-2.5">
-              <span aria-hidden="true" className={DIM}>
+              <span
+                aria-hidden="true"
+                className={`transition-[color,translate] duration-150 group-hover/point:translate-x-0.5 group-hover/point:text-(--t-accent-text) motion-reduce:transition-none ${DIM}`}
+              >
                 -
               </span>
               <ui.Text

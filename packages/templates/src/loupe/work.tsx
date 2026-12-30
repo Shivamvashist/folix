@@ -1,22 +1,17 @@
 import type { AiText, Experience, PortfolioContent, Project } from '@folix/schema';
 
+import type { CSSProperties } from 'react';
+
+import { fitLongestWord } from '../fit-name';
 import { ProjectLink, toAnchorId, visiblePoints, visibleSubsections } from '../parts';
 import type { TemplateUi } from '../types';
 import { SCROLL_TOP } from '../page';
-import { FrameLink } from './frame-link';
-import type { Frame } from './frames';
+import { Finder, InFocus } from './finder';
 import { LINKED, MUTED, TITLE } from './style';
 
-type WorkProps = {
-  content: PortfolioContent;
-  ui: TemplateUi;
-  /** Every frame on the sheet, so a piece of text can show its number. */
-  frames: readonly Frame[];
-};
+type WorkProps = { content: PortfolioContent; ui: TemplateUi };
 
-const STACKED = 'grid grid-cols-[1.875rem_minmax(0,1fr)] gap-x-5 @3xl:gap-x-7';
-
-/** Points, each marked by a chip of film that stands up straight when the line is pointed at. */
+/** Points, each marked by a square that stands up when the line is pointed at. */
 function Points({ ui, path, items }: { ui: TemplateUi; path: string; items: readonly AiText[] }) {
   const points = visiblePoints(ui, items);
   return (
@@ -71,143 +66,143 @@ function Stack({ ui, path, item }: { ui: TemplateUi; path: string; item: Project
   );
 }
 
-type NumberedProps = { ui: TemplateUi; frames: readonly Frame[]; targetId: string };
+/** One piece: what it was on the left, and what was done on the right. */
+const PIECE = 'grid gap-x-[5cqi] gap-y-6 @3xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]';
 
-/** The number of this piece on the sheet, which also copies a link to it. */
-function FrameNumber({ ui, frames, targetId }: NumberedProps) {
-  const index = frames.findIndex((frame) => frame.targetId === targetId);
-  const frame = frames[index];
-  if (!frame || ui.isEditing) return <span />;
-  return <FrameLink index={index} targetId={targetId} title={frame.title} />;
-}
-
-export function Projects({ content, ui, frames }: WorkProps) {
+export function Projects({ content, ui }: WorkProps) {
   return (
     <>
-      <ol className="space-y-16 @3xl:space-y-20">
-        {content.projects.map((project, index) => {
-          const path = `projects.${index}`;
-          const targetId = toAnchorId('work', project.id);
-          return (
-            <li
-              key={project.id}
-              id={targetId}
-              data-frame=""
-              className={`group relative ${SCROLL_TOP} ${STACKED}`}
-            >
-              <ui.ItemActions list="projects" index={index} label="project" />
-              <FrameNumber ui={ui} frames={frames} targetId={targetId} />
-              <div>
-                <h3
-                  className={`text-[clamp(1.45rem,2.6cqi,2rem)] leading-[1.12] text-balance [overflow-wrap:anywhere] ${TITLE}`}
-                >
-                  {ui.isEditing ? (
+      <Finder isStill={ui.isEditing}>
+        <ol className="space-y-24 @3xl:space-y-32">
+          {content.projects.map((project, index) => {
+            const path = `projects.${index}`;
+            return (
+              <li
+                key={project.id}
+                id={toAnchorId('work', project.id)}
+                data-piece
+                className={`group relative ${SCROLL_TOP} ${PIECE}`}
+              >
+                <ui.ItemActions list="projects" index={index} label="project" />
+                <div>
+                  <InFocus isStill={ui.isEditing}>
+                    <h3
+                      style={{ '--fit': fitLongestWord(project.title.text, 0.84, 38, 24) } as CSSProperties}
+                      className={`text-[clamp(1.9rem,5cqi,4.25rem)] leading-[0.98] text-balance [overflow-wrap:anywhere] @3xl:text-[length:min(var(--fit),clamp(1.9rem,4.6cqi,4.25rem))] ${TITLE}`}
+                    >
+                      {ui.isEditing ? (
+                        <ui.Text
+                          path={`${path}.title`}
+                          value={project.title.text}
+                          label="Project title"
+                          placeholder="Project title"
+                        />
+                      ) : (
+                        project.title.text.trim() || 'Untitled project'
+                      )}
+                    </h3>
+                  </InFocus>
+                  <p className={`mt-4 flex flex-wrap gap-x-4 text-lg ${MUTED}`}>
                     <ui.Text
-                      path={`${path}.title`}
-                      value={project.title.text}
-                      label="Project title"
-                      placeholder="Project title"
+                      path={`${path}.role`}
+                      value={project.role}
+                      label="Your role"
+                      placeholder="Your role"
                     />
-                  ) : (
-                    project.title.text.trim() || 'Untitled project'
-                  )}
-                </h3>
-                <p className={`mt-2 mb-6 flex flex-wrap gap-x-4 ${MUTED}`}>
-                  <ui.Text
-                    path={`${path}.role`}
-                    value={project.role}
-                    label="Your role"
-                    placeholder="Your role"
+                    <ui.Text path={`${path}.year`} value={project.year} label="Year" placeholder="Year" />
+                  </p>
+                </div>
+                <div className="@3xl:pt-1.5">
+                  <Points ui={ui} path={path} items={project.highlights} />
+                  {visibleSubsections(ui, project.subsections).map(({ item, index: subIndex }) => (
+                    <div key={item.id} className="group/sub relative mt-7">
+                      <ui.ItemActions
+                        list={`${path}.subsections`}
+                        index={subIndex}
+                        label="subsection"
+                        className="group-hover/sub:opacity-100"
+                      />
+                      <ui.Text
+                        as="p"
+                        path={`${path}.subsections.${subIndex}.heading`}
+                        value={item.heading}
+                        label="Subsection title"
+                        placeholder="Subsection title"
+                        className="text-lg font-bold tracking-tight"
+                      />
+                      <ui.Text
+                        as="p"
+                        path={`${path}.subsections.${subIndex}.body`}
+                        value={item.body.text}
+                        label="Subsection text"
+                        placeholder="Write this part of the story"
+                        className={`mt-1 leading-relaxed text-pretty ${MUTED}`}
+                      />
+                    </div>
+                  ))}
+                  <ui.AddItem list={`${path}.subsections`} label="Add subsection" className="mt-4" />
+                  <Stack ui={ui} path={path} item={project} />
+                  <ProjectLink
+                    ui={ui}
+                    path={`${path}.url`}
+                    url={project.url}
+                    label="See the project ↗"
+                    className={`mt-6 inline-block font-bold ${LINKED}`}
                   />
-                  <ui.Text path={`${path}.year`} value={project.year} label="Year" placeholder="Year" />
-                </p>
-                <Points ui={ui} path={path} items={project.highlights} />
-                {visibleSubsections(ui, project.subsections).map(({ item, index: subIndex }) => (
-                  <div key={item.id} className="group/sub relative mt-7">
-                    <ui.ItemActions
-                      list={`${path}.subsections`}
-                      index={subIndex}
-                      label="subsection"
-                      className="group-hover/sub:opacity-100"
-                    />
-                    <ui.Text
-                      as="p"
-                      path={`${path}.subsections.${subIndex}.heading`}
-                      value={item.heading}
-                      label="Subsection title"
-                      placeholder="Subsection title"
-                      className="text-lg font-bold tracking-tight"
-                    />
-                    <ui.Text
-                      as="p"
-                      path={`${path}.subsections.${subIndex}.body`}
-                      value={item.body.text}
-                      label="Subsection text"
-                      placeholder="Write this part of the story"
-                      className={`mt-1 leading-relaxed text-pretty ${MUTED}`}
-                    />
-                  </div>
-                ))}
-                <ui.AddItem list={`${path}.subsections`} label="Add subsection" className="mt-4" />
-                <Stack ui={ui} path={path} item={project} />
-                <ProjectLink
-                  ui={ui}
-                  path={`${path}.url`}
-                  url={project.url}
-                  label="See the project ↗"
-                  className={`mt-6 inline-block font-bold ${LINKED}`}
-                />
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </Finder>
       <ui.AddItem list="projects" label="Add project" className="mt-10" />
     </>
   );
 }
 
-export function Roles({ content, ui, frames }: WorkProps) {
+export function Roles({ content, ui }: WorkProps) {
   return (
     <>
-      <ol className="space-y-14">
-        {content.experience.map((job, index) => {
-          const path = `experience.${index}`;
-          const targetId = toAnchorId('role', job.id);
-          return (
-            <li
-              key={job.id}
-              id={targetId}
-              data-frame=""
-              className={`group relative ${SCROLL_TOP} ${STACKED}`}
-            >
-              <ui.ItemActions list="experience" index={index} label="role" />
-              <FrameNumber ui={ui} frames={frames} targetId={targetId} />
-              <div>
-                <h3 className={`text-[clamp(1.25rem,2.1cqi,1.6rem)] leading-[1.15] text-balance ${TITLE}`}>
-                  <ui.Text path={`${path}.role`} value={job.role} label="Role" placeholder="Your role" />
-                </h3>
-                <p className={`mt-1.5 mb-5 flex flex-wrap gap-x-4 ${MUTED}`}>
-                  <ui.Text
-                    path={`${path}.company`}
-                    value={job.company}
-                    label="Company"
-                    placeholder="Company"
-                  />
-                  <ui.Text
-                    path={`${path}.period`}
-                    value={job.period}
-                    label="Period"
-                    placeholder="2022 to now"
-                  />
-                </p>
-                <Points ui={ui} path={path} items={job.highlights} />
-                <Stack ui={ui} path={path} item={job} />
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+      <Finder isStill={ui.isEditing}>
+        <ol className="space-y-20 @3xl:space-y-24">
+          {content.experience.map((job, index) => {
+            const path = `experience.${index}`;
+            return (
+              <li
+                key={job.id}
+                id={toAnchorId('role', job.id)}
+                data-piece
+                className={`group relative ${SCROLL_TOP} ${PIECE}`}
+              >
+                <ui.ItemActions list="experience" index={index} label="role" />
+                <div>
+                  <h3 className={`text-[clamp(1.4rem,2.5cqi,2.1rem)] leading-[1.1] text-balance ${TITLE}`}>
+                    <ui.Text path={`${path}.role`} value={job.role} label="Role" placeholder="Your role" />
+                  </h3>
+                  <p className={`mt-2 flex flex-wrap gap-x-4 text-lg ${MUTED}`}>
+                    <ui.Text
+                      path={`${path}.company`}
+                      value={job.company}
+                      label="Company"
+                      placeholder="Company"
+                    />
+                    <ui.Text
+                      path={`${path}.period`}
+                      value={job.period}
+                      label="Period"
+                      placeholder="2022 to now"
+                    />
+                  </p>
+                </div>
+                <div className="@3xl:pt-1">
+                  <Points ui={ui} path={path} items={job.highlights} />
+                  <Stack ui={ui} path={path} item={job} />
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </Finder>
       <ui.AddItem list="experience" label="Add role" className="mt-10" />
     </>
   );

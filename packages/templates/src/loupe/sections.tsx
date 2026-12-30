@@ -3,28 +3,23 @@ import type { ReactNode } from 'react';
 
 import { FoldSend } from '../message/fold-send';
 import { MessageBox } from '../message/message-box';
-import { EditableLink, getMailto, toToolKey } from '../parts';
+import { EditableLink, getMailto, getVisibleSections, toAnchorId, toToolKey } from '../parts';
 import type { TemplateUi } from '../types';
 import { SCROLL_TOP } from '../page';
-import type { Frame } from './frames';
 import { IndexEntry, type Mention } from './index-entry';
 import { Magnified } from './magnified';
+import { MicroRule } from './micro-rule';
 import { FOCUS, LINKED, MESSAGE_LOOK, MUTED, TITLE } from './style';
 
 type SectionProps = { content: PortfolioContent; ui: TemplateUi };
 
-export function LoupeSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+type LoupeSectionProps = { id: string; title: string; isStill: boolean; children: ReactNode };
+
+export function LoupeSection({ id, title, isStill, children }: LoupeSectionProps) {
   return (
-    <section
-      id={id}
-      {...(id === 'projects' || id === 'experience' ? {} : { 'data-frame': '' })}
-      aria-labelledby={`${id}-title`}
-      className={`pt-20 @3xl:pt-28 ${SCROLL_TOP}`}
-    >
-      <h2
-        id={`${id}-title`}
-        className={`mb-9 border-t border-(--rule) pt-4 text-lg leading-none @3xl:mb-12 ${TITLE}`}
-      >
+    <section id={id} aria-labelledby={`${id}-title`} className={`pt-28 @3xl:pt-40 ${SCROLL_TOP}`}>
+      {isStill ? <hr className="border-(--ink)" /> : <MicroRule text={title} />}
+      <h2 id={`${id}-title`} className={`mt-4 mb-14 text-xl leading-none @3xl:mb-20 ${TITLE}`}>
         {title}
       </h2>
       {children}
@@ -32,21 +27,31 @@ export function LoupeSection({ id, title, children }: { id: string; title: strin
   );
 }
 
-/** Which frames name this skill among their tools. Facts only: no match, no number. */
-function findMentions(skill: string, frames: readonly Frame[]): Mention[] {
+/** Which pieces of work name this skill among their tools. Facts only: no match, no mention. */
+function findMentions(skill: string, content: PortfolioContent): Mention[] {
   const key = toToolKey(skill);
-  return frames.flatMap(({ tools, targetId, title }, index) =>
-    tools.includes(key) ? [{ index, targetId, title }] : [],
-  );
+  const sections = getVisibleSections(content);
+  const has = (stack: readonly string[]) => stack.some((tool) => toToolKey(tool) === key);
+  return [
+    ...(sections.includes('projects') ? content.projects : [])
+      .filter(({ stack }) => has(stack))
+      .map(({ id, title }) => ({ targetId: toAnchorId('work', id), title: title.text.trim() || 'Untitled' })),
+    ...(sections.includes('experience') ? content.experience : [])
+      .filter(({ stack }) => has(stack))
+      .map(({ id, company, role }) => ({ targetId: toAnchorId('role', id), title: company.trim() || role })),
+  ];
 }
 
 /** Skills as the index at the back of a book. In the editor, one line per group. */
-export function SkillIndex({ content, ui, frames }: SectionProps & { frames: readonly Frame[] }) {
+export function SkillIndex({ content, ui }: SectionProps) {
   return (
     <>
-      <div className="space-y-10">
+      <div className="space-y-14">
         {content.skills.map((group, index) => (
-          <div key={group.id} className="group relative">
+          <div
+            key={group.id}
+            className="group relative grid gap-x-[5cqi] gap-y-3 @3xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+          >
             <ui.ItemActions list="skills" index={index} label="skill group" />
             <ui.Text
               as="h3"
@@ -54,7 +59,7 @@ export function SkillIndex({ content, ui, frames }: SectionProps & { frames: rea
               value={group.group}
               label="Skill group name"
               placeholder="Group name"
-              className={`mb-2 ${MUTED}`}
+              className={`text-lg @3xl:pt-2 ${MUTED}`}
             />
             {ui.isEditing ? (
               <ui.Text
@@ -66,11 +71,11 @@ export function SkillIndex({ content, ui, frames }: SectionProps & { frames: rea
                 className="text-lg"
               />
             ) : (
-              <ul className="gap-x-12 text-lg @2xl:columns-2">
+              <ul>
                 {group.items
                   .filter((item) => item.trim() !== '')
                   .map((item, at) => (
-                    <IndexEntry key={`${item}-${at}`} mentions={findMentions(item, frames)}>
+                    <IndexEntry key={`${item}-${at}`} mentions={findMentions(item, content)}>
                       {item}
                     </IndexEntry>
                   ))}
@@ -87,7 +92,7 @@ export function SkillIndex({ content, ui, frames }: SectionProps & { frames: rea
 export function Schooling({ content, ui }: SectionProps) {
   return (
     <>
-      <ol className="space-y-6">
+      <ol className="space-y-10">
         {content.education.map((item, index) => {
           const path = `education.${index}`;
           return (
@@ -99,9 +104,9 @@ export function Schooling({ content, ui }: SectionProps) {
                 value={item.qualification}
                 label="Qualification"
                 placeholder="Qualification"
-                className="text-xl leading-snug font-bold tracking-tight text-balance"
+                className={`text-[clamp(1.4rem,2.5cqi,2.1rem)] leading-[1.1] text-balance ${TITLE}`}
               />
-              <p className={`mt-0.5 flex flex-wrap gap-x-4 ${MUTED}`}>
+              <p className={`mt-2 flex flex-wrap gap-x-4 text-lg ${MUTED}`}>
                 <ui.Text path={`${path}.school`} value={item.school} label="School" placeholder="School" />
                 <ui.Text
                   path={`${path}.period`}
@@ -130,9 +135,9 @@ export function Contact({ content, ui }: SectionProps) {
         value={content.contact.invitation}
         label="Invitation to get in touch"
         placeholder="Why should someone get in touch?"
-        className="max-w-xl text-xl leading-snug text-pretty"
+        className={`max-w-[24ch] text-[clamp(1.9rem,4.6cqi,4.25rem)] leading-[1.02] text-balance ${TITLE}`}
       />
-      <div className="mt-7">
+      <div className="mt-10">
         {ui.isEditing ? (
           <ui.Text
             as="p"
@@ -145,7 +150,7 @@ export function Contact({ content, ui }: SectionProps) {
         ) : mailto ? (
           <a
             href={mailto}
-            className={`inline-block max-w-full rounded-sm leading-tight ${email.length > 26 ? 'text-[clamp(1.1rem,2.2cqi,1.6rem)]' : 'text-[clamp(1.6rem,3.6cqi,2.75rem)]'} ${TITLE} ${FOCUS}`}
+            className={`inline-block max-w-full rounded-sm leading-tight ${email.length > 26 ? 'text-[clamp(1.1rem,2.2cqi,1.6rem)]' : 'text-[clamp(1.4rem,2.8cqi,2.25rem)] text-(--mark)'} ${TITLE} ${FOCUS}`}
           >
             <Magnified text={email} />
           </a>

@@ -103,5 +103,4 @@ export type TemplateDefinition = {
    * technical. The gallery uses it to suggest a match, so spread the values out.
    */
   mood: { energy: number; tech: number };
-  Component: ComponentType<TemplateProps>;
 };

@@ -98,6 +98,8 @@ export function FoldSend(props: SendProps) {
         animate={isPlain ? 'idle' : pose}
         whileHover={isPlain || pose !== 'idle' || props.isDisabled ? undefined : 'ready'}
         whileTap={isPlain || pose !== 'idle' ? undefined : { scale: 0.97 }}
+        // Motion makes whatever can be pressed a stop for the keyboard. The button around it is one already.
+        tabIndex={-1}
         variants={SHEET}
         transition={UNFOLD}
         className="absolute inset-0 rounded-[inherit]"

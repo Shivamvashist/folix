@@ -36,6 +36,10 @@ export const HEADING_FONTS: Record<HeadingFontId, HeadingFontOption> = {
   newsreader: { name: 'Newsreader', family: `var(--font-newsreader), ${SERIF}`, letter: 0.87 },
   'young-serif': { name: 'Young Serif', family: `var(--font-young-serif), ${SERIF}`, letter: 0.95 },
   hedvig: { name: 'Hedvig', family: `var(--font-hedvig), ${SERIF}`, letter: 0.83 },
+  'bagel-fat': { name: 'Bagel Fat', family: `var(--font-bagel-fat), ${SANS}`, letter: 0.95 },
+  'big-shoulders': { name: 'Big Shoulders', family: `var(--font-big-shoulders), ${SANS}`, letter: 0.62 },
+  gloock: { name: 'Gloock', family: `var(--font-gloock), ${SERIF}`, letter: 0.9 },
+  'grenze-gotisch': { name: 'Grenze Gotisch', family: `var(--font-grenze-gotisch), ${SERIF}`, letter: 0.62 },
   jetbrains: { name: 'JetBrains Mono', family: `var(--font-jetbrains), ${MONO}`, letter: 1.12 },
 };
 

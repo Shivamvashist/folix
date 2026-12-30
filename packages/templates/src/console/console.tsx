@@ -4,22 +4,21 @@ import { getThemeStyle } from '../theme-style';
 import { EditableLink, getFirstName, getVisibleSections, isBetween } from '../parts';
 import type { TemplateProps } from '../types';
 import { SCROLL_TOP } from '../page';
+import { ConsoleWindow } from './console-window';
 import { CONSOLE_COMMANDS, CONSOLE_SECTIONS } from './sections';
+import { SectionLink } from './section-link';
+import { Shell } from './shell';
+import { DIM, FOCUS, RULE, SCREEN } from './style';
+import { Typed } from './typed';
 import { fitLongestWord } from '../fit-name';
 import { type CSSProperties, type ReactNode } from 'react';
 
 /**
  * Console: a dark template that reads like a well-kept terminal session. The page is one
  * window. Each section is the output of a command, so the structure doubles as navigation:
- * `whoami`, `ls projects/`, `git log`, `skills --help`.
- *
- * Colours are fixed to this template, except the accent, which the owner picks.
+ * `whoami`, `ls projects/`, `git log`, `skills --help`. The window folds and widens, a tool marks
+ * itself wherever it was used, and the last prompt answers.
  */
-
-const SCREEN = 'bg-[oklch(0.13_0.008_250)] text-[oklch(0.9_0.01_250)]';
-const WINDOW = 'border-[oklch(1_0_0)]/10 bg-[oklch(0.165_0.01_250)]';
-const DIM = 'text-[oklch(0.62_0.015_250)]';
-const RULE = 'border-[oklch(1_0_0)]/10';
 
 export function ConsoleTemplate({ content, theme, ui }: TemplateProps): ReactNode {
   const { basics } = content;
@@ -33,17 +32,13 @@ export function ConsoleTemplate({ content, theme, ui }: TemplateProps): ReactNod
         style={getThemeStyle(theme, 'dark')}
         className={`${SCREEN} min-h-full px-3 py-6 font-console text-[0.9rem] leading-relaxed wrap-break-word antialiased @2xl:px-6 @2xl:py-12`}
       >
-        <div className={`mx-auto max-w-4xl overflow-hidden rounded-2xl border shadow-2xl ${WINDOW}`}>
-          {/* Window chrome */}
-          <header className={`flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-3 ${RULE}`}>
-            <div aria-hidden="true" className="flex gap-1.5">
-              <span className="size-3 rounded-full bg-[oklch(0.68_0.19_25)]" />
-              <span className="size-3 rounded-full bg-[oklch(0.84_0.16_85)]" />
-              <span className="size-3 rounded-full bg-[oklch(0.75_0.18_145)]" />
-            </div>
-            <p className={`min-w-0 flex-1 truncate text-center text-xs ${DIM}`}>{handle}@folix: ~</p>
-            {ui.isEditing || basics.availability.trim() ? (
-              <p className="max-@2xl:w-full max-@2xl:justify-center flex items-center gap-2 text-xs">
+        <ConsoleWindow
+          host={`${handle}@folix`}
+          sections={sections}
+          isStill={ui.isEditing}
+          availability={
+            ui.isEditing || basics.availability.trim() ? (
+              <p className="flex items-center gap-2 text-xs @max-2xl:w-full @max-2xl:justify-center">
                 <span aria-hidden="true" className="size-1.5 rounded-full bg-(--t-accent)" />
                 <ui.Text
                   path="basics.availability"
@@ -53,9 +48,9 @@ export function ConsoleTemplate({ content, theme, ui }: TemplateProps): ReactNod
                   className={DIM}
                 />
               </p>
-            ) : null}
-          </header>
-
+            ) : null
+          }
+        >
           <div className="space-y-12 px-5 py-8 @2xl:px-10 @2xl:py-12">
             {/* whoami: the opening */}
             <section
@@ -94,12 +89,7 @@ export function ConsoleTemplate({ content, theme, ui }: TemplateProps): ReactNod
                 <ul className="flex flex-wrap gap-2">
                   {sections.map((sectionId) => (
                     <li key={sectionId}>
-                      <a
-                        href={`#${sectionId}`}
-                        className={`inline-block rounded-md border px-2.5 py-1 text-xs transition-colors hover:border-(--t-accent) hover:text-(--t-accent-text) ${RULE} ${DIM}`}
-                      >
-                        ./{sectionId}
-                      </a>
+                      <SectionLink id={sectionId} />
                     </li>
                   ))}
                 </ul>
@@ -107,12 +97,12 @@ export function ConsoleTemplate({ content, theme, ui }: TemplateProps): ReactNod
             </section>
 
             {sections.map((sectionId) => (
-              <ConsoleSection key={sectionId} id={sectionId}>
+              <ConsoleSection key={sectionId} id={sectionId} isStill={ui.isEditing}>
                 {CONSOLE_SECTIONS[sectionId]({ content, theme, ui })}
               </ConsoleSection>
             ))}
 
-            {/* The last prompt, with a blinking cursor */}
+            {/* The last prompt */}
             <footer className={`border-t pt-8 ${RULE}`}>
               <ul className="flex flex-wrap gap-x-6 gap-y-2">
                 {basics.links.map((link, index) => (
@@ -121,7 +111,7 @@ export function ConsoleTemplate({ content, theme, ui }: TemplateProps): ReactNod
                       ui={ui}
                       path={`basics.links.${index}`}
                       link={link}
-                      className="text-(--t-accent-text) underline-offset-4 hover:underline"
+                      className={`text-(--t-accent-text) underline-offset-4 hover:underline ${FOCUS}`}
                       suffix={<span aria-hidden="true"> ↗</span>}
                     />
                     <ui.ItemActions list="basics.links" index={index} label="link" />
@@ -131,13 +121,17 @@ export function ConsoleTemplate({ content, theme, ui }: TemplateProps): ReactNod
                   <ui.AddItem list="basics.links" label="Add link" />
                 </li>
               </ul>
-              <p className={`mt-8 flex items-center gap-2 ${DIM}`}>
-                <span className="text-(--t-accent-text)">$</span>
-                <span aria-hidden="true" className="inline-block h-4 w-2 animate-caret bg-(--t-accent)" />
-              </p>
+              {ui.isEditing ? (
+                <p className={`mt-8 flex items-center gap-2 ${DIM}`}>
+                  <span className="text-(--t-accent-text)">$</span>
+                  <span aria-hidden="true" className="inline-block h-4 w-2 animate-caret bg-(--t-accent)" />
+                </p>
+              ) : (
+                <Shell content={content} />
+              )}
             </footer>
           </div>
-        </div>
+        </ConsoleWindow>
       </div>
     </div>
   );
@@ -153,17 +147,17 @@ function Prompt({ command }: { command: string }) {
 
 type ConsoleSectionProps = {
   id: SectionId;
+  isStill: boolean;
   children: ReactNode;
 };
 
 /** A section is a command and its output. The command line is the section's heading. */
-function ConsoleSection({ id, children }: ConsoleSectionProps) {
+function ConsoleSection({ id, isStill, children }: ConsoleSectionProps) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={SCROLL_TOP}>
-      <h2 id={`${id}-title`} className={`font-normal ${DIM}`}>
-        <span className="text-(--t-accent-text)">$</span> {CONSOLE_COMMANDS[id]}
-      </h2>
-      <div className="mt-5">{children}</div>
+      <Typed id={id} command={CONSOLE_COMMANDS[id]} isStill={isStill}>
+        {children}
+      </Typed>
     </section>
   );
 }

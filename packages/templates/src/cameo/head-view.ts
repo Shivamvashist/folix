@@ -40,7 +40,7 @@ async function loadImage(url: string): Promise<HTMLImageElement> {
 }
 
 function toRgb(hex: string): [number, number, number] {
-  const value = Number.parseInt(hex.slice(1) || '0', 16);
+  const value = Number.parseInt(hex.slice(1), 16);
   return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
 }
 
@@ -132,7 +132,7 @@ function createPainter(): Painter | null {
       gl.bindTexture(gl.TEXTURE_2D, textures.map);
       gl.activeTexture(gl.TEXTURE0);
 
-      const { eyes, iris, width: wide, height: tall } = AVATARS[id];
+      const { eyes, iris, lids, width: wide, height: tall } = AVATARS[id];
       const [left, right] = eyes;
       gl.uniform4f(at('uEyes'), left[0], left[1], right[0], right[1]);
       gl.uniform2f(at('uLids'), left[3], right[3]);
@@ -142,7 +142,8 @@ function createPainter(): Painter | null {
       gl.uniform2f(at('uGaze'), pose.gazeX, pose.gazeY);
       gl.uniform1f(at('uBlink'), pose.blink);
       gl.uniform3f(at('uIris'), ...toRgb(iris));
-      gl.uniform1f(at('uHasIris'), iris ? 1 : 0);
+      gl.uniform1i(at('uIsPlain'), lids ? 0 : 1);
+      if (lids) gl.uniform3fv(at('uSkins'), lids.flatMap(toRgb));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
       context.clearRect(0, 0, width, height);

@@ -12,11 +12,13 @@ import {
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+import { ALL_COMPONENTS } from './all-components';
 import { TEMPLATE_LIST } from './registry';
 import { DEMO_UI, STATIC_UI } from './static-ui';
 import type { TemplateDefinition, TemplateUi } from './types';
 
-function render({ Component }: TemplateDefinition, content: PortfolioContent, ui = STATIC_UI): string {
+function render({ id }: TemplateDefinition, content: PortfolioContent, ui = STATIC_UI): string {
+  const Component = ALL_COMPONENTS[id];
   return renderToStaticMarkup(<Component content={content} theme={{ accent: 'lime' }} ui={ui} />);
 }
 

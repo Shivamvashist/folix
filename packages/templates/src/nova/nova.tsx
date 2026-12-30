@@ -39,7 +39,7 @@ export function NovaTemplate({ content, theme, ui }: TemplateProps): ReactNode {
   // The night ends with the way to get in touch, unless the owner put something after it.
   const hasDawn = sections.at(-1) === 'contact';
   const letter = getHeadingWidth(theme, 'jost');
-  const narrow = fitName(basics.name || 'Your name', { width: 84, height: 40, smallest: 9, letter });
+  const narrow = fitName(basics.name || 'Your name', { width: 84, height: 40, smallest: 7.6, letter });
   const wide = fitName(basics.name || 'Your name', { width: 46, height: 22, smallest: 3.6, letter });
   const sizes = {
     ...getThemeStyle(theme, 'dark'),
@@ -60,7 +60,10 @@ export function NovaTemplate({ content, theme, ui }: TemplateProps): ReactNode {
             hasDial={!ui.isEditing && sky !== null}
             className="relative flex min-h-[calc(100svh-var(--page-top,0px))] flex-col justify-between"
           >
-            <div className={`${PAGE} flex flex-wrap justify-between gap-x-8 gap-y-1 pt-7 @4xl:pt-9`}>
+            {/* On a narrow page the year being read stands in the middle, so the words keep to the left of it. */}
+            <div
+              className={`${PAGE} flex flex-col gap-x-8 gap-y-1 pt-7 *:max-w-[42cqi] @4xl:flex-row @4xl:justify-between @4xl:pt-9 @4xl:*:max-w-none`}
+            >
               <p data-words className="flex flex-wrap gap-x-5">
                 <ui.Text path="basics.role" value={basics.role} label="Role" placeholder="Your role" />
                 <ui.Text
@@ -131,7 +134,7 @@ export function NovaTemplate({ content, theme, ui }: TemplateProps): ReactNode {
               style={{ ...getThemeStyle(theme, 'light'), backgroundImage: getDawn() }}
               className={`relative pt-[30rem] pb-14 [--dawn:46rem] @3xl:pt-[42rem] @3xl:[--dawn:65rem] ${DAWN_INK} ${SCROLL_TOP}`}
             >
-              {ui.isEditing ? null : <NovaStar />}
+              {ui.isEditing ? null : <NovaStar sky={sky} />}
               <div className={`relative ${PAGE}`}>
                 <Contact content={content} ui={ui} muted={DAWN_MUTED} />
               </div>

@@ -135,10 +135,17 @@ export function Steps({ content, ui }: SectionProps) {
             <li
               key={job.id}
               style={{ '--step': Math.min(index, 4), '--rest': Math.min(last - index, 4) } as CSSProperties}
-              className={`group relative rounded-[2rem] border-b-[14px] border-[color-mix(in_oklch,var(--wall),oklch(0.5_0.06_50)_26%)] p-6 transition-[translate,border-width,margin] duration-200 @3xl:mr-[calc(var(--rest)*2.75rem)] @3xl:ml-[calc(var(--step)*2.75rem)] @3xl:p-9 ${ui.isEditing ? '' : 'hover:mb-[calc(var(--spacing)*-1)] hover:translate-y-1.5 hover:border-b-[8px] motion-reduce:transition-none'} ${RAISED}`}
+              className="group relative pb-3.5 @3xl:mr-[calc(var(--rest)*2.75rem)] @3xl:ml-[calc(var(--step)*2.75rem)]"
             >
+              {/* The thickness of the step. It stays where it is: only the face above it goes down. */}
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 top-12 bottom-0 rounded-[2rem] bg-[color-mix(in_oklch,var(--wall),oklch(0.5_0.06_50)_26%)] shadow-(--raise)"
+              />
               <ui.ItemActions list="experience" index={index} label="role" />
-              <div className="grid gap-x-10 gap-y-5 @3xl:grid-cols-[15rem_minmax(0,1fr)]">
+              <div
+                className={`relative grid rounded-[2rem] bg-(--lit) p-6 shadow-[inset_calc(var(--lx)*1.5px)_1.5px_0_oklch(1_0_0/0.75)] transition-[translate] duration-200 @3xl:p-9 ${ui.isEditing ? '' : 'group-hover:translate-y-1.5 motion-reduce:transition-none'} gap-x-10 gap-y-5 @3xl:grid-cols-[15rem_minmax(0,1fr)]`}
+              >
                 <div>
                   <h3 className="font-alcove text-2xl leading-tight font-semibold tracking-tight">
                     <ui.Text path={`${path}.role`} value={job.role} label="Role" placeholder="Your role" />
