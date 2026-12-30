@@ -21,6 +21,7 @@ What is left before Folix can go live, in plain words. Updated 29 Dec 2026, afte
 - [ ] **Know the email limit.** Resend's free plan sends 100 emails a day. Email is one way to sign in, so the 101st person that day cannot use it. Offer Google and GitHub as well, or take the paid plan before you announce anything.
 - [ ] **Google sign-in:** press **Publish app** in Google's console. While it says "Testing", it is meant for 100 test users. Folix asks only for name and email, so Google's long review is not needed.
 - [ ] **`CRON_SECRET`:** starts the daily clean-up.
+- [ ] **`GEMINI_API_KEY`:** reads uploaded CVs far better. Make it at aistudio.google.com/apikey in a project **with billing on**. On the free tier Google may use what is sent and people may read it, so it is not for real CVs. Set a monthly budget in Google Cloud, and redeploy after adding the key.
 - [ ] **Make yourself admin** after your first sign-in, so you can take bad pages down (command below).
 - [ ] **Make the GitHub repo private.** It was public on 29 Dec 2026. No keys were found in its history, but the docs describe weak spots. Keep it under your own account: Vercel's free plan does not deploy a private repo that belongs to a GitHub organisation.
 - [ ] **One address only.** Once you have a domain, send the `www` and `.vercel.app` addresses to it (Vercel > Settings > Domains).
@@ -30,6 +31,8 @@ What is left before Folix can go live, in plain words. Updated 29 Dec 2026, afte
 
 - [ ] **Read and approve `/privacy` and `/terms`**, and set `CONTACT_EMAIL`. No lawyer has read them. They say Folix is run by Shivam as one person, and is free.
 - [ ] **Ask a lawyer about age.** The terms and the privacy policy no longer name a lowest age (30 Dec 2026). The law still applies without the sentence: India's data protection law (DPDP) treats everyone under 18 as a child and asks for a parent's consent, with those duties starting in May 2027, and Europe asks for consent at 13 to 16, by country.
+- [ ] **Google's own age rule.** With a Gemini key, Google's terms do not allow a service that is aimed at people under 18 or that they are likely to use. The terms no longer name an age, so decide whether to bring back "18 or older" before switching it on.
+- [ ] **Ask a lawyer about the figure in Mantle**, or make its mask less like a known comic character. It is drawn by us and never named, but it was modelled closely on a picture of one, and Folix is a public product (decision 217).
 - [ ] **Name a country or law** in the terms if a lawyer advises it.
 
 ### Backups

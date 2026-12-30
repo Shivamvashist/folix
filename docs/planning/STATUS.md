@@ -4,17 +4,17 @@ The current state of the build. Update it when a milestone starts or finishes, s
 
 ## Milestones
 
-| #   | Milestone                      | State                                                                                                                             |
-| --- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Foundation                     | Done. Google and GitHub sign-in not yet tried (no keys)                                                                           |
-| 2   | Schema and first template      | Done, with two templates (Folio, Console) instead of one                                                                          |
-| 3   | Form intake and generation     | Intake done (quick form). AI generation not started: needs an Anthropic key                                                       |
-| 4   | Editor                         | Done except section-level AI rewrite (needs the AI)                                                                               |
-| 5   | Publish                        | Done: address history, hold and redirect, change limit, reports, search hiding, share images                                      |
-| 6   | CV upload                      | Done with rule-based reading. AI extraction and file storage not started                                                          |
-| 7   | AI interview                   | Screen only (a preview). The conversation needs the AI                                                                            |
-| 8   | Templates 2 to 4 and switching | Done: thirteen templates (Folio, Console, Canvas, Index, Reel, Deck, Ink, Nova, Alcove, Pond, Loupe, Weft, Cameo), with switching |
-| 9   | Launch readiness               | Started: legal pages, account deletion, moderation, checks and Vercel setup done. Rate limits, sessions and CSP done              |
+| #   | Milestone                      | State                                                                                                                                                           |
+| --- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Foundation                     | Done. Google and GitHub sign-in not yet tried (no keys)                                                                                                         |
+| 2   | Schema and first template      | Done, with two templates (Folio, Console) instead of one                                                                                                        |
+| 3   | Form intake and generation     | Intake done (quick form). AI generation not started: needs an Anthropic key                                                                                     |
+| 4   | Editor                         | Done except section-level AI rewrite (needs the AI)                                                                                                             |
+| 5   | Publish                        | Done: address history, hold and redirect, change limit, reports, search hiding, share images                                                                    |
+| 6   | CV upload                      | Done. Read by Gemini with a key, by our own rules without. Files are not stored                                                                                 |
+| 7   | AI interview                   | Screen only (a preview). The conversation needs the AI                                                                                                          |
+| 8   | Templates 2 to 4 and switching | Done: seventeen templates (Folio, Console, Canvas, Index, Reel, Deck, Ink, Nova, Alcove, Pond, Loupe, Weft, Cameo, Unfold, Chord, Kiln, Mantle), with switching |
+| 9   | Launch readiness               | Started: legal pages, account deletion, moderation, checks and Vercel setup done. Rate limits, sessions and CSP done                                            |
 
 ## Since the last update (11 Dec 2026)
 
@@ -51,7 +51,7 @@ The current state of the build. Update it when a milestone starts or finishes, s
 - **Lighter public pages** (25 Dec): a visitor downloads the one template on the page, not all twelve (355 KB of script before, 224 to 329 KB now), and only what the owner shows leaves the server (decisions 164 and 165).
 - **Fixed in Nova** (25 Dec): the debrief text and the email address were missing from the page's HTML, the counters counted hidden sections, and the page could jump while the headline's letters settled (Index too).
 - **Nova rebuilt** (26 Dec): a long exposure of the night sky, drawn from the owner's own years. The old console look is gone (decision 166).
-- **New template, Cameo** (26 Dec): a character says hello over the owner's name, sections slide over one another, projects pile up, and small doodles answer a press. Twelve characters to choose from in the Design tab, two of them drawn after the founder. They are made with `tooling/avatars` (decisions 168 to 172).
+- **New template, Cameo** (26 Dec): a character says hello over the owner's name, sections slide over one another, projects pile up, and small doodles answer a press. Nine characters to choose from in the Design tab, two of them drawn after the founder. They are made with `tooling/avatars` (decisions 168 to 172, 215, 216, 241 and 242).
 - **Fixed** (26 Dec): the table of tools in Weft no longer jumps when used, and Alcove's Selected work opens in place without moving out of view.
 - **Fixed before launch** (26 Dec): a second production build could keep the fonts and animations of an older one. The build cache is off now (decision 173).
 - **Full review** (26 Dec): the whole repo was read for faults and odd cases. What was found, what was fixed and what needs a decision: [REVIEW.md](REVIEW.md). The most important: a release could have brought back pages that were taken down, one long email address could stall the server, and an unconfirmed GitHub email could open someone else's account (decisions 174 to 185).
@@ -65,6 +65,11 @@ The current state of the build. Update it when a milestone starts or finishes, s
 - **Live** (30 Dec): the app is at folix-in.vercel.app. Sign-up waits for the GitHub and Google keys.
 - **See how it works** (30 Dec): a public page at `/how-it-works` plays the whole flow. An invented CV hangs in a claw over the Folix machine. The visitor drops it in, the camera follows it through the window, the scanner from the CV flow reads it, the visitor picks one of five tastes, and it becomes a full example page in that template (Ink, Cameo, Nova, Alcove or Pond). Decisions 195, 196 and 199 to 201.
 - **Landing page** (30 Dec): cards no longer jump. A lamp under them follows the pointer (`LampGrid`, in `/lab`). The "Portfolio builder" label is gone. The lowest age is out of the terms and the privacy policy (decisions 197 and 198).
+- **Making a portfolio, rebuilt around the machine** (30 Dec): the CV is dropped, dragged or picked into the machine, read inside it, checked, and then dressed by taste or from all templates, and the page is built on screen. The quick form has chapters and Back and Next in reach. Its pieces are listed in [MOTION-LIBRARY.md](../design/MOTION-LIBRARY.md) (decisions 202 to 204).
+- **Templates improved** (30 Dec): Loupe made again and calmer, Console with a working window, Weft's selected work on phones, Nova's sunrise, and Alcove's roles no longer lie over one another. Ink and Nova lead their groups (decisions 205 to 207).
+- **Two more templates** (30 Dec): Unfold, a pop-up book in 3D that the scroll turns, and Chord, a concert poster with strings to play (decisions 208 to 210).
+- **Kiln and Mantle** (30 Dec): a potter's studio whose pot the visitor shapes, and an audience with a masked figure in a castle at night. Both are 3D and tell one story down the page. Seventeen templates in all (decisions 211 to 214).
+- **Polish for Cameo, Mantle and Kiln** (30 Dec): characters made again or new, with more expression. The founder's two went back to their first pictures afterwards, and Butterflies was taken out (decision 241). The mask is an iron face with burning eyes, scars and rivets. It looks back and comes apart when it is held. Armour locks like a latch and the dots at the side are links. Pots turn with the scroll and a small hand turns and shapes them (decisions 215 to 222).
 - **Keys checklist:** `docs-local/keys-and-accounts.md` (git-ignored) lists every outside service still to set up.
 
 Verified in a real browser against Neon (11 Dec 2026), 23 checks for locks and publishing and 22 for the templates: locking on edit, unlock surviving a reload, Lock all and undo, the address change notice, the 307 from an old address, a held address refused to another portfolio, the fourth change blocked, noindex, a stored report, the share image, 404 after delete; both new templates in the gallery, preview, editor and public page, Canvas drag, Ctrl+wheel zoom, "See everything" and "Get in touch", Index click, arrow keys, hash links, no sideways scroll at 390px, reduced motion. No console errors. `pnpm check` (88 tests) and `pnpm build` pass. Test accounts were deleted.
@@ -89,6 +94,27 @@ Nova and Cameo (26 Dec 2026), verified in Edge and used by hand in WebKit and Fi
 
 Not verified: Loupe, Weft, Alcove, Pond, Nova and Cameo on a real phone or in Safari itself. The change limit refused by the server itself (only the disabled button was tried); Reel, Deck and Ink on a real phone (touch swipe on Deck) or in Safari.
 
+- **The app has its own frame** (30 Dec): a sidebar with Portfolios, Dashboard, Messages and Templates, the theme and the account at its foot, a top bar with the account, and pages up to 1536px wide. It folds to icons, and on a phone it is a tab bar. Decisions 223 to 226.
+- **Dashboard rebuilt** (30 Dec): 7, 30 or 90 days, visits and messages against the days before, best day, a larger chart, the latest messages and every page beside the others.
+- **Messages page** (30 Dec): a list and a reading pane at `/app/messages`, with search, order, filters (inbox, unread, archived, one page), mark all as read, and undo for archiving. No migration was needed. Decision 227.
+- **Portfolios and settings** (30 Dec): cards show the real page, and settings has one row per subject.
+- **Landing page** (30 Dec): the Folix machine stands in the hero, and dropping the CV leads into the tour at the reading. Someone who is signed in sees "Continue to dashboard". Decisions 230 and 231.
+
+- **CV reading made again** (30 Dec): columns, wrapped dates, groups of skills, more links, tools per job and links of projects are kept, and long points are no longer cut. With `GEMINI_API_KEY` set, Google Gemini reads the file, and what it returns is checked against the text. Decisions 232 to 237. Migration 0006, applied to the development database.
+- **Lists to choose from** (30 Dec): the page and order filters in Messages use a `Select` of our own, in light, dark, by keyboard and by touch (decision 243).
+- **Unpublished changes** (30 Dec): a dot on Publish, a note with an Update key on every tab, and a mark on the portfolio card. "Publish updates automatically" is a switch in the Publish tab. Decisions 238 to 240.
+
+Verified on a production build in Edge (30 Dec 2026): the dot, the note and its height, undo, updating, what a visitor sees before and after, the switch, one publish for two edits, 15 seconds, no publish while typing, leaving, closing the tab, a refused update, the daily run, another account refused, and an unpublished page staying down. Five CV layouts (one column, two columns, a side column, dates in a narrow column, Word) read by our own rules, three of them through to a portfolio. A refused Gemini key falls back to our rules and is logged. Gemini, with a real key: a short CV, and a long one with two columns and stacked dates, came out complete. The same long CV took between 14 and 42 seconds; at 50 our own rules take over. Not verified: Safari, Firefox and a real phone.
+
+- **Opening a portfolio** (30 Dec): it shows the page as visitors see it, live and working. The settings lie under a cover, and pressing it starts the editing with a light that spreads from the press. "Done editing" goes back (decision 247).
+- **Launch screen** (30 Dec): after the building animation a new portfolio gets its address in the address bar of its own window, and one large key publishes it. Its colour floods the screen, the address stands there in full, and the sheet lifts off the live page (decision 248). In `/lab`.
+- **Editing on a phone** (30 Dec): the settings are a drawer from the bottom, closed, half or full, with undo, the tabs and Done always in reach (decision 249).
+- **Light template lists** (30 Dec): the gallery shows pictures and wakes one page at a time, and the template step builds the owner's page near the screen only, with a loading state for each (decisions 244 to 246). The names above a template preview have arrows.
+- **Fixed** (30 Dec): the red border of a wrong address goes around the whole field, and an address that is taken comes with others to try.
+- **3D pages no longer stop the browser** (30 Dec): Mantle, Kiln and Unfold are made in steps, for the owner and for every visitor (decision 250).
+
+Verified on a production build in Edge (30 Dec 2026): looking, editing and going back at 320, 390, 768, 1024, 1440 and 1920 px, with no sideways scroll and nothing editable while looking; all 17 templates both ways; the launch at the same widths, in a low window and with reduced motion; publishing, "Not now", Escape, reload and Back, which does not build again; the drawer by touch. With a processor four times slower, scrolling the gallery to the bottom blocked the page for 17.8 seconds before and 0.05 now, with 350 KB of script instead of 813. In the template step the longest stop while scrolling is 0.33 seconds. Not verified: Safari, Firefox and a real phone.
+
 ## What a person can do today (11 Dec 2026)
 
 1. Sign in with an email link (printed in the dev server terminal until a Resend key is added).
@@ -104,7 +130,7 @@ Not verified: Loupe, Weft, Alcove, Pond, Nova and Cameo on a real phone or in Sa
 - `@folix/schema`: content model, intake answers and the function that builds a portfolio from them, pure editing operations, field locks and the lock-keeping merge, what may reach a visitor, slug rules, limits, themes. 117 tests.
 - `@folix/db`: auth tables, `portfolios`, `slug_history`, `reports` and `rate_limits` tables, queries for create within limit, save with conflict check, publish, unpublish, delete, public read, sitemap, rate limits, clean-up. 26 tests on a Postgres in memory.
 - `@folix/ai`: CV file reading (PDF and Word, type checked from file bytes) and rule-based extraction. 15 tests.
-- `@folix/templates`: thirteen templates in five collections, five accent colours, the font choices, the template contract and registry. 248 tests.
+- `@folix/templates`: seventeen templates in five collections, five accent colours, the font choices, the template contract and registry. 350 tests.
 - `@folix/web`: dashboard, new portfolio chooser, quick form, CV upload, interview preview, editor, settings, public `/<slug>` pages with structured data, plus everything from the foundation and redesign.
 
 Verified 17 Nov 2026: `pnpm check` passes (format, em-dash scan, lint, typecheck, 71 tests) and `pnpm build` passes. The whole journey was run in a real browser against the Neon database: sign in, quick form, inline edit and autosave, template switch, publish, public page in both templates, CV upload with three follow-up questions, review, dashboard with two portfolios, settings, dark mode, phone width. No page errors. Test accounts were deleted afterwards.

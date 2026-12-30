@@ -6,21 +6,22 @@ Local values go in `apps/web/.env.local` (git-ignored). The template is [`apps/w
 
 ## Current variables
 
-| Variable                | Required | Used for                                | Notes                                                                                                                             |
-| ----------------------- | -------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_APP_URL`   | Yes      | Absolute URLs, auth callbacks, metadata | No trailing slash. Sent to the browser.                                                                                           |
-| `DATABASE_URL`          | Yes      | Postgres connection                     | On Neon, use the pooled connection string.                                                                                        |
-| `DATABASE_URL_UNPOOLED` | No       | Migrations                              | The direct connection. `pnpm db:migrate` prefers it when set.                                                                     |
-| `BETTER_AUTH_SECRET`    | Yes      | Signing sessions                        | At least 32 characters. `openssl rand -base64 32`. Different per environment.                                                     |
-| `GOOGLE_CLIENT_ID`      | No       | Google sign-in                          | Both Google values are needed for the button to appear.                                                                           |
-| `GOOGLE_CLIENT_SECRET`  | No       | Google sign-in                          | Redirect URI: `<app url>/api/auth/callback/google`. The app does not start with only one of the two.                              |
-| `GITHUB_CLIENT_ID`      | No       | GitHub sign-in                          | Both GitHub values are needed for the button to appear.                                                                           |
-| `GITHUB_CLIENT_SECRET`  | No       | GitHub sign-in                          | Callback URL: `<app url>/api/auth/callback/github`. The app does not start with only one of the two.                              |
-| `RESEND_API_KEY`        | No (dev) | Sending magic link emails               | Without it, links print to the server console in development. Required in production.                                             |
-| `EMAIL_FROM`            | No       | The sender of emails                    | Required when `RESEND_API_KEY` is set. Use an address on the verified domain.                                                     |
-| `CONTACT_EMAIL`         | No       | Public contact address                  | Shown on the privacy and terms pages. They are a draft without it. Read at build time, so redeploy after a change.                |
-| `CRON_SECRET`           | No       | The daily clean-up                      | At least 16 characters. Vercel sends it by itself with each scheduled call. Without it the clean-up is closed and nothing breaks. |
-| `SKIP_ENV_VALIDATION`   | No       | Skipping validation                     | `true` only for tooling that must load the config without real values. Never in production.                                       |
+| Variable                | Required | Used for                                | Notes                                                                                                                                                                                                   |
+| ----------------------- | -------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_APP_URL`   | Yes      | Absolute URLs, auth callbacks, metadata | No trailing slash. Sent to the browser.                                                                                                                                                                 |
+| `DATABASE_URL`          | Yes      | Postgres connection                     | On Neon, use the pooled connection string.                                                                                                                                                              |
+| `DATABASE_URL_UNPOOLED` | No       | Migrations                              | The direct connection. `pnpm db:migrate` prefers it when set.                                                                                                                                           |
+| `BETTER_AUTH_SECRET`    | Yes      | Signing sessions                        | At least 32 characters. `openssl rand -base64 32`. Different per environment.                                                                                                                           |
+| `GOOGLE_CLIENT_ID`      | No       | Google sign-in                          | Both Google values are needed for the button to appear.                                                                                                                                                 |
+| `GOOGLE_CLIENT_SECRET`  | No       | Google sign-in                          | Redirect URI: `<app url>/api/auth/callback/google`. The app does not start with only one of the two.                                                                                                    |
+| `GITHUB_CLIENT_ID`      | No       | GitHub sign-in                          | Both GitHub values are needed for the button to appear.                                                                                                                                                 |
+| `GITHUB_CLIENT_SECRET`  | No       | GitHub sign-in                          | Callback URL: `<app url>/api/auth/callback/github`. The app does not start with only one of the two.                                                                                                    |
+| `RESEND_API_KEY`        | No (dev) | Sending magic link emails               | Without it, links print to the server console in development. Required in production.                                                                                                                   |
+| `EMAIL_FROM`            | No       | The sender of emails                    | Required when `RESEND_API_KEY` is set. Use an address on the verified domain.                                                                                                                           |
+| `CONTACT_EMAIL`         | No       | Public contact address                  | Shown on the privacy and terms pages. They are a draft without it. Read at build time, so redeploy after a change.                                                                                      |
+| `GEMINI_API_KEY`        | No       | Reading uploaded CVs                    | A Google AI Studio key, in a project with billing on. Used for CVs only. Without it, built-in rules read them. Also changes the privacy policy and the note at the upload, so redeploy after adding it. |
+| `CRON_SECRET`           | No       | The daily clean-up                      | At least 16 characters. Vercel sends it by itself with each scheduled call. Without it the clean-up is closed and nothing breaks.                                                                       |
+| `SKIP_ENV_VALIDATION`   | No       | Skipping validation                     | `true` only for tooling that must load the config without real values. Never in production.                                                                                                             |
 
 ## Neon
 
@@ -38,7 +39,7 @@ It copies `DATABASE_URL` and `DATABASE_URL_UNPOOLED` across and leaves every oth
 - The build first checks the settings the site cannot start without, and stops with a list of what is missing before it touches the database. Without `NEXT_PUBLIC_APP_URL` it uses the address Vercel gives the project.
 - A production build then applies migrations, using `DATABASE_URL_UNPOOLED` when set, then builds. If a migration fails the build fails and the old version stays up.
 - A preview build never applies migrations. Give previews their own database, already migrated.
-- The sign-in page and the legal pages are built once. After adding or changing `RESEND_API_KEY`, a Google or GitHub key, or `CONTACT_EMAIL`, redeploy.
+- The sign-in page and the legal pages are built once. After adding or changing `RESEND_API_KEY`, a Google or GitHub key, `GEMINI_API_KEY` or `CONTACT_EMAIL`, redeploy.
 - Pick a function region close to the database. Every signed-in page makes several queries.
 
 ## Admins
