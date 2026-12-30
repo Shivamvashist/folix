@@ -1,6 +1,8 @@
 import { sql } from 'drizzle-orm';
 import { boolean, check, index, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 
+import type { ReportReason } from './report-reasons';
+
 /**
  * Tables owned by the auth library (Better Auth). Their columns follow its core schema:
  * change them only together with the auth configuration in apps/web/src/server/auth.
@@ -32,9 +34,25 @@ export const users = pgTable(
      * can set it. Granted only with `pnpm admin:grant`.
      */
     role: text().$type<UserRole>().notNull().default('user'),
+    /**
+     * Set while the account is banned: it cannot sign in, and none of its pages can be visited. Nothing
+     * else about it changes, so lifting the ban brings everything back as it was.
+     */
+    bannedAt: timestamp({ withTimezone: true }),
+    banReason: text().$type<ReportReason>(),
     ...timestamps,
   },
-  (table) => [check('users_role_check', sql`${table.role} in ('user', 'admin')`)],
+  (table) => [
+    index('users_created_at_idx').on(table.createdAt),
+    check('users_role_check', sql`${table.role} in ('user', 'admin')`),
+    check(
+      'users_ban_reason_check',
+      sql`${table.banReason} in ('spam', 'impersonation', 'scam', 'offensive', 'other')`,
+    ),
+    check('users_ban_check', sql`(${table.bannedAt} is null) = (${table.banReason} is null)`),
+    // Nobody can lock the owner out: the role has to be taken away first.
+    check('users_admin_not_banned_check', sql`${table.role} <> 'admin' or ${table.bannedAt} is null`),
+  ],
 );
 
 export const sessions = pgTable(

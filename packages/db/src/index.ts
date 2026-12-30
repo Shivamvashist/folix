@@ -8,7 +8,40 @@ export {
   findUserRole,
   getAccountExport,
 } from './queries/account';
-export { recordAiUsage, type AiUsage } from './queries/ai-usage';
+export {
+  type AdminActor,
+  type AuditEntry,
+  consumeNonce,
+  listAudit,
+  type TimeCursor,
+} from './queries/admin-audit';
+export {
+  type AiCall,
+  type AiUsage,
+  getAiOverview,
+  getAiUseOf,
+  listAiCalls,
+  recordAiUsage,
+  setAiPrice,
+} from './queries/ai-usage';
+export { type Ban, type BanResult, endSessions, findBan, setBan } from './queries/bans';
+export {
+  findUserRecord,
+  listPagesOfUser,
+  listSignInMethods,
+  listUsers,
+  type UserFilter,
+  type UserRecord,
+} from './queries/people';
+export { countActiveUsers, getBreakdowns, getStanding, listMetrics, type MetricRow } from './queries/stats';
+export {
+  countTemplateUse,
+  listOffTemplates,
+  listTemplateSettings,
+  setTemplateLive,
+  type TemplateUse,
+} from './queries/template-settings';
+export { recordSiteVisit, recordUserDay } from './queries/usage';
 export {
   createPortfolioWithinLimit,
   deletePortfolio,

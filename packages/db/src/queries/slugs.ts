@@ -3,6 +3,7 @@ import { and, count, desc, eq, gt, gte, isNotNull, isNull, ne, or, sql } from 'd
 import type { Database } from '../client';
 import { portfolios } from '../schema/portfolios';
 import { slugHistory } from '../schema/slug-history';
+import { ownerIsNotBanned } from './bans';
 
 /**
  * Address history: who holds an address, the 30-day hold on released addresses, the change
@@ -84,6 +85,7 @@ export async function findSlugRedirect(
         eq(portfolios.status, 'published'),
         isNotNull(portfolios.slug),
         ne(portfolios.slug, slug),
+        ownerIsNotBanned(),
       ),
     )
     .orderBy(desc(slugHistory.releasedAt))

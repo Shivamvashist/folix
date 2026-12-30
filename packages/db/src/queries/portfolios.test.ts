@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { Database } from '../client';
-import { addUser, createTestDb, newPortfolio } from '../testing/create-test-db';
+import { ADMIN, addUser, createTestDb, newPortfolio } from '../testing/create-test-db';
 import {
   createPortfolioWithinLimit,
   deletePortfolio,
@@ -162,7 +162,7 @@ describe('publishing', () => {
   it('refuses a page that was taken down, and unpublishing is no way round it', async () => {
     const owner = await addPortfolio();
     await publish(owner, 'bad-page');
-    await takeDownPortfolio(db, owner.portfolioId, 'spam');
+    await takeDownPortfolio(db, { portfolioId: owner.portfolioId, reason: 'spam', by: ADMIN });
     expect(await findPublishedBySlug(db, 'bad-page')).toBeNull();
     expect(await unpublishPortfolio(db, owner.userId, owner.portfolioId)).toBeNull();
     expect(await publish(owner, 'bad-page')).toEqual({ ok: false, reason: 'takenDown' });
@@ -175,7 +175,7 @@ describe('publishing', () => {
     const other = await addPortfolio();
     await publish(bad, 'scam-page');
     await publish(copy, 'scam-copy');
-    await takeDownPortfolio(db, bad.portfolioId, 'scam');
+    await takeDownPortfolio(db, { portfolioId: bad.portfolioId, reason: 'scam', by: ADMIN });
 
     expect(await publish(copy, 'scam-copy')).toEqual({ ok: false, reason: 'accountBlocked' });
     expect(await publish(copy, 'scam-again')).toEqual({ ok: false, reason: 'accountBlocked' });
@@ -188,7 +188,7 @@ describe('publishing', () => {
     expect(listed?.otherLiveSlugs).toEqual(['scam-copy']);
     expect((await publish(other, 'someone-else')).ok).toBe(true);
 
-    await endTakedown(db, bad.portfolioId, 'unpublished');
+    await endTakedown(db, { portfolioId: bad.portfolioId, outcome: 'unpublished', by: ADMIN });
     expect((await publish(copy, 'scam-copy')).ok).toBe(true);
     expect((await deletePortfolio(db, userId, bad.portfolioId, 30)).ok).toBe(true);
   });

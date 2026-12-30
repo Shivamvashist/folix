@@ -2,7 +2,7 @@ import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { Database } from '../client';
-import { messages, rateLimits, sessions, slugHistory, verifications } from '../schema';
+import { adminNonces, messages, rateLimits, sessions, slugHistory, userDays, verifications } from '../schema';
 import { addUser, createTestDb, newPortfolio } from '../testing/create-test-db';
 import { cleanUpExpired } from './cleanup';
 import { createPortfolioWithinLimit } from './portfolios';
@@ -77,10 +77,22 @@ describe('cleanUpExpired', () => {
     const message = { portfolioId, senderName: 'Shivam', body: 'Hello', senderHash: 'x' };
     await db.insert(messages).values([{ ...message, createdAt: PAST }, message]);
 
-    const once = { sessions: 1, signInLinks: 1, rateLimits: 1, addressHolds: 1, senderHashes: 1 };
-    expect(await cleanUpExpired(db)).toEqual(once);
-    const nothing = { sessions: 0, signInLinks: 0, rateLimits: 0, addressHolds: 0, senderHashes: 0 };
-    expect(await cleanUpExpired(db)).toEqual(nothing);
+    await db.insert(adminNonces).values([
+      { nonce: 'old', expiresAt: PAST },
+      { nonce: 'new', expiresAt: FUTURE },
+    ]);
+    await db.insert(userDays).values([
+      { userId, day: '2020-01-01' },
+      { userId, day: new Date().toISOString().slice(0, 10) },
+    ]);
+
+    const once = await cleanUpExpired(db);
+    expect(Object.values(once)).toEqual(Object.values(once).map(() => 1));
+    const again = await cleanUpExpired(db);
+    expect(Object.values(again)).toEqual(Object.values(once).map(() => 0));
+    expect(Object.keys(once)).toHaveLength(7);
+    expect(await db.select().from(userDays)).toHaveLength(1);
+    expect(await db.select().from(adminNonces)).toHaveLength(1);
 
     expect((await db.select().from(sessions)).map((row) => row.id)).toEqual(['new']);
     expect((await db.select().from(slugHistory)).map((row) => row.slug).sort()).toEqual(['counted', 'held']);

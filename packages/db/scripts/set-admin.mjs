@@ -34,6 +34,12 @@ const client = new pg.Client({ connectionString });
 await client.connect();
 try {
   const role = action === 'grant' ? 'admin' : 'user';
+  const { rows } = await client.query('select banned_at from users where lower(email) = $1', [email]);
+  if (action === 'grant' && rows[0]?.banned_at) {
+    // The database refuses it too: a banned admin would be a way in for somebody we have shut out.
+    console.error('That account is banned. Lift the ban first.');
+    process.exit(1);
+  }
   const { rowCount } = await client.query('update users set role = $1 where lower(email) = $2', [
     role,
     email,

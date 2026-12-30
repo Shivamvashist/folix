@@ -21,6 +21,9 @@ export async function createTestDb() {
   return { db: db as unknown as Database, close: () => client.close() };
 }
 
+/** Somebody who changes something in a test. */
+export const ADMIN = { via: 'test', actor: 'an-admin', note: 'A test' };
+
 export async function addUser(db: Database, email = `${randomUUID()}@example.com`): Promise<string> {
   const id = randomUUID();
   await db.insert(schema.users).values({ id, name: 'Shivam', email });

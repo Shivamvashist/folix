@@ -5,7 +5,10 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./admin": "./src/admin.ts",
+    "./admin-range": "./src/admin-range.ts",
+    "./admin-signature": "./src/admin-signature.ts"
   },
   "scripts": {
     "lint": "eslint .",

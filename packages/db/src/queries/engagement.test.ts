@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { Database } from '../client';
 import { messages, type ReportReason, slugHistory, users, verifications } from '../schema';
-import { addUser, createTestDb, newPortfolio } from '../testing/create-test-db';
+import { addUser, ADMIN, createTestDb, newPortfolio } from '../testing/create-test-db';
 import { deleteAccount, getAccountExport } from './account';
 import {
   countUnreadMessages,
@@ -189,6 +189,7 @@ describe('reports', () => {
       await dismissReports(
         db,
         all.map(({ id }) => id),
+        ADMIN,
       ),
     ).toBe(4);
   });

@@ -4,6 +4,7 @@ import type { Database } from '../client';
 import { portfolios, type PortfolioStatus } from '../schema/portfolios';
 import type { ReportReason } from '../schema/report-reasons';
 import { reports } from '../schema/reports';
+import { type AdminActor, writeAudit } from './admin-audit';
 
 /**
  * Storage for moderation: reading reports, taking pages down, putting them back. Nothing here
@@ -13,6 +14,7 @@ import { reports } from '../schema/reports';
 export type OpenReport = {
   id: string;
   portfolioId: string;
+  userId: string;
   /** The address that was reported. */
   reportedSlug: string;
   reason: ReportReason;
@@ -52,6 +54,7 @@ export async function listOpenReports(
     .select({
       id: reports.id,
       portfolioId: reports.portfolioId,
+      userId: portfolios.userId,
       reportedSlug: reports.slug,
       reason: reports.reason,
       details: reports.details,
@@ -136,6 +139,16 @@ export async function findPortfolioIdBySlug(db: Database, slug: string): Promise
   return row?.id ?? null;
 }
 
+type PageTarget = {
+  portfolioId: string;
+  /** Only when the page belongs to this account. Somebody else's is treated as not there. */
+  ownerId?: string;
+  by: AdminActor;
+};
+
+const isTarget = ({ portfolioId, ownerId }: Omit<PageTarget, 'by'>) =>
+  and(eq(portfolios.id, portfolioId), ownerId === undefined ? undefined : eq(portfolios.userId, ownerId));
+
 /**
  * Takes a page down and closes its open reports, together. Taking down a page that is already
  * down changes nothing but still closes reports that arrived since. Returns the address to
@@ -143,27 +156,28 @@ export async function findPortfolioIdBySlug(db: Database, slug: string): Promise
  */
 export async function takeDownPortfolio(
   db: Database,
-  portfolioId: string,
-  reason: ReportReason,
-): Promise<{ slug: string | null } | null> {
+  { portfolioId, ownerId, reason, by }: PageTarget & { reason: ReportReason },
+): Promise<{ slug: string | null; hasChanged: boolean } | null> {
   return db.transaction(async (tx) => {
     const [page] = await tx
-      .select({ slug: portfolios.slug, status: portfolios.status })
+      .select({ slug: portfolios.slug, status: portfolios.status, userId: portfolios.userId })
       .from(portfolios)
-      .where(eq(portfolios.id, portfolioId))
+      .where(isTarget({ portfolioId, ownerId }))
       .for('update');
     if (!page) return null;
-    if (page.status !== 'takenDown') {
+    const hasChanged = page.status !== 'takenDown';
+    if (hasChanged) {
       await tx
         .update(portfolios)
         .set({ status: 'takenDown', takedownReason: reason, takenDownAt: sql`now()` })
         .where(eq(portfolios.id, portfolioId));
+      await writeAudit(tx, by, { action: 'pageTakenDown', target: portfolioId, userId: page.userId, reason });
     }
     await tx
       .update(reports)
       .set({ status: 'reviewed', updatedAt: sql`now()` })
       .where(and(eq(reports.portfolioId, portfolioId), eq(reports.status, 'open')));
-    return { slug: page.slug };
+    return { slug: page.slug, hasChanged };
   });
 }
 
@@ -174,36 +188,48 @@ export async function takeDownPortfolio(
  */
 export async function endTakedown(
   db: Database,
-  portfolioId: string,
-  outcome: 'live' | 'unpublished',
+  { portfolioId, ownerId, outcome, by }: PageTarget & { outcome: 'live' | 'unpublished' },
 ): Promise<{ slug: string | null; isLive: boolean } | null> {
-  const [row] = await db
-    .update(portfolios)
-    .set({
-      // Without a snapshot and an address there is nothing to show, so it can only be unpublished.
-      status:
-        outcome === 'live'
-          ? sql`case when ${portfolios.publishedSnapshot} is null or ${portfolios.slug} is null then 'unpublished' else 'published' end`
-          : 'unpublished',
-      ...(outcome === 'unpublished' ? { publishedSnapshot: null } : {}),
-      takedownReason: null,
-      takenDownAt: null,
-    })
-    .where(and(eq(portfolios.id, portfolioId), eq(portfolios.status, 'takenDown')))
-    .returning({ slug: portfolios.slug, status: portfolios.status });
-  return row ? { slug: row.slug, isLive: row.status === 'published' } : null;
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .update(portfolios)
+      .set({
+        // Without a snapshot and an address there is nothing to show, so it can only be unpublished.
+        status:
+          outcome === 'live'
+            ? sql`case when ${portfolios.publishedSnapshot} is null or ${portfolios.slug} is null then 'unpublished' else 'published' end`
+            : 'unpublished',
+        ...(outcome === 'unpublished' ? { publishedSnapshot: null } : {}),
+        takedownReason: null,
+        takenDownAt: null,
+      })
+      .where(and(isTarget({ portfolioId, ownerId }), eq(portfolios.status, 'takenDown')))
+      .returning({ slug: portfolios.slug, status: portfolios.status, userId: portfolios.userId });
+    if (!row) return null;
+    await writeAudit(tx, by, {
+      action: outcome === 'live' ? 'pageRestored' : 'pageReleased',
+      target: portfolioId,
+      userId: row.userId,
+    });
+    return { slug: row.slug, isLive: row.status === 'published' };
+  });
 }
 
 /**
  * Closes reports that need no action. Takes the reports that were on screen, not the page, so
  * one that arrives a moment later is not closed unread. Returns how many were closed.
  */
-export async function dismissReports(db: Database, reportIds: string[]): Promise<number> {
+export async function dismissReports(db: Database, reportIds: string[], by: AdminActor): Promise<number> {
   if (reportIds.length === 0) return 0;
-  const rows = await db
-    .update(reports)
-    .set({ status: 'dismissed', updatedAt: sql`now()` })
-    .where(and(inArray(reports.id, reportIds), eq(reports.status, 'open')))
-    .returning({ id: reports.id });
-  return rows.length;
+  return db.transaction(async (tx) => {
+    const rows = await tx
+      .update(reports)
+      .set({ status: 'dismissed', updatedAt: sql`now()` })
+      .where(and(inArray(reports.id, reportIds), eq(reports.status, 'open')))
+      .returning({ portfolioId: reports.portfolioId });
+    for (const target of new Set(rows.map((row) => row.portfolioId))) {
+      await writeAudit(tx, by, { action: 'reportsDismissed', target });
+    }
+    return rows.length;
+  });
 }

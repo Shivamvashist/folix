@@ -5,6 +5,7 @@ import { accounts, sessions, type UserRole, users, verifications } from '../sche
 import { messages, portfolioViews } from '../schema/engagement';
 import { portfolios } from '../schema/portfolios';
 import { slugHistory } from '../schema/slug-history';
+import { userDays } from '../schema/usage';
 import { daysFromNow } from './slugs';
 
 /** Storage for the account as a whole: its role, a copy of everything in it, and its end. */
@@ -91,7 +92,7 @@ export async function getAccountExport(db: Database, userId: string) {
     .where(eq(users.id, userId));
   if (!user) return null;
 
-  const [signInMethods, activeSessions, ownPortfolios, addressHistory] = await Promise.all([
+  const [signInMethods, activeSessions, ownPortfolios, addressHistory, daysUsed] = await Promise.all([
     db
       .select({ provider: accounts.providerId, connectedAt: accounts.createdAt })
       .from(accounts)
@@ -136,6 +137,7 @@ export async function getAccountExport(db: Database, userId: string) {
       .from(slugHistory)
       .where(eq(slugHistory.userId, userId))
       .orderBy(slugHistory.releasedAt),
+    db.select({ day: userDays.day }).from(userDays).where(eq(userDays.userId, userId)).orderBy(userDays.day),
   ]);
 
   const ids = ownPortfolios.map((portfolio) => portfolio.id);
@@ -168,7 +170,7 @@ export async function getAccountExport(db: Database, userId: string) {
         ]);
 
   return {
-    account: { ...user, signInMethods, sessions: activeSessions },
+    account: { ...user, signInMethods, sessions: activeSessions, daysUsed: daysUsed.map(({ day }) => day) },
     portfolios: ownPortfolios.map(({ id, ...portfolio }) => ({
       ...portfolio,
       visitsPerDay: visits

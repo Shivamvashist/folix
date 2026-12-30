@@ -4,6 +4,8 @@ import { and, asc, count, desc, eq, gte, ilike, inArray, ne, or, sql } from 'dri
 import type { Database } from '../client';
 import { messages, portfolioViews } from '../schema/engagement';
 import { portfolios } from '../schema/portfolios';
+import { ownerIsNotBanned } from './bans';
+import { toPattern } from './search';
 
 /**
  * Storage for page views and visitor messages. Reads and changes made for an owner filter by
@@ -22,6 +24,7 @@ export async function recordView(db: Database, slug: string, viewerId: string | 
     from ${portfolios}
     where ${portfolios.slug} = ${slug}
       and ${portfolios.status} = 'published'
+      and ${ownerIsNotBanned()}
       and (${viewerId}::text is null or ${portfolios.userId} <> ${viewerId})
     on conflict (portfolio_id, day) do update set views = ${portfolioViews.views} + 1
   `);
@@ -84,7 +87,7 @@ export async function createMessage(db: Database, input: CreateMessageInput): Pr
     const [page] = await tx
       .select({ id: portfolios.id, acceptsMessages: portfolios.acceptsMessages })
       .from(portfolios)
-      .where(and(eq(portfolios.slug, input.slug), eq(portfolios.status, 'published')))
+      .where(and(eq(portfolios.slug, input.slug), eq(portfolios.status, 'published'), ownerIsNotBanned()))
       .for('update');
     if (!page) return { ok: false, reason: 'notFound' } as const;
     if (!page.acceptsMessages) return { ok: false, reason: 'closed' } as const;
@@ -175,11 +178,6 @@ const VIEW_FILTERS = {
   unread: eq(messages.status, 'unread'),
   archived: eq(messages.status, 'archived'),
 } as const;
-
-/** `%` and `_` mean "anything" to the database. Typed by a person they are just characters. */
-function toPattern(search: string): string {
-  return `%${search.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
-}
 
 /** The user's messages across their portfolios, a page at a time. */
 export async function listMessages(

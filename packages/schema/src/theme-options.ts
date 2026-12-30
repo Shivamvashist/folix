@@ -24,7 +24,11 @@ export const TEMPLATE_IDS = [
   'mantle',
 ] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
-export const DEFAULT_TEMPLATE_ID: TemplateId = 'folio';
+/**
+ * What a portfolio wears when its own template is not known any more or an admin has switched it off. This
+ * one can never be switched off.
+ */
+export const DEFAULT_TEMPLATE_ID: TemplateId = 'ink';
 
 export const ACCENT_IDS = ['lime', 'coral', 'sky', 'violet', 'amber'] as const;
 export type AccentId = (typeof ACCENT_IDS)[number];

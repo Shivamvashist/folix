@@ -3,6 +3,7 @@ import type { Database } from '../client';
 import { users } from '../schema/auth';
 import { portfolios, type PublishedSnapshot } from '../schema/portfolios';
 import { slugHistory } from '../schema/slug-history';
+import { findBan, ownerIsNotBanned } from './bans';
 import { countSlugChanges, daysFromNow, isSlugHeld } from './slugs';
 import { isBehindDraft, isVersion } from './portfolios';
 
@@ -50,6 +51,7 @@ export type PublishFailure =
   | 'autoOff'
   | 'takenDown'
   | 'accountBlocked'
+  | 'banned'
   | 'stale'
   | 'slugTaken'
   | 'slugHeld'
@@ -102,6 +104,8 @@ export async function publishPortfolio(
         .for('update');
       if (!current) return { ok: false as const, reason: 'notFound' as const };
       if (current.status === 'takenDown') return { ok: false as const, reason: 'takenDown' as const };
+      // Their session has ended, but a request may have been on its way.
+      if (await findBan(tx, input.userId)) return { ok: false as const, reason: 'banned' as const };
       if (await isPublishingBlocked(tx, input.userId)) {
         return { ok: false as const, reason: 'accountBlocked' as const };
       }
@@ -240,6 +244,7 @@ export async function listPagesToUpdate(
     .where(
       and(
         eq(portfolios.autoPublishes, true),
+        ownerIsNotBanned(),
         lte(portfolios.updatedAt, sql`now() - interval '1 hour'`),
         gte(portfolios.updatedAt, sql`now() - interval '7 days'`),
         isBehindDraft(),
@@ -269,7 +274,7 @@ export async function findPublishedBySlug(
       publishedAt: portfolios.publishedAt,
     })
     .from(portfolios)
-    .where(and(eq(portfolios.slug, slug), eq(portfolios.status, 'published')))
+    .where(and(eq(portfolios.slug, slug), eq(portfolios.status, 'published'), ownerIsNotBanned()))
     .limit(1);
   if (!row?.snapshot) return null;
   return {
@@ -288,7 +293,7 @@ export async function listPublishedSlugs(
   const rows = await db
     .select({ slug: portfolios.slug, publishedAt: portfolios.publishedAt })
     .from(portfolios)
-    .where(and(eq(portfolios.status, 'published'), eq(portfolios.isSearchHidden, false)))
+    .where(and(eq(portfolios.status, 'published'), eq(portfolios.isSearchHidden, false), ownerIsNotBanned()))
     .orderBy(desc(portfolios.publishedAt))
     .limit(5000);
   return rows.flatMap((row) => (row.slug ? [{ slug: row.slug, publishedAt: row.publishedAt }] : []));

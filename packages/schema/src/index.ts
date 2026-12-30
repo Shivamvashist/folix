@@ -150,3 +150,13 @@ export {
   type ReelPace,
   type TemplateId,
 } from './theme-options';
+export {
+  ADMIN_ACTIONS,
+  AREAS,
+  REPORT_REASONS,
+  SOURCES,
+  type AdminAction,
+  type ReportReason,
+  type VisitArea,
+  type VisitSource,
+} from './admin-options';

@@ -1,3 +1,2 @@
-/** Why a page is reported, and why it is taken down: one list, so the two always match. */
-export const REPORT_REASONS = ['spam', 'impersonation', 'scam', 'offensive', 'other'] as const;
-export type ReportReason = (typeof REPORT_REASONS)[number];
+/** Defined with the other fixed sets in @folix/schema. Kept here for everything that already asks for it. */
+export { REPORT_REASONS, type ReportReason } from '@folix/schema';
