@@ -101,7 +101,7 @@ All below `/api/admin/v1`. A window is `from`, `to` (days, UTC, both count) and 
 | `PUT /users/:id/status`                 | `banned` (with a `reason`) or `active`                                                                                                                               |
 | `PUT /users/:id/pages/:pageId/status`   | `takenDown` (with a `reason`), `restored` (it was a mistake) or `released` (the owner may publish again). A page of another account is "not found"                   |
 | `GET /templates`, `PUT /templates/:id`  | Which templates are on. `isLive`                                                                                                                                     |
-| `GET /reports`, `POST /reports/dismiss` | Open reports, the most harmful first                                                                                                                                 |
+| `GET /reports`, `POST /reports/dismiss` | Open reports by age, of the 50 pages with the most harmful ones                                                                                                      |
 | `GET /audit`                            | Everything admins changed, here and in the app                                                                                                                       |
 
 Every change needs a `note` of 3 to 500 characters. It is kept in the log and never shown to the person.

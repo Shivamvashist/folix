@@ -4,18 +4,18 @@ One master panel, in a repository of its own, where every project of ours has it
 
 ## 1. Where things are
 
-| Part                                                            | State                                                                          |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Signed API in Folix, with keys, limits and a log                | **Built**                                                                      |
-| Figures over time, for any window                               | **Built**                                                                      |
-| AI use and cost, in all and per request                         | **Built**                                                                      |
-| Accounts: list, search, look at one, ban and unban              | **Built**                                                                      |
-| Taking down and putting back a page, inside its owner's account | **Built**                                                                      |
-| Templates on and off, with Ink as the fallback                  | **Built**                                                                      |
-| What people see: banned, page taken down, template taken down   | **Built**                                                                      |
-| The panel itself                                                | Steps A1 and A2 built, in the repository Master-Control. Its own plan is there |
-| Notifications                                                   | Planned (section 5)                                                            |
-| Plans, prices, payments, monthly run rate, what sells           | Planned (section 6)                                                            |
+| Part                                                            | State                                                                           |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Signed API in Folix, with keys, limits and a log                | **Built**                                                                       |
+| Figures over time, for any window                               | **Built**                                                                       |
+| AI use and cost, in all and per request                         | **Built**                                                                       |
+| Accounts: list, search, look at one, ban and unban              | **Built**                                                                       |
+| Taking down and putting back a page, inside its owner's account | **Built**                                                                       |
+| Templates on and off, with Ink as the fallback                  | **Built**                                                                       |
+| What people see: banned, page taken down, template taken down   | **Built**                                                                       |
+| The panel itself                                                | Built for looking, in the repository Master-Control. Changing things comes next |
+| Notifications                                                   | Planned (section 5)                                                             |
+| Plans, prices, payments, monthly run rate, what sells           | Planned (section 6)                                                             |
 
 `/app/moderation` in Folix stays for now. It writes to the same log. Once the panel has reports and takedowns, decide whether to remove it: one way in is easier to guard than two.
 
