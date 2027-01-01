@@ -1,7 +1,8 @@
 'use client';
 
-import { FREE_LIMITS, getLimits } from '@folix/schema';
-import { Plus } from 'lucide-react';
+import { getLimits } from '@folix/schema';
+import { FileUp, type LucideIcon, PenLine, Plus } from 'lucide-react';
+import type { Route } from 'next';
 import Link from 'next/link';
 
 import { PortfolioCard } from '@/components/portfolios/portfolio-card';
@@ -14,6 +15,24 @@ import { Panel } from '@/components/shared/panel';
 import { ROUTES } from '@/config/routes';
 import { useOverview, usePulse } from '@/hooks/use-app-data';
 import { sum } from '@/lib/activity';
+import { cn } from '@/lib/utils';
+
+/** What a newcomer sees in place of pages: both ways in, without a screen in between. */
+const WAYS_TO_BEGIN: readonly StartTileProps[] = [
+  {
+    href: ROUTES.cvUpload,
+    icon: FileUp,
+    title: 'Start from your CV',
+    line: 'We read it and ask only for what is missing.',
+    isBrand: true,
+  },
+  {
+    href: ROUTES.quickForm,
+    icon: PenLine,
+    title: 'Answer a few questions',
+    line: 'No CV needed. Three of them are enough.',
+  },
+];
 
 /** How far back the figures on a card look, in days. */
 const RECENT = 30;
@@ -25,8 +44,7 @@ export function PortfoliosScreen() {
   const { isPremium } = access;
   const { portfolios: limit } = getLimits(isPremium);
   const hasRoom = portfolios.length < limit;
-  // Two places to begin with. After that one at a time, or a pass would greet people with eight empty tiles.
-  const emptySlots = hasRoom ? Math.max(1, FREE_LIMITS.portfolios - portfolios.length) : 0;
+  const isNew = portfolios.length === 0;
   const activityOf = new Map(activity.pages.map((page) => [page.id, page]));
 
   return (
@@ -38,17 +56,19 @@ export function PortfoliosScreen() {
           </>
         }
         description={
-          portfolios.length === 0
-            ? 'Let us build your first portfolio. It takes a few minutes.'
+          isNew
+            ? 'Let us build your first portfolio. Pick how to begin: it takes a few minutes either way.'
             : 'Pick up where you left off, or start another for a different audience.'
         }
         actions={
           <>
-            <p className="text-sm text-muted-foreground">
-              {portfolios.length} of {Math.max(limit, portfolios.length)} portfolios
-            </p>
+            {isNew ? null : (
+              <p className="text-sm text-muted-foreground">
+                {portfolios.length} of {Math.max(limit, portfolios.length)} portfolios
+              </p>
+            )}
             {/* From the tablet up it is in the sidebar. */}
-            {hasRoom ? (
+            {hasRoom && !isNew ? (
               <LinkButton href={ROUTES.newPortfolio} variant="brand" className="md:hidden">
                 <Plus aria-hidden="true" />
                 New portfolio
@@ -69,8 +89,8 @@ export function PortfoliosScreen() {
       ) : null}
 
       <ul
-        aria-label="Your portfolios"
-        className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3 2xl:gap-6"
+        aria-label={isNew ? 'Ways to begin' : 'Your portfolios'}
+        className={cn('mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:gap-6', !isNew && '2xl:grid-cols-3')}
       >
         {portfolios.map((portfolio) => {
           const page = activityOf.get(portfolio.id);
@@ -85,11 +105,22 @@ export function PortfoliosScreen() {
             </li>
           );
         })}
-        {Array.from({ length: emptySlots }, (_, index) => (
-          <li key={`empty-${index}`} className="min-w-0">
-            <EmptySlot isFirst={portfolios.length === 0 && index === 0} />
+        {isNew ? (
+          WAYS_TO_BEGIN.map((way) => (
+            <li key={way.href} className="min-w-0">
+              <StartTile {...way} />
+            </li>
+          ))
+        ) : hasRoom ? (
+          <li className="min-w-0">
+            <StartTile
+              href={ROUTES.newPortfolio}
+              icon={Plus}
+              title="Add another portfolio"
+              line="The same you, written for a different audience."
+            />
           </li>
-        ))}
+        ) : null}
         {!hasRoom && !isPremium ? (
           <li className="min-w-0 lg:max-2xl:col-span-2">
             <MorePortfolios />
@@ -100,10 +131,20 @@ export function PortfoliosScreen() {
   );
 }
 
-function EmptySlot({ isFirst }: { isFirst: boolean }) {
+type StartTileProps = {
+  href: Route;
+  icon: LucideIcon;
+  title: string;
+  line: string;
+  /** The way we would take. */
+  isBrand?: boolean;
+};
+
+/** A place for a page that is not there yet, and a way to fill it. */
+function StartTile({ href, icon, title, line, isBrand = false }: StartTileProps) {
   return (
     <Link
-      href={ROUTES.newPortfolio}
+      href={href}
       className="group block h-full rounded-3xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <Panel
@@ -111,18 +152,12 @@ function EmptySlot({ isFirst }: { isFirst: boolean }) {
         className="flex h-full min-h-56 flex-col items-center justify-center text-center transition-colors duration-300 group-hover:border-foreground/40 group-hover:bg-card lg:min-h-96"
       >
         <IconTile
-          icon={Plus}
-          tone={isFirst ? 'brand' : 'muted'}
+          icon={icon}
+          tone={isBrand ? 'brand' : 'muted'}
           className="group-hover:bg-brand group-hover:text-brand-foreground"
         />
-        <p className="mt-5 font-display text-xl font-semibold tracking-tight">
-          {isFirst ? 'Create your first portfolio' : 'Add another portfolio'}
-        </p>
-        <p className="mt-1.5 max-w-xs text-muted-foreground">
-          {isFirst
-            ? 'Upload your CV or answer a few questions.'
-            : 'The same you, written for a different audience.'}
-        </p>
+        <p className="mt-5 font-display text-xl font-semibold tracking-tight">{title}</p>
+        <p className="mt-1.5 max-w-xs text-muted-foreground">{line}</p>
       </Panel>
     </Link>
   );

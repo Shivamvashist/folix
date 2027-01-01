@@ -62,7 +62,7 @@ export function EditorToolbar({
             </span>
           </>
         ) : (
-          <span className="truncate">Your page, as visitors see it. Everything on it works.</span>
+          <span className="lg:truncate">Your page, as visitors see it. Everything on it works.</span>
         )}
       </p>
 

@@ -26,6 +26,8 @@ export function ViewBar({ isEditing, livePage, onEdit, onPublish }: ViewBarProps
       inert={isEditing}
       className={cn(
         'fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center justify-between gap-2 rounded-full border border-border bg-card/95 p-1.5 pl-4 shadow-lift backdrop-blur-xl transition-[translate,opacity] duration-500 ease-out-expo motion-reduce:transition-none lg:hidden',
+        // In the middle of the page, which begins after the strip of icons.
+        'md:left-21',
         isEditing && 'pointer-events-none translate-y-[calc(100%+2rem)] opacity-0',
       )}
     >
