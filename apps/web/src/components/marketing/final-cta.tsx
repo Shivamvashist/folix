@@ -22,7 +22,8 @@ export function FinalCta() {
             {FINAL_CTA.titleLead} <Struck>{FINAL_CTA.titleAccent}</Struck>
           </h2>
           <p className="mx-auto mt-8 max-w-xl text-lead text-muted-foreground">{FINAL_CTA.description}</p>
-          <LinkButton href={ROUTES.login} variant="brand" size="lg" className="mt-9">
+          {/* Until Folix opens (decision 298). */}
+          <LinkButton href={ROUTES.waitlist} variant="brand" size="lg" className="mt-9">
             {FINAL_CTA.cta}
             <ArrowRight aria-hidden="true" />
           </LinkButton>

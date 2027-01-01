@@ -319,6 +319,7 @@ Numbers 272 to 291 belong to work that is not released yet.
 295. An address is on the waitlist once. Joining again fills in what was left out and changes nothing that was said, and the answer never tells that somebody was on it already.
 296. Different visitors are counted without knowing who they are: the browser remembers the last day it was counted on and says only whether it is new that day, that month or ever ([../engineering/numbers.md](../engineering/numbers.md)).
 297. No promo video on the waitlist page. The machine is the demonstration, and it can be tried.
+298. Until Folix opens, "Build my portfolio" on the landing page (in the hero and at the end) leads to the waitlist. Signing up stays possible through "Start free" and "Sign in". To undo it: `ROUTES.login` in `hero.tsx` and `final-cta.tsx`.
 
 ## Still open
 
