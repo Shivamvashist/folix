@@ -62,6 +62,14 @@ describe('routeByHost', () => {
     expect(kind('notpages.example', '/', hosts)).toBe('page');
   });
 
+  it('knows its own name with and without www, whatever the pages domain is', () => {
+    for (const pagesDomain of [null, 'pages.example', 'folix.example']) {
+      expect(kind('www.folix.example', '/login', { appHost: 'folix.example', pagesDomain })).toBe('toApp');
+      expect(kind('folix.example', '/login', { appHost: 'www.folix.example', pagesDomain })).toBe('toApp');
+      expect(kind('www.folix.example', '/', { appHost: 'www.folix.example', pagesDomain })).toBe('app');
+    }
+  });
+
   it('works without subdomains', () => {
     const hosts = { appHost: 'folix.example', pagesDomain: null };
     expect(kind('shivam.com', '/', hosts)).toBe('page');

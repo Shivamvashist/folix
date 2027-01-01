@@ -64,6 +64,13 @@
       "when": 1798798660197,
       "tag": "0008_premium_and_domains",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798801565719,
+      "tag": "0009_domain_health",
+      "breakpoints": true
     }
   ]
 }

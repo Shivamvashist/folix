@@ -26,7 +26,7 @@ export async function disconnectDomainAction(input: unknown): Promise<ActionResu
   if (!portfolio) return fail('notFound', 'This portfolio no longer exists.');
 
   const domain = await removeDomain(db, user.id, portfolioId);
-  if (domain?.status === 'live') {
+  if (domain?.isHeld) {
     refreshPublicPages(portfolioId, [portfolio.slug]);
     expireHost(domain.hostname);
     after(() => releaseDomain(domain.hostname));

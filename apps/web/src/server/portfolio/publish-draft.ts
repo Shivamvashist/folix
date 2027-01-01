@@ -14,7 +14,7 @@ import { type ActionResult, fail, ok } from '@/lib/action-result';
 import { db } from '@/server/db';
 import { parseStoredPortfolio } from '@/server/portfolio/parse-stored';
 import { getAccess } from '@/server/premium/access';
-import { listOffTemplateIds, toWorn } from '@/server/templates/template-availability';
+import { listOffTemplateIds, toPublishable } from '@/server/templates/template-availability';
 
 const FAILURES: Record<
   Exclude<PublishFailure, 'notFound'>,
@@ -72,19 +72,20 @@ export async function publishDraft({
   mode,
 }: PublishDraftInput): Promise<ActionResult<{ slug: string; previousSlug: string | null }>> {
   // Publish only what reads cleanly in today's shape, so the public page can always render it.
-  const snapshot = parseStoredPortfolio({
+  const draft = parseStoredPortfolio({
     content: portfolio.draftContent,
     templateId: portfolio.templateId,
     theme: portfolio.theme,
   });
-  if (!snapshot) return fail('validation', 'This draft has a problem and cannot be published yet.');
-  if (snapshot.content.basics.name.trim() === '') {
+  if (!draft) return fail('validation', 'This draft has a problem and cannot be published yet.');
+  if (draft.content.basics.name.trim() === '') {
     return fail('validation', 'Add your name before you publish. It is the title of your page.');
   }
 
-  const { templateId } = toWorn(snapshot, await listOffTemplateIds());
-  if (isPremiumTemplate(templateId) && !(await getAccess(portfolio.userId)).isPremium) {
-    const { name } = getTemplate(templateId);
+  const { isPremium } = await getAccess(portfolio.userId);
+  const snapshot = toPublishable(draft, await listOffTemplateIds(), isPremium);
+  if (isPremiumTemplate(snapshot.templateId) && !isPremium) {
+    const { name } = getTemplate(snapshot.templateId);
     return fail('premiumNeeded', `${name} is a premium template. Publishing it needs a pass.`);
   }
 

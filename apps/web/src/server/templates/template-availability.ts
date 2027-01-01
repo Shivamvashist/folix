@@ -1,7 +1,13 @@
 import 'server-only';
 
 import { listOffTemplates, type PublishedSnapshot } from '@folix/db';
-import { DEFAULT_TEMPLATE_ID, HELD_TEMPLATE_IDS, type TemplateId, templateIdSchema } from '@folix/schema';
+import {
+  DEFAULT_TEMPLATE_ID,
+  HELD_TEMPLATE_IDS,
+  isPremiumTemplate,
+  type TemplateId,
+  templateIdSchema,
+} from '@folix/schema';
 import { cacheLife, cacheTag, revalidateTag } from 'next/cache';
 
 import { db } from '@/server/db';
@@ -40,4 +46,19 @@ export function toWorn<Page extends Pick<PublishedSnapshot, 'templateId'>>(
   off: readonly TemplateId[],
 ): Page {
   return off.includes(page.templateId) ? { ...page, templateId: DEFAULT_TEMPLATE_ID } : page;
+}
+
+/**
+ * What publishing a page puts live. The choice itself, also while its template is off, so it comes back with the
+ * template. But not a choice that needs a pass its owner has not got, or one that nobody can make yet: it would
+ * be live for free on the day the template is switched on.
+ */
+export function toPublishable<Page extends Pick<PublishedSnapshot, 'templateId'>>(
+  page: Page,
+  off: readonly TemplateId[],
+  isPremium: boolean,
+): Page {
+  const isHeldBack = HELD_TEMPLATE_IDS.some((id) => id === page.templateId);
+  const needsMore = isPremiumTemplate(page.templateId) || isHeldBack;
+  return needsMore && !isPremium ? toWorn(page, off) : page;
 }

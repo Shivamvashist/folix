@@ -4,12 +4,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, type ReactNode, use, useMemo, useState } from 'react';
 
 import { usePremium } from '@/components/premium/premium-provider';
-import { retryUnlessActionFailure } from '@/lib/action-failure';
+import { ActionFailure, retryUnlessActionFailure, toFailureMessage } from '@/lib/action-failure';
+import { getNextLook } from '@/lib/domain-looks';
 import type { DomainState } from '@/lib/domain-state';
 import { getPageAddress, type PageAddress } from '@/lib/page-address';
 import { requestDomainCheck } from '@/lib/request-domain-check';
 
-type Domain = Pick<DomainState, 'hostname' | 'status'>;
+type Domain = Pick<DomainState, 'hostname' | 'status' | 'isBroken'>;
 
 /** What the server knows about the addresses of a page when its editor opens. */
 export type OwnAddressStart = {
@@ -33,7 +34,10 @@ type OwnAddress = Omit<OwnAddressStart, 'domain'> & {
   isLooking: boolean;
   /** When it was last looked at, in milliseconds. */
   lookedAt: number;
-  hasFailed: boolean;
+  /** Why the last look came to nothing. */
+  failure: string | null;
+  /** Until the next look, in milliseconds. Null when none is coming. */
+  nextLookIn: number | null;
   lookNow: () => void;
   setUsesSubdomain: (usesSubdomain: boolean) => void;
   /** After connecting one, or null after taking it off. */
@@ -44,8 +48,6 @@ type OwnAddress = Omit<OwnAddressStart, 'domain'> & {
 
 const OwnAddressContext = createContext<OwnAddress | null>(null);
 
-/** How often a domain that is not ready is looked at, while the tab is. Coming back to the tab looks at once. */
-export const LOOK_EVERY_MS = 30_000;
 const LOOK_AGAIN_AFTER_MS = 8_000;
 
 type OwnAddressProviderProps = { portfolioId: string; start: OwnAddressStart; children: ReactNode };
@@ -57,40 +59,56 @@ export function OwnAddressProvider({ portfolioId, start, children }: OwnAddressP
   const [usesSubdomain, setUsesSubdomain] = useState(start.usesSubdomain);
   const [asked, setAsked] = useState(start.domain);
   const [isWatching, setIsWatching] = useState(false);
+  /** When somebody last began to wait for it: by opening its window, or by naming one. 0 while nobody does. */
+  const [waitingSince, setWaitingSince] = useState(0);
   const queryKey = useMemo(() => ['portfolio', portfolioId, 'domain'], [portfolioId]);
   const isWorking = isPremium || start.isWorking;
 
   const check = useQuery({
     queryKey,
     queryFn: ({ signal }) => requestDomainCheck(portfolioId, signal),
-    enabled: start.canConnect && asked !== null && (isWatching || (isPremium && asked.status === 'pending')),
+    // One that is live is looked at while its window is open, one that is not as long as a pass can put it live.
+    enabled: start.canConnect && asked !== null && (asked.status === 'live' ? isWatching : isPremium),
     staleTime: LOOK_AGAIN_AFTER_MS,
-    refetchInterval: (query) => (query.state.data?.status === 'live' ? false : LOOK_EVERY_MS),
+    refetchInterval: (query) => getNextLook(query.state, waitingSince) ?? false,
     refetchOnWindowFocus: true,
     retry: retryUnlessActionFailure,
   });
-  const { data, isFetching, dataUpdatedAt, isError, refetch } = check;
+  const { data, error, isFetching, dataUpdatedAt, errorUpdatedAt, refetch } = check;
+  const nextLookIn = getNextLook({ data, error, dataUpdatedAt, errorUpdatedAt }, waitingSince);
+  // Taken off in another tab.
+  const isGone = error instanceof ActionFailure && error.code === 'notFound';
 
   const value = useMemo<OwnAddress>(() => {
-    const state = asked && data?.hostname === asked.hostname ? data : null;
+    const current = isGone ? null : asked;
+    const state = current && data?.hostname === current.hostname ? data : null;
     return {
       ...start,
       portfolioId,
       isWorking,
       usesSubdomain,
-      domain: asked && { hostname: asked.hostname, status: state?.status ?? asked.status },
+      domain: current && {
+        hostname: current.hostname,
+        status: state?.status ?? current.status,
+        isBroken: state?.isBroken ?? current.isBroken,
+      },
       state,
       isLooking: isFetching,
-      lookedAt: dataUpdatedAt,
-      hasFailed: isError,
+      lookedAt: Math.max(dataUpdatedAt, errorUpdatedAt),
+      failure: toFailureMessage(error),
+      nextLookIn,
       lookNow: () => void refetch(),
       setUsesSubdomain,
       setDomain: (next) => {
-        setAsked(next && { hostname: next.hostname, status: next.status });
+        setWaitingSince(Date.now());
+        setAsked(next && { hostname: next.hostname, status: next.status, isBroken: next.isBroken });
         if (next) queryClient.setQueryData(queryKey, next);
         else queryClient.removeQueries({ queryKey });
       },
-      setIsWatching,
+      setIsWatching: (next) => {
+        setIsWatching(next);
+        setWaitingSince(next ? Date.now() : 0);
+      },
     };
   }, [
     start,
@@ -101,7 +119,10 @@ export function OwnAddressProvider({ portfolioId, start, children }: OwnAddressP
     data,
     isFetching,
     dataUpdatedAt,
-    isError,
+    errorUpdatedAt,
+    error,
+    isGone,
+    nextLookIn,
     refetch,
     queryClient,
     queryKey,
@@ -119,6 +140,7 @@ export function useOwnAddress(): OwnAddress {
 export function usePageAddress(slug: string): PageAddress {
   const { isWorking, domain, usesSubdomain, pagesDomain } = useOwnAddress();
   const subdomain = usesSubdomain && pagesDomain ? `${slug}.${pagesDomain}` : null;
-  const ownHost = domain?.status === 'live' ? domain.hostname : subdomain;
+  // Nobody is sent to a domain that has stopped leading here.
+  const ownHost = domain?.status === 'live' && !domain.isBroken ? domain.hostname : subdomain;
   return getPageAddress(slug, isWorking ? ownHost : null);
 }

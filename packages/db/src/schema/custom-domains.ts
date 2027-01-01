@@ -24,6 +24,10 @@ export const customDomains = pgTable(
     status: text().$type<DomainStatus>().notNull().default('pending'),
     liveAt: timestamp({ withTimezone: true }),
     checkedAt: timestamp({ withTimezone: true }),
+    /** When we asked the service that hosts us to answer for it. Only such a name is ever taken off there. */
+    heldAt: timestamp({ withTimezone: true }),
+    /** Since when a live one has not led here, at every look. Null while it does. */
+    brokenSince: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [

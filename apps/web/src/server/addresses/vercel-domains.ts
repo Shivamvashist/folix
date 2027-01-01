@@ -56,11 +56,15 @@ async function call(method: 'GET' | 'POST' | 'DELETE', path: string, body?: obje
 
 const project = () => encodeURIComponent(env.VERCEL_PROJECT_ID ?? '');
 
-/** Where a domain has to point, and whether it does. */
+/**
+ * Where a domain has to point, and whether it does. Throws when the service gives no clear answer, such as
+ * when our key has run out: taken for "it does not", people would repair settings that are right.
+ */
 export async function readDomainConfig(hostname: string): Promise<DomainConfig> {
-  const { body } = await call('GET', `/v6/domains/${encodeURIComponent(hostname)}/config`);
+  const { status, body } = await call('GET', `/v6/domains/${encodeURIComponent(hostname)}/config`);
   const config = configSchema.safeParse(body);
-  if (!config.success) return { isPointingHere: false, ...USUAL };
+  if (status >= 300 || !config.success)
+    throw new Error(`The host could not say where a domain leads (${status}).`);
   const { misconfigured, recommendedCNAME, recommendedIPv4 } = config.data;
   return {
     isPointingHere: !misconfigured,

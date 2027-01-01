@@ -21,7 +21,7 @@ import {
   suggestFreeSlug,
 } from '@/server/portfolio/portfolio-data';
 import { getMyAccess } from '@/server/premium/access';
-import { listOffTemplateIds, toWorn } from '@/server/templates/template-availability';
+import { listOffTemplateIds, toPublishable, toWorn } from '@/server/templates/template-availability';
 
 type OpenPortfolioProps = {
   params: Promise<{ portfolioId: string }>;
@@ -62,6 +62,11 @@ export async function OpenPortfolio({ params, isLaunch = false }: OpenPortfolioP
       ? parseStoredPortfolio(portfolio.publishedSnapshot)
       : null;
 
+  // The choices are compared, not what is worn while one of them is off, and also what publishing would make of
+  // the draft. All come from the database through the same schema, so their keys are in order.
+  const isUpToDate = [stored, toPublishable(stored, off, isPremium)].some(
+    (draft) => JSON.stringify(live) === JSON.stringify(draft),
+  );
   const addressEnd = getAddressEnd(endsAt ? new Date(endsAt) : null);
 
   return (
@@ -76,8 +81,7 @@ export async function OpenPortfolio({ params, isLaunch = false }: OpenPortfolioP
             suggestedSlug,
             isPublished: portfolio.status === 'published',
             offTemplate: off.includes(stored.templateId) ? stored.templateId : null,
-            // The choices are compared, not what is worn while one of them is off. Both sides come from the database through the same schema, so their keys are in order.
-            isUpToDate: JSON.stringify(live) === JSON.stringify(stored),
+            isUpToDate,
             isSearchHidden: portfolio.isSearchHidden,
             hidesBadge: portfolio.hidesBadge,
             acceptsMessages: portfolio.acceptsMessages,

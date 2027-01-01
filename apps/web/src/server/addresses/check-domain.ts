@@ -1,136 +1,79 @@
 import 'server-only';
 
-import { createHmac } from 'node:crypto';
+import { findDomain, markDomainHeld, noteDomainChecked, type OwnDomain, setDomainLive } from '@folix/db';
 
-import { findDomain, noteDomainChecked, setDomainLive } from '@folix/db';
-
-import { env } from '@/env';
-import { type DomainLine, type DomainState, hasEveryLine } from '@/lib/domain-state';
+import { type DomainState, hasEveryLine } from '@/lib/domain-state';
 import { lookUp } from '@/server/addresses/dns';
 import { findProvider } from '@/server/addresses/dns-provider';
+import { readLines, toReleaseLine } from '@/server/addresses/domain-lines';
 import { type DomainName, splitName } from '@/server/addresses/read-name';
-import {
-  type DomainConfig,
-  holdDomain,
-  type ProjectDomain,
-  readDomainConfig,
-  verifyDomain,
-} from '@/server/addresses/vercel-domains';
+import { releaseDomain } from '@/server/addresses/release-domain';
+import { holdDomain, readDomainConfig, verifyDomain } from '@/server/addresses/vercel-domains';
 import { db } from '@/server/db';
 import { expireHost, expirePublicPages } from '@/server/portfolio/public-cache';
 import { getAccess } from '@/server/premium/access';
 
-const PROOF_LABEL = '_folix';
-
-/** The text that proves a domain is this account's: nobody else can work it out, or use it for theirs. */
-function getProof(userId: string, hostname: string): string {
-  const code = createHmac('sha256', `${env.BETTER_AUTH_SECRET}:folix-domain`).update(`${userId}:${hostname}`);
-  return `folix-${code.digest('hex').slice(0, 24)}`;
-}
-
-/** A name as the settings of the domain want it: without what was bought, and `@` for that alone. */
-const toShort = (...labels: string[]): string => labels.filter(Boolean).join('.') || '@';
-
-type Look = { expected: string; seen: readonly string[]; isFine?: boolean };
-
-function compare({ expected, seen, isFine = false }: Look): Pick<DomainLine, 'state' | 'found'> {
-  if (isFine || seen.includes(expected)) return { state: 'found', found: null };
-  const [other] = seen;
-  return other === undefined ? { state: 'missing', found: null } : { state: 'different', found: other };
-}
-
-/** The lines this domain needs, and how each of them stands now. */
-async function readLines(userId: string, name: DomainName, config: DomainConfig): Promise<DomainLine[]> {
-  const { hostname, before } = name;
-  const isWhole = before === '';
-  const [proofs, addresses, aliases, wwwAliases] = await Promise.all([
-    lookUp('TXT', `${PROOF_LABEL}.${hostname}`),
-    lookUp('A', hostname),
-    isWhole ? [] : lookUp('CNAME', hostname),
-    isWhole ? lookUp('CNAME', `www.${hostname}`) : [],
-  ]);
-  const proof = getProof(userId, hostname);
-  const lines: DomainLine[] = [
-    {
-      id: 'page',
-      ...(isWhole
-        ? { type: 'A', name: '@', value: config.ipv4 }
-        : { type: 'CNAME', name: toShort(before), value: config.cname }),
-      ...compare({
-        expected: isWhole ? config.ipv4 : config.cname,
-        seen: isWhole || aliases.length === 0 ? addresses : aliases,
-        // The host knows more ways to point here than the one we ask for.
-        isFine: config.isPointingHere,
-      }),
-    },
-    {
-      id: 'proof',
-      type: 'TXT',
-      name: toShort(PROOF_LABEL, before),
-      value: proof,
-      ...compare({ expected: proof, seen: proofs }),
-    },
-  ];
-  if (isWhole) {
-    lines.push({
-      id: 'www',
-      type: 'CNAME',
-      name: 'www',
-      value: config.cname,
-      // Any of the host's own names does.
-      ...compare({
-        expected: config.cname,
-        seen: wwwAliases,
-        isFine: wwwAliases.some((alias) => /\.vercel-dns(?:-\d+)?\.com$/.test(alias)),
-      }),
-    });
-  }
-  return lines;
-}
-
-/** The extra line for a domain that somebody uses with the same host already, in another project. */
-function toReleaseLine(held: ProjectDomain, name: DomainName): DomainLine | null {
-  const wanted = held.verification.find((line) => line.type === 'TXT');
-  if (!wanted) return null;
-  const short = wanted.domain.endsWith(`.${name.bought}`)
-    ? wanted.domain.slice(0, -name.bought.length - 1)
-    : wanted.domain;
-  return { id: 'release', type: 'TXT', name: short, value: wanted.value, state: 'missing', found: null };
-}
-
 type Owner = { userId: string; portfolioId: string };
 
+/** A domain that nothing is known about yet. */
+export const toUnseen = ({ hostname, status }: Pick<OwnDomain, 'hostname' | 'status'>): DomainState => ({
+  hostname,
+  status,
+  isBroken: false,
+  lines: [],
+  provider: null,
+  problem: null,
+});
+
 /**
- * Looks at a domain and puts the page on it as soon as everything is in place. Nothing is asked of the host
- * before the proof is there, so nobody can fill our project with domains that are not theirs, or take one that
- * still points here from its last owner. Null when the portfolio has no domain.
+ * Whether a live domain still leads here. When it has not for some days, the page goes by its other addresses,
+ * so that search engines are not sent to a dead one, and the first good look brings it back.
  */
-export async function checkDomain({ userId, portfolioId }: Owner): Promise<DomainState | null> {
+async function checkLive(owner: Owner, domain: OwnDomain, name: DomainName): Promise<DomainState | null> {
+  const { hostname } = domain;
+  const config = await readDomainConfig(hostname);
+  const isBroken = !config.isPointingHere;
+  const now = await noteDomainChecked(db, owner.portfolioId, hostname, isBroken);
+  // Changed or removed while we looked.
+  if (!now) return null;
+  if (now.isResting !== domain.isResting) expirePublicPages(owner.portfolioId, []);
+  const state: DomainState = { ...toUnseen(domain), isBroken };
+  if (!isBroken) return state;
+
+  const [line] = (await readLines(owner.userId, name, config)).filter(({ id }) => id === 'page');
+  if (line) state.lines = [line];
+  // The line is there, so another one for the same name is in its way.
+  if (line?.state === 'found') state.problem = 'conflict';
+  return state;
+}
+
+/**
+ * Looks at a domain and puts the page on it as soon as everything is in place. Nobody is asked to answer for it
+ * before the proof is there, so nobody can fill our project with domains that are not theirs, or take one that
+ * still points here from its last owner. Null when the portfolio has no domain. Throws when the service that
+ * hosts us cannot say: that is no reason to tell somebody that their settings are wrong.
+ */
+export async function checkDomain(owner: Owner): Promise<DomainState | null> {
+  const { userId, portfolioId } = owner;
   const domain = await findDomain(db, userId, portfolioId);
   const name = domain && splitName(domain.hostname);
   if (!name) return null;
+  if (domain.status === 'live') return checkLive(owner, domain, name);
+  // Nothing comes of looking without a pass.
+  if (!(await getAccess(userId)).isPremium) return toUnseen(domain);
   const { hostname } = name;
 
-  const [config, nameServers, { isPremium }] = await Promise.all([
-    readDomainConfig(hostname),
-    lookUp('NS', name.bought),
-    getAccess(userId),
-  ]);
+  const [config, nameServers] = await Promise.all([readDomainConfig(hostname), lookUp('NS', name.bought)]);
   const lines = await readLines(userId, name, config);
+  const state: DomainState = { ...toUnseen(domain), lines, provider: findProvider(nameServers) };
   const isProven = lines.some((line) => line.id === 'proof' && line.state === 'found');
-  const state: DomainState = {
-    hostname,
-    status: domain.status,
-    lines,
-    provider: findProvider(nameServers),
-    problem: null,
-  };
-
-  if (domain.status === 'live' || !isProven || !isPremium) {
-    await noteDomainChecked(db, portfolioId);
+  if (!isProven) {
+    await noteDomainChecked(db, portfolioId, hostname);
     return state;
   }
 
+  // Written down first: what we ask for now has to be let go of one day, whatever happens in between.
+  if (!(await markDomainHeld(db, portfolioId, hostname))) return checkDomain(owner);
   const held = await holdDomain(hostname);
   if (held && !held.verified && !(await verifyDomain(hostname))) {
     const release = toReleaseLine(held, name);
@@ -143,17 +86,22 @@ export async function checkDomain({ userId, portfolioId }: Owner): Promise<Domai
     else if (!isPointingHere) state.problem = 'conflict';
   }
   if (state.problem || !hasEveryLine(lines)) {
-    await noteDomainChecked(db, portfolioId);
-    return state;
+    if (await noteDomainChecked(db, portfolioId, hostname)) return state;
+    return startOver(owner, hostname);
   }
 
   // "www" leads to the page too. Without it the page still works, so a refusal is only logged.
   if (name.before === '') await holdDomain(`www.${hostname}`, hostname);
   const live = await setDomainLive(db, portfolioId, hostname);
-  // Changed or removed while we looked.
-  if (!live) return checkDomain({ userId, portfolioId });
+  if (!live) return startOver(owner, hostname);
   for (const lostId of live.lost) expirePublicPages(lostId, []);
   expirePublicPages(portfolioId, [live.slug]);
   expireHost(hostname);
   return { ...state, status: 'live' };
+}
+
+/** The domain was changed or removed while we had it added: it is let go of, and the new one looked at. */
+async function startOver(owner: Owner, hostname: string): Promise<DomainState | null> {
+  await releaseDomain(hostname);
+  return checkDomain(owner);
 }

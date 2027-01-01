@@ -8,7 +8,8 @@ import { db } from '@/server/db';
 
 /**
  * Tells the host that we no longer answer for a domain, after it has left its page. Not when another page has
- * it by now. What goes wrong here harms nobody: without a page behind it, the domain shows that there is none.
+ * it by now, and only for a domain we had added (`isHeld`): another name may be in the project for reasons of
+ * our own. What goes wrong here harms nobody: without a page behind it, the domain shows that there is none.
  */
 export async function releaseDomain(hostname: string): Promise<void> {
   if (!CAN_CONNECT_DOMAINS) return;

@@ -31,6 +31,8 @@ export function toBareHost(host: string | null): string {
   return (host ?? '').toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '');
 }
 
+const withoutWww = (host: string): string => host.replace(/^www\./, '');
+
 function isOurs(host: string, { appHost }: Hosts): boolean {
   return (
     host === appHost ||
@@ -51,7 +53,9 @@ export function routeByHost(rawHost: string | null, path: string, hosts: Hosts):
   const host = toBareHost(rawHost);
   if (isOurs(host, hosts)) return { kind: 'app' };
 
-  const { pagesDomain } = hosts;
+  const { appHost, pagesDomain } = hosts;
+  // Folix with "www" in front, or without it where Folix lives at the one with.
+  if (withoutWww(host) === withoutWww(appHost)) return { kind: 'toApp' };
   if (pagesDomain && (host === pagesDomain || host.endsWith(`.${pagesDomain}`))) {
     const label = host.slice(0, -pagesDomain.length - 1);
     if (!SLUG_PATTERN.test(label) || isReservedSlug(label)) return { kind: 'toApp' };

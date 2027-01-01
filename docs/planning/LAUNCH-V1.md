@@ -53,7 +53,9 @@ Needs two settings in Vercel before people can use it: [addresses.md](../enginee
 
 ## 7. Review
 
-- [ ] The premium parts again, as a new user would meet them
-- [ ] Every screen from 320 to 1920 px, light and dark, by keyboard, with reduced motion
-- [ ] A full read for loopholes, `pnpm check`, a production build, a run on an empty database
-- [ ] STATUS, DECISIONS and the launch list are up to date
+- [x] The premium parts again, as a new user would meet them
+- [x] Every screen from 320 to 1920 px, light and dark, by keyboard, with reduced motion
+- [x] A full read for loopholes, `pnpm check`, a production build, a run on an empty database
+- [x] STATUS, DECISIONS and the launch list are up to date
+
+What the review found and what was done about it: decisions 283 to 287, and "Final review" in [STATUS.md](STATUS.md).

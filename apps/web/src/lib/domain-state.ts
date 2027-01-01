@@ -16,6 +16,9 @@ export type DomainLine = {
 export type DomainState = {
   hostname: string;
   status: 'pending' | 'live';
+  /** It is live, and its settings have been changed since, so it does not lead here any more. */
+  isBroken: boolean;
+  /** Empty while there is nothing to add or to repair. */
   lines: DomainLine[];
   /** Where its settings are, when we recognise the company. */
   provider: { name: string; url: string | null; hint: string | null } | null;

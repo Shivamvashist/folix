@@ -1,5 +1,12 @@
+type LookRingProps = {
+  isLooking: boolean;
+  /** Until the next look. Null when none is coming, and the ring stays empty. */
+  durationMs: number | null;
+};
+
 /** A ring that fills until the next look, and turns while one is on its way. Give it a new key for each look. */
-export function LookRing({ isLooking, durationMs }: { isLooking: boolean; durationMs: number }) {
+export function LookRing({ isLooking, durationMs }: LookRingProps) {
+  const isMoving = !isLooking && durationMs !== null;
   return (
     <svg
       viewBox="0 0 20 20"
@@ -16,8 +23,10 @@ export function LookRing({ isLooking, durationMs }: { isLooking: boolean; durati
         strokeLinecap="round"
         pathLength={1}
         strokeDasharray="1"
-        className={isLooking ? 'stroke-foreground' : 'stroke-foreground motion-safe:animate-fill-ring'}
-        style={isLooking ? { strokeDashoffset: 0.7 } : { animationDuration: `${durationMs}ms` }}
+        className={isMoving ? 'stroke-foreground motion-safe:animate-fill-ring' : 'stroke-foreground'}
+        style={
+          isMoving ? { animationDuration: `${durationMs}ms` } : { strokeDashoffset: isLooking ? 0.7 : 1 }
+        }
       />
     </svg>
   );

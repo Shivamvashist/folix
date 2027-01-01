@@ -54,7 +54,7 @@ const RATE_LIMITS = {
   connectDomain: { max: 20, windowSeconds: HOUR },
   checkDomain: { max: 240, windowSeconds: HOUR },
   /** For everyone together: each check asks the service that hosts us a few things. */
-  checkDomainAll: { max: 25, windowSeconds: MINUTE },
+  checkDomainAll: { max: 30, windowSeconds: MINUTE },
   /** Per key of the admin panel. */
   adminRead: { max: 240, windowSeconds: MINUTE },
   adminWrite: { max: 30, windowSeconds: MINUTE },

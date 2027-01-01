@@ -1,6 +1,12 @@
 import { timingSafeEqual } from 'node:crypto';
 
-import { cleanUpExpired, listPagesToUpdate, listWaitingDomains } from '@folix/db';
+import {
+  cleanUpExpired,
+  type DomainToCheck,
+  listLiveDomains,
+  listPagesToUpdate,
+  listWaitingDomains,
+} from '@folix/db';
 
 import { env } from '@/env';
 import { checkDomain } from '@/server/addresses/check-domain';
@@ -14,7 +20,11 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
 const MAX_PAGES = 100;
 
 /** Domains looked at in one run: each one takes a second or two. */
-const MAX_DOMAINS = 20;
+const MAX_WAITING_DOMAINS = 20;
+/** Of the ones that work, each takes one question. */
+const MAX_LIVE_DOMAINS = 80;
+/** Looked at together. The service that hosts us allows about a hundred questions a minute. */
+const DOMAINS_AT_ONCE = 4;
 
 /** Whether the request carries the secret Vercel sends with every scheduled call. */
 function isFromScheduler(request: Request): boolean {
@@ -39,20 +49,39 @@ async function catchUpPages(): Promise<{ updated: number; refused: number }> {
   return counts;
 }
 
-/** Puts pages on domains that became ready after their owner had closed the window. */
-async function catchUpDomains(): Promise<{ looked: number; live: number }> {
-  if (!CAN_CONNECT_DOMAINS) return { looked: 0, live: 0 };
-  const waiting = await listWaitingDomains(db, MAX_DOMAINS);
-  let live = 0;
-  for (const domain of waiting) {
-    try {
-      const state = await checkDomain(domain);
-      if (state?.status === 'live') live += 1;
-    } catch (error) {
-      console.error('[cleanup] a domain could not be checked', { portfolioId: domain.portfolioId, error });
-    }
+/** Looks at each domain, a few at a time. Returns how many are live and lead here. */
+async function lookAtDomains(
+  domains: readonly DomainToCheck[],
+): Promise<{ looked: number; working: number }> {
+  let working = 0;
+  for (let start = 0; start < domains.length; start += DOMAINS_AT_ONCE) {
+    await Promise.all(
+      domains.slice(start, start + DOMAINS_AT_ONCE).map(async (domain) => {
+        try {
+          const state = await checkDomain(domain);
+          if (state?.status === 'live' && !state.isBroken) working += 1;
+        } catch (error) {
+          console.error('[cleanup] a domain could not be checked', {
+            portfolioId: domain.portfolioId,
+            error,
+          });
+        }
+      }),
+    );
   }
-  return { looked: waiting.length, live };
+  return { looked: domains.length, working };
+}
+
+/**
+ * Puts pages on domains that became ready after their owner had closed the window, and notices the ones that
+ * have stopped leading here.
+ */
+async function catchUpDomains() {
+  if (!CAN_CONNECT_DOMAINS) return null;
+  return {
+    waiting: await lookAtDomains(await listWaitingDomains(db, MAX_WAITING_DOMAINS)),
+    live: await lookAtDomains(await listLiveDomains(db, MAX_LIVE_DOMAINS)),
+  };
 }
 
 /**

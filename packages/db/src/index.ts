@@ -57,17 +57,19 @@ export {
 } from './queries/premium';
 export {
   askForDomain,
+  type DomainToCheck,
   findDomain,
   findPageByHostname,
   isHostnameLive,
-  listLiveHostnames,
+  listHeldHostnames,
+  listLiveDomains,
   listWaitingDomains,
+  markDomainHeld,
   noteDomainChecked,
   type OwnDomain,
   removeDomain,
   setDomainLive,
   setUsesSubdomain,
-  type WaitingDomain,
 } from './queries/domains';
 export {
   createPortfolioWithinLimit,

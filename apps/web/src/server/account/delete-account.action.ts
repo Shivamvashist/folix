@@ -1,6 +1,6 @@
 'use server';
 
-import { deleteAccount, findUserRole, listLiveHostnames } from '@folix/db';
+import { deleteAccount, findUserRole, listHeldHostnames } from '@folix/db';
 import { SLUG_HOLD_DAYS } from '@folix/schema';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -47,7 +47,7 @@ export async function deleteAccountAction(input: unknown): Promise<ActionResult>
     return fail('conflict', 'You are signed in to a different account now. Reload this page first.');
   }
 
-  const hostnames = await listLiveHostnames(db, user.id);
+  const hostnames = await listHeldHostnames(db, user.id);
   const pages = await deleteAccount(db, user.id, SLUG_HOLD_DAYS);
   for (const page of pages ?? []) refreshPublicPages(page.portfolioId, [page.slug]);
   for (const hostname of hostnames) {

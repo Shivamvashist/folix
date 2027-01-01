@@ -29,6 +29,8 @@ export function AddressSetting({ slug }: AddressSettingProps) {
   const [isOpen, setIsOpen] = useState(false);
   const askForPass = () => ask({ feature: 'address', place: 'publish' });
   const hasOne = usesSubdomain || domain !== null;
+  // One that was never ready has not ended, and is told about in its window.
+  const wasShown = usesSubdomain || domain?.status === 'live';
 
   if (!isPremium && !hasOne) {
     return (
@@ -39,9 +41,7 @@ export function AddressSetting({ slug }: AddressSettingProps) {
             Your own address
             <PremiumTag />
           </span>
-          <span className="block truncate text-sm text-muted-foreground">
-            {slug ?? 'your-name'}.com, or any domain you own
-          </span>
+          <span className="block truncate text-sm text-muted-foreground">Like {slug ?? 'your-name'}.com</span>
         </span>
         <Arrow />
       </button>
@@ -50,7 +50,7 @@ export function AddressSetting({ slug }: AddressSettingProps) {
 
   return (
     <div className="space-y-3">
-      {isPremium ? null : <EndedNote slug={slug} onKeep={askForPass} />}
+      {isPremium || !wasShown ? null : <EndedNote slug={slug} onKeep={askForPass} />}
       {pagesDomain && slug && (isPremium || usesSubdomain) ? (
         <SettingSwitch
           label={
@@ -84,6 +84,13 @@ export function AddressSetting({ slug }: AddressSettingProps) {
             <span className="flex items-center gap-2 text-sm text-muted-foreground">
               {domain === null ? (
                 'One you bought anywhere'
+              ) : domain.status === 'pending' && !isPremium ? (
+                'Waits for a new pass'
+              ) : domain.isBroken && own.isWorking ? (
+                <>
+                  <span aria-hidden="true" className="size-2 rounded-full bg-destructive" />
+                  Has stopped leading here
+                </>
               ) : domain.status === 'live' ? (
                 <>
                   <span aria-hidden="true" className="size-2 rounded-full bg-success" />

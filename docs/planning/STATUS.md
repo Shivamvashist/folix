@@ -131,6 +131,8 @@ Verified on a production build in Edge (30 Dec 2026): about 65 requests to the A
   - **Premium without a price** ([PREMIUM-PLAN.md](PREMIUM-PLAN.md), decisions 272 to 277): five templates, more portfolios, no Folix line and 90 days of visits need a pass. Checked in a browser, and the server refuses by itself. `pnpm premium:give <email> <month|quarter>` gives a pass by hand.
   - **Own addresses** ([addresses.md](../engineering/addresses.md), decisions 278 to 282): a subdomain with one switch, and a person's own domain with the lines to copy, a check every 30 seconds and a proof of who owns it. Off until `PAGES_DOMAIN` and `VERCEL_DOMAINS_TOKEN` are set. Tested with a stand-in for DNS and Vercel: **try one real domain before selling it**.
   - **Master Control must copy the contract again** before it gives a pass: its log would not know the new actions `passGiven` and `passEnded`.
+  - **Final review** (decisions 283 to 287, migration 0009): a second, independent read found ten faults in the premium and address parts, none of them a blocker, and all are fixed. The three that mattered: a domain that was added and then removed before it was live stayed in our Vercel project; a live domain that stopped working stayed the main address for search engines; and a premium template could be published for free while it was switched off. Also new: the first screen offers both ways to begin, and the editor's panel no longer lies under the sidebar on tablets.
+  - **How it was checked:** on production builds with a private test database, and once with an empty one: 18 screens at 7 widths (320 to 1920 px), keyboard, reduced motion, light and dark, every premium gate, passes by the admin API and by script, and own addresses. Vercel and DNS were played by a stand-in.
 
 ## What a person can do today (11 Dec 2026)
 
@@ -179,10 +181,8 @@ Verified 17 Nov 2026: `pnpm check` passes (format, em-dash scan, lint, typecheck
 - A portfolio stored in the old content shape is upgraded each time it is read until its owner saves it once. Harmless; a one-off backfill can rewrite them if it ever matters.
 - The rule-based CV reader handles common layouts. Two-column PDFs and unusual headings will read less well until AI extraction.
 - Visit counts can still be inflated a little by a script: 120 visits an hour from one network are counted.
-- The editor's autosave has no rate limit of its own. It needs a signed-in account and checks the size of what it stores. Vercel's firewall can cap it if it is ever abused.
 - New messages do not send the owner an email yet. With a Resend key, send one alert per message (or a daily digest) from `sendMessageAction`.
 - The message limit counts by hashed network address. Behind a proxy that does not forward the visitor's address, every visitor shares one hash; check `x-forwarded-for` on Vercel.
-- There is no unread count on the Dashboard nav item yet.
 - Admins are not told when a report arrives. They have to look at `/app/moderation`. With Resend, send an email for the serious reasons.
 - After a schema change the dev server kept an old database client (fixed, decision 130). The server running during this change still holds one idle stale pool until it restarts.
 - On a window near 1024px the editor's page is about 630px wide with the panel open, so templates show a narrow layout there. Hide panel gives them the full width.

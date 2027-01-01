@@ -1,4 +1,5 @@
-import { and, asc, eq, gte, ne, sql } from 'drizzle-orm';
+import { PREMIUM_GRACE_DAYS } from '@folix/schema';
+import { and, asc, eq, gte, inArray, isNotNull, ne, sql } from 'drizzle-orm';
 
 import type { Database } from '../client';
 import { customDomains, type DomainStatus } from '../schema/custom-domains';
@@ -7,12 +8,35 @@ import { ownerPremiumEnd } from './premium';
 
 /** The addresses of a page beside the free one: a subdomain of ours, and a domain of its owner. */
 
-export type OwnDomain = { hostname: string; status: DomainStatus };
+export type OwnDomain = {
+  hostname: string;
+  status: DomainStatus;
+  /** The service that hosts us was asked to answer for it, so it has to be told when that ends. */
+  isHeld: boolean;
+  /** It is live, and did not lead here when we last looked. */
+  isBroken: boolean;
+  /** That has gone on for so long that the page goes by its other addresses until it is repaired. */
+  isResting: boolean;
+};
 
-/** For a query on `portfolios` joined with its domain: the domain, if it is live. */
+/**
+ * Broken at every look for a day and a half, which is three daily looks. Measured to the last look and not
+ * to now, so one bad answer never counts for more because the next look is late.
+ */
+const isResting = sql<boolean>`coalesce(${customDomains.checkedAt} - ${customDomains.brokenSince} >= interval '36 hours', false)`;
+
+const ownDomain = {
+  hostname: customDomains.hostname,
+  status: customDomains.status,
+  isHeld: sql<boolean>`${customDomains.heldAt} is not null`,
+  isBroken: sql<boolean>`${customDomains.brokenSince} is not null`,
+  isResting,
+};
+
+/** For a query on `portfolios` joined with its domain: the domain, if it is live and leads here. */
 export const liveHostname = sql<
   string | null
->`case when ${customDomains.status} = 'live' then ${customDomains.hostname} end`;
+>`case when ${customDomains.status} = 'live' and not ${isResting} then ${customDomains.hostname} end`;
 
 /** The domain of one of the account's portfolios. Null without one, and for somebody else's portfolio. */
 export async function findDomain(
@@ -21,20 +45,20 @@ export async function findDomain(
   portfolioId: string,
 ): Promise<OwnDomain | null> {
   const [row] = await db
-    .select({ hostname: customDomains.hostname, status: customDomains.status })
+    .select(ownDomain)
     .from(customDomains)
     .innerJoin(portfolios, eq(portfolios.id, customDomains.portfolioId))
     .where(and(eq(customDomains.portfolioId, portfolioId), eq(portfolios.userId, userId)));
   return row ?? null;
 }
 
-/** Every domain of an account that is live, to let go of them with the account. */
-export async function listLiveHostnames(db: Database, userId: string): Promise<string[]> {
+/** Every domain of an account that we answer for, live or not yet, to let go of them with the account. */
+export async function listHeldHostnames(db: Database, userId: string): Promise<string[]> {
   const rows = await db
     .select({ hostname: customDomains.hostname })
     .from(customDomains)
     .innerJoin(portfolios, eq(portfolios.id, customDomains.portfolioId))
-    .where(and(eq(portfolios.userId, userId), eq(customDomains.status, 'live')));
+    .where(and(eq(portfolios.userId, userId), isNotNull(customDomains.heldAt)));
   return rows.map((row) => row.hostname);
 }
 
@@ -56,9 +80,11 @@ export async function askForDomain(
       .for('update');
     if (!portfolio) return null;
     const [previous] = await tx
-      .select({ hostname: customDomains.hostname, status: customDomains.status })
+      .select(ownDomain)
       .from(customDomains)
-      .where(eq(customDomains.portfolioId, portfolioId));
+      .where(eq(customDomains.portfolioId, portfolioId))
+      // A check may be putting it live right now.
+      .for('update');
     if (previous?.hostname !== hostname) {
       await tx.delete(customDomains).where(eq(customDomains.portfolioId, portfolioId));
       await tx.insert(customDomains).values({ portfolioId, hostname });
@@ -96,7 +122,9 @@ export async function setDomainLive(
       .set({
         status: 'live',
         liveAt: sql`coalesce(${customDomains.liveAt}, now())`,
+        heldAt: sql`coalesce(${customDomains.heldAt}, now())`,
         checkedAt: sql`now()`,
+        brokenSince: null,
       })
       .where(asked);
     const [portfolio] = await tx
@@ -107,23 +135,55 @@ export async function setDomainLive(
   });
 }
 
-/** Notes that a domain was looked at, so the daily check takes the ones that have waited longest. */
-export async function noteDomainChecked(db: Database, portfolioId: string): Promise<void> {
-  await db
+/**
+ * Notes that the service that hosts us is about to be asked to answer for a domain. False when the domain was
+ * changed or removed in the meantime.
+ */
+export async function markDomainHeld(db: Database, portfolioId: string, hostname: string): Promise<boolean> {
+  const rows = await db
     .update(customDomains)
-    .set({ checkedAt: sql`now()` })
-    .where(eq(customDomains.portfolioId, portfolioId));
+    .set({ heldAt: sql`coalesce(${customDomains.heldAt}, now())` })
+    .where(and(eq(customDomains.portfolioId, portfolioId), eq(customDomains.hostname, hostname)))
+    .returning({ id: customDomains.id });
+  return rows.length > 0;
 }
 
-/** Takes a domain off a portfolio. Returns what it was. */
+/**
+ * Notes that a domain was looked at, so the daily check takes the ones that have waited longest, and for a live
+ * one whether it still leads here. Returns how it stands now, or null when it was changed or removed.
+ */
+export async function noteDomainChecked(
+  db: Database,
+  portfolioId: string,
+  hostname: string,
+  isBroken = false,
+): Promise<OwnDomain | null> {
+  const [row] = await db
+    .update(customDomains)
+    .set({
+      checkedAt: sql`now()`,
+      brokenSince: isBroken ? sql`coalesce(${customDomains.brokenSince}, now())` : null,
+    })
+    .where(and(eq(customDomains.portfolioId, portfolioId), eq(customDomains.hostname, hostname)))
+    .returning(ownDomain);
+  return row ?? null;
+}
+
+/** Takes a domain off a portfolio. Returns what it was at that moment. */
 export async function removeDomain(
   db: Database,
   userId: string,
   portfolioId: string,
 ): Promise<OwnDomain | null> {
-  const domain = await findDomain(db, userId, portfolioId);
-  if (domain) await db.delete(customDomains).where(eq(customDomains.portfolioId, portfolioId));
-  return domain;
+  const theirs = db
+    .select({ id: portfolios.id })
+    .from(portfolios)
+    .where(and(eq(portfolios.id, portfolioId), eq(portfolios.userId, userId)));
+  const [row] = await db
+    .delete(customDomains)
+    .where(inArray(customDomains.portfolioId, theirs))
+    .returning(ownDomain);
+  return row ?? null;
 }
 
 /** Whether any page is on this domain now. */
@@ -159,16 +219,20 @@ export async function setUsesSubdomain(
   return row ?? null;
 }
 
-export type WaitingDomain = { portfolioId: string; userId: string; hostname: string };
+/** A domain to look at, with what finds it again. */
+export type DomainToCheck = { portfolioId: string; userId: string; hostname: string };
+
+const domainToCheck = {
+  portfolioId: customDomains.portfolioId,
+  userId: portfolios.userId,
+  hostname: customDomains.hostname,
+};
+const longestWaitFirst = sql`${customDomains.checkedAt} asc nulls first`;
 
 /** Domains asked for in the last two weeks that are not live yet, of accounts with a running pass. */
-export function listWaitingDomains(db: Database, limit: number): Promise<WaitingDomain[]> {
+export function listWaitingDomains(db: Database, limit: number): Promise<DomainToCheck[]> {
   return db
-    .select({
-      portfolioId: customDomains.portfolioId,
-      userId: portfolios.userId,
-      hostname: customDomains.hostname,
-    })
+    .select(domainToCheck)
     .from(customDomains)
     .innerJoin(portfolios, eq(portfolios.id, customDomains.portfolioId))
     .where(
@@ -178,6 +242,22 @@ export function listWaitingDomains(db: Database, limit: number): Promise<Waiting
         sql`${ownerPremiumEnd} > now()`,
       ),
     )
-    .orderBy(sql`${customDomains.checkedAt} asc nulls first`, asc(customDomains.createdAt))
+    .orderBy(longestWaitFirst, asc(customDomains.createdAt))
+    .limit(limit);
+}
+
+/** Domains that are live and in use, to see whether they still lead here. */
+export function listLiveDomains(db: Database, limit: number): Promise<DomainToCheck[]> {
+  return db
+    .select(domainToCheck)
+    .from(customDomains)
+    .innerJoin(portfolios, eq(portfolios.id, customDomains.portfolioId))
+    .where(
+      and(
+        eq(customDomains.status, 'live'),
+        sql`${ownerPremiumEnd} + make_interval(days => ${PREMIUM_GRACE_DAYS}) > now()`,
+      ),
+    )
+    .orderBy(longestWaitFirst, asc(customDomains.createdAt))
     .limit(limit);
 }

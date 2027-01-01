@@ -9,8 +9,11 @@ import {
   findDomain,
   findPageByHostname,
   isHostnameLive,
-  listLiveHostnames,
+  listHeldHostnames,
+  listLiveDomains,
   listWaitingDomains,
+  markDomainHeld,
+  noteDomainChecked,
   removeDomain,
   setDomainLive,
   setUsesSubdomain,
@@ -63,7 +66,6 @@ describe('own domains', () => {
     });
     expect((await findPublishedBySlug(db, 'dom-one'))?.ownHostname).toBe('one.com');
     expect((await listPortfoliosByUser(db, page.userId))[0]?.ownHostname).toBe('one.com');
-    expect(await listLiveHostnames(db, page.userId)).toEqual(['one.com']);
   });
 
   it('belongs to the owner of the page, for reading and for changing', async () => {
@@ -74,7 +76,7 @@ describe('own domains', () => {
     expect(await findDomain(db, stranger, page.portfolioId)).toBeNull();
     expect(await removeDomain(db, stranger, page.portfolioId)).toBeNull();
     expect(await setUsesSubdomain(db, stranger, page.portfolioId, true)).toBeNull();
-    expect(await findDomain(db, page.userId, page.portfolioId)).toEqual({
+    expect(await findDomain(db, page.userId, page.portfolioId)).toMatchObject({
       hostname: 'two.com',
       status: 'pending',
     });
@@ -100,8 +102,8 @@ describe('own domains', () => {
     await askForDomain(db, page.userId, page.portfolioId, 'old.com');
     expect((await findDomain(db, page.userId, page.portfolioId))?.status).toBe('live');
     const asked = await askForDomain(db, page.userId, page.portfolioId, 'new.com');
-    expect(asked?.previous).toEqual({ hostname: 'old.com', status: 'live' });
-    expect(await findDomain(db, page.userId, page.portfolioId)).toEqual({
+    expect(asked?.previous).toMatchObject({ hostname: 'old.com', status: 'live' });
+    expect(await findDomain(db, page.userId, page.portfolioId)).toMatchObject({
       hostname: 'new.com',
       status: 'pending',
     });
@@ -136,5 +138,43 @@ describe('own domains', () => {
     expect(waiting).toContain('paid.com');
     expect(waiting).not.toContain('free.com');
     expect(waiting).not.toContain('old-wait.com');
+  });
+
+  it('is let go of by whoever we answer for it, live or not, and by nobody else', async () => {
+    const page = await addPage('dom-held');
+    await askForDomain(db, page.userId, page.portfolioId, 'held.com');
+    expect(await listHeldHostnames(db, page.userId)).toEqual([]);
+    expect(await markDomainHeld(db, page.portfolioId, 'other.com')).toBe(false);
+    expect(await markDomainHeld(db, page.portfolioId, 'held.com')).toBe(true);
+    expect(await listHeldHostnames(db, page.userId)).toEqual(['held.com']);
+    expect(await removeDomain(db, page.userId, page.portfolioId)).toMatchObject({
+      hostname: 'held.com',
+      status: 'pending',
+      isHeld: true,
+    });
+    expect(await removeDomain(db, page.userId, page.portfolioId)).toBeNull();
+  });
+
+  it('rests after it has not led here for a day and a half, and is back with one good look', async () => {
+    const page = await addPage('dom-broken');
+    await givePass(db, { userId: page.userId, pass: 'month', source: 'gift' });
+    await askForDomain(db, page.userId, page.portfolioId, 'broken.com');
+    await setDomainLive(db, page.portfolioId, 'broken.com');
+    expect((await listLiveDomains(db, 50)).map((row) => row.hostname)).toContain('broken.com');
+    expect((await listWaitingDomains(db, 50)).map((row) => row.hostname)).not.toContain('broken.com');
+    const look = (isBroken: boolean) => noteDomainChecked(db, page.portfolioId, 'broken.com', isBroken);
+    const shown = async () => (await findPublishedBySlug(db, 'dom-broken'))?.ownHostname;
+
+    expect(await look(true)).toMatchObject({ isBroken: true, isResting: false });
+    expect(await shown()).toBe('broken.com');
+    await db
+      .update(customDomains)
+      .set({ brokenSince: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) })
+      .where(eq(customDomains.portfolioId, page.portfolioId));
+    expect(await look(true)).toMatchObject({ isBroken: true, isResting: true });
+    expect(await shown()).toBeNull();
+    expect(await look(false)).toMatchObject({ isBroken: false, isResting: false });
+    expect(await shown()).toBe('broken.com');
+    expect(await noteDomainChecked(db, page.portfolioId, 'another.com')).toBeNull();
   });
 });

@@ -30,7 +30,7 @@ export async function deletePortfolioAction(input: unknown): Promise<ActionResul
   const result = await deletePortfolio(db, user.id, parsed.data.portfolioId, SLUG_HOLD_DAYS);
   if (result.ok) {
     refreshPublicPages(parsed.data.portfolioId, [result.slug]);
-    if (domain?.status === 'live') {
+    if (domain?.isHeld) {
       expireHost(domain.hostname);
       after(() => releaseDomain(domain.hostname));
     }

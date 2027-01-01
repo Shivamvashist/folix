@@ -47,7 +47,11 @@ export function DomainWindow({ onClose }: { onClose: () => void }) {
       className={cn(SHEET_DIALOG, 'sm:w-[min(calc(100vw-2rem),37rem)]')}
     >
       <div className="relative">
-        <DomainBar name={step === 'name' ? typed : (domain?.hostname ?? '')} step={step} />
+        <DomainBar
+          name={step === 'name' ? typed : (domain?.hostname ?? '')}
+          // No foil for one that has stopped working.
+          step={step === 'live' && domain?.isBroken ? 'name' : step}
+        />
         <button
           type="button"
           aria-label="Close"

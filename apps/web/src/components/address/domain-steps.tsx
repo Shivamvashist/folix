@@ -3,19 +3,49 @@
 import { ArrowUpRight } from 'lucide-react';
 
 import { DomainLineCard } from '@/components/address/domain-line-card';
-import { LOOK_EVERY_MS, useOwnAddress } from '@/components/address/own-address-context';
-import { RemoveDomain } from '@/components/address/remove-domain';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { useOwnAddress } from '@/components/address/own-address-context';
 import { LookRing } from '@/components/address/look-ring';
+import { RemoveDomain } from '@/components/address/remove-domain';
+import { usePremium } from '@/components/premium/premium-provider';
+import { Button, buttonVariants } from '@/components/ui/button';
 
 const WORDS = ['no', 'one', 'two', 'three', 'four'];
 
 /** The second step: what to copy, and which of it has arrived. */
 export function DomainSteps({ titleId, onChange }: { titleId: string; onChange: () => void }) {
-  const { domain, state, isLooking, lookedAt, hasFailed, lookNow } = useOwnAddress();
+  const { domain, state, isLooking, lookedAt, nextLookIn, failure, lookNow } = useOwnAddress();
   const lines = state?.lines ?? [];
   const provider = state?.provider ?? null;
+  const { isPremium, ask } = usePremium();
   const found = lines.filter((line) => line.state === 'found').length;
+
+  if (!isPremium) {
+    return (
+      <div>
+        <h2
+          id={titleId}
+          tabIndex={-1}
+          className="font-display text-2xl leading-tight font-semibold tracking-tight text-balance break-words outline-none sm:text-[1.75rem]"
+        >
+          {domain?.hostname} waits for a pass
+        </h2>
+        <p className="mt-2.5 leading-relaxed text-muted-foreground">
+          Your pass ended before the domain was ready. With a new one we go on where you left off: what you
+          have added to its settings stays there.
+        </p>
+        <Button
+          size="lg"
+          className="mt-6 max-sm:w-full"
+          onClick={() => ask({ feature: 'address', place: 'publish' })}
+        >
+          See the passes
+        </Button>
+        <div className="mt-6 border-t border-border pt-3">
+          <RemoveDomain hostname={domain?.hostname ?? ''} isLive={false} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -27,9 +57,11 @@ export function DomainSteps({ titleId, onChange }: { titleId: string; onChange: 
         {lines.length > 0 ? `Copy these ${WORDS[lines.length] ?? lines.length} lines` : 'One moment'}
       </h2>
       <p className="mt-2.5 leading-relaxed text-muted-foreground">
-        {provider
-          ? `Your domain is looked after by ${provider.name}. Open its DNS settings there and add each line.`
-          : 'Open the DNS settings where you bought your domain, and add each line.'}{' '}
+        {lines.length === 0
+          ? 'We are finding out what your domain needs.'
+          : provider
+            ? `Your domain is looked after by ${provider.name}. Open its DNS settings there and add each line.`
+            : 'Open the DNS settings where you bought your domain, and add each line.'}{' '}
         {provider?.hint}
       </p>
       {provider?.url ? (
@@ -66,11 +98,11 @@ export function DomainSteps({ titleId, onChange }: { titleId: string; onChange: 
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-muted py-2.5 pr-2.5 pl-4">
         <p role="status" className="flex min-w-0 items-center gap-3 text-sm">
-          <LookRing key={lookedAt} isLooking={isLooking} durationMs={LOOK_EVERY_MS} />
-          {hasFailed
-            ? 'We could not look just now, and try again.'
-            : isLooking
-              ? 'Looking...'
+          <LookRing key={lookedAt} isLooking={isLooking} durationMs={nextLookIn} />
+          {isLooking || (lines.length === 0 && !failure)
+            ? 'Looking...'
+            : failure
+              ? failure
               : `${found} of ${lines.length} found so far.`}
         </p>
         <Button size="sm" variant="outline" onClick={lookNow} disabled={isLooking}>

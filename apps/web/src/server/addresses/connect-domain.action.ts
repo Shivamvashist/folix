@@ -7,7 +7,7 @@ import { z } from 'zod';
 
 import { type ActionResult, fail, ok } from '@/lib/action-result';
 import type { DomainState } from '@/lib/domain-state';
-import { checkDomain } from '@/server/addresses/check-domain';
+import { checkDomain, toUnseen } from '@/server/addresses/check-domain';
 import { CAN_CONNECT_DOMAINS } from '@/server/addresses/hosts';
 import { readName } from '@/server/addresses/read-name';
 import { releaseDomain } from '@/server/addresses/release-domain';
@@ -43,11 +43,20 @@ export async function connectDomainAction(input: unknown): Promise<ActionResult<
   if (!asked) return fail('notFound', 'This portfolio no longer exists.');
 
   const { previous, slug } = asked;
-  if (previous?.status === 'live' && previous.hostname !== hostname) {
+  const isSame = previous?.hostname === hostname;
+  if (previous?.isHeld && !isSame) {
     refreshPublicPages(portfolioId, [slug]);
     expireHost(previous.hostname);
     after(() => releaseDomain(previous.hostname));
   }
-  const state = await checkDomain({ userId: user.id, portfolioId });
-  return state ? ok(state) : fail('conflict', 'This domain was changed in another window. Reload the page.');
+  try {
+    const state = await checkDomain({ userId: user.id, portfolioId });
+    return state
+      ? ok(state)
+      : fail('conflict', 'This domain was changed in another window. Reload the page.');
+  } catch (error) {
+    // It is noted, and the window looks again by itself in a moment.
+    console.error('[domains] a new domain could not be checked', { portfolioId, error });
+    return ok(toUnseen({ hostname, status: isSame ? previous.status : 'pending' }));
+  }
 }

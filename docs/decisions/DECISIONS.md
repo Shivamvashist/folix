@@ -321,6 +321,11 @@ A decision belongs here when it is hard to reverse, when someone would otherwise
 280. The host is asked to add a domain after the proof, never before, so its limit cannot be used up by names that are not theirs.
 281. The free address never redirects to the own one. It names it as the main address for search engines instead, so a domain that lapses or is sold cannot lead our visitors elsewhere.
 282. Own addresses work 14 days past the end of a pass, and then lead to the free address with a temporary redirect.
+283. Somebody without a portfolio sees the two ways to begin in place of empty tiles, without a screen in between.
+284. A domain is taken off at the host only if we had it added there (`held_at`, written before we ask). Going by what somebody typed, anyone could have a name of ours taken off.
+285. A live domain is looked at once a day too. After three bad days it stops being the main address, links included, and the first good look brings it back.
+286. When the host cannot answer, we say that we could not look. An error is never shown as "your settings are wrong".
+287. Publishing without a pass stores the fallback, not the choice, when the chosen template is premium or held back and off. Else it would be live for free on the day that template comes back.
 
 ## Still open
 
