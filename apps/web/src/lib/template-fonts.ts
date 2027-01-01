@@ -98,7 +98,14 @@ const bagelFat = Bagel_Fat_One({
 });
 
 /** Chord: tall and narrow like a printed poster, so a name fills the page from edge to edge. */
-const bigShoulders = Big_Shoulders({ variable: '--font-big-shoulders', subsets: ['latin'], preload: false });
+const bigShoulders = Big_Shoulders({
+  variable: '--font-big-shoulders',
+  subsets: ['latin'],
+  preload: false,
+  // Next has no measurements for this font either, and says so on every start. So no stand-in is made.
+  adjustFontFallback: false,
+  fallback: ['Impact', 'Arial Narrow', 'sans-serif'],
+});
 
 /** Kiln: heavy where a letter is full and thin where it closes, like the outline of a pot. */
 const gloock = Gloock({ variable: '--font-gloock', subsets: ['latin'], weight: '400', preload: false });

@@ -13,7 +13,7 @@ import {
   setTemplateLive,
   takeDownPortfolio,
 } from '@folix/db';
-import { DEFAULT_TEMPLATE_ID, type ReportReason, templateIdSchema } from '@folix/schema';
+import { DEFAULT_TEMPLATE_ID, HELD_TEMPLATE_IDS, type ReportReason, templateIdSchema } from '@folix/schema';
 import { TEMPLATE_LIST } from '@folix/templates';
 import { z } from 'zod';
 
@@ -92,7 +92,9 @@ export async function listTemplatesAnswer() {
 
 export async function setTemplateStatus(templateId: string, isLive: boolean, by: AdminActor) {
   const id = templateIdSchema.safeParse(templateId);
-  if (!id.success) throw new AdminError('notFound', 'There is no template with that id.');
+  if (!id.success || HELD_TEMPLATE_IDS.includes(id.data)) {
+    throw new AdminError('notFound', 'There is no template with that id.');
+  }
   if (id.data === DEFAULT_TEMPLATE_ID && !isLive) {
     throw new AdminError('conflict', 'Every page falls back to this template, so it stays on.');
   }

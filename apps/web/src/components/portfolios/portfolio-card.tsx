@@ -67,7 +67,8 @@ export function PortfolioCard({ portfolio, isTemplateOff, visits, messages }: Po
 
         {isTemplateOff ? (
           <p className="mt-2 text-sm">
-            <span className="font-medium">We took down {template}.</span> This page wears {fallback} for now.
+            <span className="font-medium">{template} is away for now.</span> This page wears {fallback}{' '}
+            meanwhile.
           </p>
         ) : null}
 

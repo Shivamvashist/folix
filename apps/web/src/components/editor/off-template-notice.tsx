@@ -21,7 +21,7 @@ export function OffTemplateNotice({ templateId, onKeep, onChoose }: OffTemplateN
   const fallback = getTemplate(DEFAULT_TEMPLATE_ID).name;
   return (
     <section
-      aria-label="Your template was taken down"
+      aria-label="Your template is away"
       className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-3xl border border-border bg-card p-4 shadow-soft sm:p-5"
     >
       <span
@@ -32,11 +32,11 @@ export function OffTemplateNotice({ templateId, onKeep, onChoose }: OffTemplateN
       </span>
       <div className="min-w-0 flex-1 basis-72">
         <p className="font-display text-lg leading-tight font-semibold tracking-tight">
-          We took down {getTemplate(templateId).name}, the template you were using
+          {getTemplate(templateId).name}, your template, is away for now
         </p>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-          It had an issue, so your page wears {fallback} now. Nothing you wrote has changed. Keep {fallback},
-          or pick another one.
+          We are working on it, so your page wears {fallback} meanwhile. Nothing you wrote has changed. Keep{' '}
+          {fallback}, or pick another one.
         </p>
       </div>
       <div className="flex flex-wrap gap-2">

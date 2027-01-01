@@ -24,6 +24,19 @@ export const TEMPLATE_IDS = [
   'mantle',
 ] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
+
+/**
+ * Finished, but not released yet. Nobody can see or choose one, and it does not depend on the database.
+ * To release a template take its id out of this list. Switching a released one off for a while is done
+ * in the admin panel.
+ */
+export const HELD_TEMPLATE_IDS: readonly TemplateId[] = ['reel', 'unfold', 'chord', 'kiln', 'mantle'];
+
+/** The templates people can know about. */
+export const RELEASED_TEMPLATE_IDS: readonly TemplateId[] = TEMPLATE_IDS.filter(
+  (id) => !HELD_TEMPLATE_IDS.includes(id),
+);
+
 /**
  * What a portfolio wears when its own template is not known any more or an admin has switched it off. This
  * one can never be switched off.

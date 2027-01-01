@@ -13,7 +13,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ALL_COMPONENTS } from './all-components';
-import { TEMPLATE_LIST } from './registry';
+import { TEMPLATES } from './registry';
 import { DEMO_UI, STATIC_UI } from './static-ui';
 import type { TemplateDefinition, TemplateUi } from './types';
 
@@ -149,7 +149,7 @@ const WAYS_TO_HIDE: [string, PortfolioContent][] = [
   ]),
 ];
 
-describe.each(TEMPLATE_LIST.map((template) => [template.name, template] as const))(
+describe.each(Object.values(TEMPLATES).map((template) => [template.name, template] as const))(
   '%s',
   (_name, template) => {
     it.each([

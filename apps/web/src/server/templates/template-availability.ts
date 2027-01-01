@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { listOffTemplates, type PublishedSnapshot } from '@folix/db';
-import { DEFAULT_TEMPLATE_ID, type TemplateId, templateIdSchema } from '@folix/schema';
+import { DEFAULT_TEMPLATE_ID, HELD_TEMPLATE_IDS, type TemplateId, templateIdSchema } from '@folix/schema';
 import { cacheLife, cacheTag, revalidateTag } from 'next/cache';
 
 import { db } from '@/server/db';
@@ -10,7 +10,8 @@ import { db } from '@/server/db';
 export const TEMPLATES_TAG = 'templates';
 
 /**
- * The templates an admin has switched off. Kept until one is switched. Ask only while answering a
+ * The templates nobody can have now: held back in code, or switched off by an admin. Kept until one is
+ * switched. Ask only while answering a
  * request: a build has no database to read.
  */
 export async function listOffTemplateIds(): Promise<TemplateId[]> {
@@ -18,10 +19,11 @@ export async function listOffTemplateIds(): Promise<TemplateId[]> {
   cacheTag(TEMPLATES_TAG);
   cacheLife('days');
   const ids = await listOffTemplates(db);
-  return ids.flatMap((id) => {
+  const switchedOff = ids.flatMap((id) => {
     const parsed = templateIdSchema.safeParse(id);
     return parsed.success && parsed.data !== DEFAULT_TEMPLATE_ID ? [parsed.data] : [];
   });
+  return [...new Set([...HELD_TEMPLATE_IDS, ...switchedOff])];
 }
 
 /** After a switch, outside a server action. Every page looks again, so none keeps a template that is off. */

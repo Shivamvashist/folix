@@ -1,4 +1,4 @@
-import { DEFAULT_TEMPLATE_ID, TEMPLATE_IDS, type TemplateId } from '@folix/schema';
+import { DEFAULT_TEMPLATE_ID, RELEASED_TEMPLATE_IDS, type TemplateId } from '@folix/schema';
 
 import type { TemplateDefinition } from './types';
 
@@ -175,7 +175,8 @@ export const TEMPLATES: Record<TemplateId, TemplateDefinition> = {
   },
 };
 
-export const TEMPLATE_LIST: readonly TemplateDefinition[] = TEMPLATE_IDS.map((id) => TEMPLATES[id]);
+/** Every released template. The ones held back are in `HELD_TEMPLATE_IDS` in @folix/schema. */
+export const TEMPLATE_LIST: readonly TemplateDefinition[] = RELEASED_TEMPLATE_IDS.map((id) => TEMPLATES[id]);
 
 /** The template for an id, or the default when a stored id is no longer known. */
 export function getTemplate(templateId: string): TemplateDefinition {

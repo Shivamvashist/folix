@@ -34,7 +34,7 @@ const DETAILS: Record<CollectionId, Details> = {
 
 const ORDER: readonly CollectionId[] = ['quiet', 'glance', 'touch', 'worlds', 'dark'];
 
-/** Every template, grouped. Each one is in exactly one collection. */
+/** Every released template, grouped. Each one is in exactly one collection. */
 export const TEMPLATE_COLLECTIONS: readonly TemplateCollection[] = ORDER.map((id) => {
   const { lead, ...details } = DETAILS[id];
   const templates = TEMPLATE_LIST.filter((template) => template.collection === id);

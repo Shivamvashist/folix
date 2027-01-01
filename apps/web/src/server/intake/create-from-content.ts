@@ -12,6 +12,7 @@ import { headers } from 'next/headers';
 import { type ActionResult, fail, ok } from '@/lib/action-result';
 import { auth } from '@/server/auth/auth';
 import { db } from '@/server/db';
+import { listOffTemplateIds } from '@/server/templates/template-availability';
 
 type CreateFromContentInput = {
   user: { id: string; name: string };
@@ -32,6 +33,10 @@ export async function createFromContent({
   templateId,
   content,
 }: CreateFromContentInput): Promise<ActionResult<{ portfolioId: string }>> {
+  if ((await listOffTemplateIds()).includes(templateId)) {
+    return fail('validation', 'That template is not available any more. Pick another one.');
+  }
+
   const result = await createPortfolioWithinLimit(db, {
     userId: user.id,
     portfolioId,

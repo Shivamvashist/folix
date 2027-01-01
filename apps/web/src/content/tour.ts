@@ -58,7 +58,7 @@ export const TOUR = {
       },
       {
         name: 'You check every word',
-        text: 'Pick one of seventeen templates, then click any line to change it. Switching the look keeps your wording.',
+        text: 'Pick one of twelve templates, then click any line to change it. Switching the look keeps your wording.',
       },
       {
         name: 'You press Publish',
@@ -100,7 +100,7 @@ export const TOUR_CONTENT: PortfolioContent = {
       stack: ['Next.js', 'React', 'TypeScript', 'Postgres'],
       highlights: [
         say('Turns a CV into a page people actually finish reading.'),
-        say('Seventeen templates. One of them has fish.'),
+        say('Twelve templates. One of them has fish.'),
         say('You are looking at it right now, which is very meta of you.'),
       ],
       subsections: [

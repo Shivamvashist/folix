@@ -1,4 +1,4 @@
-import { MAX_PORTFOLIOS_PER_USER, templateIdSchema } from '@folix/schema';
+import { HELD_TEMPLATE_IDS, MAX_PORTFOLIOS_PER_USER, templateIdSchema } from '@folix/schema';
 import { getTemplate } from '@folix/templates';
 import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -17,7 +17,8 @@ type PreviewPageProps = PageProps<'/app/templates/[templateId]'>;
 
 export async function generateMetadata({ params }: PreviewPageProps): Promise<Metadata> {
   const parsed = templateIdSchema.safeParse((await params).templateId);
-  return { title: parsed.success ? `${getTemplate(parsed.data).name} template` : 'Template' };
+  const isKnown = parsed.success && !HELD_TEMPLATE_IDS.includes(parsed.data);
+  return { title: isKnown ? `${getTemplate(parsed.data).name} template` : 'Template' };
 }
 
 export default function TemplatePreviewPage({ params }: PreviewPageProps) {

@@ -10,7 +10,7 @@ const nothing = () => undefined;
 export function AdminNoticesDemo() {
   return (
     <div>
-      <OffTemplateNotice templateId="kiln" onKeep={nothing} onChoose={nothing} />
+      <OffTemplateNotice templateId="weft" onKeep={nothing} onChoose={nothing} />
       <div className="grid gap-4 md:grid-cols-2">
         <TakedownNotice reason="spam" contactEmail={null} />
         <BannedNotice reason="scam" contactEmail={null} />
