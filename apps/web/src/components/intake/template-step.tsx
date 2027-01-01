@@ -10,6 +10,7 @@ import { FittingRoom } from '@/components/intake/fitting-room';
 import { TasteChoice } from '@/components/intake/taste-choice';
 import { TemplateActionBar } from '@/components/intake/template-action-bar';
 import { TemplateChoice } from '@/components/intake/template-choice';
+import { getTasteTiles } from '@/components/tastes/taste-grid';
 import { useTemplates } from '@/components/templates/templates-context';
 import { REDUCED_MOTION, useMediaQuery } from '@/hooks/use-media-query';
 
@@ -44,6 +45,8 @@ export function TemplateStep({
   const { list, isOff } = useTemplates();
   // Picked in the gallery or on an earlier visit, and switched off since.
   const value = picked && !isOff(picked) ? picked : null;
+  // One taste is not a choice. Then the list comes first: it shows their page in every look too.
+  const hasTastes = getTasteTiles(isOff).tiles.length > 1;
   const room = useRef<HTMLElement>(null);
   const answering = useRef<ReturnType<typeof setTimeout>>(undefined);
   const isStill = useMediaQuery(REDUCED_MOTION);
@@ -68,19 +71,23 @@ export function TemplateStep({
     <div>
       {/* Once it is building, nothing here can be changed any more. */}
       <div inert={isCreating}>
-        <TasteChoice value={value} onPick={pickTaste} />
-        <div className="mt-10">
-          <FittingRoom
-            ref={room}
-            content={content}
-            value={value}
-            onChange={onChange}
-            fontClassName={fontClassName}
-          />
-        </div>
-        <h2 className="mt-16 mb-8 font-display text-3xl font-semibold tracking-tight">
-          Or look at all {list.length}
-        </h2>
+        {hasTastes ? (
+          <>
+            <TasteChoice value={value} onPick={pickTaste} />
+            <div className="mt-10">
+              <FittingRoom
+                ref={room}
+                content={content}
+                value={value}
+                onChange={onChange}
+                fontClassName={fontClassName}
+              />
+            </div>
+            <h2 className="mt-16 mb-8 font-display text-3xl font-semibold tracking-tight">
+              Or look at all {list.length}
+            </h2>
+          </>
+        ) : null}
         <TemplateChoice content={content} value={value} onChange={onChange} fontClassName={fontClassName} />
       </div>
       <TemplateActionBar

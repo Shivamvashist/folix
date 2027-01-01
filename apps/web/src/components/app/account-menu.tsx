@@ -10,6 +10,7 @@ import { SIDEBAR_LABEL, SIDEBAR_ROW } from '@/components/app/sidebar-row';
 import { SignOutItem } from '@/components/app/sign-out-item';
 import { ThemeSwitch } from '@/components/app/theme-switch';
 import { UserAvatar } from '@/components/app/user-avatar';
+import { IS_PREMIUM_ON } from '@/config/premium';
 import { ROUTES } from '@/config/routes';
 import { rememberSignedIn } from '@/lib/before-paint';
 import { notePremium } from '@/lib/note-premium';
@@ -25,9 +26,11 @@ type AccountMenuProps = {
 
 type MenuLink = { href: Route; label: string; icon: LucideIcon };
 
-const LINKS: readonly MenuLink[] = [
-  { href: ROUTES.premium, label: 'Premium', icon: Ticket },
+const OWN_LINKS: readonly MenuLink[] = [
+  ...(IS_PREMIUM_ON ? [{ href: ROUTES.premium, label: 'Premium', icon: Ticket }] : []),
   { href: ROUTES.settings, label: 'Settings', icon: Settings },
+];
+const LINKS: readonly MenuLink[] = [
   { href: ROUTES.howItWorks, label: 'See how it works', icon: Play },
   { href: ROUTES.home, label: 'Folix home page', icon: House },
 ];
@@ -107,25 +110,22 @@ export function AccountMenu({ name, email, isAdmin, place }: AccountMenuProps) {
           </div>
         </div>
         <ul className="border-t border-border py-1.5">
-          {[...LINKS.slice(0, 2), ...(isAdmin ? [ADMIN_LINK] : []), ...LINKS.slice(2)].map(
-            ({ href, label, icon: Icon }) => (
-              <li key={href}>
-                {/* The link to the page that is open changes no address, so it closes the menu itself. */}
-                <Link
-                  href={href}
-                  onClick={() => {
-                    if (href === ROUTES.premium)
-                      notePremium({ feature: null, place: 'menu', step: 'opened' });
-                    close();
-                  }}
-                  className={ITEM}
-                >
-                  <Icon aria-hidden="true" />
-                  {label}
-                </Link>
-              </li>
-            ),
-          )}
+          {[...OWN_LINKS, ...(isAdmin ? [ADMIN_LINK] : []), ...LINKS].map(({ href, label, icon: Icon }) => (
+            <li key={href}>
+              {/* The link to the page that is open changes no address, so it closes the menu itself. */}
+              <Link
+                href={href}
+                onClick={() => {
+                  if (href === ROUTES.premium) notePremium({ feature: null, place: 'menu', step: 'opened' });
+                  close();
+                }}
+                className={ITEM}
+              >
+                <Icon aria-hidden="true" />
+                {label}
+              </Link>
+            </li>
+          ))}
         </ul>
         {/* From the tablet up it is in the sidebar. */}
         {place === 'bar' ? <ThemeSwitch className="mb-1.5 md:hidden" /> : null}

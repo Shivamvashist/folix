@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { createContext, type ReactNode, use, useCallback, useMemo, useState } from 'react';
 
 import { PremiumWindow } from '@/components/premium/premium-window';
+import { IS_PREMIUM_ON } from '@/config/premium';
 import { OVERVIEW_QUERY } from '@/hooks/use-app-data';
 import { type Access, FREE_ACCESS } from '@/lib/premium';
 import { notePremium } from '@/lib/note-premium';
@@ -21,10 +22,14 @@ export type PremiumQuestion = {
 const AskContext = createContext<(question: PremiumQuestion) => void>(() => undefined);
 const AccessContext = createContext<Access>(FREE_ACCESS);
 
-/** Holds the one window about premium. It opens when somebody presses something that needs a pass. */
+/**
+ * Holds the one window about premium. It opens when somebody presses something that needs a pass, and never
+ * while premium is switched off.
+ */
 export function PremiumProvider({ children }: { children: ReactNode }) {
   const [asked, setAsked] = useState<{ question: PremiumQuestion; count: number } | null>(null);
   const ask = useCallback((question: PremiumQuestion) => {
+    if (!IS_PREMIUM_ON) return;
     setAsked((last) => ({ question, count: (last?.count ?? 0) + 1 }));
     const { feature, place, templateId } = question;
     notePremium({ feature, place, step: 'seen', detail: templateId });

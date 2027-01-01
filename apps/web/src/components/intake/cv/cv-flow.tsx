@@ -347,7 +347,7 @@ export function CvFlow({ userId, initialTemplateId, fontClassName, readsWithGemi
                     Your page is ready to <Highlight>wear something.</Highlight>
                   </>
                 }
-                description="Pick a taste and see your own page in it. You can switch any time without losing a word."
+                description="Pick a look and see your own page in it. You can switch any time without losing a word."
               >
                 <TemplateStep
                   content={buildContentFromAnswers(answers)}

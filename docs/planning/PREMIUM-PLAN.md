@@ -129,5 +129,6 @@ Before building: a limit for each account and each day on what costs money, as C
 4. Terms: price, refund, what happens at the end. A tax adviser on GST. Vercel's paid plan, because the free one is not for selling.
 5. Write to everybody with a `wanted` event.
 6. One real payment and one real refund by ourselves.
+7. Set `NEXT_PUBLIC_PREMIUM=on` in Vercel and redeploy. Until then there is no sign of premium ([environment.md](../engineering/environment.md)).
 
 Until then a pass can be given by hand: `pnpm premium:give <email> <month|quarter>`.

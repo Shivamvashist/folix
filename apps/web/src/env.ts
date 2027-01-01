@@ -70,6 +70,8 @@ export const env = createEnv({
   client: {
     // Addresses are built by adding a path, so a slash at the end would be doubled.
     NEXT_PUBLIC_APP_URL: z.url().transform((url) => url.replace(/\/+$/, '')),
+    // The one switch for everything about premium. Only `on` switches it on, so forgetting it sells nothing.
+    NEXT_PUBLIC_PREMIUM: z.enum(['on', 'off']).default('off'),
   },
   createFinalSchema: (shape, isServer) =>
     z.object(shape).superRefine((values, context) => {
@@ -82,6 +84,7 @@ export const env = createEnv({
     }),
   experimental__runtimeEnv: {
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+    NEXT_PUBLIC_PREMIUM: process.env.NEXT_PUBLIC_PREMIUM,
   },
   emptyStringAsUndefined: true,
   skipValidation: process.env.SKIP_ENV_VALIDATION === 'true',

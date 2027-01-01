@@ -10,6 +10,7 @@ import { SidebarGroup } from '@/components/editor/sidebar-group';
 import { PremiumMark } from '@/components/premium/premium-mark';
 import { usePremium } from '@/components/premium/premium-provider';
 import { useTemplates } from '@/components/templates/templates-context';
+import { IS_PREMIUM_ON, isComingSoon } from '@/config/premium';
 import { moveInRadioGroup } from '@/lib/radio-keys';
 import { cn } from '@/lib/utils';
 
@@ -20,7 +21,14 @@ export function TemplatePicker({ id }: { id: string }) {
   const setTemplate = useEditorStore((state) => state.setTemplate);
   const { isPremium, ask } = usePremium();
   const selected = getTemplate(templateId);
-  const { collections } = useTemplates();
+  const { collections: all } = useTemplates();
+  // One that is coming soon is only here while the page wears it already.
+  const collections = all
+    .map((collection) => ({
+      ...collection,
+      templates: collection.templates.filter(({ id }) => id === templateId || !isComingSoon(id, isPremium)),
+    }))
+    .filter(({ templates }) => templates.length > 0);
   /** The place of each template in the whole list, so the tiles are dealt one after another. */
   const order = collections.flatMap((collection) => collection.templates.map((template) => template.id));
 
@@ -72,7 +80,7 @@ export function TemplatePicker({ id }: { id: string }) {
                     <span className="truncate font-display text-sm font-semibold tracking-tight">
                       {template.name}
                     </span>
-                    {!isPremium && isPremiumTemplate(template.id) ? (
+                    {IS_PREMIUM_ON && !isPremium && isPremiumTemplate(template.id) ? (
                       <PremiumMark className="ml-auto" />
                     ) : null}
                   </motion.button>
@@ -85,7 +93,12 @@ export function TemplatePicker({ id }: { id: string }) {
       <p id="template-description" className="mt-4 text-sm text-muted-foreground">
         <span className="font-medium text-foreground">{selected.name}.</span> {selected.description}
       </p>
-      {!isPremium && isPremiumTemplate(templateId) ? (
+      {isComingSoon(templateId, isPremium) ? (
+        <p className="mt-3 rounded-2xl bg-muted p-3.5 text-sm leading-snug">
+          {selected.name} is coming soon. A page that is live in it stays as it is. To put a new one online,
+          pick another template for now.
+        </p>
+      ) : !isPremium && isPremiumTemplate(templateId) ? (
         <div className="mt-3 flex items-start gap-3 rounded-2xl bg-pass p-3.5 text-sm leading-snug text-pass-foreground">
           <span aria-hidden="true" className="foil foil-light mt-0.5 h-9 w-2 shrink-0 rounded-[3px]" />
           <p>

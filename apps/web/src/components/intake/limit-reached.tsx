@@ -5,13 +5,14 @@ import { PremiumLink } from '@/components/premium/premium-link';
 import { PremiumScene } from '@/components/premium/premium-scene';
 import { LinkButton } from '@/components/shared/link-button';
 import { Panel } from '@/components/shared/panel';
+import { IS_PREMIUM_ON } from '@/config/premium';
 import { ROUTES } from '@/config/routes';
 
 type LimitReachedProps = { isPremium: boolean; limit: number };
 
 /** Shown instead of an intake flow when the account already has as many portfolios as it can have. */
 export function LimitReached({ isPremium, limit }: LimitReachedProps) {
-  if (isPremium) {
+  if (isPremium || !IS_PREMIUM_ON) {
     return (
       <Panel tone="dashed" className="mx-auto max-w-xl text-center">
         <h1 className="font-display text-2xl font-semibold tracking-tight">All {limit} places are taken</h1>

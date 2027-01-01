@@ -1,5 +1,6 @@
 import { SLUG_HOLD_DAYS } from '@folix/schema';
 
+import { IS_PREMIUM_ON } from '@/config/premium';
 import { SITE } from '@/config/site';
 import type { LegalDocument } from '@/content/legal';
 
@@ -77,7 +78,11 @@ export function getPrivacy({ readsCvWithGemini }: { readsCvWithGemini: boolean }
         short: 'Numbers per day, and nothing about you.',
         body: [
           'We count how many visits our own pages get each day, which part of the site they begin on, and what kind of place they come from: a search engine, a social network, a portfolio, another site, or nowhere we know. Your browser works out that one word and sends only that. We never receive the address you came from through it, and we do not keep who you are.',
-          'When you come across something that needs a premium pass, we note what it was, where, and whether you wanted one. It tells us what is worth building, and whom to write to when passes go on sale. We keep it for 13 months.',
+          ...(IS_PREMIUM_ON
+            ? [
+                'When you come across something that needs a premium pass, we note what it was, where, and whether you wanted one. It tells us what is worth building, and whom to write to when passes go on sale. We keep it for 13 months.',
+              ]
+            : []),
         ],
       },
       {

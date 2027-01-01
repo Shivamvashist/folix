@@ -1,9 +1,11 @@
 import { findWantedPass } from '@folix/db';
 import { PASS_IDS } from '@folix/schema';
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { PremiumScreen } from '@/components/premium/premium-screen';
+import { IS_PREMIUM_ON } from '@/config/premium';
 import { ROUTES } from '@/config/routes';
 import { requireUser } from '@/server/auth/session';
 import { db } from '@/server/db';
@@ -28,6 +30,8 @@ async function Premium() {
     listMyPortfolios(),
   ]);
   const { isPremium, endsAt, daysLeft } = access;
+  // Switched off, it is only there for somebody whose pass is running.
+  if (!IS_PREMIUM_ON && !isPremium) notFound();
   return (
     <PremiumScreen
       name={user.name.trim() || user.email.split('@')[0] || 'You'}

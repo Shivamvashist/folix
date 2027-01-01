@@ -3,12 +3,14 @@
 import { createDemoContent, type TemplateId, type Theme } from '@folix/schema';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 
+import { usePremium } from '@/components/premium/premium-provider';
 import { type CollectionChoice, CollectionFilter } from '@/components/templates/collection-filter';
 import { DEMO_THEME } from '@/components/templates/demo-theme';
 import { MoodPad } from '@/components/templates/mood-pad';
 import { TemplateCard, toCardId } from '@/components/templates/template-card';
 import { useTemplates } from '@/components/templates/templates-context';
 import { type Look, TryOnBar } from '@/components/templates/try-on-bar';
+import { isComingSoon } from '@/config/premium';
 
 type TemplateGalleryProps = {
   fontClassName: string;
@@ -63,7 +65,16 @@ export function TemplateGallery({ fontClassName, canCreate }: TemplateGalleryPro
     setFound(templateId);
   }
 
-  const collections = useTemplates().collections.filter(({ id }) => choice === 'all' || choice === id);
+  const { isPremium } = usePremium();
+  const collections = useTemplates()
+    .collections.filter(({ id }) => choice === 'all' || choice === id)
+    // What can be had leads, and what is coming soon stands behind it.
+    .map((collection) => ({
+      ...collection,
+      templates: [...collection.templates].sort(
+        (a, b) => Number(isComingSoon(a.id, isPremium)) - Number(isComingSoon(b.id, isPremium)),
+      ),
+    }));
 
   return (
     // The font class covers the controls too: they show a font in its own letters.

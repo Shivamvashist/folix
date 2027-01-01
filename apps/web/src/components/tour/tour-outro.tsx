@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { Container } from '@/components/layout/container';
 import { LinkButton } from '@/components/shared/link-button';
 import { Highlight, Note } from '@/components/shared/marks';
+import { IS_PREMIUM_ON } from '@/config/premium';
 import { ROUTES } from '@/config/routes';
 import { TOUR } from '@/content/tour';
 
@@ -28,6 +29,7 @@ export function TourOutro() {
               {outro.more}
             </LinkButton>
           </div>
+          {IS_PREMIUM_ON ? null : <p className="mt-5 text-sm text-muted-foreground">{outro.soon}</p>}
         </div>
         <ol className="divide-y divide-border border-y border-border">
           {outro.steps.map((step, index) => (

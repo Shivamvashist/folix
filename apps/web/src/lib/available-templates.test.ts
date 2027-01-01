@@ -7,7 +7,7 @@ import * as marketing from '@/content/marketing';
 import * as tour from '@/content/tour';
 import { getAvailableTemplates } from '@/lib/available-templates';
 
-const NUMBERS = ['ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen'];
+const NUMBERS = /\b(five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|\d+) templates\b/i;
 
 describe('templates that are held back', () => {
   it('are in no list a person can see', () => {
@@ -28,11 +28,7 @@ describe('templates that are held back', () => {
     }
   });
 
-  it('are not counted in any text', () => {
-    const count = NUMBERS[RELEASED_TEMPLATE_IDS.length - 10];
-    const named = JSON.stringify([marketing, tour]).match(/\b\w+(?= templates\b)/gi) ?? [];
-    const numbers = named.map((word) => word.toLowerCase()).filter((word) => NUMBERS.includes(word));
-    expect(numbers.length).toBeGreaterThan(0);
-    expect(new Set(numbers)).toEqual(new Set([count]));
+  it('are not counted in any text: how many can be had depends on the switch for premium', () => {
+    expect(JSON.stringify([marketing, tour])).not.toMatch(NUMBERS);
   });
 });

@@ -4,6 +4,7 @@ import { recordPremiumEvent } from '@folix/db';
 import { PASS_IDS } from '@folix/schema';
 import { z } from 'zod';
 
+import { IS_PREMIUM_ON } from '@/config/premium';
 import { type ActionResult, fail, ok } from '@/lib/action-result';
 import { requireUser } from '@/server/auth/session';
 import { db } from '@/server/db';
@@ -17,6 +18,7 @@ const inputSchema = z.strictObject({ pass: z.enum(PASS_IDS) });
  */
 export async function wantPassAction(input: unknown): Promise<ActionResult> {
   const user = await requireUser();
+  if (!IS_PREMIUM_ON) return fail('forbidden', 'This is coming soon.');
   const overuse = await limitAction('wantPass', user.id);
   if (overuse) return overuse;
   const parsed = inputSchema.safeParse(input);

@@ -1,5 +1,6 @@
 import { SLUG_HOLD_DAYS } from '@folix/schema';
 
+import { IS_PREMIUM_ON } from '@/config/premium';
 import { SITE } from '@/config/site';
 import type { LegalDocument } from '@/content/legal';
 
@@ -74,7 +75,9 @@ export const TERMS: LegalDocument = {
       title: 'The service',
       short: 'Free to use, and offered as it is.',
       body: [
-        'Making, editing and publishing a page on Folix is free. Some things need a premium pass. Passes are not on sale yet. When they are, you will see the price before you pay, and a pass will end by itself: nothing will be charged without your agreement.',
+        IS_PREMIUM_ON
+          ? 'Making, editing and publishing a page on Folix is free. Some things need a premium pass. Passes are not on sale yet. When they are, you will see the price before you pay, and a pass will end by itself: nothing will be charged without your agreement.'
+          : 'Making, editing and publishing a page on Folix is free. If something is ever added that costs money, you will see the price before you pay, and nothing will be charged without your agreement.',
         'We work to keep Folix running and your pages online, but we cannot promise it will never fail, change or stop. It is offered as it is, without guarantees. Keep your own copy of anything important: you can download your data in Settings at any time.',
       ],
     },

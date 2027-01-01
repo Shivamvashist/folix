@@ -13,6 +13,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { Suspense, useMemo, useState } from 'react';
 
+import { usePremium } from '@/components/premium/premium-provider';
 import { TemplateTag } from '@/components/premium/template-tag';
 import { Note } from '@/components/shared/marks';
 import { ScrollRow } from '@/components/shared/scroll-row';
@@ -24,6 +25,7 @@ import { LiveTemplate } from '@/components/templates/live-template';
 import { PreviewLoading } from '@/components/templates/preview-loading';
 import { useTemplates } from '@/components/templates/templates-context';
 import { buttonVariants } from '@/components/ui/button';
+import { isComingSoon } from '@/config/premium';
 import { getTemplatePreviewRoute, ROUTES } from '@/config/routes';
 import { withTemplateParam } from '@/lib/template-param';
 import { cn } from '@/lib/utils';
@@ -45,6 +47,8 @@ export function TemplatePreview({ templateId, fontClassName, canCreate }: Templa
   const [avatar, setAvatar] = useState<AvatarId>(DEMO_THEME.avatar);
   const template = getTemplate(templateId);
   const { collections } = useTemplates();
+  const { isPremium } = usePremium();
+  const canUse = canCreate && !isComingSoon(templateId, isPremium);
 
   const theme = { accent, avatar, ...(font ? { fonts: { heading: font } } : {}) };
 
@@ -84,7 +88,7 @@ export function TemplatePreview({ templateId, fontClassName, canCreate }: Templa
 
         <TemplateTag templateId={templateId} place="template" className="ml-2" />
         <Note className="hidden px-2 md:block">example content</Note>
-        {canCreate ? (
+        {canUse ? (
           <Link
             href={withTemplateParam(ROUTES.newPortfolio, template.id)}
             className={buttonVariants({ variant: 'brand', size: 'sm' })}

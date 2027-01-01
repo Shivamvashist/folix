@@ -2,6 +2,7 @@ import { recordPremiumEvent } from '@folix/db';
 import { PREMIUM_FEATURES, PREMIUM_PLACES, templateIdSchema } from '@folix/schema';
 import { z } from 'zod';
 
+import { IS_PREMIUM_ON } from '@/config/premium';
 import { getCurrentUser } from '@/server/auth/session';
 import { db } from '@/server/db';
 import { isFromOwnPage, readSmallBody } from '@/server/http/request-guard';
@@ -23,7 +24,7 @@ const MAX_BODY_BYTES = 200;
  */
 export async function POST(request: Request): Promise<Response> {
   const done = new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
-  if (!isFromOwnPage(request)) return done;
+  if (!IS_PREMIUM_ON || !isFromOwnPage(request)) return done;
   try {
     const parsed = bodySchema.safeParse(JSON.parse((await readSmallBody(request, MAX_BODY_BYTES)) ?? ''));
     const user = parsed.success ? await getCurrentUser() : null;

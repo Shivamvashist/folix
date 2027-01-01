@@ -82,6 +82,7 @@ export async function OpenPortfolio({ params, isLaunch = false }: OpenPortfolioP
             isPublished: portfolio.status === 'published',
             offTemplate: off.includes(stored.templateId) ? stored.templateId : null,
             isUpToDate,
+            liveTemplateId: live?.templateId ?? null,
             isSearchHidden: portfolio.isSearchHidden,
             hidesBadge: portfolio.hidesBadge,
             acceptsMessages: portfolio.acceptsMessages,

@@ -11,6 +11,7 @@
       "env": [
         "SKIP_ENV_VALIDATION",
         "NEXT_PUBLIC_APP_URL",
+        "NEXT_PUBLIC_PREMIUM",
         "DATABASE_URL",
         "BETTER_AUTH_SECRET",
         "GOOGLE_CLIENT_ID",

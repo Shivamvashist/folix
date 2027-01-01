@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import { SIDEBAR_LABEL, SIDEBAR_ROW } from '@/components/app/sidebar-row';
 import { usePremium } from '@/components/premium/premium-provider';
+import { IS_PREMIUM_ON } from '@/config/premium';
 import { ROUTES } from '@/config/routes';
 import { FOIL_HANDLERS } from '@/lib/foil-light';
 import { notePremium } from '@/lib/note-premium';
@@ -21,7 +22,7 @@ export function PremiumRow() {
   const isHere = usePathname() === ROUTES.premium;
   const [now] = useState(Date.now);
   const daysLeft = getDaysLeft(access, now);
-  if (access.isPremium && !isEndingSoon(daysLeft)) return null;
+  if (!IS_PREMIUM_ON || (access.isPremium && !isEndingSoon(daysLeft))) return null;
   const label =
     daysLeft === null ? 'Premium' : daysLeft === 1 ? 'Your pass ends today' : `${daysLeft} days left`;
 

@@ -23,6 +23,7 @@ import { ViewBar } from '@/components/editor/view-bar';
 import { LaunchScreen } from '@/components/launch/launch-screen';
 import { usePremium } from '@/components/premium/premium-provider';
 import { useTemplates } from '@/components/templates/templates-context';
+import { IS_PREMIUM_ON, isComingSoon } from '@/config/premium';
 import { getPortfolioEditorRoute } from '@/config/routes';
 import { type SaveFailure, useAutosave } from '@/hooks/use-autosave';
 import { useEditorMode } from '@/hooks/use-editor-mode';
@@ -42,6 +43,8 @@ type EditorPortfolio = EditorDocument & {
   isPublished: boolean;
   /** The live page is the same as the draft. */
   isUpToDate: boolean;
+  /** What the public page wears as this opens. Null while there is none. */
+  liveTemplateId: TemplateId | null;
   isSearchHidden: boolean;
   /** Without "Made with Folix". Counts only with a pass. */
   hidesBadge: boolean;
@@ -143,8 +146,11 @@ export function PortfolioEditor({ portfolio, fontClassName, isLaunch = false }: 
   };
   const { isPremium, ask } = usePremium();
   const { templateId } = document;
-  const askForPass =
-    isPremiumTemplate(templateId) && !isPremium
+  // A page that is live in a template that is coming soon goes on as before.
+  const isBlockedSoon = isComingSoon(templateId, isPremium) && templateId !== portfolio.liveTemplateId;
+  const askForPass = isBlockedSoon
+    ? chooseTemplate
+    : IS_PREMIUM_ON && isPremiumTemplate(templateId) && !isPremium
       ? () =>
           ask({
             feature: 'templates',

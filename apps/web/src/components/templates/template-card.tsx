@@ -10,8 +10,10 @@ import { LiveTemplate } from '@/components/templates/live-template';
 import { PeekMeter, usePreviewPeek } from '@/components/templates/preview-peek';
 import { ScaledPreview } from '@/components/templates/scaled-preview';
 import { TemplatePoster } from '@/components/templates/template-poster';
+import { usePremium } from '@/components/premium/premium-provider';
 import { TemplateTag } from '@/components/premium/template-tag';
 import { buttonVariants } from '@/components/ui/button';
+import { isComingSoon } from '@/config/premium';
 import { getTemplatePreviewRoute, ROUTES } from '@/config/routes';
 import { useLinger } from '@/hooks/use-linger';
 import { withTemplateParam } from '@/lib/template-param';
@@ -51,6 +53,8 @@ export function TemplateCard({
   const { progress, handlers } = usePreviewPeek();
   const { isOn: isLookedAt, handlers: lookHandlers } = useLinger();
   const isLive = isTriedOn || isLookedAt;
+  const { isPremium } = usePremium();
+  const canUse = canCreate && !isComingSoon(template.id, isPremium);
 
   return (
     <article
@@ -110,7 +114,7 @@ export function TemplateCard({
           {template.description}
         </p>
         <div className={cn('mt-auto flex flex-wrap gap-2', isWide && 'lg:mt-0')}>
-          {canCreate ? (
+          {canUse ? (
             <Link
               href={withTemplateParam(ROUTES.newPortfolio, template.id)}
               className={buttonVariants({ size: 'sm' })}

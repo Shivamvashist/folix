@@ -326,6 +326,10 @@ A decision belongs here when it is hard to reverse, when someone would otherwise
 285. A live domain is looked at once a day too. After three bad days it stops being the main address, links included, and the first good look brings it back.
 286. When the host cannot answer, we say that we could not look. An error is never shown as "your settings are wrong".
 287. Publishing without a pass stores the fallback, not the choice, when the chosen template is premium or held back and off. Else it would be live for free on the day that template comes back.
+288. Premium has one switch, `NEXT_PUBLIC_PREMIUM`, and it is off unless it says `on`. Folix goes live without a word about passes, and a forgotten setting can never sell something.
+289. While it is off, premium templates are "coming soon" and the rest is not mentioned. Giving them away first and locking them later would feel like a loss.
+290. The switch takes nothing away: a page that is live in a premium template stays and can be updated, and a running pass goes on. One file reads the setting besides `env.ts`, so that Zod stays out of the browser (decision 185).
+291. No text counts the templates. How many can be had depends on the switch.
 
 ## Still open
 

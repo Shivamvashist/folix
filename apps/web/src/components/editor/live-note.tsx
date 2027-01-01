@@ -5,6 +5,7 @@ import { ArrowUpRight, Check, LoaderCircle } from 'lucide-react';
 import { usePageAddress } from '@/components/address/own-address-context';
 import { UnpublishedDot } from '@/components/shared/unpublished-dot';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { IS_PREMIUM_ON } from '@/config/premium';
 import type { LivePage, LiveStatus } from '@/hooks/use-live-page';
 import { cn } from '@/lib/utils';
 
@@ -24,7 +25,8 @@ export function LiveNote({ page }: { page: LivePage }) {
   const { status, problem } = page;
   const address = usePageAddress(page.slug);
   const { title } = WORDS[status];
-  const hint = page.needsPass && status === 'behind' ? 'This template needs a pass.' : WORDS[status].hint;
+  const needsPass = IS_PREMIUM_ON ? 'This template needs a pass.' : 'This template is coming soon.';
+  const hint = page.needsPass && status === 'behind' ? needsPass : WORDS[status].hint;
   const isBehind = status === 'behind' || status === 'waiting' || status === 'failed';
 
   return (

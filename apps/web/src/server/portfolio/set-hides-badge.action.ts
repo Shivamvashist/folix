@@ -8,6 +8,7 @@ import { requireUser } from '@/server/auth/session';
 import { db } from '@/server/db';
 import { refreshPublicPages } from '@/server/portfolio/public-cache';
 import { getAccess } from '@/server/premium/access';
+import { refuseWithoutPass } from '@/server/premium/refuse-without-pass';
 import { limitAction } from '@/server/rate-limit/limit-action';
 
 const inputSchema = z.strictObject({ portfolioId: z.uuid(), hidesBadge: z.boolean() });
@@ -21,7 +22,7 @@ export async function setHidesBadgeAction(input: unknown): Promise<ActionResult>
   if (!parsed.success) return fail('validation', 'That setting is not valid.');
   const { portfolioId, hidesBadge } = parsed.data;
   if (hidesBadge && !(await getAccess(user.id)).isPremium) {
-    return fail('premiumNeeded', 'Leaving out "Made with Folix" needs a pass.');
+    return refuseWithoutPass('Leaving out "Made with Folix" needs a pass.');
   }
 
   const result = await setHidesBadge(db, user.id, portfolioId, hidesBadge);

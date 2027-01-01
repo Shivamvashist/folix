@@ -42,6 +42,7 @@ Each part: plan, build, check, commit. A box is ticked only when it was checked.
 - [x] Tags, the upgrade window, the plan page, the plan in Settings and the sidebar
 - [x] Every time somebody meets a premium feature is stored
 - [x] Ready for a payment provider: one function gives access until a date
+- [x] One switch for all of it, off for the launch
 
 ## 6. Own address
 

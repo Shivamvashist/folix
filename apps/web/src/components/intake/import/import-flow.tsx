@@ -208,7 +208,7 @@ export function ImportFlow({
                     Same you, <Highlight>new clothes.</Highlight>
                   </>
                 }
-                description="Pick a taste and see your own page in it. You can switch any time without losing a word."
+                description="Pick a look and see your own page in it. You can switch any time without losing a word."
               >
                 <TemplateStep
                   content={page}

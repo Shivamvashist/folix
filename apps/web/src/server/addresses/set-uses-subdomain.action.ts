@@ -9,6 +9,7 @@ import { requireUser } from '@/server/auth/session';
 import { db } from '@/server/db';
 import { refreshPublicPages } from '@/server/portfolio/public-cache';
 import { getAccess } from '@/server/premium/access';
+import { refuseWithoutPass } from '@/server/premium/refuse-without-pass';
 import { limitAction } from '@/server/rate-limit/limit-action';
 
 const inputSchema = z.strictObject({ portfolioId: z.uuid(), usesSubdomain: z.boolean() });
@@ -23,7 +24,7 @@ export async function setUsesSubdomainAction(input: unknown): Promise<ActionResu
   const { portfolioId, usesSubdomain } = parsed.data;
   if (usesSubdomain) {
     if (!PAGES_DOMAIN) return fail('conflict', 'These addresses are not open yet.');
-    if (!(await getAccess(user.id)).isPremium) return fail('premiumNeeded', 'This address needs a pass.');
+    if (!(await getAccess(user.id)).isPremium) return refuseWithoutPass('This address needs a pass.');
   }
   const result = await setUsesSubdomain(db, user.id, portfolioId, usesSubdomain);
   if (!result) return fail('notFound', 'This portfolio no longer exists.');

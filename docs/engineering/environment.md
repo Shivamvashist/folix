@@ -9,6 +9,7 @@ Local values go in `apps/web/.env.local` (git-ignored). The template is [`apps/w
 | Variable                | Required | Used for                                | Notes                                                                                                                                                                                                   |
 | ----------------------- | -------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_APP_URL`   | Yes      | Absolute URLs, auth callbacks, metadata | No trailing slash. Sent to the browser.                                                                                                                                                                 |
+| `NEXT_PUBLIC_PREMIUM`   | No       | The switch for premium                  | `on` or `off`. Off when left out. See "The switch for premium" below. Built in, so redeploy after a change.                                                                                             |
 | `DATABASE_URL`          | Yes      | Postgres connection                     | On Neon, use the pooled connection string.                                                                                                                                                              |
 | `DATABASE_URL_UNPOOLED` | No       | Migrations                              | The direct connection. `pnpm db:migrate` prefers it when set.                                                                                                                                           |
 | `BETTER_AUTH_SECRET`    | Yes      | Signing sessions                        | At least 32 characters. `openssl rand -base64 32`. Different per environment.                                                                                                                           |
@@ -27,6 +28,22 @@ Local values go in `apps/web/.env.local` (git-ignored). The template is [`apps/w
 | `VERCEL_TEAM_ID`        | No       | The same                                | Only when the project belongs to a team.                                                                                                                                                                |
 | `ADMIN_API_KEYS`        | No       | The admin API                           | Public keys, `id:read:key` or `id:full:key`, with commas between them. Made by `pnpm admin:keys`. Without it the API answers 404. See [admin-api.md](admin-api.md).                                     |
 | `SKIP_ENV_VALIDATION`   | No       | Skipping validation                     | `true` only for tooling that must load the config without real values. Never in production.                                                                                                             |
+
+## The switch for premium
+
+`NEXT_PUBLIC_PREMIUM` is the one switch for everything that is paid (decisions 288 to 290).
+
+|                                                       | Off (or left out)                                                  | On                                         |
+| ----------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------ |
+| Premium page, menu, tags, windows                     | Not there. `/app/premium` is not found                             | Shown                                      |
+| The premium templates                                 | "Coming soon" in the gallery. Nobody can start or go live with one | Can be tried on, and published with a pass |
+| Own address, hiding the Folix line, 90 days of visits | No word about them                                                 | Shown with a tag, open with a pass         |
+| Portfolios                                            | 2, without mention of more                                         | 2, or 10 with a pass                       |
+| Notes about interest                                  | None are made, and the privacy policy does not mention them        | Made                                       |
+
+Whichever way it stands, nobody loses what they have: a page that is live in a premium template stays and can be updated while the switch is off, and a pass that is running keeps working. You can give yourself one to try things out on the live site (`pnpm premium:give`).
+
+To switch it in Vercel: Settings > Environment Variables, change the value, then redeploy. On your computer: `apps/web/.env.local`, then restart `pnpm dev`. To make one of the five templates free, take it out of `PREMIUM_TEMPLATE_IDS` in `packages/schema/src/premium.ts`.
 
 ## Neon
 

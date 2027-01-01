@@ -4,12 +4,13 @@ import { createPortfolioWithinLimit } from '@folix/db';
 import { DEFAULT_THEME, type PortfolioContent, type TemplateId } from '@folix/schema';
 import { headers } from 'next/headers';
 
+import { IS_PREMIUM_ON } from '@/config/premium';
 import { type ActionResult, fail, ok } from '@/lib/action-result';
 import { auth } from '@/server/auth/auth';
 import { db } from '@/server/db';
 import { getAccess } from '@/server/premium/access';
 import { limitAction } from '@/server/rate-limit/limit-action';
-import { listOffTemplateIds } from '@/server/templates/template-availability';
+import { listClosedTemplateIds } from '@/server/templates/template-availability';
 
 type CreateFromContentInput = {
   user: { id: string; name: string };
@@ -32,11 +33,11 @@ export async function createFromContent({
 }: CreateFromContentInput): Promise<ActionResult<{ portfolioId: string }>> {
   const overuse = await limitAction('createPortfolio', user.id);
   if (overuse) return overuse;
-  if ((await listOffTemplateIds()).includes(templateId)) {
-    return fail('validation', 'That template is not available any more. Pick another one.');
+  const { isPremium, limits } = await getAccess(user.id);
+  if ((await listClosedTemplateIds(isPremium)).includes(templateId)) {
+    return fail('validation', 'That template cannot be picked now. Pick another one.');
   }
 
-  const { isPremium, limits } = await getAccess(user.id);
   const result = await createPortfolioWithinLimit(db, {
     userId: user.id,
     portfolioId,
@@ -47,7 +48,7 @@ export async function createFromContent({
   });
   if (!result.ok) {
     return fail(
-      isPremium ? 'limitReached' : 'premiumNeeded',
+      isPremium || !IS_PREMIUM_ON ? 'limitReached' : 'premiumNeeded',
       `You already have ${limits.portfolios} portfolios. Delete one to make another.`,
     );
   }

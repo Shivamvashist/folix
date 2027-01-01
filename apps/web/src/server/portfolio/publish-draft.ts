@@ -10,6 +10,7 @@ import {
 } from '@folix/schema';
 import { getTemplate } from '@folix/templates';
 
+import { IS_PREMIUM_ON, isComingSoon } from '@/config/premium';
 import { type ActionResult, fail, ok } from '@/lib/action-result';
 import { db } from '@/server/db';
 import { parseStoredPortfolio } from '@/server/portfolio/parse-stored';
@@ -84,9 +85,15 @@ export async function publishDraft({
 
   const { isPremium } = await getAccess(portfolio.userId);
   const snapshot = toPublishable(draft, await listOffTemplateIds(), isPremium);
-  if (isPremiumTemplate(snapshot.templateId) && !isPremium) {
-    const { name } = getTemplate(snapshot.templateId);
+  const { name } = getTemplate(snapshot.templateId);
+  if (IS_PREMIUM_ON && isPremiumTemplate(snapshot.templateId) && !isPremium) {
     return fail('premiumNeeded', `${name} is a premium template. Publishing it needs a pass.`);
+  }
+  // A page that is live in it already goes on as before: there is no pass its owner could get.
+  const isLiveInIt =
+    portfolio.status === 'published' && portfolio.publishedSnapshot?.templateId === snapshot.templateId;
+  if (isComingSoon(snapshot.templateId, isPremium) && !isLiveInIt) {
+    return fail('forbidden', `${name} is coming soon. Pick another template to go live.`);
   }
 
   const result = await publishPortfolio(db, {

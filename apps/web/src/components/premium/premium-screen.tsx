@@ -8,6 +8,7 @@ import { PremiumAnswers } from '@/components/premium/premium-answers';
 import { PremiumFeatures } from '@/components/premium/premium-features';
 import { LinkButton } from '@/components/shared/link-button';
 import { Highlight } from '@/components/shared/marks';
+import { IS_PREMIUM_ON } from '@/config/premium';
 import { ROUTES } from '@/config/routes';
 import { formatDay, formatLongDay } from '@/lib/format';
 import { type Access, isEndingSoon } from '@/lib/premium';
@@ -52,11 +53,12 @@ export function PremiumScreen({ name, email, access, daysLeft, wanted, slug }: P
       ) : (
         <PassChooser name={name} email={email} wanted={wanted} hadPass={access.endsAt !== null} />
       )}
-      {access.endsAt && isEndingSoon(daysLeft) ? (
+      {IS_PREMIUM_ON && access.endsAt && isEndingSoon(daysLeft) ? (
         <PassChooser name={name} email={email} wanted={null} hadPass runsUntil={access.endsAt} />
       ) : null}
       <PremiumFeatures slug={slug} />
-      <PremiumAnswers />
+      {/* They are about getting one. */}
+      {IS_PREMIUM_ON ? <PremiumAnswers /> : null}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { Download } from 'lucide-react';
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
+import { type ReactNode, Suspense } from 'react';
 
 import { ThemeSwitch } from '@/components/app/theme-switch';
 import { SettingsPremium } from '@/components/premium/settings-premium';
@@ -10,6 +10,7 @@ import { ProfileForm } from '@/components/settings/profile-form';
 import { SettingsRow } from '@/components/settings/settings-row';
 import { PageHeader } from '@/components/shared/page-header';
 import { buttonVariants } from '@/components/ui/button';
+import { IS_PREMIUM_ON } from '@/config/premium';
 import { ROUTES } from '@/config/routes';
 import { countMyOtherSessions, requireUser } from '@/server/auth/session';
 import { getMyAccess } from '@/server/premium/access';
@@ -28,15 +29,17 @@ export default function SettingsPage() {
           </Suspense>
         </SettingsRow>
 
-        <SettingsRow
-          id="premium-title"
-          title="Premium"
-          description="What your account can do, and until when."
-        >
-          <Suspense fallback={<div className="h-11 animate-pulse rounded-full bg-muted" />}>
-            <MyPremium />
+        {IS_PREMIUM_ON ? (
+          <PremiumRow>
+            <Suspense fallback={<div className="h-11 animate-pulse rounded-full bg-muted" />}>
+              <MyPremium />
+            </Suspense>
+          </PremiumRow>
+        ) : (
+          <Suspense fallback={null}>
+            <MyRunningPass />
           </Suspense>
-        </SettingsRow>
+        )}
 
         <SettingsRow
           id="appearance-title"
@@ -87,9 +90,28 @@ async function Profile() {
   return <ProfileForm initialName={user.name} email={user.email} />;
 }
 
+function PremiumRow({ children }: { children: ReactNode }) {
+  return (
+    <SettingsRow id="premium-title" title="Premium" description="What your account can do, and until when.">
+      {children}
+    </SettingsRow>
+  );
+}
+
 async function MyPremium() {
   await requireUser(ROUTES.settings);
   return <SettingsPremium access={await getMyAccess()} />;
+}
+
+/** While premium is switched off: only for somebody whose pass is running. */
+async function MyRunningPass() {
+  await requireUser(ROUTES.settings);
+  const access = await getMyAccess();
+  return access.isPremium ? (
+    <PremiumRow>
+      <SettingsPremium access={access} />
+    </PremiumRow>
+  ) : null;
 }
 
 async function DeleteMyAccount() {

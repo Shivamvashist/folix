@@ -16,6 +16,7 @@ import { usePremium } from '@/components/premium/premium-provider';
 import { LiveTemplate } from '@/components/templates/live-template';
 import { ScaledPreview } from '@/components/templates/scaled-preview';
 import { TemplatePoster } from '@/components/templates/template-poster';
+import { IS_PREMIUM_ON } from '@/config/premium';
 import { useAddress } from '@/hooks/use-address';
 import { REDUCED_MOTION } from '@/hooks/use-media-query';
 import { usePublishPortfolio } from '@/hooks/use-publish-portfolio';
@@ -134,7 +135,7 @@ export function LaunchScreen({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isSending || !address.isFree) return;
-    if (isPremiumTemplate(templateId) && !isPremium) {
+    if (IS_PREMIUM_ON && isPremiumTemplate(templateId) && !isPremium) {
       ask({
         feature: 'templates',
         place: 'launch',

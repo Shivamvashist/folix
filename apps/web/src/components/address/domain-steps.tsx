@@ -8,6 +8,7 @@ import { LookRing } from '@/components/address/look-ring';
 import { RemoveDomain } from '@/components/address/remove-domain';
 import { usePremium } from '@/components/premium/premium-provider';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { IS_PREMIUM_ON } from '@/config/premium';
 
 const WORDS = ['no', 'one', 'two', 'three', 'four'];
 
@@ -27,19 +28,23 @@ export function DomainSteps({ titleId, onChange }: { titleId: string; onChange: 
           tabIndex={-1}
           className="font-display text-2xl leading-tight font-semibold tracking-tight text-balance break-words outline-none sm:text-[1.75rem]"
         >
-          {domain?.hostname} waits for a pass
+          {domain?.hostname} {IS_PREMIUM_ON ? 'waits for a pass' : 'is not in use'}
         </h2>
         <p className="mt-2.5 leading-relaxed text-muted-foreground">
-          Your pass ended before the domain was ready. With a new one we go on where you left off: what you
-          have added to its settings stays there.
+          Your pass ended before the domain was ready.{' '}
+          {IS_PREMIUM_ON
+            ? 'With a new one we go on where you left off: what you have added to its settings stays there.'
+            : 'Your page stays at its free address.'}
         </p>
-        <Button
-          size="lg"
-          className="mt-6 max-sm:w-full"
-          onClick={() => ask({ feature: 'address', place: 'publish' })}
-        >
-          See the passes
-        </Button>
+        {IS_PREMIUM_ON ? (
+          <Button
+            size="lg"
+            className="mt-6 max-sm:w-full"
+            onClick={() => ask({ feature: 'address', place: 'publish' })}
+          >
+            See the passes
+          </Button>
+        ) : null}
         <div className="mt-6 border-t border-border pt-3">
           <RemoveDomain hostname={domain?.hostname ?? ''} isLive={false} />
         </div>

@@ -1,3 +1,4 @@
+import { IS_PREMIUM_ON } from '@/config/premium';
 import type { PremiumMoment } from '@/lib/premium';
 
 /**
@@ -5,6 +6,7 @@ import type { PremiumMoment } from '@/lib/premium';
  * interest"). It gets there when the page changes, and nobody waits for it or hears of a failure.
  */
 export function notePremium(moment: PremiumMoment): void {
+  if (!IS_PREMIUM_ON) return;
   void fetch('/api/premium/events', {
     method: 'POST',
     keepalive: true,

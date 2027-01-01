@@ -11,6 +11,7 @@ import { PremiumMark } from '@/components/premium/premium-mark';
 import { usePremium } from '@/components/premium/premium-provider';
 import { ChoicePills } from '@/components/shared/choice-pills';
 import { Panel } from '@/components/shared/panel';
+import { IS_PREMIUM_ON } from '@/config/premium';
 import { ACTIVITY_RANGES, type ActivityRange, addDays, sum, summarisePeriod } from '@/lib/activity';
 import { formatCount, formatWeekday, plural } from '@/lib/format';
 import type { Activity, PageActivity } from '@/server/engagement/activity-data';
@@ -32,6 +33,7 @@ type ActivityBoardProps = Activity & {
 export function ActivityBoard({ days, pages, children }: ActivityBoardProps) {
   const { isPremium, ask } = usePremium();
   const { statsDays } = getLimits(isPremium);
+  const ranges = ACTIVITY_RANGES.filter((days) => IS_PREMIUM_ON || days <= statsDays);
   const [range, setRange] = useState<ActivityRange>(30);
   const [selected, setSelected] = useState<string>(ALL);
   const shown = selected === ALL ? pages : pages.filter((page) => page.id === selected);
@@ -52,7 +54,7 @@ export function ActivityBoard({ days, pages, children }: ActivityBoardProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ChoicePills
           label="How far back"
-          options={ACTIVITY_RANGES.map((value) => ({
+          options={ranges.map((value) => ({
             value,
             label: (
               <>

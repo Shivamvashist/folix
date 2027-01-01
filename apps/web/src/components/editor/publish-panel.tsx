@@ -217,15 +217,12 @@ export function PublishPanel({
         <p className="mt-3 text-sm text-muted-foreground">Nothing is public until you publish.</p>
       )}
 
-      <div className="mt-4 border-t border-border pt-4">
-        <AddressSetting slug={claimedSlug} />
-      </div>
+      {/* They bring their own line above them, or are not there at all. */}
+      <AddressSetting slug={claimedSlug} className="mt-4 border-t border-border pt-4" />
 
       <div className="mt-4 border-t border-border pt-3">
         <SearchVisibility portfolioId={portfolioId} initialIsSearchHidden={isInitiallySearchHidden} />
-        <div className="mt-3">
-          <BadgeSetting portfolioId={portfolioId} initialHidesBadge={initialHidesBadge} />
-        </div>
+        <BadgeSetting portfolioId={portfolioId} initialHidesBadge={initialHidesBadge} className="mt-3" />
       </div>
 
       <div className="mt-4 border-t border-border pt-4">

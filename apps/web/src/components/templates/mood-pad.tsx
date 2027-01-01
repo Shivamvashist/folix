@@ -6,8 +6,10 @@ import { ArrowDown } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { type PointerEvent, useRef, useState } from 'react';
 
+import { usePremium } from '@/components/premium/premium-provider';
 import { useTemplates } from '@/components/templates/templates-context';
 import { Button } from '@/components/ui/button';
+import { isComingSoon } from '@/config/premium';
 import { cn } from '@/lib/utils';
 
 type MoodPadProps = {
@@ -42,7 +44,9 @@ export function MoodPad({ onShow }: MoodPadProps) {
   const padRef = useRef<HTMLDivElement>(null);
   const [mood, setMood] = useState(START);
   const [isDragging, setIsDragging] = useState(false);
-  const { list } = useTemplates();
+  const { isPremium } = usePremium();
+  // It answers "which one is for me", so it leaves out what cannot be had yet.
+  const list = useTemplates().list.filter(({ id }) => !isComingSoon(id, isPremium));
   const match = getClosest(list, mood);
   if (!match) return null;
 

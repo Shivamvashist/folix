@@ -12,6 +12,7 @@ import { LinkButton } from '@/components/shared/link-button';
 import { Highlight } from '@/components/shared/marks';
 import { PageHeader } from '@/components/shared/page-header';
 import { Panel } from '@/components/shared/panel';
+import { IS_PREMIUM_ON } from '@/config/premium';
 import { ROUTES } from '@/config/routes';
 import { useOverview, usePulse } from '@/hooks/use-app-data';
 import { sum } from '@/lib/activity';
@@ -121,7 +122,7 @@ export function PortfoliosScreen() {
             />
           </li>
         ) : null}
-        {!hasRoom && !isPremium ? (
+        {IS_PREMIUM_ON && !hasRoom && !isPremium ? (
           <li className="min-w-0 lg:max-2xl:col-span-2">
             <MorePortfolios />
           </li>

@@ -15,6 +15,7 @@ import { requireUser } from '@/server/auth/session';
 import { db } from '@/server/db';
 import { expireHost, refreshPublicPages } from '@/server/portfolio/public-cache';
 import { getAccess } from '@/server/premium/access';
+import { refuseWithoutPass } from '@/server/premium/refuse-without-pass';
 import { limitAction } from '@/server/rate-limit/limit-action';
 
 const inputSchema = z.strictObject({
@@ -34,7 +35,7 @@ export async function connectDomainAction(input: unknown): Promise<ActionResult<
   if (!parsed.success) return fail('validation', 'Write the domain like shivam.com.');
   const { portfolioId, domain } = parsed.data;
   if (!CAN_CONNECT_DOMAINS) return fail('conflict', 'Own domains are not open yet.');
-  if (!(await getAccess(user.id)).isPremium) return fail('premiumNeeded', 'Your own domain needs a pass.');
+  if (!(await getAccess(user.id)).isPremium) return refuseWithoutPass('Your own domain needs a pass.');
 
   const read = readName(domain);
   if (!read.ok) return fail('validation', read.problem);

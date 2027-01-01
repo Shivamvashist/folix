@@ -5,11 +5,13 @@ import {
   DEFAULT_TEMPLATE_ID,
   HELD_TEMPLATE_IDS,
   isPremiumTemplate,
+  TEMPLATE_IDS,
   type TemplateId,
   templateIdSchema,
 } from '@folix/schema';
 import { cacheLife, cacheTag, revalidateTag } from 'next/cache';
 
+import { isComingSoon } from '@/config/premium';
 import { db } from '@/server/db';
 
 /** On everything that depends on which templates are on, the public pages included. */
@@ -30,6 +32,12 @@ export async function listOffTemplateIds(): Promise<TemplateId[]> {
     return parsed.success && parsed.data !== DEFAULT_TEMPLATE_ID ? [parsed.data] : [];
   });
   return [...new Set([...HELD_TEMPLATE_IDS, ...switchedOff])];
+}
+
+/** What a new page cannot start with: the templates that are off, and those that are coming soon. */
+export async function listClosedTemplateIds(isPremium: boolean): Promise<TemplateId[]> {
+  const soon = TEMPLATE_IDS.filter((id) => isComingSoon(id, isPremium));
+  return [...new Set([...(await listOffTemplateIds()), ...soon])];
 }
 
 /** After a switch, outside a server action. Every page looks again, so none keeps a template that is off. */
