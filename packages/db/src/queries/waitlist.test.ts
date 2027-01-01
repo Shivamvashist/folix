@@ -5,7 +5,7 @@ import type { Database } from '../client';
 import { siteVisits, waitlist } from '../schema';
 import { createTestDb } from '../testing/create-test-db';
 import { recordSiteVisit } from './usage';
-import { joinWaitlist } from './waitlist';
+import { countWaitlist, joinWaitlist } from './waitlist';
 
 let db: Database;
 let close: () => Promise<void>;
@@ -31,6 +31,11 @@ describe('the waitlist', () => {
     expect(await db.select(answers).from(waitlist)).toEqual([
       { name: 'Shivam', price: 0, feedback: 'More fish' },
     ]);
+  });
+
+  it('counts people and not tries', async () => {
+    await joinWaitlist(db, entry);
+    expect(await countWaitlist(db)).toBe(1);
   });
 
   it('refuses a price out of range', async () => {

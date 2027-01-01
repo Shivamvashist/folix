@@ -42,7 +42,7 @@ export {
   type TemplateUse,
 } from './queries/template-settings';
 export { recordSiteVisit, recordUserDay, type SiteVisit } from './queries/usage';
-export { joinWaitlist, type WaitlistEntry } from './queries/waitlist';
+export { countWaitlist, joinWaitlist, type WaitlistEntry } from './queries/waitlist';
 export {
   createPortfolioWithinLimit,
   deletePortfolio,

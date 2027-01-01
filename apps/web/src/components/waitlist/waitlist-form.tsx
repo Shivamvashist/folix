@@ -8,6 +8,8 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { KeyButton } from '@/components/shared/key-button';
 import { focusWaitlist } from '@/components/waitlist/focus-waitlist';
 import { useWaitlist } from '@/components/waitlist/use-waitlist';
+import { useWaitlistCount } from '@/components/waitlist/use-waitlist-count';
+import { WaitlistCounter } from '@/components/waitlist/waitlist-counter';
 import { WaitlistPaper } from '@/components/waitlist/waitlist-paper';
 import { WaitlistTicket } from '@/components/waitlist/waitlist-ticket';
 import { WAITLIST_FORM_ID } from '@/config/routes';
@@ -25,6 +27,7 @@ const SWALLOW_FOR = 0.6;
  */
 export function WaitlistForm() {
   const waitlist = useWaitlist();
+  const { count, addOne } = useWaitlistCount();
   const { draft, isReady, isSending, hasJoined, failure } = waitlist;
   /** The ticket comes once the sheet is all the way in. */
   const [hasTicket, setHasTicket] = useState(false);
@@ -70,6 +73,7 @@ export function WaitlistForm() {
     // Held at this height, so nothing moves while the sheet goes in.
     const height = opening.current?.offsetHeight ?? 0;
     if (!(await waitlist.send())) return;
+    addOne();
     if (opening.current) opening.current.style.height = `${height}px`;
     if (isStill) setHasTicket(true);
   }
@@ -126,13 +130,14 @@ export function WaitlistForm() {
             aria-hidden="true"
             className="absolute inset-0 rounded-[inherit] shadow-[inset_0_0.25rem_0_color-mix(in_oklab,var(--brand),white_55%),inset_0_-0.5rem_0_color-mix(in_oklab,var(--brand),var(--brand-foreground)_18%)]"
           />
+          <WaitlistCounter count={count} />
           <KeyButton
             type="submit"
             tone="machine"
             isDown={isSending || hasJoined}
             aria-disabled={!isReady || isSending || hasJoined}
             className={cn(
-              'relative mt-1.5 h-13 w-full text-lg transition-opacity duration-300',
+              'relative mt-5 h-13 w-full text-lg transition-opacity duration-300',
               !isReady && !hasJoined && 'opacity-45',
             )}
           >
