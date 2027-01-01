@@ -41,8 +41,11 @@ const RATE_LIMITS = {
   accountExport: { max: 10, windowSeconds: HOUR },
   /** Per visitor. */
   report: { max: 10, windowSeconds: HOUR },
-  /** Per visitor. A whole college or phone network can be behind one address. */
-  waitlist: { max: 100, windowSeconds: HOUR },
+  /**
+   * Per visitor, and low on purpose. A whole college or phone network can be behind one address: raise it
+   * if people there are turned away.
+   */
+  waitlist: { max: 10, windowSeconds: HOUR },
   /** Per visitor, over all pages. */
   view: { max: 120, windowSeconds: HOUR },
   /** Per visitor, over all of Folix. */
