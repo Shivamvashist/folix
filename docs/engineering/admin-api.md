@@ -97,7 +97,7 @@ All below `/api/admin/v1`. A window is `from`, `to` (days, UTC, both count) and 
 | `GET /ai/calls`                         | Single calls with their cost                                                                                                                                         |
 | `PUT /ai/prices`                        | What a model costs from a moment on. Older calls keep the price of their time                                                                                        |
 | `GET /users`                            | Accounts. `search` looks at name, email, id and page address. `filter`: `all`, `banned`, `takenDown`, `admin`                                                        |
-| `GET /users/:id`                        | One account: its pages with their figures, AI use, and what admins did with it                                                                                       |
+| `GET /users/:id`                        | One account: its pages with their figures, AI use, and what admins did with it. `canBeRestored` on a page says whether `restored` would work                         |
 | `PUT /users/:id/status`                 | `banned` (with a `reason`) or `active`                                                                                                                               |
 | `PUT /users/:id/pages/:pageId/status`   | `takenDown` (with a `reason`), `restored` (it was a mistake) or `released` (the owner may publish again). A page of another account is "not found"                   |
 | `GET /templates`, `PUT /templates/:id`  | Which templates are on. `isLive`                                                                                                                                     |
@@ -106,6 +106,8 @@ All below `/api/admin/v1`. A window is `from`, `to` (days, UTC, both count) and 
 
 Every change needs a `note` of 3 to 500 characters. It is kept in the log and never shown to the person.
 
+**Sending the same change twice does no harm.** The second answer is `changed: false`, and the log gets no second line. That also goes for `restored` and `released`. When the state has moved on in another way, such as `restored` for a page its owner has since taken offline, the answer is 409 with the reason. A page that is already down stays as it is: another reason for it changes nothing.
+
 **Never in an answer:** sessions, network addresses, provider tokens, the text of messages, and the content of portfolios beyond the name.
 
 ## 5. What the changes do
@@ -113,6 +115,7 @@ Every change needs a `note` of 3 to 500 characters. It is kept in the log and ne
 - **Ban.** One date and one reason on the account. The person is signed out everywhere at once and cannot sign in again: the sign-in page says that they are banned, why, and where to write. Their pages, redirects, visit counts and message forms are off while the ban lasts. Nothing is deleted, and lifting it brings everything back. An admin cannot be banned, and a banned person cannot be made an admin. The ban is shown only to somebody who has proved that the account is theirs, never for typing in an email address.
 - **Takedown.** The page answers 404 at once. The owner sees why in the editor and on the card, keeps the draft, and cannot publish anything until it ends.
 - **Template off.** Nobody can choose it any more, and pages in it wear Ink at once. The owner is told on the card and in the editor, and can keep Ink or pick another. An editor that is open hears of it with its next save. The choice itself is kept, so switching the template on again brings the pages back, except those that were changed in the meantime. Ink cannot be switched off: the code refuses, and so does the database.
+- **Reports dismissed.** They are closed without touching the page, and the log names the owner of the page, so it stands in that person's history.
 - **The log** (`admin_audit`) is written in the same transaction as the change, so neither exists without the other. The database refuses to change or delete a row.
 
 ## 6. How the figures are made

@@ -4,18 +4,18 @@ One master panel, in a repository of its own, where every project of ours has it
 
 ## 1. Where things are
 
-| Part                                                            | State                                                                           |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Signed API in Folix, with keys, limits and a log                | **Built**                                                                       |
-| Figures over time, for any window                               | **Built**                                                                       |
-| AI use and cost, in all and per request                         | **Built**                                                                       |
-| Accounts: list, search, look at one, ban and unban              | **Built**                                                                       |
-| Taking down and putting back a page, inside its owner's account | **Built**                                                                       |
-| Templates on and off, with Ink as the fallback                  | **Built**                                                                       |
-| What people see: banned, page taken down, template taken down   | **Built**                                                                       |
-| The panel itself                                                | Built for looking, in the repository Master-Control. Changing things comes next |
-| Notifications                                                   | Planned (section 5)                                                             |
-| Plans, prices, payments, monthly run rate, what sells           | Planned (section 6)                                                             |
+| Part                                                            | State                                                                                      |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Signed API in Folix, with keys, limits and a log                | **Built**                                                                                  |
+| Figures over time, for any window                               | **Built**                                                                                  |
+| AI use and cost, in all and per request                         | **Built**                                                                                  |
+| Accounts: list, search, look at one, ban and unban              | **Built**                                                                                  |
+| Taking down and putting back a page, inside its owner's account | **Built**                                                                                  |
+| Templates on and off, with Ink as the fallback                  | **Built**                                                                                  |
+| What people see: banned, page taken down, template taken down   | **Built**                                                                                  |
+| The panel itself                                                | Built, in the repository Master-Control, for looking and for changing things. Not live yet |
+| Notifications                                                   | Planned (section 5)                                                                        |
+| Plans, prices, payments, monthly run rate, what sells           | Planned (section 6)                                                                        |
 
 `/app/moderation` in Folix stays for now. It writes to the same log. Once the panel has reports and takedowns, decide whether to remove it: one way in is easier to guard than two.
 
@@ -172,8 +172,8 @@ Still missing: a hard limit on what a day may cost. Each account can have 15 CVs
 
 ## 9. To switch it on
 
-1. `pnpm admin:keys panel-2027 full`, once the panel's server exists.
-2. The public line into `ADMIN_API_KEYS` in Vercel (Production), the private half into the panel.
+1. Two pairs, made in the panel's repository once its server exists: `pnpm keys:new folix read`, and `pnpm keys:new folix full` when changes should be possible.
+2. The public lines into `ADMIN_API_KEYS` in Vercel (Production), with a comma between them, the private halves into the panel.
 3. Redeploy both. `GET /api/admin/v1` answers with the manifest.
 
 Until then leave `ADMIN_API_KEYS` out. The rest (bans, templates, figures being collected) works without it, and the figures start on the day this version goes live.
