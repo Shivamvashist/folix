@@ -44,14 +44,15 @@ export function ActivityBoard({ days, pages, children }: ActivityBoardProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
         <ChoicePills
           label="How far back"
           options={ACTIVITY_RANGES.map((value) => ({ value, label: `${value} days` }))}
           value={range}
           onChange={setRange}
         />
-        <Freshness className="sm:order-last" />
+        {/* Beside the pages, and small: it is the least of the three. */}
+        <Freshness className="ml-auto" />
         {pages.length > 1 ? (
           <ChoicePills
             label="Page"
