@@ -50,6 +50,11 @@ const RATE_LIMITS = {
   /** Per account. Noting that it met something premium, and that it wants a pass. */
   premiumEvent: { max: 60, windowSeconds: HOUR },
   wantPass: { max: 10, windowSeconds: HOUR },
+  /** Per account. Trying out names for a domain, and looking whether one is ready. */
+  connectDomain: { max: 20, windowSeconds: HOUR },
+  checkDomain: { max: 240, windowSeconds: HOUR },
+  /** For everyone together: each check asks the service that hosts us a few things. */
+  checkDomainAll: { max: 25, windowSeconds: MINUTE },
   /** Per key of the admin panel. */
   adminRead: { max: 240, windowSeconds: MINUTE },
   adminWrite: { max: 30, windowSeconds: MINUTE },

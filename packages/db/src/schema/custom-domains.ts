@@ -19,7 +19,7 @@ export const customDomains = pgTable(
       .notNull()
       .unique()
       .references(() => portfolios.id, { onDelete: 'cascade' }),
-    /** Lower case, in the form the network uses (punycode), without "www." unless it was typed. */
+    /** Lower case, in the form the network uses (punycode), without "www.", which leads to it. */
     hostname: text().notNull(),
     status: text().$type<DomainStatus>().notNull().default('pending'),
     liveAt: timestamp({ withTimezone: true }),

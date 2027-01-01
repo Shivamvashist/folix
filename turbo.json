@@ -22,7 +22,11 @@
         "CONTACT_EMAIL",
         "GEMINI_API_KEY",
         "CRON_SECRET",
-        "ADMIN_API_KEYS"
+        "ADMIN_API_KEYS",
+        "PAGES_DOMAIN",
+        "VERCEL_DOMAINS_TOKEN",
+        "VERCEL_PROJECT_ID",
+        "VERCEL_TEAM_ID"
       ]
     },
     "dev": {

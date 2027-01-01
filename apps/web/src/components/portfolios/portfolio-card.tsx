@@ -9,10 +9,11 @@ import { Panel } from '@/components/shared/panel';
 import { StatusPill } from '@/components/shared/status-pill';
 import { UnpublishedDot } from '@/components/shared/unpublished-dot';
 import { buttonVariants } from '@/components/ui/button';
-import { getPortfolioEditRoute, getPortfolioEditorRoute, getPublicPortfolioRoute } from '@/config/routes';
+import { getPortfolioEditRoute, getPortfolioEditorRoute } from '@/config/routes';
 import type { PortfolioItem } from '@/lib/app-data';
 import { formatCount, formatShortDay } from '@/lib/format';
 import { getPageState } from '@/lib/page-state';
+import { getPageAddress, type PageAddress } from '@/lib/page-address';
 import { cn } from '@/lib/utils';
 
 type PortfolioCardProps = {
@@ -94,7 +95,10 @@ export function PortfolioCard({ portfolio, isTemplateOff, visits, messages }: Po
           </Link>
         </div>
 
-        <Address slug={state === 'live' ? portfolio.slug : null} isTakenDown={state === 'takenDown'} />
+        <Address
+          page={state === 'live' && portfolio.slug ? getPageAddress(portfolio.slug, portfolio.ownHost) : null}
+          isTakenDown={state === 'takenDown'}
+        />
 
         {isTemplateOff ? (
           <p className="mt-3 text-sm text-pretty">
@@ -121,8 +125,8 @@ export function PortfolioCard({ portfolio, isTemplateOff, visits, messages }: Po
 }
 
 /** Where the page lives, to open and to pass on. A page that is not public says so in the same place. */
-function Address({ slug, isTakenDown }: { slug: string | null; isTakenDown: boolean }) {
-  if (slug === null) {
+function Address({ page, isTakenDown }: { page: PageAddress | null; isTakenDown: boolean }) {
+  if (page === null) {
     return (
       <p className="mt-4 flex h-11 items-center rounded-2xl border border-dashed border-input px-4 text-sm text-muted-foreground">
         <span className="truncate">
@@ -131,18 +135,17 @@ function Address({ slug, isTakenDown }: { slug: string | null; isTakenDown: bool
       </p>
     );
   }
-  const route = getPublicPortfolioRoute(slug);
   return (
     <div className="relative z-10 mt-4 flex h-11 items-center rounded-2xl bg-muted pl-4">
       <a
-        href={route}
+        href={page.href}
         target="_blank"
         rel="noopener noreferrer"
         className="group/open flex h-full min-w-0 flex-1 items-center gap-1.5 rounded-xl text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <span className="truncate font-mono text-[0.8125rem]">
-          <span className="text-muted-foreground">folix/</span>
-          {slug}
+          {page.label.startsWith('folix/') ? <span className="text-muted-foreground">folix/</span> : null}
+          {page.label.replace(/^folix\//, '')}
         </span>
         <ArrowUpRight
           aria-hidden="true"
@@ -150,7 +153,7 @@ function Address({ slug, isTakenDown }: { slug: string | null; isTakenDown: bool
         />
         <span className="sr-only">, open the page</span>
       </a>
-      <CopyButton text={route} label="Copy link" isIconOnly />
+      <CopyButton text={page.href} label="Copy link" isIconOnly />
     </div>
   );
 }

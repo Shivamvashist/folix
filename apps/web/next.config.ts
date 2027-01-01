@@ -2,12 +2,22 @@ import type { NextConfig } from 'next';
 
 // Validate environment variables at build and dev start, before anything else runs.
 import { env } from './src/env';
-import { getFramedPageHeaders, getSecurityHeaders } from './src/config/security-headers';
+import {
+  getFramedPageHeaders,
+  getSecurityHeaders,
+  GUEST_TRANSPORT_HEADER,
+  OWN_TRANSPORT_HEADER,
+} from './src/config/security-headers';
 
 const SECURITY = {
   isDevelopment: env.NODE_ENV === 'development',
   isHttps: env.NEXT_PUBLIC_APP_URL.startsWith('https:'),
 };
+
+/** Folix's own address, as the start of a pattern for the name a request came to. */
+const OWN_HOST = [
+  { type: 'host' as const, value: new URL(env.NEXT_PUBLIC_APP_URL).hostname.replaceAll('.', '\\.') },
+];
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -45,6 +55,8 @@ const nextConfig: NextConfig = {
         headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=2592000' }],
       })),
       { source: '/(.*)', headers: getSecurityHeaders(SECURITY) },
+      { source: '/(.*)', has: OWN_HOST, headers: [OWN_TRANSPORT_HEADER] },
+      { source: '/(.*)', missing: OWN_HOST, headers: [GUEST_TRANSPORT_HEADER] },
       // The editor shows the owner's draft in a frame. Same site only, and only this page.
       { source: '/preview/:path*', headers: getFramedPageHeaders(SECURITY) },
     ];

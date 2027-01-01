@@ -43,6 +43,7 @@ export function getPrivacy({ readsCvWithGemini }: { readsCvWithGemini: boolean }
         body: [
           'We keep the details you type, import or edit, such as your work, projects, skills and links, so we can build and show your portfolio. A draft can be seen only by you.',
           'When you press Publish, that version becomes a public web page. Anyone can visit it, and search engines can list it unless you hide it from them. Your email address is on the page only if you put it there. Copies made by search engines or other people are outside our control.',
+          'If you connect a domain of your own, we keep its name. We give it to Vercel, which answers for it, and look up its public settings through Cloudflare to see when it is ready.',
         ],
       },
       {

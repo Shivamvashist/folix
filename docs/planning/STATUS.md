@@ -129,6 +129,7 @@ Verified on a production build in Edge (30 Dec 2026): about 65 requests to the A
   - **Snappy tabs:** Portfolios, Dashboard, Messages and Templates open in 35 to 120 ms with no loading screen, measured on a production build on this computer (decisions 269 and 270). Visits, messages and the unread count refresh by themselves.
   - **Portfolio cards** rebuilt, with an Edit button that opens with editing on (decision 271).
   - **Premium without a price** ([PREMIUM-PLAN.md](PREMIUM-PLAN.md), decisions 272 to 277): five templates, more portfolios, no Folix line and 90 days of visits need a pass. Checked in a browser, and the server refuses by itself. `pnpm premium:give <email> <month|quarter>` gives a pass by hand.
+  - **Own addresses** ([addresses.md](../engineering/addresses.md), decisions 278 to 282): a subdomain with one switch, and a person's own domain with the lines to copy, a check every 30 seconds and a proof of who owns it. Off until `PAGES_DOMAIN` and `VERCEL_DOMAINS_TOKEN` are set. Tested with a stand-in for DNS and Vercel: **try one real domain before selling it**.
   - **Master Control must copy the contract again** before it gives a pass: its log would not know the new actions `passGiven` and `passEnded`.
 
 ## What a person can do today (11 Dec 2026)

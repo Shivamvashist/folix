@@ -56,6 +56,20 @@ export {
   setHidesBadge,
 } from './queries/premium';
 export {
+  askForDomain,
+  findDomain,
+  findPageByHostname,
+  isHostnameLive,
+  listLiveHostnames,
+  listWaitingDomains,
+  noteDomainChecked,
+  type OwnDomain,
+  removeDomain,
+  setDomainLive,
+  setUsesSubdomain,
+  type WaitingDomain,
+} from './queries/domains';
+export {
   createPortfolioWithinLimit,
   deletePortfolio,
   findPortfolioForUser,

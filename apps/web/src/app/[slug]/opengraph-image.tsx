@@ -1,25 +1,11 @@
-import type { AccentId } from '@folix/schema';
 import { clip, toPublicContent } from '@folix/schema';
 import { notFound } from 'next/navigation';
 import { ImageResponse } from 'next/og';
 
 import { SITE } from '@/config/site';
+import { ACCENT_HEX, BONE_HEX as BONE, INK_HEX as INK, MUTED_HEX as MUTED } from '@/lib/accent-hex';
 import { toLookupSlug } from '@/lib/slug-param';
 import { findPublicPage } from '@/server/portfolio/portfolio-data';
-
-/* The image renderer reads neither CSS variables nor oklch: these mirror the tokens and accents. */
-/* eslint-disable no-restricted-syntax */
-const INK = '#1a1a17';
-const BONE = '#f6f4ef';
-const MUTED = '#77756d';
-const ACCENT_HEX: Record<AccentId, string> = {
-  lime: '#c8f03c',
-  coral: '#f47a5c',
-  sky: '#82c6f2',
-  violet: '#bf9bf2',
-  amber: '#f3c64a',
-};
-/* eslint-enable no-restricted-syntax */
 
 export const alt = `A portfolio on ${SITE.name}`;
 export const size = { width: 1200, height: 630 };
@@ -110,9 +96,11 @@ export default async function PortfolioImage({ params }: { params: Promise<{ slu
             fontSize: 28,
           }}
         >
-          folix/{slug}
+          {page.ownHosts[0] ?? `folix/${slug}`}
         </div>
-        <div style={{ display: 'flex', fontSize: 26, color: MUTED }}>Made with {SITE.name}</div>
+        {page.hidesBadge ? null : (
+          <div style={{ display: 'flex', fontSize: 26, color: MUTED }}>Made with {SITE.name}</div>
+        )}
       </div>
     </div>,
     // Drawing it is work, and a link that spreads asks for it often. Short, so a page that was taken

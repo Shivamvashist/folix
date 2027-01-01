@@ -2,6 +2,7 @@
 export { normalizeWebAddress, toImportUrl } from './url';
 export { toSafeUrl } from './safe-url';
 export { cleanText, clip, clipWords, splitItems, splitLong, tidy } from './text';
+export { DOMAIN_INPUT_MAX_LENGTH, isWithin, toHostname } from './domain';
 export {
   aiText,
   CONTENT_VERSION,
@@ -109,6 +110,7 @@ export {
 } from './limits';
 export {
   FREE_LIMITS,
+  getAddressEnd,
   getLimits,
   isPremiumTemplate,
   PASS_IDS,

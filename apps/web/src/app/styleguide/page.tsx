@@ -21,6 +21,7 @@ import { PreviewLoading } from '@/components/templates/preview-loading';
 import { TemplatePoster } from '@/components/templates/template-poster';
 import { AdminNoticesDemo } from '@/components/styleguide/admin-notices-demo';
 import { AddressDemo } from '@/components/styleguide/address-demo';
+import { DomainDemo } from '@/components/styleguide/domain-demo';
 import { PremiumDemo } from '@/components/styleguide/premium-demo';
 import { SelectDemo } from '@/components/styleguide/select-demo';
 import { LiveNoteDemo } from '@/components/styleguide/live-note-demo';
@@ -210,6 +211,7 @@ export default function StyleGuidePage() {
             description="Foil is on nothing else. It follows the pointer, and drifts by itself without one."
           />
           <PremiumDemo />
+          <DomainDemo />
         </section>
 
         <section aria-labelledby="sg-app" className="space-y-5">

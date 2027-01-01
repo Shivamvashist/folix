@@ -13,6 +13,7 @@ Read this before every task. Then read [docs/planning/STATUS.md](docs/planning/S
 | [docs/planning/FUTURE-FEATURES.md](docs/planning/FUTURE-FEATURES.md) | Ideas for after the MVP. Not committed work                               |
 | [docs/planning/ADMIN-PLAN.md](docs/planning/ADMIN-PLAN.md)           | The admin panel (its own repo), notifications and payments: the plan      |
 | [docs/engineering/admin-api.md](docs/engineering/admin-api.md)       | The signed API the admin panel uses. **Read before touching it**          |
+| [docs/engineering/addresses.md](docs/engineering/addresses.md)       | Subdomains and own domains: setup, routing by host, the proof             |
 | [docs/engineering/environment.md](docs/engineering/environment.md)   | Every environment variable                                                |
 
 ## What Folix is

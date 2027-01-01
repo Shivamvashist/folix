@@ -1,6 +1,7 @@
 import 'server-only';
 
 import {
+  findPageByHostname,
   findPortfolioForUser,
   findPublishedBySlug,
   countSlugChanges,
@@ -13,12 +14,13 @@ import {
   type PortfolioSummary,
   type PublishedSnapshot,
 } from '@folix/db';
-import { getSlugIssue, SLUG_CHANGE_WINDOW_DAYS, SLUG_CHANGES_PER_WINDOW } from '@folix/schema';
+import { getAddressEnd, getSlugIssue, SLUG_CHANGE_WINDOW_DAYS, SLUG_CHANGES_PER_WINDOW } from '@folix/schema';
 import { cacheLife, cacheTag } from 'next/cache';
 import { cache } from 'react';
 import { z } from 'zod';
 
 import { suggestOtherSlugs, suggestSlug } from '@/lib/slug-messages';
+import { getOwnHosts, readSubdomain } from '@/server/addresses/hosts';
 import { requireUser } from '@/server/auth/session';
 import { db } from '@/server/db';
 import { parseStoredPortfolio } from '@/server/portfolio/parse-stored';
@@ -80,6 +82,10 @@ type PublicPortfolio = {
   acceptsMessages: boolean;
   /** "Made with Folix" is left out. */
   hidesBadge: boolean;
+  /** Its owner asked for the subdomain, whether or not it works now. */
+  usesSubdomain: boolean;
+  /** Where else it can be seen now, the preferred one first (server/addresses/hosts.ts). */
+  ownHosts: string[];
 };
 
 /** What lives at a public address: a portfolio, a redirect from an old address, or nothing. */
@@ -111,7 +117,9 @@ export async function findPublicPage(slug: string): Promise<PublicPage> {
     cacheTag(getPortfolioIdTag(row.id), TEMPLATES_TAG);
     const isPremium = row.premiumEnd !== null && row.premiumEnd > new Date();
     const hidesBadge = row.hidesBadge && isPremium;
+    const ownHosts = getOwnHosts({ slug, ...row });
     if (hidesBadge) cacheLife(lastUntil(row.premiumEnd));
+    else if (ownHosts.length > 0) cacheLife(lastUntil(getAddressEnd(row.premiumEnd)));
     else cacheLife('days');
     const snapshot = parseStoredPortfolio(row.snapshot);
     if (!snapshot) {
@@ -125,6 +133,8 @@ export async function findPublicPage(slug: string): Promise<PublicPage> {
       isSearchHidden: row.isSearchHidden,
       acceptsMessages: row.acceptsMessages,
       hidesBadge,
+      usesSubdomain: row.usesSubdomain,
+      ownHosts,
     };
   }
 
@@ -135,6 +145,23 @@ export async function findPublicPage(slug: string): Promise<PublicPage> {
   if (!redirect) return null;
   cacheTag(getPortfolioIdTag(redirect.portfolioId));
   return { kind: 'redirect', slug: redirect.slug };
+}
+
+/** The cache tag for which page is shown at a name. */
+export function getHostTag(host: string): string {
+  return `host:${host}`;
+}
+
+/** The slug of the page a name stands for: in the name itself, or found by somebody's own domain. */
+export async function findSlugAtHost(host: string): Promise<string | null> {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(getHostTag(host));
+  const slug = readSubdomain(host);
+  if (slug) return slug;
+  const page = await findPageByHostname(db, host);
+  if (page) cacheTag(getPortfolioIdTag(page.portfolioId));
+  return page?.slug ?? null;
 }
 
 /** Every page search engines may list. Kept for an hour, so crawlers do not reach the database. */

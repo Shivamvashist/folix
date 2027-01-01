@@ -42,6 +42,11 @@ export type PassSource = (typeof PASS_SOURCES)[number];
 
 /** How long an own address goes on working after the pass has ended. */
 export const PREMIUM_GRACE_DAYS = 14;
+
+/** Until when own addresses work, from the end of the pass. Null when there never was one. */
+export const getAddressEnd = (premiumEnd: Date | null): Date | null =>
+  premiumEnd && new Date(premiumEnd.getTime() + PREMIUM_GRACE_DAYS * 24 * 60 * 60 * 1000);
+
 /** From how many days before the end the app mentions it. */
 export const PREMIUM_REMIND_DAYS = 7;
 

@@ -13,15 +13,22 @@ const LOOK: MessageLook = {
   small: 'text-sm text-muted-foreground',
 };
 
+type MessageDialogProps = {
+  slug: string;
+  /** As in the footer it stands in. */
+  site: string;
+  ownerName: string;
+};
+
 /**
  * "Send a message" in the page's footer, for a page whose Contact section is hidden: everywhere
  * else the box is part of the template. A native `<dialog>`, so focus is held inside, Escape
  * closes it and the page behind is inert, with no extra code.
  */
-export function MessageDialog({ slug, ownerName }: { slug: string; ownerName: string }) {
+export function MessageDialog({ slug, site, ownerName }: MessageDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const target = useMemo(() => ({ slug }), [slug]);
+  const target = useMemo(() => ({ slug, site }), [slug, site]);
   const messages = useMessageLine(target);
   const ui = useMemo(() => ({ ...STATIC_UI, messages }), [messages]);
 

@@ -1,8 +1,10 @@
 import { timingSafeEqual } from 'node:crypto';
 
-import { cleanUpExpired, listPagesToUpdate } from '@folix/db';
+import { cleanUpExpired, listPagesToUpdate, listWaitingDomains } from '@folix/db';
 
 import { env } from '@/env';
+import { checkDomain } from '@/server/addresses/check-domain';
+import { CAN_CONNECT_DOMAINS } from '@/server/addresses/hosts';
 import { db } from '@/server/db';
 import { updateLivePage } from '@/server/portfolio/update-live-page';
 
@@ -10,6 +12,9 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
 
 /** Pages brought up to date in one run. The rest has its turn tomorrow. */
 const MAX_PAGES = 100;
+
+/** Domains looked at in one run: each one takes a second or two. */
+const MAX_DOMAINS = 20;
 
 /** Whether the request carries the secret Vercel sends with every scheduled call. */
 function isFromScheduler(request: Request): boolean {
@@ -34,6 +39,22 @@ async function catchUpPages(): Promise<{ updated: number; refused: number }> {
   return counts;
 }
 
+/** Puts pages on domains that became ready after their owner had closed the window. */
+async function catchUpDomains(): Promise<{ looked: number; live: number }> {
+  if (!CAN_CONNECT_DOMAINS) return { looked: 0, live: 0 };
+  const waiting = await listWaitingDomains(db, MAX_DOMAINS);
+  let live = 0;
+  for (const domain of waiting) {
+    try {
+      const state = await checkDomain(domain);
+      if (state?.status === 'live') live += 1;
+    } catch (error) {
+      console.error('[cleanup] a domain could not be checked', { portfolioId: domain.portfolioId, error });
+    }
+  }
+  return { looked: waiting.length, live };
+}
+
 /**
  * Clears what has run out and catches up on live pages, once a day (vercel.json). Without a CRON_SECRET
  * it is closed to everyone, and nothing breaks: expired rows are never honoured, and an editor that is
@@ -45,6 +66,7 @@ export async function GET(request: Request): Promise<Response> {
   }
   const removed = await cleanUpExpired(db);
   const pages = await catchUpPages();
-  console.warn('[cleanup] done', { ...removed, pages });
+  const domains = await catchUpDomains();
+  console.warn('[cleanup] done', { ...removed, pages, domains });
   return Response.json({ status: 'ok' }, { headers: NO_STORE });
 }

@@ -22,7 +22,7 @@ export const PREMIUM_WORDS: Readonly<Record<PremiumFeature, FeatureWords>> = {
   },
   address: {
     title: 'An address that is all yours',
-    line: 'Put your page on your own domain. We set up the security and tell you the two lines to copy.',
+    line: 'Put your page on your own domain. We set up the security and show you the lines to copy.',
     name: 'Your own address',
     free: 'folix/your-name',
     premium: 'your-name.com, or any domain you own',

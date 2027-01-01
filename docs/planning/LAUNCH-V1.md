@@ -45,9 +45,11 @@ Each part: plan, build, check, commit. A box is ticked only when it was checked.
 
 ## 6. Own address
 
-- [ ] `name.<our domain>` (premium)
-- [ ] The person's own domain (premium), with steps, a check and clear errors
-- [ ] The free address keeps working and points to the chosen one
+- [x] `name.<our domain>` (premium)
+- [x] The person's own domain (premium), with steps, a check and clear errors
+- [x] The free address keeps working and points to the chosen one
+
+Needs two settings in Vercel before people can use it: [addresses.md](../engineering/addresses.md). The DNS and Vercel answers were played by a stand-in while testing, so the first real domain is still to be tried.
 
 ## 7. Review
 

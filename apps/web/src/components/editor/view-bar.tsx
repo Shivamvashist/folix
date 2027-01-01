@@ -1,10 +1,10 @@
 'use client';
 
-import { ArrowUpRight, PenLine } from 'lucide-react';
+import { PenLine } from 'lucide-react';
 
 import { LiveUpdateButton } from '@/components/editor/live-note';
+import { PageLinkLine } from '@/components/editor/page-link';
 import { Button } from '@/components/ui/button';
-import { getPublicPortfolioRoute } from '@/config/routes';
 import type { LivePage } from '@/hooks/use-live-page';
 import { cn } from '@/lib/utils';
 
@@ -32,17 +32,7 @@ export function ViewBar({ isEditing, livePage, onEdit, onPublish }: ViewBarProps
       {isBehind ? (
         <LiveUpdateButton page={livePage} className="flex min-w-0" />
       ) : livePage ? (
-        <a
-          href={getPublicPortfolioRoute(livePage.slug)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex h-11 min-w-0 items-center gap-2 rounded-full text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-success" />
-          <span className="truncate font-mono text-xs">folix/{livePage.slug}</span>
-          <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
-          <span className="sr-only">, open the live page</span>
-        </a>
+        <PageLinkLine slug={livePage.slug} />
       ) : (
         <p className="truncate text-sm text-muted-foreground">Only you can see it</p>
       )}

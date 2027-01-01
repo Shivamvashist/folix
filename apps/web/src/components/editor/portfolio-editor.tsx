@@ -6,6 +6,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useCallback, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 
+import { OwnAddressProvider, type OwnAddressStart } from '@/components/address/own-address-context';
 import { EditorStoreContext } from '@/components/editor/editor-context';
 import { EditorDock } from '@/components/editor/editor-dock';
 import { EDITOR_GRID } from '@/components/editor/editor-grid';
@@ -55,6 +56,8 @@ type EditorPortfolio = EditorDocument & {
   takedown: { reason: ReportReason | null; contactEmail: string | null } | null;
   /** The template the owner chose, while an admin has it switched off. The page wears another. */
   offTemplate: TemplateId | null;
+  /** Its addresses beside the free one. */
+  ownAddress: OwnAddressStart;
   updatedAt: string;
 };
 
@@ -174,107 +177,113 @@ export function PortfolioEditor({ portfolio, fontClassName, isLaunch = false }: 
 
   return (
     <EditorStoreContext value={store}>
-      {isStageOn ? (
-        // The font class covers the panel too: its font picker shows each font in its own letters.
-        <div className={cn(EDITOR_GRID, !isPanelOpen && 'lg:grid-cols-1 2xl:grid-cols-1', fontClassName)}>
-          {/* The room at the end is for what lies over the bottom of a narrow screen. */}
-          <div className="min-w-0 max-lg:pb-[calc(6rem+env(safe-area-inset-bottom))]">
-            <EditorToolbar
-              isEditing={isEditing}
-              onEditingChange={mode.setIsEditing}
-              device={device}
-              onDeviceChange={setDevice}
-              isPanelOpen={isPanelOpen}
-              onPanelToggle={() => setPanelOpen((open) => !open)}
-              saveState={autosave.state}
-              livePage={livePage}
-              onPreview={() => setIsPreviewing(true)}
-            />
-            {offTemplate && document.templateId === DEFAULT_TEMPLATE_ID ? (
-              <OffTemplateNotice
-                templateId={offTemplate}
-                onKeep={() => {
-                  setOffTemplate(null);
-                  store.getState().touch();
-                }}
-                onChoose={chooseTemplate}
+      <OwnAddressProvider portfolioId={portfolio.id} start={portfolio.ownAddress}>
+        {isStageOn ? (
+          // The font class covers the panel too: its font picker shows each font in its own letters.
+          <div className={cn(EDITOR_GRID, !isPanelOpen && 'lg:grid-cols-1 2xl:grid-cols-1', fontClassName)}>
+            {/* The room at the end is for what lies over the bottom of a narrow screen. */}
+            <div className="min-w-0 max-lg:pb-[calc(6rem+env(safe-area-inset-bottom))]">
+              <EditorToolbar
+                isEditing={isEditing}
+                onEditingChange={mode.setIsEditing}
+                device={device}
+                onDeviceChange={setDevice}
+                isPanelOpen={isPanelOpen}
+                onPanelToggle={() => setPanelOpen((open) => !open)}
+                saveState={autosave.state}
+                livePage={livePage}
+                onPreview={() => setIsPreviewing(true)}
               />
-            ) : null}
-            <PageStage device={device} isEditing={isEditing} acceptsMessages={acceptsMessages} />
-          </div>
+              {offTemplate && document.templateId === DEFAULT_TEMPLATE_ID ? (
+                <OffTemplateNotice
+                  templateId={offTemplate}
+                  onKeep={() => {
+                    setOffTemplate(null);
+                    store.getState().touch();
+                  }}
+                  onChoose={chooseTemplate}
+                />
+              ) : null}
+              <PageStage device={device} isEditing={isEditing} acceptsMessages={acceptsMessages} />
+            </div>
 
-          <EditorDock dock={mode.dock} isEditing={isEditing} className={cn(!isPanelOpen && 'lg:hidden')}>
-            <EditorSidebar
-              // Its address field starts from the address the page has just been given.
-              key={launched?.slug}
-              dock={mode.dock}
-              isEditing={isEditing}
-              tab={tab}
-              onTabChange={setTab}
-              isChoosingTemplate={isChoosingTemplate}
-              onChoosingTemplateChange={setIsChoosingTemplate}
-              onDone={() => mode.setIsEditing(false)}
-              portfolioId={portfolio.id}
-              initialSlug={launched?.slug ?? portfolio.slug}
-              suggestedSlug={launched?.slug ?? portfolio.suggestedSlug}
-              livePage={livePage}
-              autoPublishes={autoPublishes}
-              onAutoPublishesChange={setAutoPublishes}
-              isInitiallySearchHidden={portfolio.isSearchHidden}
-              initialHidesBadge={portfolio.hidesBadge}
-              onNeedsPass={askForPass}
-              acceptsMessages={acceptsMessages}
-              onAcceptsMessagesChange={setAcceptsMessages}
-              initialChangesLeft={launched?.changesLeft ?? portfolio.slugChangesLeft}
-              isPublishingBlocked={portfolio.isPublishingBlocked}
-              takedown={portfolio.takedown}
-              saveState={autosave.state}
-              onFlush={flushToVersion}
-              onPreview={() => setIsPreviewing(true)}
-            />
-            <PanelCover
+            <EditorDock dock={mode.dock} isEditing={isEditing} className={cn(!isPanelOpen && 'lg:hidden')}>
+              <EditorSidebar
+                // Its address field starts from the address the page has just been given.
+                key={launched?.slug}
+                dock={mode.dock}
+                isEditing={isEditing}
+                tab={tab}
+                onTabChange={setTab}
+                isChoosingTemplate={isChoosingTemplate}
+                onChoosingTemplateChange={setIsChoosingTemplate}
+                onDone={() => mode.setIsEditing(false)}
+                portfolioId={portfolio.id}
+                initialSlug={launched?.slug ?? portfolio.slug}
+                suggestedSlug={launched?.slug ?? portfolio.suggestedSlug}
+                livePage={livePage}
+                autoPublishes={autoPublishes}
+                onAutoPublishesChange={setAutoPublishes}
+                isInitiallySearchHidden={portfolio.isSearchHidden}
+                initialHidesBadge={portfolio.hidesBadge}
+                onNeedsPass={askForPass}
+                acceptsMessages={acceptsMessages}
+                onAcceptsMessagesChange={setAcceptsMessages}
+                initialChangesLeft={launched?.changesLeft ?? portfolio.slugChangesLeft}
+                isPublishingBlocked={portfolio.isPublishingBlocked}
+                takedown={portfolio.takedown}
+                saveState={autosave.state}
+                onFlush={flushToVersion}
+                onPreview={() => setIsPreviewing(true)}
+              />
+              <PanelCover
+                isEditing={isEditing}
+                livePage={livePage}
+                onEdit={() => mode.setIsEditing(true)}
+                onPublish={canLaunch ? () => setIsLaunching(true) : null}
+              />
+            </EditorDock>
+            <ViewBar
               isEditing={isEditing}
               livePage={livePage}
               onEdit={() => mode.setIsEditing(true)}
               onPublish={canLaunch ? () => setIsLaunching(true) : null}
             />
-          </EditorDock>
-          <ViewBar
-            isEditing={isEditing}
-            livePage={livePage}
-            onEdit={() => mode.setIsEditing(true)}
-            onPublish={canLaunch ? () => setIsLaunching(true) : null}
+          </div>
+        ) : null}
+        {isLaunching ? (
+          <LaunchScreen
+            portfolioId={portfolio.id}
+            suggestedSlug={portfolio.suggestedSlug}
+            fontClassName={fontClassName}
+            onFlush={flushToVersion}
+            onPublished={(result, sent) => {
+              store.getState().setLive(result.slug, sent);
+              setLaunched(result);
+            }}
+            onCovered={showStage}
+            onDone={() => {
+              showStage();
+              setIsLaunching(false);
+              // The address of the launch would ask for it again after a reload.
+              window.history.replaceState(null, '', getPortfolioEditorRoute(portfolio.id));
+            }}
           />
-        </div>
-      ) : null}
-      {isLaunching ? (
-        <LaunchScreen
-          portfolioId={portfolio.id}
-          suggestedSlug={portfolio.suggestedSlug}
-          fontClassName={fontClassName}
-          onFlush={flushToVersion}
-          onPublished={(result, sent) => {
-            store.getState().setLive(result.slug, sent);
-            setLaunched(result);
-          }}
-          onCovered={showStage}
-          onDone={() => {
-            showStage();
-            setIsLaunching(false);
-            // The address of the launch would ask for it again after a reload.
-            window.history.replaceState(null, '', getPortfolioEditorRoute(portfolio.id));
-          }}
+        ) : null}
+        <LiveAnnouncer page={livePage} />
+        <EditorNotice
+          saveState={autosave.state}
+          saveMessage={autosave.message}
+          onRetry={() => void flush()}
         />
-      ) : null}
-      <LiveAnnouncer page={livePage} />
-      <EditorNotice saveState={autosave.state} saveMessage={autosave.message} onRetry={() => void flush()} />
-      {isPreviewing ? (
-        <PreviewDialog
-          portfolioId={portfolio.id}
-          onFlush={autosave.flush}
-          onClose={() => setIsPreviewing(false)}
-        />
-      ) : null}
+        {isPreviewing ? (
+          <PreviewDialog
+            portfolioId={portfolio.id}
+            onFlush={autosave.flush}
+            onClose={() => setIsPreviewing(false)}
+          />
+        ) : null}
+      </OwnAddressProvider>
     </EditorStoreContext>
   );
 }

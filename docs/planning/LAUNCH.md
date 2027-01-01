@@ -84,7 +84,8 @@ Can wait:
 - [ ] AI: writing the headline, bio and projects, the rewrite button, better CV reading, the interview (needs an Anthropic key and a spending limit).
 - [ ] Photos in portfolios (needs Cloudflare R2).
 - [ ] PostHog, to see how people use the app.
-- [ ] Custom domains and payments. Vercel's free plan is for personal, non-commercial use, so move to Pro before you earn anything with Folix.
+- [ ] **Premium addresses:** set up the wildcard and the token, then connect one domain of your own from start to end ([addresses.md](../engineering/addresses.md)).
+- [ ] Payments. Vercel's free plan is for personal, non-commercial use, so move to Pro before you earn anything with Folix.
 
 ## Setting up Vercel
 

@@ -2,8 +2,10 @@ import type { PortfolioContent, TemplateId, Theme } from '@folix/schema';
 import { and, count, desc, eq, sql } from 'drizzle-orm';
 import type { Database } from '../client';
 import { users } from '../schema/auth';
+import { customDomains } from '../schema/custom-domains';
 import { type PortfolioRow, portfolios } from '../schema/portfolios';
 import { slugHistory } from '../schema/slug-history';
+import { liveHostname } from './domains';
 import { daysFromNow } from './slugs';
 
 /**
@@ -21,6 +23,10 @@ export type PortfolioSummary = Pick<
   role: string;
   /** The page is live, and its draft has moved on since. */
   hasUnpublishedChanges: boolean;
+  /** Wanted at a subdomain of ours too. Whether it works depends on a pass. */
+  usesSubdomain: boolean;
+  /** The owner's own domain, once it is live. Whether it works depends on a pass. */
+  ownHostname: string | null;
 };
 
 /**
@@ -49,8 +55,11 @@ export async function listPortfoliosByUser(db: Database, userId: string): Promis
       name: sql<string>`${portfolios.draftContent} -> 'basics' ->> 'name'`,
       role: sql<string>`${portfolios.draftContent} -> 'basics' ->> 'role'`,
       hasUnpublishedChanges: isBehindDraft(),
+      usesSubdomain: portfolios.usesSubdomain,
+      ownHostname: liveHostname,
     })
     .from(portfolios)
+    .leftJoin(customDomains, eq(customDomains.portfolioId, portfolios.id))
     .where(eq(portfolios.userId, userId))
     .orderBy(desc(portfolios.createdAt))
     .limit(10);

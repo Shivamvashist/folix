@@ -1,9 +1,11 @@
 import { and, desc, eq, gt, gte, lte, ne, sql } from 'drizzle-orm';
 import type { Database } from '../client';
 import { users } from '../schema/auth';
+import { customDomains } from '../schema/custom-domains';
 import { portfolios, type PublishedSnapshot } from '../schema/portfolios';
 import { slugHistory } from '../schema/slug-history';
 import { findBan, ownerIsNotBanned } from './bans';
+import { liveHostname } from './domains';
 import { countSlugChanges, daysFromNow, isSlugHeld } from './slugs';
 import { isBehindDraft, isVersion } from './portfolios';
 import { ownerPremiumEnd } from './premium';
@@ -266,6 +268,10 @@ export async function findPublishedBySlug(
   acceptsMessages: boolean;
   publishedAt: Date | null;
   hidesBadge: boolean;
+  /** Its owner wants it at a subdomain of ours too. */
+  usesSubdomain: boolean;
+  /** The owner's own domain, once it is proven and points here. */
+  ownHostname: string | null;
   /** When the owner's premium ends or has ended. */
   premiumEnd: Date | null;
 } | null> {
@@ -277,9 +283,12 @@ export async function findPublishedBySlug(
       acceptsMessages: portfolios.acceptsMessages,
       publishedAt: portfolios.publishedAt,
       hidesBadge: portfolios.hidesBadge,
+      usesSubdomain: portfolios.usesSubdomain,
+      ownHostname: liveHostname,
       premiumEnd: ownerPremiumEnd,
     })
     .from(portfolios)
+    .leftJoin(customDomains, eq(customDomains.portfolioId, portfolios.id))
     .where(and(eq(portfolios.slug, slug), eq(portfolios.status, 'published'), ownerIsNotBanned()))
     .limit(1);
   if (!row?.snapshot) return null;
@@ -290,6 +299,8 @@ export async function findPublishedBySlug(
     acceptsMessages: row.acceptsMessages,
     publishedAt: row.publishedAt,
     hidesBadge: row.hidesBadge,
+    usesSubdomain: row.usesSubdomain,
+    ownHostname: row.ownHostname,
     premiumEnd: row.premiumEnd,
   };
 }

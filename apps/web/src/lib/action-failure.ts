@@ -11,9 +11,6 @@ export class ActionFailure extends Error {
   }
 }
 
-export const isPremiumFailure = (error: unknown): boolean =>
-  error instanceof ActionFailure && error.code === 'premiumNeeded';
-
 /** For TanStack Query's `retry`: a failure the person can act on is not worth retrying. */
 export function retryUnlessActionFailure(failureCount: number, error: Error): boolean {
   return !(error instanceof ActionFailure) && failureCount < 1;

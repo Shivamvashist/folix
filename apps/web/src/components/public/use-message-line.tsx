@@ -2,14 +2,13 @@
 
 import type { MessageDraft } from '@folix/schema';
 import type { MessageLine, MessageResult } from '@folix/templates';
-import Link from 'next/link';
 import { useMemo } from 'react';
 
 import { ROUTES } from '@/config/routes';
 import { sendMessageAction } from '@/server/engagement/send-message.action';
 
 /** Where a page's messages go: to the owner of an address, or nowhere on a draft. */
-export type MessageTarget = { slug: string } | 'draft';
+export type MessageTarget = { slug: string; /** Before links to Folix. */ site: string } | 'draft';
 
 const DRAFT_LINE: MessageLine = {
   send: () => Promise.resolve({ ok: true }),
@@ -27,7 +26,7 @@ async function sendTo(slug: string, draft: MessageDraft): Promise<MessageResult>
 
 /** The line a template's message box sends through, or null when the owner takes no messages. */
 export function useMessageLine(target: MessageTarget | null): MessageLine | null {
-  const slug = target === null || target === 'draft' ? null : target.slug;
+  const { slug = null, site = '' } = target === null || target === 'draft' ? {} : target;
   return useMemo(() => {
     if (target === 'draft') return DRAFT_LINE;
     if (slug === null) return null;
@@ -36,11 +35,11 @@ export function useMessageLine(target: MessageTarget | null): MessageLine | null
       note: (
         <>
           It goes to their Folix inbox, not to the public.{' '}
-          <Link href={ROUTES.privacy} target="_blank" className="underline underline-offset-4">
+          <a href={`${site}${ROUTES.privacy}`} target="_blank" className="underline underline-offset-4">
             Privacy
-          </Link>
+          </a>
         </>
       ),
     };
-  }, [target, slug]);
+  }, [target, slug, site]);
 }

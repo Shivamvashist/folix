@@ -2,9 +2,9 @@
 
 import { ArrowUpRight, Check, LoaderCircle } from 'lucide-react';
 
+import { usePageAddress } from '@/components/address/own-address-context';
 import { UnpublishedDot } from '@/components/shared/unpublished-dot';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { getPublicPortfolioRoute } from '@/config/routes';
 import type { LivePage, LiveStatus } from '@/hooks/use-live-page';
 import { cn } from '@/lib/utils';
 
@@ -22,6 +22,7 @@ const WORDS: Record<LiveStatus, { title: string; hint: string }> = {
  */
 export function LiveNote({ page }: { page: LivePage }) {
   const { status, problem } = page;
+  const address = usePageAddress(page.slug);
   const { title } = WORDS[status];
   const hint = page.needsPass && status === 'behind' ? 'This template needs a pass.' : WORDS[status].hint;
   const isBehind = status === 'behind' || status === 'waiting' || status === 'failed';
@@ -55,7 +56,7 @@ export function LiveNote({ page }: { page: LivePage }) {
         </Button>
       ) : status === 'current' ? (
         <a
-          href={getPublicPortfolioRoute(page.slug)}
+          href={address.href}
           target="_blank"
           rel="noopener noreferrer"
           className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}

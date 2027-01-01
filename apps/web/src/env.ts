@@ -10,6 +10,7 @@ const NEEDS = [
   ['GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET'],
   ['GITHUB_CLIENT_SECRET', 'GITHUB_CLIENT_ID'],
   ['RESEND_API_KEY', 'EMAIL_FROM'],
+  ['VERCEL_DOMAINS_TOKEN', 'VERCEL_PROJECT_ID'],
 ] as const;
 
 /**
@@ -44,6 +45,20 @@ export const env = createEnv({
 
     // Lets Vercel, and nobody else, start the daily clean-up. Without it the clean-up stays closed.
     CRON_SECRET: z.string().min(16, 'Generate one with: openssl rand -base64 32').optional(),
+
+    // The domain whose subdomains are people's pages: `folix.in` gives `shivam.folix.in`. It needs a
+    // wildcard at the host (docs/engineering/addresses.md). Without it nobody is offered one.
+    PAGES_DOMAIN: z
+      .string()
+      .regex(/^(?:localhost|(?:[a-z0-9-]+\.)+[a-z]{2,})$/, 'Only the name, like folix.in')
+      .optional(),
+
+    // Adds people's own domains to the project on Vercel. Without it nobody can connect one.
+    VERCEL_DOMAINS_TOKEN: z.string().min(1).optional(),
+    // Vercel fills this one in by itself.
+    VERCEL_PROJECT_ID: z.string().min(1).optional(),
+    // Only when the project belongs to a team.
+    VERCEL_TEAM_ID: z.string().min(1).optional(),
 
     // The public keys of the admin panel (docs/engineering/admin-api.md). Without them the admin API is
     // not there. The private keys never come near this app.

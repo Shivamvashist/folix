@@ -1,17 +1,11 @@
-import { clip, toPublicContent } from '@folix/schema';
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 
-import { hasContact } from '@/components/public/has-contact';
-import { PublicPageFooter } from '@/components/public/public-page-footer';
-import { PublicTemplate } from '@/components/public/public-template';
-import { ViewBeacon } from '@/components/public/view-beacon';
-import { JsonLd } from '@/components/shared/json-ld';
+import { PublicPortfolio } from '@/components/public/public-portfolio';
 import { getPublicPortfolioRoute } from '@/config/routes';
-import { SITE } from '@/config/site';
 import { toLookupSlug } from '@/lib/slug-param';
-import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
 import { findPublicPage } from '@/server/portfolio/portfolio-data';
+import { getPublicMetadata, NOT_FOUND_METADATA } from '@/server/portfolio/public-metadata';
 
 type PublicPageProps = PageProps<'/[slug]'>;
 
@@ -32,20 +26,9 @@ export const ensureStatic = 'navigation';
 export async function generateMetadata({ params }: PublicPageProps): Promise<Metadata> {
   const slug = toLookupSlug((await params).slug);
   const page = slug ? await findPublicPage(slug) : null;
-  if (!slug || page?.kind !== 'portfolio') return { title: 'Not found', robots: { index: false } };
+  if (!slug || page?.kind !== 'portfolio') return NOT_FOUND_METADATA;
 
-  const { basics } = toPublicContent(page.snapshot.content);
-  const title = basics.role ? `${basics.name}, ${basics.role}` : basics.name;
-  const description = basics.headline.text || clip(basics.bio.text, 160);
-  return {
-    // The owner's name is the brand on their own page.
-    title: { absolute: title },
-    description,
-    alternates: { canonical: getPublicPortfolioRoute(slug) },
-    robots: page.isSearchHidden ? { index: false, follow: false } : { index: true, follow: true },
-    openGraph: { type: 'profile', title, description, url: getPublicPortfolioRoute(slug) },
-    twitter: { card: 'summary_large_image', title, description },
-  };
+  return getPublicMetadata(slug, page);
 }
 
 /**
@@ -69,45 +52,5 @@ export default async function PublicPortfolioPage({ params }: PublicPageProps) {
   // address can belong to someone else, and browsers must not remember this redirect.
   if (page.kind === 'redirect') redirect(getPublicPortfolioRoute(page.slug));
 
-  const { content, templateId, theme } = page.snapshot;
-  const publicContent = toPublicContent(content);
-  const { basics } = publicContent;
-  const sameAs = basics.links.map((link) => link.url).filter((url) => /^https?:\/\//.test(url));
-
-  return (
-    <>
-      <main id="main" className={`grid flex-1 ${TEMPLATE_FONT_CLASS}`}>
-        <JsonLd
-          data={{
-            '@context': 'https://schema.org',
-            '@type': 'ProfilePage',
-            url: `${SITE.url}${getPublicPortfolioRoute(slug)}`,
-            mainEntity: {
-              '@type': 'Person',
-              name: basics.name,
-              jobTitle: basics.role || undefined,
-              description: basics.headline.text || undefined,
-              address: basics.location
-                ? { '@type': 'PostalAddress', addressLocality: basics.location }
-                : undefined,
-              sameAs: sameAs.length > 0 ? sameAs : undefined,
-            },
-          }}
-        />
-        <PublicTemplate
-          templateId={templateId}
-          content={publicContent}
-          theme={theme}
-          messagesTo={page.acceptsMessages ? { slug } : null}
-        />
-      </main>
-      <PublicPageFooter
-        slug={slug}
-        ownerName={basics.name}
-        hasMessageLink={page.acceptsMessages && !hasContact(publicContent)}
-        hidesBadge={page.hidesBadge}
-      />
-      <ViewBeacon slug={slug} />
-    </>
-  );
+  return <PublicPortfolio slug={slug} page={page} />;
 }

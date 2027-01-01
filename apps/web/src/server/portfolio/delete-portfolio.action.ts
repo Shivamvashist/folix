@@ -1,13 +1,15 @@
 'use server';
 
-import { deletePortfolio } from '@folix/db';
+import { deletePortfolio, findDomain } from '@folix/db';
 import { SLUG_HOLD_DAYS } from '@folix/schema';
+import { after } from 'next/server';
 import { z } from 'zod';
 
 import { type ActionResult, fail, ok } from '@/lib/action-result';
+import { releaseDomain } from '@/server/addresses/release-domain';
 import { requireUser } from '@/server/auth/session';
 import { db } from '@/server/db';
-import { refreshPublicPages } from '@/server/portfolio/public-cache';
+import { expireHost, refreshPublicPages } from '@/server/portfolio/public-cache';
 import { limitAction } from '@/server/rate-limit/limit-action';
 
 const inputSchema = z.strictObject({ portfolioId: z.uuid() });
@@ -24,9 +26,15 @@ export async function deletePortfolioAction(input: unknown): Promise<ActionResul
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) return fail('validation', 'That portfolio is not valid.');
 
+  const domain = await findDomain(db, user.id, parsed.data.portfolioId);
   const result = await deletePortfolio(db, user.id, parsed.data.portfolioId, SLUG_HOLD_DAYS);
-  if (result.ok) refreshPublicPages(parsed.data.portfolioId, [result.slug]);
-  else if (result.reason === 'takenDown') {
+  if (result.ok) {
+    refreshPublicPages(parsed.data.portfolioId, [result.slug]);
+    if (domain?.status === 'live') {
+      expireHost(domain.hostname);
+      after(() => releaseDomain(domain.hostname));
+    }
+  } else if (result.reason === 'takenDown') {
     return fail('forbidden', 'This page was taken down, so it cannot be deleted on its own.');
   }
   // Already gone is what was asked for: the first reply may have been lost.

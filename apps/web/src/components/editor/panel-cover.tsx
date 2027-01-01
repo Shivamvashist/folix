@@ -1,15 +1,13 @@
 'use client';
 
-import { ArrowUpRight, PenLine } from 'lucide-react';
+import { PenLine } from 'lucide-react';
 import type { MouseEvent } from 'react';
 
 import { LiveNote } from '@/components/editor/live-note';
-import { CopyButton } from '@/components/shared/copy-button';
+import { PageLink } from '@/components/editor/page-link';
 import { StatusPill } from '@/components/shared/status-pill';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { getPublicPortfolioRoute } from '@/config/routes';
+import { Button } from '@/components/ui/button';
 import type { LivePage } from '@/hooks/use-live-page';
-import { cn } from '@/lib/utils';
 
 type PanelCoverProps = {
   isEditing: boolean;
@@ -88,21 +86,7 @@ export function PanelCover({ isEditing, livePage, onEdit, onPublish }: PanelCove
             {livePage ? (
               <>
                 <LiveNote page={livePage} />
-                <div className="flex items-center gap-1">
-                  <a
-                    href={getPublicPortfolioRoute(livePage.slug)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={cn(
-                      buttonVariants({ variant: 'outline', size: 'sm' }),
-                      'min-w-0 flex-1 justify-between font-mono text-xs',
-                    )}
-                  >
-                    <span className="truncate">folix/{livePage.slug}</span>
-                    <ArrowUpRight aria-hidden="true" />
-                  </a>
-                  <CopyButton text={getPublicPortfolioRoute(livePage.slug)} label="Copy link" />
-                </div>
+                <PageLink slug={livePage.slug} />
               </>
             ) : (
               <>

@@ -32,6 +32,7 @@ export const ROUTES = {
     views: '/api/views',
     visits: '/api/visits',
     accountExport: '/api/account/export',
+    domain: '/api/portfolios/domain',
   },
 } as const;
 
@@ -98,6 +99,11 @@ export function getReportRoute(slug: string) {
 /** The public page of a published portfolio. */
 export function getPublicPortfolioRoute(slug: string) {
   return `/${slug}` as const;
+}
+
+/** Where a page is found by the name it was asked for. Only `proxy.ts` leads here. */
+export function getHostPageRoute(host: string) {
+  return `/site/${host}` as const;
 }
 
 /** Where a signed-in user lands when no return path was requested. */

@@ -1,18 +1,20 @@
 'use server';
 
-import { deleteAccount, findUserRole } from '@folix/db';
+import { deleteAccount, findUserRole, listLiveHostnames } from '@folix/db';
 import { SLUG_HOLD_DAYS } from '@folix/schema';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
 import { z } from 'zod';
 
 import { DELETE_ACCOUNT_WORD } from '@/config/account';
 import { ROUTES } from '@/config/routes';
 import { type ActionResult, fail, ok } from '@/lib/action-result';
+import { releaseDomain } from '@/server/addresses/release-domain';
 import { auth } from '@/server/auth/auth';
 import { getCurrentUser } from '@/server/auth/session';
 import { db } from '@/server/db';
-import { refreshPublicPages } from '@/server/portfolio/public-cache';
+import { expireHost, refreshPublicPages } from '@/server/portfolio/public-cache';
 
 const inputSchema = z.strictObject({
   /** The account on screen. Only the session decides what is deleted. */
@@ -45,8 +47,13 @@ export async function deleteAccountAction(input: unknown): Promise<ActionResult>
     return fail('conflict', 'You are signed in to a different account now. Reload this page first.');
   }
 
+  const hostnames = await listLiveHostnames(db, user.id);
   const pages = await deleteAccount(db, user.id, SLUG_HOLD_DAYS);
   for (const page of pages ?? []) refreshPublicPages(page.portfolioId, [page.slug]);
+  for (const hostname of hostnames) {
+    expireHost(hostname);
+    after(() => releaseDomain(hostname));
+  }
 
   try {
     // The session is gone from the database. This clears its cookie from the browser.

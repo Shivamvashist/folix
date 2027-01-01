@@ -44,7 +44,7 @@ Why these five things: an own domain is the most common paid feature among portf
 
 - A page that is live in a premium template **stays live and looks the same**. Publishing a change to it needs a pass, or a free template.
 - "Made with Folix" comes back.
-- An own domain or subdomain keeps working for **14 more days**, and then leads to the free address. The settings are kept, so a new pass switches it on again.
+- An own domain or subdomain keeps working for **14 more days**, and then leads to the free address (a cached page can take ten minutes longer). The settings are kept, so a new pass switches it on again.
 - All portfolios stay, also more than two. A new one can be made when there are fewer than two.
 - Visits go on being counted. The 90 days are there again with the next pass.
 

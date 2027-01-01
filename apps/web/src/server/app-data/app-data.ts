@@ -3,6 +3,7 @@ import 'server-only';
 import { listPortfoliosByUser } from '@folix/db';
 
 import type { AppData, Overview, Pulse } from '@/lib/app-data';
+import { getOwnHosts } from '@/server/addresses/hosts';
 import { type CurrentUser, getCurrentUser } from '@/server/auth/session';
 import { db } from '@/server/db';
 import { readActivity } from '@/server/engagement/activity-data';
@@ -20,12 +21,16 @@ export async function readOverview(user: CurrentUser): Promise<Overview> {
     listOffTemplateIds(),
     getAccess(user.id),
   ]);
+  const premiumEnd = endsAt ? new Date(endsAt) : null;
   return {
     firstName: user.name.trim().split(/\s+/)[0] ?? '',
     offTemplates,
     access: { isPremium, endsAt },
-    portfolios: portfolios.map((portfolio) => ({
+    portfolios: portfolios.map(({ usesSubdomain, ownHostname, ...portfolio }) => ({
       ...portfolio,
+      ownHost: portfolio.slug
+        ? (getOwnHosts({ slug: portfolio.slug, usesSubdomain, ownHostname, premiumEnd })[0] ?? null)
+        : null,
       publishedAt: portfolio.publishedAt?.toISOString() ?? null,
       updatedAt: portfolio.updatedAt.toISOString(),
     })),

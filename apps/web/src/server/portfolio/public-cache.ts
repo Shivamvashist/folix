@@ -2,7 +2,7 @@ import 'server-only';
 
 import { revalidateTag, updateTag } from 'next/cache';
 
-import { getPortfolioIdTag, getPortfolioTag } from '@/server/portfolio/portfolio-data';
+import { getHostTag, getPortfolioIdTag, getPortfolioTag } from '@/server/portfolio/portfolio-data';
 
 /**
  * Refreshes every cached public page a change can affect: each address involved, and anything
@@ -21,4 +21,9 @@ export function expirePublicPages(portfolioId: string, slugs: readonly (string |
   for (const slug of new Set(slugs)) {
     if (slug) revalidateTag(getPortfolioTag(slug), { expire: 0 });
   }
+}
+
+/** After a domain has begun or stopped showing a page. */
+export function expireHost(hostname: string): void {
+  revalidateTag(getHostTag(hostname), { expire: 0 });
 }

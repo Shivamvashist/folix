@@ -316,6 +316,11 @@ A decision belongs here when it is hard to reverse, when someone would otherwise
 275. Whether an account has premium is worked out from the dates of its passes, so nothing has to run when one ends. A payment is a reference that counts once.
 276. Each time somebody meets a premium feature is stored with the feature, the place and how far they went. It is in their download and goes with the account.
 277. Foil is on premium things and on nothing else.
+278. A request is sorted by the name it came to, in `proxy.ts`, without the database. At anybody's own address there is one page and nothing else of Folix: no sign-in, no app, no API but counting a visit.
+279. A domain goes live only with a proof in its own DNS, made for one account. Pointing here is not enough: the last owner may have left it pointing. The newest proof wins.
+280. The host is asked to add a domain after the proof, never before, so its limit cannot be used up by names that are not theirs.
+281. The free address never redirects to the own one. It names it as the main address for search engines instead, so a domain that lapses or is sold cannot lead our visitors elsewhere.
+282. Own addresses work 14 days past the end of a pass, and then lead to the free address with a temporary redirect.
 
 ## Still open
 

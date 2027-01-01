@@ -2,22 +2,19 @@
 
 import { SLUG_HOLD_DAYS } from '@folix/schema';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowUpRight } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
 import { type FormEvent, use, useId, useRef, useState } from 'react';
 
+import { AddressSetting } from '@/components/address/address-setting';
 import { AddressField, AddressIdeas, AddressMessage } from '@/components/editor/address-field';
 import { BadgeSetting } from '@/components/editor/badge-setting';
 import { AutoPublishSetting } from '@/components/editor/auto-publish-setting';
 import { DeletePortfolio } from '@/components/editor/delete-portfolio';
 import { EditorStoreContext, useEditorStore } from '@/components/editor/editor-context';
-import { LivePageActions } from '@/components/editor/live-page-actions';
+import { LiveAddress } from '@/components/editor/live-address';
 import { PublishButton } from '@/components/editor/publish-button';
 import { SearchVisibility } from '@/components/editor/search-visibility';
 import { SidebarGroup } from '@/components/editor/sidebar-group';
 import { Label } from '@/components/ui/label';
-import { getPublicPortfolioRoute } from '@/config/routes';
-import { SITE } from '@/config/site';
 import { getAvailabilityKey, useAddress } from '@/hooks/use-address';
 import { getLiveMutationKey } from '@/hooks/use-live-page';
 import { usePublishPortfolio } from '@/hooks/use-publish-portfolio';
@@ -66,7 +63,6 @@ export function PublishPanel({
   const store = use(EditorStoreContext);
   if (!store) throw new Error('PublishPanel must be used inside the portfolio editor.');
   const document = useEditorStore((state) => state.document);
-  const shouldReduceMotion = useReducedMotion();
   const queryClient = useQueryClient();
   const slugId = useId();
   const statusId = useId();
@@ -201,44 +197,29 @@ export function PublishPanel({
       </div>
 
       {liveSlug ? (
-        <div className="mt-4 space-y-2 border-t border-border pt-4">
-          <a
-            href={getPublicPortfolioRoute(liveSlug)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="relative flex items-center justify-between gap-2 overflow-hidden rounded-xl bg-muted px-3.5 py-2.5 font-mono text-sm transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            {publish.stage === 'done' && !shouldReduceMotion ? (
-              <motion.span
-                aria-hidden="true"
-                initial={{ scaleX: 0, opacity: 1 }}
-                animate={{ scaleX: 1, opacity: [1, 1, 0] }}
-                transition={{ duration: 1.8, delay: 0.35, scaleX: { duration: 0.6, delay: 0.35 } }}
-                className="absolute inset-0 origin-left bg-brand-soft"
-              />
-            ) : null}
-            <span className="relative">folix/{liveSlug}</span>
-            <ArrowUpRight aria-hidden="true" className="relative size-4" />
-          </a>
-          <p className="text-sm text-muted-foreground">
-            {isUpToDate
+        <LiveAddress
+          slug={liveSlug}
+          isJustPublished={publish.stage === 'done'}
+          hint={
+            isUpToDate
               ? 'Visitors see exactly what you see here.'
               : hasUnsavedChanges
                 ? 'The live page shows your last published version.'
                 : autoPublishes
                   ? 'Your latest edits go live once you pause.'
-                  : 'Edits stay in your draft until you publish again.'}
-          </p>
-          <LivePageActions
-            url={`${SITE.url}${getPublicPortfolioRoute(liveSlug)}`}
-            isBusy={isBusy}
-            isUnpublishing={unpublish.isPending}
-            onUnpublish={() => unpublish.mutate()}
-          />
-        </div>
+                  : 'Edits stay in your draft until you publish again.'
+          }
+          isBusy={isBusy}
+          isUnpublishing={unpublish.isPending}
+          onUnpublish={() => unpublish.mutate()}
+        />
       ) : (
         <p className="mt-3 text-sm text-muted-foreground">Nothing is public until you publish.</p>
       )}
+
+      <div className="mt-4 border-t border-border pt-4">
+        <AddressSetting slug={claimedSlug} />
+      </div>
 
       <div className="mt-4 border-t border-border pt-3">
         <SearchVisibility portfolioId={portfolioId} initialIsSearchHidden={isInitiallySearchHidden} />

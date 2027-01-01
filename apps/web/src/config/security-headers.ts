@@ -46,9 +46,20 @@ export function getSecurityHeaders(options: PolicyOptions): Header[] {
       key: 'Permissions-Policy',
       value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=()',
     },
-    { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
   ];
 }
+
+/** At our own address: https for two years, for every name under it too. */
+export const OWN_TRANSPORT_HEADER: Header = {
+  key: 'Strict-Transport-Security',
+  value: 'max-age=63072000; includeSubDomains; preload',
+};
+
+/**
+ * At somebody's own domain: a week, and for that name only. It is theirs, so we promise nothing about its
+ * other names, or about the day they take it elsewhere.
+ */
+export const GUEST_TRANSPORT_HEADER: Header = { key: 'Strict-Transport-Security', value: 'max-age=604800' };
 
 /** For the one page that may be framed, and only by this site. Replaces the two above. */
 export function getFramedPageHeaders(options: PolicyOptions): Header[] {

@@ -155,8 +155,28 @@
   --animate-sheen: sheen 1.7s ease-in-out infinite;
   --animate-blink: blink 0.45s ease-in-out;
   --animate-steam: steam 3.4s linear infinite;
+  --animate-loading-line: loading-line 1.8s ease-in-out infinite;
+  --animate-fill-ring: fill-ring 30s linear both;
   --animate-pop-up: pop-up 0.9s cubic-bezier(0.2, 1.25, 0.35, 1) both;
 
+  /* A short line running through a bar three times as wide. */
+  @keyframes loading-line {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(300%);
+    }
+  }
+  /* A ring of length 1 that draws itself. */
+  @keyframes fill-ring {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
   @keyframes rise {
     from {
       opacity: 0;

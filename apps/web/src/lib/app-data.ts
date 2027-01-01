@@ -11,7 +11,12 @@ import type { MessagePage, OwnerMessage } from '@/server/engagement/messages-dat
  */
 
 /** A portfolio as the browser gets it: the moments are text. */
-export type PortfolioItem = Omit<PortfolioSummary, 'publishedAt' | 'updatedAt'> & {
+export type PortfolioItem = Omit<
+  PortfolioSummary,
+  'publishedAt' | 'updatedAt' | 'usesSubdomain' | 'ownHostname'
+> & {
+  /** The address of its own it can be seen at now, when there is one. */
+  ownHost: string | null;
   publishedAt: string | null;
   updatedAt: string;
 };
