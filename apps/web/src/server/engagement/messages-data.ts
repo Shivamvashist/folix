@@ -8,10 +8,8 @@ import {
   type MessageCursor,
   type MessageQuery,
 } from '@folix/db';
-import { cache } from 'react';
 import { z } from 'zod';
 
-import { requireUser } from '@/server/auth/session';
 import { db } from '@/server/db';
 
 const MESSAGES_PER_PAGE = 30;
@@ -27,28 +25,26 @@ const toPlain = (message: InboxMessage): OwnerMessage => ({
   createdAt: message.createdAt.toISOString(),
 });
 
-/** One page of the signed-in user's messages, starting after `after`. */
-export async function listMyMessages(
+/** One page of the messages of the signed-in account `userId`, starting after `after`. */
+export async function readMessages(
+  userId: string,
   query: Omit<MessageQuery, 'limit' | 'after'>,
   after?: MessageCursor,
   limit = MESSAGES_PER_PAGE,
 ): Promise<MessagePage> {
-  const user = await requireUser();
   // One more than is shown says whether there is another page.
-  const rows = await listMessages(db, user.id, { ...query, after, limit: limit + 1 });
+  const rows = await listMessages(db, userId, { ...query, after, limit: limit + 1 });
   return { messages: rows.slice(0, limit).map(toPlain), hasMore: rows.length > limit };
 }
 
-/** One of the signed-in user's messages, or null. Someone else's is also null. */
-export async function findMyMessage(messageId: string | undefined): Promise<OwnerMessage | null> {
-  const user = await requireUser();
+/** One message of the signed-in account `userId`, or null. Someone else's is also null. */
+export async function readMessage(userId: string, messageId: string): Promise<OwnerMessage | null> {
   if (!z.uuid().safeParse(messageId).success) return null;
-  const message = await findMessage(db, user.id, messageId as string);
+  const message = await findMessage(db, userId, messageId);
   return message ? toPlain(message) : null;
 }
 
-/** For the count beside "Messages", which several parts of one screen show. */
-export const countMyUnreadMessages = cache(async (): Promise<number> => {
-  const user = await requireUser();
-  return countUnreadMessages(db, user.id);
-});
+/** For the count beside "Messages". */
+export function readUnreadCount(userId: string): Promise<number> {
+  return countUnreadMessages(db, userId);
+}

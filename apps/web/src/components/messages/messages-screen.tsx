@@ -9,31 +9,30 @@ import { MessageFiltersBar, type MessagePageOption } from '@/components/messages
 import { MessageList } from '@/components/messages/message-list';
 import { MessageReader } from '@/components/messages/message-reader';
 import { getRowId } from '@/components/messages/message-row';
-import { DEFAULT_FILTERS, useMessages } from '@/components/messages/use-messages';
+import { useMessages } from '@/components/messages/use-messages';
 import { Button } from '@/components/ui/button';
 import { getMessageRoute, MESSAGE_PARAM, ROUTES } from '@/config/routes';
+import { useOverview } from '@/hooks/use-app-data';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { toFailureMessage } from '@/lib/action-failure';
+import { DEFAULT_FILTERS } from '@/lib/message-lists';
 import { cn } from '@/lib/utils';
-import type { MessagePage, OwnerMessage } from '@/server/engagement/messages-data';
+import type { OwnerMessage } from '@/server/engagement/messages-data';
 
 /** How long typing has to rest before it is searched for. */
 const SEARCH_AFTER_MS = 300;
 /** How long an archived message can be brought back from the notice. */
 const NOTICE_MS = 7000;
 
-type MessagesScreenProps = {
-  firstPage: MessagePage;
-  linked: OwnerMessage | null;
-  pages: readonly MessagePageOption[];
-  unreadCount: number;
-};
-
 /**
  * The list of messages and the one that is open, side by side, or one after the other on a phone.
  * Which one is open is in the address, so Back closes it and a link can lead to it.
  */
-export function MessagesScreen({ firstPage, linked, pages, unreadCount }: MessagesScreenProps) {
+export function MessagesScreen() {
+  const pages = useOverview().portfolios.map((portfolio): MessagePageOption => ({
+    id: portfolio.id,
+    name: portfolio.slug ? `/${portfolio.slug}` : portfolio.name || 'Untitled portfolio',
+  }));
   const openId = useSearchParams().get(MESSAGE_PARAM);
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [typed, setTyped] = useState('');
@@ -42,12 +41,10 @@ export function MessagesScreen({ firstPage, linked, pages, unreadCount }: Messag
   /** The list is one step back in the history: closing goes there, and does not add a step. */
   const isStepAhead = useRef(false);
 
-  const { list, shown, find, status, remove, readAll, error } = useMessages({
+  const { list, shown, unreadCount, open, isOpening, status, remove, readAll, error } = useMessages({
     filters: { ...filters, search },
-    firstPage,
-    linked,
+    openId,
   });
-  const open = openId ? find(openId) : null;
   const failure = toFailureMessage(error);
 
   const markRead = useEffectEvent(() => {
@@ -94,7 +91,10 @@ export function MessagesScreen({ firstPage, linked, pages, unreadCount }: Messag
     <div className="relative grid overflow-clip rounded-3xl border border-border bg-card lg:h-[calc(100svh-var(--bar)-11rem)] lg:min-h-[30rem] lg:grid-cols-[23rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] 2xl:grid-cols-[27rem_minmax(0,1fr)]">
       <section
         aria-label="All messages"
-        className={cn('flex min-h-0 min-w-0 flex-col lg:border-r lg:border-border', open && 'max-lg:hidden')}
+        className={cn(
+          'flex min-h-0 min-w-0 flex-col lg:border-r lg:border-border',
+          (open || isOpening) && 'max-lg:hidden',
+        )}
       >
         <MessageFiltersBar
           filters={filters}
@@ -143,7 +143,7 @@ export function MessagesScreen({ firstPage, linked, pages, unreadCount }: Messag
 
       <section
         aria-label="Open message"
-        className={cn('min-h-0 min-w-0 lg:overflow-y-auto', !open && 'max-lg:hidden')}
+        className={cn('min-h-0 min-w-0 lg:overflow-y-auto', !open && !isOpening && 'max-lg:hidden')}
       >
         {open ? (
           <MessageReader
@@ -156,6 +156,15 @@ export function MessagesScreen({ firstPage, linked, pages, unreadCount }: Messag
             }}
             onClose={handleClose}
           />
+        ) : isOpening ? (
+          <div
+            aria-busy="true"
+            aria-label="Opening the message"
+            className="animate-pulse space-y-4 p-6 sm:p-8"
+          >
+            <div className="h-10 w-56 rounded-full bg-muted" />
+            <div className="h-40 rounded-2xl bg-muted" />
+          </div>
         ) : (
           <div className="flex h-full flex-col items-center justify-center p-10 text-center">
             <MailOpen aria-hidden="true" className="size-7 text-muted-foreground" />

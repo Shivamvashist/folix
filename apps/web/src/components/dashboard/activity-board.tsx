@@ -5,6 +5,7 @@ import { type ReactNode, useState } from 'react';
 import { PageTable } from '@/components/dashboard/page-table';
 import { StatTile } from '@/components/dashboard/stat-tile';
 import { ViewsChart } from '@/components/dashboard/views-chart';
+import { Freshness } from '@/components/app/freshness';
 import { ChoicePills } from '@/components/shared/choice-pills';
 import { Panel } from '@/components/shared/panel';
 import { ACTIVITY_RANGES, type ActivityRange, addDays, sum, summarisePeriod } from '@/lib/activity';
@@ -17,7 +18,7 @@ const ALL = 'all';
 const toName = (page: PageActivity) => (page.slug ? `/${page.slug}` : page.label);
 
 type ActivityBoardProps = Activity & {
-  /** The latest messages, beside the chart. From the server: the filters do not change them. */
+  /** The latest messages, beside the chart. The filters do not change them. */
   children: ReactNode;
 };
 
@@ -50,6 +51,7 @@ export function ActivityBoard({ days, pages, children }: ActivityBoardProps) {
           value={range}
           onChange={setRange}
         />
+        <Freshness className="sm:order-last" />
         {pages.length > 1 ? (
           <ChoicePills
             label="Page"

@@ -33,8 +33,8 @@ const RATE_LIMITS = {
   publish: { max: 120, windowSeconds: HOUR },
   /** Per account. Settings, the inbox, the profile and deleting a portfolio. */
   change: { max: 120, windowSeconds: MINUTE },
-  /** Per account. Searching and paging through messages. */
-  listMessages: { max: 120, windowSeconds: MINUTE },
+  /** Per account. What the tabs of the app read by themselves, and searching messages. */
+  appRead: { max: 240, windowSeconds: MINUTE },
   /** Per account. One check each time typing an address pauses. */
   addressCheck: { max: 60, windowSeconds: MINUTE },
   /** Per account. Reads everything the account has. */

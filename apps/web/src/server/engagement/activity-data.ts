@@ -1,13 +1,10 @@
 import 'server-only';
 
-import { listDailyMessages, listDailyViews, listTotalViews } from '@folix/db';
-import { cache } from 'react';
+import { listDailyMessages, listDailyViews, listPortfoliosByUser, listTotalViews } from '@folix/db';
 
 import { ACTIVITY_DAYS } from '@/lib/activity';
 import { getPageState, type PageState } from '@/lib/page-state';
-import { requireUser } from '@/server/auth/session';
 import { db } from '@/server/db';
-import { listMyPortfolios } from '@/server/portfolio/portfolio-data';
 
 export type PageActivity = {
   id: string;
@@ -37,16 +34,18 @@ function getDays(): string[] {
   );
 }
 
-/** What happened on the signed-in user's pages: visits and messages per day, and visits of all time. */
-export const getMyActivity = cache(async (): Promise<Activity> => {
-  const user = await requireUser();
+/**
+ * What happened on the pages of the signed-in account `userId`: visits and messages per day, and visits
+ * of all time.
+ */
+export async function readActivity(userId: string): Promise<Activity> {
   const days = getDays();
   const firstDay = days[0] ?? '';
   const [portfolios, views, messages, totals] = await Promise.all([
-    listMyPortfolios(),
-    listDailyViews(db, user.id, firstDay),
-    listDailyMessages(db, user.id, firstDay),
-    listTotalViews(db, user.id),
+    listPortfoliosByUser(db, userId),
+    listDailyViews(db, userId, firstDay),
+    listDailyMessages(db, userId, firstDay),
+    listTotalViews(db, userId),
   ]);
 
   const viewsAt = new Map(views.map((row) => [`${row.portfolioId} ${row.day}`, row.views]));
@@ -61,4 +60,4 @@ export const getMyActivity = cache(async (): Promise<Activity> => {
     messages: days.map((day) => messagesAt.get(`${portfolio.id} ${day}`) ?? 0),
   }));
   return { days, pages };
-});
+}

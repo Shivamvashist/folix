@@ -1,13 +1,14 @@
 'use client';
 
 import { SLUG_HOLD_DAYS } from '@folix/schema';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes';
 import { ActionFailure, retryUnlessActionFailure, toFailureMessage } from '@/lib/action-failure';
+import { APP_KEYS, type Overview } from '@/lib/app-data';
 import { deletePortfolioAction } from '@/server/portfolio/delete-portfolio.action';
 
 type DeletePortfolioProps = {
@@ -19,6 +20,7 @@ type DeletePortfolioProps = {
 /** Deletes the portfolio, after asking once more in place. */
 export function DeletePortfolio({ portfolioId, isDisabled }: DeletePortfolioProps) {
   const router = useRouter();
+  const client = useQueryClient();
   const [isConfirming, setIsConfirming] = useState(false);
 
   const remove = useMutation({
@@ -26,8 +28,14 @@ export function DeletePortfolio({ portfolioId, isDisabled }: DeletePortfolioProp
       const result = await deletePortfolioAction({ portfolioId });
       if (!result.ok) throw new ActionFailure(result.error.message);
     },
+    meta: { changes: ['overview', 'pulse'] },
     retry: retryUnlessActionFailure,
     onSuccess: () => {
+      // Gone from the list they land on, without waiting for the server to say so.
+      client.setQueryData<Overview>(
+        APP_KEYS.overview,
+        (now) => now && { ...now, portfolios: now.portfolios.filter(({ id }) => id !== portfolioId) },
+      );
       router.replace(ROUTES.appHome);
       router.refresh();
     },

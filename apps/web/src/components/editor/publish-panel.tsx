@@ -94,6 +94,8 @@ export function PublishPanel({
 
   const unpublish = useMutation({
     mutationKey: [...getLiveMutationKey(portfolioId), 'unpublish'],
+    // The dashboard lists the pages too, and says which are live.
+    meta: { changes: ['overview', 'pulse'] },
     mutationFn: async () => {
       const result = await unpublishPortfolioAction({ portfolioId });
       if (!result.ok) throw new ActionFailure(result.error.message);

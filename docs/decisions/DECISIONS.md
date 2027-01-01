@@ -307,6 +307,9 @@ A decision belongs here when it is hard to reverse, when someone would otherwise
 266. A PDF is read on a thread of its own and stopped after 12 seconds. A file of 2 KB can otherwise hold a server for hours, and no timer on the same thread gets a turn to end it.
 267. Files are judged by their bytes, not by what they say about themselves. A locked PDF and one with LZW packing cannot be judged, so they are refused.
 268. Text loses marks that turn its direction, unseen characters and piled-up accents before it is stored. Markup stays, because it is only ever shown as text.
+269. The tabs of the app read from one cache in the browser, filled by the first page load. Their pages are static, so a tab opens at once, also the first time. It replaces reading page data on the server for these four.
+270. That data is split by how it changes: portfolios are asked for again after a change, visits and messages by themselves (on return, and every two minutes while the tab is looked at).
+271. On a portfolio card the card looks and Edit edits. Edit is a hash on the same address, so Next keeps one copy of the screen.
 
 ## Still open
 

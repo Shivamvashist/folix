@@ -57,6 +57,14 @@ export function getPortfolioEditorRoute(portfolioId: string) {
   return `/app/portfolios/${portfolioId}` as const;
 }
 
+/** What the address of a portfolio ends with when it opens for editing. */
+export const EDIT_HASH = '#edit';
+
+/** The same portfolio, already being edited. */
+export function getPortfolioEditRoute(portfolioId: string) {
+  return `${getPortfolioEditorRoute(portfolioId)}${EDIT_HASH}` as const;
+}
+
 /** The same portfolio, asked for its address first: the last step of making one. */
 export function getPortfolioLaunchRoute(portfolioId: string) {
   return `/app/portfolios/${portfolioId}/launch` as const;

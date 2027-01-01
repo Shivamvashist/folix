@@ -1,22 +1,18 @@
+'use client';
+
 import { ArrowRight, Mail } from 'lucide-react';
 import Link from 'next/link';
 
 import { SenderAvatar } from '@/components/messages/sender-avatar';
 import { Panel } from '@/components/shared/panel';
 import { getMessageRoute, ROUTES } from '@/config/routes';
+import { usePulse } from '@/hooks/use-app-data';
 import { formatShortDay } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { countMyUnreadMessages, listMyMessages } from '@/server/engagement/messages-data';
-
-/** How many fit beside the chart. */
-const SHOWN = 5;
 
 /** The newest messages, each a link to itself on the messages page. */
-export async function LatestMessages() {
-  const [{ messages }, unread] = await Promise.all([
-    listMyMessages({ view: 'inbox' }, undefined, SHOWN),
-    countMyUnreadMessages(),
-  ]);
+export function LatestMessages() {
+  const { latest: messages, unread } = usePulse().pulse;
 
   return (
     <Panel className="flex flex-col p-0 sm:p-0">

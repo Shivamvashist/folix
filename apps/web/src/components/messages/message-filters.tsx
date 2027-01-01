@@ -4,7 +4,7 @@ import { MESSAGE_SEARCH_MAX, type MessageView } from '@folix/schema';
 import { ArrowDownUp, PanelsTopLeft, Search, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import type { MessageFilters } from '@/components/messages/use-messages';
+import type { MessageFilters } from '@/lib/message-lists';
 import { ChoicePills } from '@/components/shared/choice-pills';
 import { Select } from '@/components/ui/select';
 

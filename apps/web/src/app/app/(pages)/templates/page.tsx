@@ -1,19 +1,19 @@
-import { MAX_PORTFOLIOS_PER_USER } from '@folix/schema';
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 
+import { SignedInOnly } from '@/components/app/signed-in-only';
+import { AppDataBoundary } from '@/components/providers/app-data';
 import { Highlight } from '@/components/shared/marks';
 import { PageHeader } from '@/components/shared/page-header';
-import { LiveTemplates } from '@/components/templates/live-templates';
-import { TemplateGallery } from '@/components/templates/template-gallery';
+import { TemplatesScreen } from '@/components/templates/templates-screen';
+import { ROUTES } from '@/config/routes';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
-import { listMyPortfolios } from '@/server/portfolio/portfolio-data';
 
 export const metadata: Metadata = { title: 'Templates' };
 
 export default function TemplatesPage() {
   return (
     <>
+      <SignedInOnly returnTo={ROUTES.templates} />
       <PageHeader
         title={
           <>
@@ -23,23 +23,11 @@ export default function TemplatesPage() {
         description="Every template is live. Try your name, a colour and a font on all of them at once. Switch any time without losing a word."
       />
       <div className="mt-8">
-        <Suspense fallback={<GallerySkeleton />}>
-          <Gallery />
-        </Suspense>
+        <AppDataBoundary fallback={<GallerySkeleton />}>
+          <TemplatesScreen fontClassName={TEMPLATE_FONT_CLASS} />
+        </AppDataBoundary>
       </div>
     </>
-  );
-}
-
-async function Gallery() {
-  const portfolios = await listMyPortfolios();
-  return (
-    <LiveTemplates>
-      <TemplateGallery
-        fontClassName={TEMPLATE_FONT_CLASS}
-        canCreate={portfolios.length < MAX_PORTFOLIOS_PER_USER}
-      />
-    </LiveTemplates>
   );
 }
 

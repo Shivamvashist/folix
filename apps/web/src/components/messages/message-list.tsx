@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import type { MessagePageOption } from '@/components/messages/message-filters';
 import { MessageRow } from '@/components/messages/message-row';
-import type { ListedMessage } from '@/components/messages/use-messages';
+import type { ListedMessage } from '@/lib/message-lists';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 

@@ -2,10 +2,11 @@ import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
-import { Account, AdminNav, UnreadBadge } from '@/components/app/account';
+import { Account, AdminNav } from '@/components/app/account';
 import { SidebarNav, SidebarNavList } from '@/components/app/sidebar-nav';
 import { SIDEBAR_LABEL, SIDEBAR_ROW } from '@/components/app/sidebar-row';
 import { ThemeSwitch } from '@/components/app/theme-switch';
+import { UnreadBadge } from '@/components/app/unread-badge';
 import { Logo, LogoMark } from '@/components/brand/logo';
 import { ROUTES } from '@/config/routes';
 import { cn } from '@/lib/utils';
@@ -49,13 +50,7 @@ export function Sidebar() {
       <nav aria-label="App" className="mt-5 flex-1">
         {/* Which row is marked depends on the address, which is not known in the static shell. */}
         <Suspense fallback={<SidebarNavList pathname={null} />}>
-          <SidebarNav
-            messagesBadge={
-              <Suspense fallback={null}>
-                <UnreadBadge className={cn('mr-1 rail:mr-0', RAIL_BADGE)} />
-              </Suspense>
-            }
-          />
+          <SidebarNav messagesBadge={<UnreadBadge className={cn('mr-1 rail:mr-0', RAIL_BADGE)} />} />
         </Suspense>
         <Suspense fallback={null}>
           <AdminNav badgeClassName={cn('mr-1 rail:mr-0', RAIL_BADGE)} />

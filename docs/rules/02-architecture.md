@@ -112,17 +112,17 @@ Never store what can be derived. Never copy a truth into a second place: import 
 
 ## 5. Where state lives
 
-| Kind of state                                  | Where                                                                |
-| ---------------------------------------------- | -------------------------------------------------------------------- |
-| Saved data                                     | Postgres. Read on the server, passed down as props.                  |
-| What is in the URL (tab, step, filter, `next`) | The URL: route params and search params                              |
-| Form input before submit                       | The form (`useActionState`, or `useState` for small forms)           |
-| Short-lived UI state (open, hover, pending)    | `useState` in the component                                          |
-| State shared by a subtree (editor selection)   | React context scoped to that subtree                                 |
-| A working copy many parts of a screen edit     | A Zustand store, one per screen instance (`src/stores/`)             |
-| A draft that must survive a refresh            | A Zustand store with `persist`, keyed by the user's id               |
-| A call the browser makes to the server         | TanStack Query: `useMutation` for writes, `useQuery` for live checks |
-| Server data on the client                      | Not duplicated. Re-read on the server after a mutation.              |
+| Kind of state                                  | Where                                                                                       |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Saved data                                     | Postgres. Read on the server, passed down as props.                                         |
+| What is in the URL (tab, step, filter, `next`) | The URL: route params and search params                                                     |
+| Form input before submit                       | The form (`useActionState`, or `useState` for small forms)                                  |
+| Short-lived UI state (open, hover, pending)    | `useState` in the component                                                                 |
+| State shared by a subtree (editor selection)   | React context scoped to that subtree                                                        |
+| A working copy many parts of a screen edit     | A Zustand store, one per screen instance (`src/stores/`)                                    |
+| A draft that must survive a refresh            | A Zustand store with `persist`, keyed by the user's id                                      |
+| A call the browser makes to the server         | TanStack Query: `useMutation` for writes, `useQuery` for live checks and what the tabs show |
+| Server data on the client                      | Only what the tabs of the app show, in the TanStack Query cache.                            |
 
 **Zustand**
 
@@ -134,13 +134,23 @@ Never store what can be derived. Never copy a truth into a second place: import 
 
 **TanStack Query**
 
-- The provider wraps page content inside the app layout, not the header. Wrapping the header (whose nav reads the URL behind a Suspense boundary) broke hydration on every `/app` page.
-- Page data is still read on the server. Query is for what the browser asks for itself: mutations (save, publish, create, upload) and live checks (address availability).
+- One provider sits in the layout of `/app`, around the navigation and the pages, with one cache for the whole tab.
+- Query holds mutations, live checks (address availability), and what the tabs show ("Data in the browser", below). Every other page still reads its data on the server.
 - Server actions return expected failures as values. A mutation function turns them into a typed error class, and `retry` skips those: only dropped connections are retried, once.
 - Query keys start with the entity: `['portfolio', id, 'save-draft']`, `['slug-availability', portfolioId, slug]`.
 
 - **Never mirror server data into client state** to "keep it handy". Two copies drift.
 - A user must be able to refresh on any step and land in the same place. If refresh loses the step, the step belongs in the URL or the database.
+
+**Data in the browser**
+
+Portfolios, Dashboard, Messages and Templates are static pages that read from the cache, so changing tabs waits for nothing.
+
+- `loadAppData()` in the layout starts reading everything the tabs show and does not wait. It arrives with the first page (`AppDataProvider`), and `AppDataBoundary` shows a skeleton until then, once.
+- `useOverview()` is what only its owner changes: asked for again after a change. `usePulse()` is what others change (visits, messages): asked for on return and every two minutes while the tab is looked at.
+- **Every mutation marks the overview as out of date by itself.** One that changes something else says so: `meta: { changes: ['pulse'] }`.
+- Only the part that is being read again says it is (`Freshness`). What is on screen stays.
+- These pages start with `<SignedInOnly returnTo={...} />`, which is `requireUser()` without holding the page up. Their reads are `GET` routes under `/api/app`, answered through `answerAppRead()`.
 
 ## 6. Adding to the system
 

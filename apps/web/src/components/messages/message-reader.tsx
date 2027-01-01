@@ -5,7 +5,7 @@ import { Archive, ArchiveRestore, ArrowLeft, Mail, Reply, Trash2 } from 'lucide-
 import { useEffect, useRef, useState } from 'react';
 
 import { SenderAvatar } from '@/components/messages/sender-avatar';
-import type { ListedMessage } from '@/components/messages/use-messages';
+import type { ListedMessage } from '@/lib/message-lists';
 import { CopyButton } from '@/components/shared/copy-button';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { formatMoment } from '@/lib/format';

@@ -127,7 +127,9 @@ export function ViewsChart({ days, values }: { days: string[]; values: number[] 
             </div>
             {total === 0 ? (
               <p className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
-                No visits yet. Share your page and they will show up here.
+                <span className="bg-card px-3 text-center text-balance">
+                  No visits yet. Share your page and they will show up here.
+                </span>
               </p>
             ) : null}
           </div>

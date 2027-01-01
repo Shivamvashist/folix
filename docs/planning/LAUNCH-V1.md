@@ -26,14 +26,14 @@ Each part: plan, build, check, commit. A box is ticked only when it was checked.
 
 ## 3. Snappy
 
-- [ ] Switching between Portfolios, Dashboard, Messages and Templates shows no loading screen the second time
-- [ ] Only what may have changed is fetched again (visits, messages), with its own quiet state
-- [ ] A change shows everywhere at once, without a reload
+- [x] Switching between Portfolios, Dashboard, Messages and Templates shows no loading screen the second time
+- [x] Only what may have changed is fetched again (visits, messages), with its own quiet state
+- [x] A change shows everywhere at once, without a reload
 
 ## 4. Portfolio cards
 
-- [ ] A calmer card for phones and wide screens
-- [ ] The card opens the page, a second button goes straight to editing
+- [x] A calmer card for phones and wide screens
+- [x] The card opens the page, a second button goes straight to editing
 
 ## 5. Premium, without a price
 

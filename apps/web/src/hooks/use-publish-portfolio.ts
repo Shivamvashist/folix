@@ -27,6 +27,8 @@ export function usePublishPortfolio({ portfolioId, onFlush, onPublished }: UsePu
 
   const mutation = useMutation({
     mutationKey: [...getLiveMutationKey(portfolioId), 'publish'],
+    // The dashboard lists the pages too, and says which are live.
+    meta: { changes: ['overview', 'pulse'] },
     mutationFn: async (address: string) => {
       setStage('saving');
       const baseUpdatedAt = await onFlush();

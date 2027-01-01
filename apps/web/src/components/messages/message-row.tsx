@@ -1,5 +1,5 @@
 import { SenderAvatar } from '@/components/messages/sender-avatar';
-import type { ListedMessage } from '@/components/messages/use-messages';
+import type { ListedMessage } from '@/lib/message-lists';
 import { formatShortDay } from '@/lib/format';
 import { splitMatches } from '@/lib/split-matches';
 import { cn } from '@/lib/utils';

@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 
 import { KeepSignedIn } from '@/components/app/keep-signed-in';
+import { AppDataProvider } from '@/components/providers/app-data';
+import { QueryProvider } from '@/components/providers/query-provider';
 import { VisitBeacon } from '@/components/shared/visit-beacon';
+import { loadAppData } from '@/server/app-data/app-data';
 
 export const metadata: Metadata = {
   title: { default: 'Portfolios', template: '%s | Folix' },
@@ -17,10 +20,11 @@ export const metadata: Metadata = {
  */
 export default function AppLayout({ children }: LayoutProps<'/app'>) {
   return (
-    <>
+    <QueryProvider>
       <KeepSignedIn />
       <VisitBeacon area="app" />
-      {children}
-    </>
+      {/* Not awaited: the page does not wait for it, and every tab is ready once it has arrived. */}
+      <AppDataProvider data={loadAppData()}>{children}</AppDataProvider>
+    </QueryProvider>
   );
 }

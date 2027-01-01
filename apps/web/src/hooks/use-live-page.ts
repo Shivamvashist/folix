@@ -1,7 +1,6 @@
 'use client';
 
 import { useIsMutating, useMutation } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { useStore } from 'zustand';
 
@@ -39,7 +38,7 @@ type UseLivePageOptions = {
   onFlush: () => Promise<string | null>;
 };
 
-type UpdateRequest = { isAutomatic: boolean; isLeaving?: boolean };
+type UpdateRequest = { isAutomatic: boolean };
 
 /**
  * Keeps the live page in step with the draft: says when it is behind, updates it on request, and by
@@ -53,7 +52,6 @@ export function useLivePage({
   isPublishingBlocked,
   onFlush,
 }: UseLivePageOptions): LivePage | null {
-  const router = useRouter();
   const document = useStore(store, (state) => state.document);
   const liveSlug = useStore(store, (state) => state.liveSlug);
   const liveDocument = useStore(store, (state) => state.liveDocument);
@@ -74,11 +72,9 @@ export function useLivePage({
       return { slug, sent };
     },
     retry: retryUnlessActionFailure,
-    onSuccess: ({ slug, sent }, { isLeaving }) => {
+    onSuccess: ({ slug, sent }) => {
       setFailedOn(null);
       store.getState().setLive(slug, sent);
-      // The list they left for says which pages are behind.
-      if (isLeaving) router.refresh();
     },
     onError: () => setFailedOn(store.getState().document),
   });
@@ -110,7 +106,7 @@ export function useLivePage({
     if (way === 'browser') {
       requestLiveUpdate({ portfolioId, isAutomatic: true }).catch(() => undefined);
     } else if (way === 'page' || !isTyping) {
-      mutate({ isAutomatic: true, isLeaving: way === 'page' });
+      mutate({ isAutomatic: true });
     }
   });
   useEffect(() => {

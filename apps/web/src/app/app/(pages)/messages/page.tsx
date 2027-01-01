@@ -1,20 +1,23 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 
+import { SignedInOnly } from '@/components/app/signed-in-only';
 import { MessagesScreen } from '@/components/messages/messages-screen';
+import { AppDataBoundary } from '@/components/providers/app-data';
 import { Highlight } from '@/components/shared/marks';
 import { PageHeader } from '@/components/shared/page-header';
 import { getMessageRoute, MESSAGE_PARAM, ROUTES } from '@/config/routes';
-import { requireUser } from '@/server/auth/session';
-import { countMyUnreadMessages, findMyMessage, listMyMessages } from '@/server/engagement/messages-data';
-import { listMyPortfolios } from '@/server/portfolio/portfolio-data';
 
 export const metadata: Metadata = { title: 'Messages' };
 
 /** Everything visitors wrote to the owner, to read, find, answer and put away. */
 export default function MessagesPage({ searchParams }: PageProps<'/app/messages'>) {
+  // A link in an email leads to one message, also by way of the sign-in screen.
+  const returnTo = searchParams.then(({ [MESSAGE_PARAM]: id }) =>
+    typeof id === 'string' ? getMessageRoute(id) : ROUTES.messages,
+  );
   return (
     <>
+      <SignedInOnly returnTo={returnTo} />
       <PageHeader
         title={
           <>
@@ -24,7 +27,7 @@ export default function MessagesPage({ searchParams }: PageProps<'/app/messages'
         description="Messages from the Contact section of your pages."
       />
       <div className="mt-6">
-        <Suspense
+        <AppDataBoundary
           fallback={
             <div
               aria-busy="true"
@@ -33,32 +36,9 @@ export default function MessagesPage({ searchParams }: PageProps<'/app/messages'
             />
           }
         >
-          <Messages searchParams={searchParams} />
-        </Suspense>
+          <MessagesScreen />
+        </AppDataBoundary>
       </div>
     </>
-  );
-}
-
-async function Messages({ searchParams }: Pick<PageProps<'/app/messages'>, 'searchParams'>) {
-  const param = (await searchParams)[MESSAGE_PARAM];
-  const openId = typeof param === 'string' ? param : undefined;
-  await requireUser(openId ? getMessageRoute(openId) : ROUTES.messages);
-  const [firstPage, linked, unreadCount, portfolios] = await Promise.all([
-    listMyMessages({ view: 'inbox' }),
-    findMyMessage(openId),
-    countMyUnreadMessages(),
-    listMyPortfolios(),
-  ]);
-  return (
-    <MessagesScreen
-      firstPage={firstPage}
-      linked={linked}
-      unreadCount={unreadCount}
-      pages={portfolios.map((portfolio) => ({
-        id: portfolio.id,
-        name: portfolio.slug ? `/${portfolio.slug}` : portfolio.name || 'Untitled portfolio',
-      }))}
-    />
   );
 }

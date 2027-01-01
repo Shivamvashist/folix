@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 
 import { Sidebar } from '@/components/app/sidebar';
 import { TopBar } from '@/components/app/top-bar';
-import { QueryProvider } from '@/components/providers/query-provider';
 
 /**
  * The editor uses the whole window, so the page being edited is as close to its real width as the
@@ -15,7 +14,7 @@ export default function EditorLayout({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar className="md:hidden" />
         <main id="main" className="flex-1 px-3 pt-4 pb-4 sm:px-5">
-          <QueryProvider>{children}</QueryProvider>
+          {children}
         </main>
       </div>
     </div>

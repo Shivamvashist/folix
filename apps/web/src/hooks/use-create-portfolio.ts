@@ -40,6 +40,8 @@ export function useCreatePortfolio<TInput extends { templateId: TemplateId }>({
   const leave = useRef(onLeave);
   const mutation = useMutation({
     mutationKey: ['portfolio', 'create'],
+    // The dashboard lists the pages too, and says which are live.
+    meta: { changes: ['overview', 'pulse'] },
     mutationFn: async (input: TInput) => {
       nextId.current ??= createId();
       const made = action({ ...input, portfolioId: nextId.current }).then((result) => {
