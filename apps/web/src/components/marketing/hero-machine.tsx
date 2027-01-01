@@ -28,8 +28,6 @@ export function HeroMachine({ tour }: HeroMachineProps) {
   const [isFed, setIsFed] = useState(false);
   const [round, setRound] = useState(0);
   const isStill = useMediaQuery(REDUCED_MOTION);
-  // On a touch screen pulling the sheet would stop the page from scrolling. The key works there.
-  const isPullable = useMediaQuery('(hover: hover) and (pointer: fine)');
 
   useEffect(() => router.prefetch(tour), [router, tour]);
 
@@ -54,8 +52,14 @@ export function HeroMachine({ tour }: HeroMachineProps) {
             <ArrowDown aria-hidden="true" className="group-hover/key:animate-bounce" />
           </>
         }
-        hint={isPullable ? HERO.machineHint : undefined}
-        isPullable={isPullable}
+        hint={
+          <>
+            <span className="pointer-coarse:hidden">{HERO.machineHint}</span>
+            <span className="hidden pointer-coarse:inline">{HERO.machineTouchHint}</span>
+          </>
+        }
+        isPullable
+        isOnPage
         isStill={isStill}
         onPress={() => scene.current?.feed()}
         onFed={() => setIsFed(true)}

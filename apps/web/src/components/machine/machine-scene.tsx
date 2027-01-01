@@ -44,11 +44,13 @@ type MachineSceneProps = {
   /** Replaces the look of the sheet, for one that is still empty. */
   paperClassName?: string;
   /** Written beside the sheet, with an arrow to it. */
-  hint?: string;
+  hint?: ReactNode;
   /** The claw hangs from a rail over the scene, not from a rope that comes from above the page. */
   isOnRail?: boolean;
   /** The sheet can also be pulled down into the machine by hand. */
   isPullable?: boolean;
+  /** It stands on a page that scrolls: a quick swipe over the sheet still moves the page. */
+  isOnPage?: boolean;
   /** Something is on its way to the machine: it opens its mouth. */
   isEager?: boolean;
   /** No fall and no camera: for people who asked for less movement. */
@@ -76,6 +78,7 @@ export function MachineScene({
   hint,
   isOnRail = false,
   isPullable = false,
+  isOnPage = false,
   isEager = false,
   isStill,
   onPress,
@@ -86,6 +89,7 @@ export function MachineScene({
   const [fall, setFall] = useState<Fall | null>(null);
   const scene = useRef<HTMLDivElement>(null);
   const glass = useRef<HTMLDivElement>(null);
+  const paper = useRef<HTMLDivElement>(null);
   const isFed = fall !== null;
   const enterAt = (fall?.swallowAt ?? 0) + ENTER_AFTER;
   const x = useMotionValue(0);
@@ -119,7 +123,7 @@ export function MachineScene({
     onFed?.(swallowAt + ENTER_AFTER);
   }
 
-  const pull = usePull({ scene, x, y, isOff: isFed || !isPullable, isStill, onFeed: feed });
+  const pull = usePull({ scene, paper, x, y, isOff: isFed || !isPullable, isOnPage, isStill, onFeed: feed });
   useImperativeHandle(ref, () => ({ feed: () => feed(0) }));
 
   return (
@@ -147,6 +151,7 @@ export function MachineScene({
         >
           <Claw isOpen={isFed || pull.isHeld} isOnRail={isOnRail} />
           <motion.div
+            ref={paper}
             aria-hidden="true"
             data-theme="light"
             {...(isPullable ? pull.handlers : undefined)}
@@ -154,7 +159,8 @@ export function MachineScene({
             whileHover={{ scale: 1.03 }}
             className={cn(
               'absolute top-[3em] left-1/2 -ml-[4.8em] h-[12.4em] w-[9.6em] overflow-hidden rounded-[0.6em] bg-card p-[0.8em] text-foreground shadow-lift ring-1 ring-foreground/10 select-none',
-              isPullable && (pull.isHeld ? 'cursor-grabbing touch-none' : 'cursor-grab touch-none'),
+              isPullable && (pull.isHeld ? 'cursor-grabbing' : 'cursor-grab'),
+              isPullable && !isOnPage && 'touch-none',
               paperClassName,
             )}
           >
