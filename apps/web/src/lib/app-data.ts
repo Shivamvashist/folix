@@ -1,6 +1,7 @@
 import type { PortfolioSummary } from '@folix/db';
 import type { TemplateId } from '@folix/schema';
 
+import type { Access } from '@/lib/premium';
 import type { Activity } from '@/server/engagement/activity-data';
 import type { MessagePage, OwnerMessage } from '@/server/engagement/messages-data';
 
@@ -20,6 +21,7 @@ export type Overview = {
   firstName: string;
   portfolios: PortfolioItem[];
   offTemplates: TemplateId[];
+  access: Access;
 };
 
 /** Changes by itself: other people visit and write. */

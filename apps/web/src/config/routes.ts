@@ -19,6 +19,8 @@ export const ROUTES = {
   importPortfolio: '/app/new/import',
   settings: '/app/settings',
   templates: '/app/templates',
+  /** What a pass opens, and the way to one. */
+  premium: '/app/premium',
   /** Reports and takedowns. Only for accounts with the admin role. */
   moderation: '/app/moderation',
   privacy: '/privacy',

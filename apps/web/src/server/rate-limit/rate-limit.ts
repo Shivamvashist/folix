@@ -47,6 +47,9 @@ const RATE_LIMITS = {
   visit: { max: 60, windowSeconds: HOUR },
   /** Per account, for noting that it was used today. */
   activeDay: { max: 30, windowSeconds: HOUR },
+  /** Per account. Noting that it met something premium, and that it wants a pass. */
+  premiumEvent: { max: 60, windowSeconds: HOUR },
+  wantPass: { max: 10, windowSeconds: HOUR },
   /** Per key of the admin panel. */
   adminRead: { max: 240, windowSeconds: MINUTE },
   adminWrite: { max: 30, windowSeconds: MINUTE },

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { ThemeSwitch } from '@/components/app/theme-switch';
+import { SettingsPremium } from '@/components/premium/settings-premium';
 import { DeleteAccount } from '@/components/settings/delete-account';
 import { OtherDevices } from '@/components/settings/other-devices';
 import { ProfileForm } from '@/components/settings/profile-form';
@@ -11,6 +12,7 @@ import { PageHeader } from '@/components/shared/page-header';
 import { buttonVariants } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes';
 import { countMyOtherSessions, requireUser } from '@/server/auth/session';
+import { getMyAccess } from '@/server/premium/access';
 
 export const metadata: Metadata = { title: 'Settings' };
 
@@ -23,6 +25,16 @@ export default function SettingsPage() {
         <SettingsRow id="profile-title" title="Profile" description="Who you are to Folix.">
           <Suspense fallback={<div className="h-56 animate-pulse rounded-2xl bg-muted" />}>
             <Profile />
+          </Suspense>
+        </SettingsRow>
+
+        <SettingsRow
+          id="premium-title"
+          title="Premium"
+          description="What your account can do, and until when."
+        >
+          <Suspense fallback={<div className="h-11 animate-pulse rounded-full bg-muted" />}>
+            <MyPremium />
           </Suspense>
         </SettingsRow>
 
@@ -73,6 +85,11 @@ export default function SettingsPage() {
 async function Profile() {
   const user = await requireUser(ROUTES.settings);
   return <ProfileForm initialName={user.name} email={user.email} />;
+}
+
+async function MyPremium() {
+  await requireUser(ROUTES.settings);
+  return <SettingsPremium access={await getMyAccess()} />;
 }
 
 async function DeleteMyAccount() {

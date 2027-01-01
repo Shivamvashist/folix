@@ -12,6 +12,13 @@ export function formatDay(date: Date | string): string {
   return DAY.format(new Date(date));
 }
 
+const LONG_DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+
+/** "26 December", for a day soon enough that nobody asks which year. */
+export function formatLongDay(date: Date | string): string {
+  return LONG_DAY.format(new Date(date));
+}
+
 const SHORT_DAY = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 /** "Dec 26", for lists where the year would only be in the way. */

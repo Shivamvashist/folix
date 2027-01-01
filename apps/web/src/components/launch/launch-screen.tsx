@@ -1,15 +1,18 @@
 'use client';
 
-import { toPublicContent } from '@folix/schema';
-import { STATIC_UI } from '@folix/templates';
+import { DEFAULT_TEMPLATE_ID, isPremiumTemplate, toPublicContent } from '@folix/schema';
+import { getTemplate, STATIC_UI } from '@folix/templates';
 import { Lock } from 'lucide-react';
 import { type FormEvent, use, useEffect, useEffectEvent, useId, useMemo, useRef, useState } from 'react';
+
+import { useStore } from 'zustand';
 
 import { AddressField, AddressIdeas, AddressMessage } from '@/components/editor/address-field';
 import { EditorStoreContext } from '@/components/editor/editor-context';
 import { LaunchKey } from '@/components/launch/launch-key';
 import { type LaunchOrigin, LaunchShow } from '@/components/launch/launch-show';
 import { MachineInside } from '@/components/machine/machine-inside';
+import { usePremium } from '@/components/premium/premium-provider';
 import { LiveTemplate } from '@/components/templates/live-template';
 import { ScaledPreview } from '@/components/templates/scaled-preview';
 import { TemplatePoster } from '@/components/templates/template-poster';
@@ -61,8 +64,9 @@ export function LaunchScreen({
 }: LaunchScreenProps) {
   const store = use(EditorStoreContext);
   if (!store) throw new Error('LaunchScreen must be used inside the portfolio editor.');
-  // Nothing changes the page while this is open.
-  const [document] = useState(() => store.getState().document);
+  // Only leaving a premium template changes the page while this is open.
+  const document = useStore(store, (state) => state.document);
+  const { isPremium, ask } = usePremium();
   const { content, templateId, theme } = document;
   const shown = useMemo(() => toPublicContent(content), [content]);
   const address = useAddress({ portfolioId, initial: suggestedSlug });
@@ -130,6 +134,18 @@ export function LaunchScreen({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isSending || !address.isFree) return;
+    if (isPremiumTemplate(templateId) && !isPremium) {
+      ask({
+        feature: 'templates',
+        place: 'launch',
+        templateId,
+        instead: {
+          label: `Wear ${getTemplate(DEFAULT_TEMPLATE_ID).name} instead, for free`,
+          onChoose: () => store?.getState().setTemplate(DEFAULT_TEMPLATE_ID),
+        },
+      });
+      return;
+    }
     publish.publish(address.slug);
   }
 

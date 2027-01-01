@@ -4,6 +4,8 @@ import type { Database } from '../client';
 import { accounts, sessions, type UserRole, users, verifications } from '../schema/auth';
 import { messages, portfolioViews } from '../schema/engagement';
 import { portfolios } from '../schema/portfolios';
+import { customDomains } from '../schema/custom-domains';
+import { premiumEvents, premiumPasses } from '../schema/premium';
 import { slugHistory } from '../schema/slug-history';
 import { userDays } from '../schema/usage';
 import { daysFromNow } from './slugs';
@@ -92,53 +94,84 @@ export async function getAccountExport(db: Database, userId: string) {
     .where(eq(users.id, userId));
   if (!user) return null;
 
-  const [signInMethods, activeSessions, ownPortfolios, addressHistory, daysUsed] = await Promise.all([
-    db
-      .select({ provider: accounts.providerId, connectedAt: accounts.createdAt })
-      .from(accounts)
-      .where(eq(accounts.userId, userId)),
-    db
-      .select({
-        startedAt: sessions.createdAt,
-        expiresAt: sessions.expiresAt,
-        networkAddress: sessions.ipAddress,
-        browser: sessions.userAgent,
-      })
-      .from(sessions)
-      .where(eq(sessions.userId, userId))
-      .orderBy(desc(sessions.createdAt)),
-    db
-      .select({
-        id: portfolios.id,
-        address: portfolios.slug,
-        status: portfolios.status,
-        template: portfolios.templateId,
-        theme: portfolios.theme,
-        draft: portfolios.draftContent,
-        published: portfolios.publishedSnapshot,
-        publishedAt: portfolios.publishedAt,
-        takenDownAt: portfolios.takenDownAt,
-        takedownReason: portfolios.takedownReason,
-        isSearchHidden: portfolios.isSearchHidden,
-        acceptsMessages: portfolios.acceptsMessages,
-        autoPublishes: portfolios.autoPublishes,
-        createdAt: portfolios.createdAt,
-        updatedAt: portfolios.updatedAt,
-      })
-      .from(portfolios)
-      .where(eq(portfolios.userId, userId))
-      .orderBy(portfolios.createdAt),
-    db
-      .select({
-        address: slugHistory.slug,
-        releasedAt: slugHistory.releasedAt,
-        heldUntil: slugHistory.holdUntil,
-      })
-      .from(slugHistory)
-      .where(eq(slugHistory.userId, userId))
-      .orderBy(slugHistory.releasedAt),
-    db.select({ day: userDays.day }).from(userDays).where(eq(userDays.userId, userId)).orderBy(userDays.day),
-  ]);
+  const [signInMethods, activeSessions, ownPortfolios, addressHistory, daysUsed, passes, interest] =
+    await Promise.all([
+      db
+        .select({ provider: accounts.providerId, connectedAt: accounts.createdAt })
+        .from(accounts)
+        .where(eq(accounts.userId, userId)),
+      db
+        .select({
+          startedAt: sessions.createdAt,
+          expiresAt: sessions.expiresAt,
+          networkAddress: sessions.ipAddress,
+          browser: sessions.userAgent,
+        })
+        .from(sessions)
+        .where(eq(sessions.userId, userId))
+        .orderBy(desc(sessions.createdAt)),
+      db
+        .select({
+          id: portfolios.id,
+          address: portfolios.slug,
+          status: portfolios.status,
+          template: portfolios.templateId,
+          theme: portfolios.theme,
+          draft: portfolios.draftContent,
+          published: portfolios.publishedSnapshot,
+          publishedAt: portfolios.publishedAt,
+          takenDownAt: portfolios.takenDownAt,
+          takedownReason: portfolios.takedownReason,
+          isSearchHidden: portfolios.isSearchHidden,
+          acceptsMessages: portfolios.acceptsMessages,
+          autoPublishes: portfolios.autoPublishes,
+          hidesBadge: portfolios.hidesBadge,
+          usesSubdomain: portfolios.usesSubdomain,
+          ownDomain: customDomains.hostname,
+          createdAt: portfolios.createdAt,
+          updatedAt: portfolios.updatedAt,
+        })
+        .from(portfolios)
+        .leftJoin(customDomains, eq(customDomains.portfolioId, portfolios.id))
+        .where(eq(portfolios.userId, userId))
+        .orderBy(portfolios.createdAt),
+      db
+        .select({
+          address: slugHistory.slug,
+          releasedAt: slugHistory.releasedAt,
+          heldUntil: slugHistory.holdUntil,
+        })
+        .from(slugHistory)
+        .where(eq(slugHistory.userId, userId))
+        .orderBy(slugHistory.releasedAt),
+      db
+        .select({ day: userDays.day })
+        .from(userDays)
+        .where(eq(userDays.userId, userId))
+        .orderBy(userDays.day),
+      db
+        .select({
+          pass: premiumPasses.pass,
+          source: premiumPasses.source,
+          startsAt: premiumPasses.startsAt,
+          endsAt: premiumPasses.endsAt,
+          endedEarlyAt: premiumPasses.endedEarlyAt,
+        })
+        .from(premiumPasses)
+        .where(eq(premiumPasses.userId, userId))
+        .orderBy(premiumPasses.startsAt),
+      db
+        .select({
+          feature: premiumEvents.feature,
+          place: premiumEvents.place,
+          step: premiumEvents.step,
+          detail: premiumEvents.detail,
+          at: premiumEvents.at,
+        })
+        .from(premiumEvents)
+        .where(eq(premiumEvents.userId, userId))
+        .orderBy(premiumEvents.at),
+    ]);
 
   const ids = ownPortfolios.map((portfolio) => portfolio.id);
   const [visits, received] =
@@ -187,6 +220,7 @@ export async function getAccountExport(db: Database, userId: string) {
         })),
     })),
     addressHistory,
+    premium: { passes, interest },
   };
 }
 

@@ -105,6 +105,7 @@ export default async function PublicPortfolioPage({ params }: PublicPageProps) {
         slug={slug}
         ownerName={basics.name}
         hasMessageLink={page.acceptsMessages && !hasContact(publicContent)}
+        hidesBadge={page.hidesBadge}
       />
       <ViewBeacon slug={slug} />
     </>

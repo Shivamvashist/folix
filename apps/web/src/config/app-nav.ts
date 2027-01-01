@@ -59,6 +59,7 @@ const BELOW: readonly { base: string; crumbs: readonly Crumb[] }[] = [
 /** Where a page is, from its menu item down. The last one is the page itself and leads nowhere. */
 export function getCrumbs(pathname: string): Crumb[] {
   if (isAtOrBelow(pathname, ROUTES.settings)) return [{ label: 'Settings' }];
+  if (isAtOrBelow(pathname, ROUTES.premium)) return [{ label: 'Premium' }];
   const item = [...APP_NAV, ADMIN_NAV].find((candidate) => isNavItemActive(candidate, pathname));
   if (!item) return [];
   const below =

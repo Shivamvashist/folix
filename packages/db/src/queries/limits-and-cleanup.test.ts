@@ -2,7 +2,16 @@ import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { Database } from '../client';
-import { adminNonces, messages, rateLimits, sessions, slugHistory, userDays, verifications } from '../schema';
+import {
+  adminNonces,
+  messages,
+  premiumEvents,
+  rateLimits,
+  sessions,
+  slugHistory,
+  userDays,
+  verifications,
+} from '../schema';
 import { addUser, createTestDb, newPortfolio } from '../testing/create-test-db';
 import { cleanUpExpired } from './cleanup';
 import { createPortfolioWithinLimit } from './portfolios';
@@ -86,11 +95,16 @@ describe('cleanUpExpired', () => {
       { userId, day: new Date().toISOString().slice(0, 10) },
     ]);
 
+    await db.insert(premiumEvents).values([
+      { userId, place: 'home', step: 'seen', at: new Date('2020-01-01') },
+      { userId, place: 'home', step: 'seen' },
+    ]);
+
     const once = await cleanUpExpired(db);
     expect(Object.values(once)).toEqual(Object.values(once).map(() => 1));
     const again = await cleanUpExpired(db);
     expect(Object.values(again)).toEqual(Object.values(once).map(() => 0));
-    expect(Object.keys(once)).toHaveLength(7);
+    expect(Object.keys(once)).toHaveLength(8);
     expect(await db.select().from(userDays)).toHaveLength(1);
     expect(await db.select().from(adminNonces)).toHaveLength(1);
 

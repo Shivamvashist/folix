@@ -22,15 +22,21 @@ export function useEditorMode({ isEditingFirst }: { isEditingFirst: boolean }) {
   // Next keeps this screen after it is left. Coming back starts with a look at the page again.
   const reset = useEffectEvent(() => setIsEditing(isEditingFirst));
   const start = useEffectEvent(() => {
-    if (window.location.hash !== EDIT_HASH) return;
-    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    if (window.location.hash !== EDIT_HASH) return undefined;
     setIsEditing(true);
+    // A moment later: React may take this screen off and put it back while it starts, and asks again then.
+    return setTimeout(() => {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    });
   });
   useLayoutEffect(() => {
     // What the address asks for is known only here, and has to be there before the first paint.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    start();
-    return () => reset();
+    const timer = start();
+    return () => {
+      clearTimeout(timer);
+      reset();
+    };
   }, []);
 
   return { isEditing, setIsEditing, dock };

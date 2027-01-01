@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronsUpDown, House, type LucideIcon, Play, Settings, ShieldAlert } from 'lucide-react';
+import { ChevronsUpDown, House, type LucideIcon, Play, Settings, ShieldAlert, Ticket } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -12,6 +12,7 @@ import { ThemeSwitch } from '@/components/app/theme-switch';
 import { UserAvatar } from '@/components/app/user-avatar';
 import { ROUTES } from '@/config/routes';
 import { rememberSignedIn } from '@/lib/before-paint';
+import { notePremium } from '@/lib/note-premium';
 import { cn } from '@/lib/utils';
 
 type AccountMenuProps = {
@@ -25,6 +26,7 @@ type AccountMenuProps = {
 type MenuLink = { href: Route; label: string; icon: LucideIcon };
 
 const LINKS: readonly MenuLink[] = [
+  { href: ROUTES.premium, label: 'Premium', icon: Ticket },
   { href: ROUTES.settings, label: 'Settings', icon: Settings },
   { href: ROUTES.howItWorks, label: 'See how it works', icon: Play },
   { href: ROUTES.home, label: 'Folix home page', icon: House },
@@ -105,11 +107,19 @@ export function AccountMenu({ name, email, isAdmin, place }: AccountMenuProps) {
           </div>
         </div>
         <ul className="border-t border-border py-1.5">
-          {[...LINKS.slice(0, 1), ...(isAdmin ? [ADMIN_LINK] : []), ...LINKS.slice(1)].map(
+          {[...LINKS.slice(0, 2), ...(isAdmin ? [ADMIN_LINK] : []), ...LINKS.slice(2)].map(
             ({ href, label, icon: Icon }) => (
               <li key={href}>
                 {/* The link to the page that is open changes no address, so it closes the menu itself. */}
-                <Link href={href} onClick={close} className={ITEM}>
+                <Link
+                  href={href}
+                  onClick={() => {
+                    if (href === ROUTES.premium)
+                      notePremium({ feature: null, place: 'menu', step: 'opened' });
+                    close();
+                  }}
+                  className={ITEM}
+                >
                   <Icon aria-hidden="true" />
                   {label}
                 </Link>

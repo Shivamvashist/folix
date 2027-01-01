@@ -8,6 +8,8 @@ import { SIDEBAR_LABEL, SIDEBAR_ROW } from '@/components/app/sidebar-row';
 import { ThemeSwitch } from '@/components/app/theme-switch';
 import { UnreadBadge } from '@/components/app/unread-badge';
 import { Logo, LogoMark } from '@/components/brand/logo';
+import { PremiumRow } from '@/components/premium/premium-row';
+import { AppDataBoundary } from '@/components/providers/app-data';
 import { ROUTES } from '@/config/routes';
 import { cn } from '@/lib/utils';
 
@@ -57,6 +59,10 @@ export function Sidebar() {
         </Suspense>
       </nav>
 
+      {/* Nothing until the account is known: somebody with a pass would see it come and go. */}
+      <AppDataBoundary fallback={null}>
+        <PremiumRow />
+      </AppDataBoundary>
       <ThemeSwitch isFoldable className="shrink-0" />
       <div className="mt-2 h-14 shrink-0">
         <Suspense fallback={<AccountSkeleton />}>

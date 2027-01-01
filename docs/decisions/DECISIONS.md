@@ -310,6 +310,12 @@ A decision belongs here when it is hard to reverse, when someone would otherwise
 269. The tabs of the app read from one cache in the browser, filled by the first page load. Their pages are static, so a tab opens at once, also the first time. It replaces reading page data on the server for these four.
 270. That data is split by how it changes: portfolios are asked for again after a change, visits and messages by themselves (on return, and every two minutes while the tab is looked at).
 271. On a portfolio card the card looks and Edit edits. Edit is a hash on the same address, so Next keeps one copy of the screen.
+272. Premium is a pass for one or three months, paid once, with everything in it. It does not renew, so nobody is charged by surprise. Nothing is sold per template. No price yet: the button notes who wants one, and says so.
+273. A premium template can be worn and edited for free. Only publishing it needs a pass, and the server checks that in the one function everything goes live through.
+274. When a pass ends, pages stay online as they were published and no words are lost. What a pass switched on is off again.
+275. Whether an account has premium is worked out from the dates of its passes, so nothing has to run when one ends. A payment is a reference that counts once.
+276. Each time somebody meets a premium feature is stored with the feature, the place and how far they went. It is in their download and goes with the account.
+277. Foil is on premium things and on nothing else.
 
 ## Still open
 

@@ -2,7 +2,7 @@ import 'server-only';
 
 import { listDailyMessages, listDailyViews, listPortfoliosByUser, listTotalViews } from '@folix/db';
 
-import { ACTIVITY_DAYS } from '@/lib/activity';
+import { toActivityDays } from '@/lib/activity';
 import { getPageState, type PageState } from '@/lib/page-state';
 import { db } from '@/server/db';
 
@@ -12,7 +12,7 @@ export type PageActivity = {
   slug: string | null;
   state: PageState;
   totalViews: number;
-  /** Per day, oldest first, `ACTIVITY_DAYS` long. */
+  /** Per day, oldest first, as many as `days` has. */
   views: number[];
   messages: number[];
 };
@@ -23,12 +23,10 @@ export type Activity = {
   pages: PageActivity[];
 };
 
-function getDays(): string[] {
+function getDays(total: number): string[] {
   const now = new Date();
-  return Array.from({ length: ACTIVITY_DAYS }, (_, index) =>
-    new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - (ACTIVITY_DAYS - 1 - index)),
-    )
+  return Array.from({ length: total }, (_, index) =>
+    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - (total - 1 - index)))
       .toISOString()
       .slice(0, 10),
   );
@@ -36,10 +34,10 @@ function getDays(): string[] {
 
 /**
  * What happened on the pages of the signed-in account `userId`: visits and messages per day, and visits
- * of all time.
+ * of all time. `range` is how far back the account may look, in days.
  */
-export async function readActivity(userId: string): Promise<Activity> {
-  const days = getDays();
+export async function readActivity(userId: string, range: number): Promise<Activity> {
+  const days = getDays(toActivityDays(range));
   const firstDay = days[0] ?? '';
   const [portfolios, views, messages, totals] = await Promise.all([
     listPortfoliosByUser(db, userId),

@@ -216,3 +216,10 @@ Rules the interactive templates (Canvas, Index, Reel, Deck, Ink, Nova, Alcove, P
 - **Contact holds a `MessageBox`** when `ui.messages` is set. Pass it a look made from the template's own tokens and one of the four send buttons. While a person writes, the template keeps still: no keys, no panning, no tilting, no advancing.
 - **Do not export class strings from a `'use client'` file** for a server component to use: there they arrive as references, not text. Put them in `style.ts`.
 - **Reduced motion** turns camera flights, playhead glides and card throws into jumps, removes the drifting cursor and the tilt, and skips the scramble, blur and wipe. If it changes what is drawn first, do it in CSS (`motion-safe:`, `motion-reduce:`): the server cannot know the setting (decision 163).
+
+## Premium
+
+- **Foil** (`.foil`, tokens `--foil-1` to `--foil-4`) is on premium things and on nothing else, so it always means the same. `.foil-light` lets it drift, and `FOIL_HANDLERS` (`lib/foil-light.ts`) lets it follow the pointer.
+- **Dark paper** (`bg-pass`, `bg-pass-raised`, `text-pass-foreground`, `text-pass-muted`) is the same in both themes.
+- **`PassTicket`** is the pass itself, measured from its own width. **`PremiumTag`** stands beside a premium thing, **`PremiumMark`** where there is no room for a word. Neither is ever on somebody's page.
+- **The window** opens only because somebody pressed something: `usePremium().ask({ feature, place })`. It shows the feature moving, says one line, and "Not now" is as easy to find as the way on. No countdowns, no crossed out prices.

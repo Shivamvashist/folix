@@ -1,10 +1,11 @@
 'use client';
 
-import { MAX_PORTFOLIOS_PER_USER } from '@folix/schema';
+import { FREE_LIMITS, getLimits } from '@folix/schema';
 import { Plus } from 'lucide-react';
 import Link from 'next/link';
 
 import { PortfolioCard } from '@/components/portfolios/portfolio-card';
+import { MorePortfolios } from '@/components/premium/more-portfolios';
 import { IconTile } from '@/components/shared/icon-tile';
 import { LinkButton } from '@/components/shared/link-button';
 import { Highlight } from '@/components/shared/marks';
@@ -19,9 +20,13 @@ const RECENT = 30;
 
 /** The signed-in person's portfolios, and room for the next one. */
 export function PortfoliosScreen() {
-  const { firstName, portfolios, offTemplates } = useOverview();
+  const { firstName, portfolios, offTemplates, access } = useOverview();
   const { activity } = usePulse().pulse;
-  const emptySlots = Math.max(0, MAX_PORTFOLIOS_PER_USER - portfolios.length);
+  const { isPremium } = access;
+  const { portfolios: limit } = getLimits(isPremium);
+  const hasRoom = portfolios.length < limit;
+  // Two places to begin with. After that one at a time, or a pass would greet people with eight empty tiles.
+  const emptySlots = hasRoom ? Math.max(1, FREE_LIMITS.portfolios - portfolios.length) : 0;
   const activityOf = new Map(activity.pages.map((page) => [page.id, page]));
 
   return (
@@ -40,10 +45,10 @@ export function PortfoliosScreen() {
         actions={
           <>
             <p className="text-sm text-muted-foreground">
-              {portfolios.length} of {MAX_PORTFOLIOS_PER_USER} portfolios
+              {portfolios.length} of {Math.max(limit, portfolios.length)} portfolios
             </p>
             {/* From the tablet up it is in the sidebar. */}
-            {emptySlots > 0 ? (
+            {hasRoom ? (
               <LinkButton href={ROUTES.newPortfolio} variant="brand" className="md:hidden">
                 <Plus aria-hidden="true" />
                 New portfolio
@@ -85,6 +90,11 @@ export function PortfoliosScreen() {
             <EmptySlot isFirst={portfolios.length === 0 && index === 0} />
           </li>
         ))}
+        {!hasRoom && !isPremium ? (
+          <li className="min-w-0 lg:max-2xl:col-span-2">
+            <MorePortfolios />
+          </li>
+        ) : null}
       </ul>
     </>
   );

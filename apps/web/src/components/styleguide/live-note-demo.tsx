@@ -21,7 +21,14 @@ export function LiveNoteDemo() {
         {STATUSES.map((status) => (
           <LiveNote
             key={status}
-            page={{ slug: 'folix-sample', status, problem: null, canUpdate: true, update: () => undefined }}
+            page={{
+              slug: 'folix-sample',
+              status,
+              problem: null,
+              canUpdate: true,
+              needsPass: false,
+              update: () => undefined,
+            }}
           />
         ))}
       </div>

@@ -128,6 +128,8 @@ Verified on a production build in Edge (30 Dec 2026): about 65 requests to the A
   - **Safety round:** limits on every action, a ceiling on what costs money, a closed sign-in door, a PDF reader that can be stopped, cleaner text (decisions 264 to 268). Tried out against a production build with about 45 hostile requests.
   - **Snappy tabs:** Portfolios, Dashboard, Messages and Templates open in 35 to 120 ms with no loading screen, measured on a production build on this computer (decisions 269 and 270). Visits, messages and the unread count refresh by themselves.
   - **Portfolio cards** rebuilt, with an Edit button that opens with editing on (decision 271).
+  - **Premium without a price** ([PREMIUM-PLAN.md](PREMIUM-PLAN.md), decisions 272 to 277): five templates, more portfolios, no Folix line and 90 days of visits need a pass. Checked in a browser, and the server refuses by itself. `pnpm premium:give <email> <month|quarter>` gives a pass by hand.
+  - **Master Control must copy the contract again** before it gives a pass: its log would not know the new actions `passGiven` and `passEnded`.
 
 ## What a person can do today (11 Dec 2026)
 
@@ -137,7 +139,7 @@ Verified on a production build in Edge (30 Dec 2026): about 65 requests to the A
 4. **Publish** at `/<address>`, publish changes, change the address (the old one redirects for 30 days), hide from search engines, unpublish, or delete. The public page changes only on publish.
 5. **Lock their wording**: anything they edit is kept from future AI rewrites, and they can see and unlock it.
 6. Change their name in **settings**, switch light and dark, download their data, delete the account.
-7. Up to 2 portfolios per account, enforced on the server.
+7. Up to 2 portfolios per account, 10 with a pass, enforced on the server.
 
 ## What exists
 

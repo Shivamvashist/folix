@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { KeepSignedIn } from '@/components/app/keep-signed-in';
+import { PremiumProvider } from '@/components/premium/premium-provider';
 import { AppDataProvider } from '@/components/providers/app-data';
 import { QueryProvider } from '@/components/providers/query-provider';
 import { VisitBeacon } from '@/components/shared/visit-beacon';
@@ -24,7 +25,9 @@ export default function AppLayout({ children }: LayoutProps<'/app'>) {
       <KeepSignedIn />
       <VisitBeacon area="app" />
       {/* Not awaited: the page does not wait for it, and every tab is ready once it has arrived. */}
-      <AppDataProvider data={loadAppData()}>{children}</AppDataProvider>
+      <AppDataProvider data={loadAppData()}>
+        <PremiumProvider>{children}</PremiumProvider>
+      </AppDataProvider>
     </QueryProvider>
   );
 }

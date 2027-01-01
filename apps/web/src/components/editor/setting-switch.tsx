@@ -8,22 +8,24 @@ import { ActionFailure, retryUnlessActionFailure, toFailureMessage } from '@/lib
 import type { ActionResult } from '@/lib/action-result';
 
 type SettingSwitchProps = {
-  label: string;
+  label: ReactNode;
   /** What it means as it stands now. */
   hint: ReactNode;
   isOn: boolean;
   onChange: (isOn: boolean) => void;
+  /** Asked before anything moves. False leaves the switch as it is. */
+  canChange?: (isOn: boolean) => boolean;
   /** Stores the choice. */
   save: (isOn: boolean) => Promise<ActionResult>;
 };
 
 /** A setting of the page that is saved by itself. It moves at once, and back again if saving fails. */
-export function SettingSwitch({ label, hint, isOn, onChange, save }: SettingSwitchProps) {
+export function SettingSwitch({ label, hint, isOn, onChange, canChange, save }: SettingSwitchProps) {
   const hintId = useId();
   const mutation = useMutation({
     mutationFn: async (next: boolean) => {
       const result = await save(next);
-      if (!result.ok) throw new ActionFailure(result.error.message);
+      if (!result.ok) throw new ActionFailure(result.error.message, result.error.code);
     },
     retry: retryUnlessActionFailure,
     onMutate: (next) => onChange(next),
@@ -38,7 +40,10 @@ export function SettingSwitch({ label, hint, isOn, onChange, save }: SettingSwit
           checked={isOn}
           disabled={mutation.isPending}
           aria-describedby={hintId}
-          onChange={(event) => mutation.mutate(event.target.checked)}
+          onChange={(event) => {
+            const next = event.target.checked;
+            if (canChange?.(next) ?? true) mutation.mutate(next);
+          }}
         />
       </label>
       <p id={hintId} className="text-sm text-muted-foreground">

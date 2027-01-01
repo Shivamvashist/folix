@@ -100,6 +100,8 @@ All below `/api/admin/v1`. A window is `from`, `to` (days, UTC, both count) and 
 | `GET /users/:id`                        | One account: its pages with their figures, AI use, and what admins did with it. `canBeRestored` on a page says whether `restored` would work                         |
 | `PUT /users/:id/status`                 | `banned` (with a `reason`) or `active`                                                                                                                               |
 | `PUT /users/:id/pages/:pageId/status`   | `takenDown` (with a `reason`), `restored` (it was a mistake) or `released` (the owner may publish again). A page of another account is "not found"                   |
+| `PUT /users/:id/pass`                   | `given` (with `pass`: `month` or `quarter`, and a `reference` made once per press, so a second try gives no second pass) or `ended`                                  |
+| `GET /premium`                          | Which premium features people met, where and how far they went, in the last `days`; running passes; who wants one                                                    |
 | `GET /templates`, `PUT /templates/:id`  | Which templates are on. `isLive`                                                                                                                                     |
 | `GET /reports`, `POST /reports/dismiss` | Open reports by age, of the 50 pages with the most harmful ones                                                                                                      |
 | `GET /audit`                            | Everything admins changed, here and in the app                                                                                                                       |

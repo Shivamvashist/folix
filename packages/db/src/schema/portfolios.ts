@@ -45,6 +45,10 @@ export const portfolios = pgTable(
     autoPublishes: boolean().notNull().default(false),
     /** Whether visitors see a "Send a message" button on the public page. */
     acceptsMessages: boolean().notNull().default(true),
+    /** No "Made with Folix" under the page. Counts only while premium is running. */
+    hidesBadge: boolean().notNull().default(false),
+    /** The page also lives at its slug in front of our own domain. Counts only while premium is running. */
+    usesSubdomain: boolean().notNull().default(false),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },

@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import { APP_KEYS, type Overview, type Pulse } from '@/lib/app-data';
 import { readAppApi } from '@/lib/read-app-api';
@@ -11,14 +11,17 @@ const OVERVIEW_FRESH_MS = 5 * 60_000;
 const PULSE_FRESH_MS = 30_000;
 const PULSE_EVERY_MS = 2 * 60_000;
 
+/** One description, because everything that reads it shares one answer. */
+export const OVERVIEW_QUERY = queryOptions({
+  queryKey: APP_KEYS.overview,
+  queryFn: ({ signal }) => readAppApi<Overview>('overview', {}, signal),
+  staleTime: OVERVIEW_FRESH_MS,
+  refetchOnWindowFocus: true,
+});
+
 /** The portfolios and the name to greet. Use it inside `AppDataBoundary`. */
 export function useOverview(): Overview {
-  const { data } = useQuery({
-    queryKey: APP_KEYS.overview,
-    queryFn: ({ signal }) => readAppApi<Overview>('overview', {}, signal),
-    staleTime: OVERVIEW_FRESH_MS,
-    refetchOnWindowFocus: true,
-  });
+  const { data } = useQuery(OVERVIEW_QUERY);
   if (!data) throw new Error('useOverview must be inside AppDataBoundary');
   return data;
 }

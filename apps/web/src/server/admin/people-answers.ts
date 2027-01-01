@@ -6,6 +6,8 @@ import {
   getAiUseOf,
   listAudit,
   listPagesOfUser,
+  listPasses,
+  findPremiumEnd,
   listSignInMethods,
   listUsers,
   type UserFilter,
@@ -41,16 +43,27 @@ export async function listUsersAnswer({
 export async function getUserAnswer(userId: string) {
   const user = await findUserRecord(db, userId);
   if (!user) throw new AdminError('notFound', 'There is no account with that id.');
-  const [signInMethods, ai, pages, history] = await Promise.all([
+  const [signInMethods, ai, pages, history, passes, premiumEnd] = await Promise.all([
     listSignInMethods(db, userId),
     getAiUseOf(db, userId),
     listPagesOfUser(db, userId),
     listAudit(db, { userId, limit: HISTORY_LENGTH }),
+    listPasses(db, userId),
+    findPremiumEnd(db, userId),
   ]);
   return {
     ...toUser(user),
     signInMethods,
     ai,
+    premium: {
+      endsAt: premiumEnd?.toISOString() ?? null,
+      passes: passes.map((pass) => ({
+        ...pass,
+        startsAt: pass.startsAt.toISOString(),
+        endsAt: pass.endsAt.toISOString(),
+        endedEarlyAt: pass.endedEarlyAt?.toISOString() ?? null,
+      })),
+    },
     pageList: pages.map(({ takenDownAt, takedownReason, ...page }) => ({
       ...page,
       isVisible: page.status === 'published' && user.bannedAt === null,

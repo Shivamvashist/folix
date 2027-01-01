@@ -39,7 +39,7 @@ export function usePublishPortfolio({ portfolioId, onFlush, onPublished }: UsePu
         publishPortfolioAction({ portfolioId, baseUpdatedAt, slug: address }),
         new Promise((resolve) => setTimeout(resolve, MIN_PUBLISH_MS)),
       ]);
-      if (!result.ok) throw new ActionFailure(result.error.message);
+      if (!result.ok) throw new ActionFailure(result.error.message, result.error.code);
       return result.data;
     },
     retry: retryUnlessActionFailure,

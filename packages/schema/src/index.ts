@@ -100,7 +100,6 @@ export {
   type MessageView,
 } from './message-rules';
 export {
-  MAX_PORTFOLIOS_PER_USER,
   SLUG_CHANGE_WINDOW_DAYS,
   SLUG_CHANGES_PER_WINDOW,
   SLUG_RELEASES_PER_WINDOW,
@@ -108,6 +107,27 @@ export {
   SLUG_MAX_LENGTH,
   SLUG_MIN_LENGTH,
 } from './limits';
+export {
+  FREE_LIMITS,
+  getLimits,
+  isPremiumTemplate,
+  PASS_IDS,
+  PASS_MONTHS,
+  PASS_SOURCES,
+  PREMIUM_FEATURES,
+  PREMIUM_GRACE_DAYS,
+  PREMIUM_LIMITS,
+  PREMIUM_PLACES,
+  PREMIUM_REMIND_DAYS,
+  PREMIUM_STEPS,
+  PREMIUM_TEMPLATE_IDS,
+  type PassId,
+  type PassSource,
+  type PremiumFeature,
+  type PremiumLimits,
+  type PremiumPlace,
+  type PremiumStep,
+} from './premium';
 export { toPublicContent, type PublicContent } from './public';
 export {
   RESERVED_SLUGS,

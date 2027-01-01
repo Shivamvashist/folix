@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { ADMIN_ACTIONS, AREAS, REPORT_REASONS, SOURCES } from './admin-options';
 import { STATS_INTERVALS } from './admin-range';
+import { PASS_IDS, PASS_SOURCES, PREMIUM_FEATURES, PREMIUM_PLACES, PREMIUM_STEPS } from './premium';
 import { TEMPLATE_IDS } from './theme-options';
 
 /**
@@ -177,6 +178,20 @@ export const auditListSchema = z.object({
 export const userDetailSchema = userRow.extend({
   signInMethods: z.array(z.string()),
   ai: z.object({ calls: count, costMicros: micros }),
+  /** Every pass it ever had, the latest first. Premium runs while `endsAt` at the top is ahead. */
+  premium: z.object({
+    endsAt: instant.nullable(),
+    passes: z.array(
+      z.object({
+        id: z.uuid(),
+        pass: z.enum(PASS_IDS),
+        source: z.enum(PASS_SOURCES),
+        startsAt: instant,
+        endsAt: instant,
+        endedEarlyAt: instant.nullable(),
+      }),
+    ),
+  }),
   pageList: z.array(
     z.object({
       id: z.uuid(),
@@ -248,6 +263,36 @@ export const reportListSchema = z.object({
 export const dismissReportsInputSchema = z.strictObject({
   reportIds: z.array(z.uuid()).min(1).max(100),
   note,
+});
+
+/** The same `reference` never counts twice, so a change that is sent again gives one pass. */
+export const passInputSchema = z.discriminatedUnion('status', [
+  z.strictObject({ status: z.literal('given'), pass: z.enum(PASS_IDS), reference: z.uuid(), note }),
+  /** Ends what is left now. */
+  z.strictObject({ status: z.literal('ended'), note }),
+]);
+
+/** What people met that is premium, and how far they went. `wanted` are the ones to write to. */
+export const premiumInterestSchema = z.object({
+  since: instant,
+  /** Accounts with a pass that is running. */
+  activePasses: count,
+  interest: z.array(
+    z.object({
+      feature: z.enum(PREMIUM_FEATURES).nullable(),
+      place: z.enum(PREMIUM_PLACES),
+      step: z.enum(PREMIUM_STEPS),
+      times: count,
+      people: count,
+    }),
+  ),
+  /** Who pressed "get", the latest first. At most 200. */
+  wanted: z.array(
+    z.object({ userId: z.string(), email: z.string(), pass: z.string().nullable(), at: instant }),
+  ),
+});
+export const premiumQuerySchema = z.strictObject({
+  days: z.coerce.number().int().min(1).max(365).default(30),
 });
 
 /** `changed` is false when it already was as asked. */

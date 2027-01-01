@@ -1,4 +1,4 @@
-import { HELD_TEMPLATE_IDS, MAX_PORTFOLIOS_PER_USER, templateIdSchema } from '@folix/schema';
+import { HELD_TEMPLATE_IDS, templateIdSchema } from '@folix/schema';
 import { getTemplate } from '@folix/templates';
 import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -11,6 +11,7 @@ import { TemplatePreview } from '@/components/templates/template-preview';
 import { ROUTES } from '@/config/routes';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
 import { listMyPortfolios } from '@/server/portfolio/portfolio-data';
+import { getMyAccess } from '@/server/premium/access';
 import { listOffTemplateIds } from '@/server/templates/template-availability';
 
 type PreviewPageProps = PageProps<'/app/templates/[templateId]'>;
@@ -41,14 +42,14 @@ export default function TemplatePreviewPage({ params }: PreviewPageProps) {
 async function Preview({ params }: Pick<PreviewPageProps, 'params'>) {
   const parsed = templateIdSchema.safeParse((await params).templateId);
   if (!parsed.success) notFound();
-  const portfolios = await listMyPortfolios();
+  const [portfolios, { limits }] = await Promise.all([listMyPortfolios(), getMyAccess()]);
   if ((await listOffTemplateIds()).includes(parsed.data)) notFound();
   return (
     <LiveTemplates>
       <TemplatePreview
         templateId={parsed.data}
         fontClassName={TEMPLATE_FONT_CLASS}
-        canCreate={portfolios.length < MAX_PORTFOLIOS_PER_USER}
+        canCreate={portfolios.length < limits.portfolios}
       />
     </LiveTemplates>
   );

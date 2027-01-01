@@ -39,6 +39,9 @@ type EditorSidebarProps = {
   autoPublishes: boolean;
   onAutoPublishesChange: (autoPublishes: boolean) => void;
   isInitiallySearchHidden: boolean;
+  initialHidesBadge: boolean;
+  /** Set while the template needs a pass that is not there. */
+  onNeedsPass: (() => void) | null;
   acceptsMessages: boolean;
   onAcceptsMessagesChange: (accepts: boolean) => void;
   initialChangesLeft: number;
@@ -86,6 +89,8 @@ export function EditorSidebar({
   autoPublishes,
   onAutoPublishesChange,
   isInitiallySearchHidden,
+  initialHidesBadge,
+  onNeedsPass,
   acceptsMessages,
   onAcceptsMessagesChange,
   initialChangesLeft,
@@ -292,6 +297,8 @@ export function EditorSidebar({
                 onAutoPublishesChange={onAutoPublishesChange}
                 isUpdating={livePage?.status === 'updating'}
                 isInitiallySearchHidden={isInitiallySearchHidden}
+                initialHidesBadge={initialHidesBadge}
+                onNeedsPass={onNeedsPass}
                 initialChangesLeft={initialChangesLeft}
                 isPublishingBlocked={isPublishingBlocked}
                 hasUnsavedChanges={saveState !== 'saved'}

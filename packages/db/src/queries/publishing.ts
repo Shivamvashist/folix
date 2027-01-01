@@ -6,6 +6,7 @@ import { slugHistory } from '../schema/slug-history';
 import { findBan, ownerIsNotBanned } from './bans';
 import { countSlugChanges, daysFromNow, isSlugHeld } from './slugs';
 import { isBehindDraft, isVersion } from './portfolios';
+import { ownerPremiumEnd } from './premium';
 
 /**
  * What makes a portfolio public and what the public reads. Every function that takes a `userId`
@@ -264,6 +265,9 @@ export async function findPublishedBySlug(
   isSearchHidden: boolean;
   acceptsMessages: boolean;
   publishedAt: Date | null;
+  hidesBadge: boolean;
+  /** When the owner's premium ends or has ended. */
+  premiumEnd: Date | null;
 } | null> {
   const [row] = await db
     .select({
@@ -272,6 +276,8 @@ export async function findPublishedBySlug(
       isSearchHidden: portfolios.isSearchHidden,
       acceptsMessages: portfolios.acceptsMessages,
       publishedAt: portfolios.publishedAt,
+      hidesBadge: portfolios.hidesBadge,
+      premiumEnd: ownerPremiumEnd,
     })
     .from(portfolios)
     .where(and(eq(portfolios.slug, slug), eq(portfolios.status, 'published'), ownerIsNotBanned()))
@@ -283,6 +289,8 @@ export async function findPublishedBySlug(
     isSearchHidden: row.isSearchHidden,
     acceptsMessages: row.acceptsMessages,
     publishedAt: row.publishedAt,
+    hidesBadge: row.hidesBadge,
+    premiumEnd: row.premiumEnd,
   };
 }
 

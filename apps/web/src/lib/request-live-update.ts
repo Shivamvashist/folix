@@ -1,8 +1,9 @@
 import { z } from 'zod';
 
 import { ActionFailure } from '@/lib/action-failure';
+import type { ActionErrorCode } from '@/lib/action-result';
 
-const errorSchema = z.object({ error: z.object({ message: z.string() }) });
+const errorSchema = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
 const updatedSchema = z.object({ slug: z.string() });
 
 type LiveUpdate = {
@@ -23,6 +24,7 @@ export async function requestLiveUpdate(update: LiveUpdate): Promise<{ slug: str
   const payload: unknown = await response.json().catch(() => null);
   if (response.ok) return updatedSchema.parse(payload);
   const known = errorSchema.safeParse(payload);
-  if (known.success) throw new ActionFailure(known.data.error.message);
+  if (known.success)
+    throw new ActionFailure(known.data.error.message, known.data.error.code as ActionErrorCode);
   throw new Error('The live page could not be updated.');
 }

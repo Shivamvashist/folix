@@ -22,7 +22,8 @@ const WORDS: Record<LiveStatus, { title: string; hint: string }> = {
  */
 export function LiveNote({ page }: { page: LivePage }) {
   const { status, problem } = page;
-  const { title, hint } = WORDS[status];
+  const { title } = WORDS[status];
+  const hint = page.needsPass && status === 'behind' ? 'This template needs a pass.' : WORDS[status].hint;
   const isBehind = status === 'behind' || status === 'waiting' || status === 'failed';
 
   return (

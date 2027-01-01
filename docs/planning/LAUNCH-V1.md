@@ -37,11 +37,11 @@ Each part: plan, build, check, commit. A box is ticked only when it was checked.
 
 ## 5. Premium, without a price
 
-- [ ] Plan: what is free, what is premium, why ([PREMIUM-PLAN.md](PREMIUM-PLAN.md))
-- [ ] One place that answers "may this account do this", on the server
-- [ ] Tags, the upgrade window, the plan page, the plan in Settings and the sidebar
-- [ ] Every time somebody meets a premium feature is stored
-- [ ] Ready for a payment provider: one function gives access until a date
+- [x] Plan: what is free, what is premium, why ([PREMIUM-PLAN.md](PREMIUM-PLAN.md))
+- [x] One place that answers "may this account do this", on the server
+- [x] Tags, the upgrade window, the plan page, the plan in Settings and the sidebar
+- [x] Every time somebody meets a premium feature is stored
+- [x] Ready for a payment provider: one function gives access until a date
 
 ## 6. Own address
 

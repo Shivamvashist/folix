@@ -1,4 +1,3 @@
-import { MAX_PORTFOLIOS_PER_USER } from '@folix/schema';
 import { ArrowUpRight, type LucideIcon, MessagesSquare, PencilLine } from 'lucide-react';
 import type { Metadata, Route } from 'next';
 import Link from 'next/link';
@@ -18,6 +17,7 @@ import { requireUser } from '@/server/auth/session';
 import { listMyImportSources } from '@/server/intake/import-data';
 import { READS_CV_WITH_GEMINI } from '@/server/legal';
 import { listMyPortfolios } from '@/server/portfolio/portfolio-data';
+import { getMyAccess } from '@/server/premium/access';
 
 export const metadata: Metadata = { title: 'New portfolio' };
 
@@ -59,12 +59,15 @@ export default function NewPortfolioPage({ searchParams }: PageProps<'/app/new'>
 
 async function NewPortfolio({ searchParams }: Pick<PageProps<'/app/new'>, 'searchParams'>) {
   await requireUser(ROUTES.newPortfolio);
-  const [portfolios, importSources, params] = await Promise.all([
+  const [portfolios, { isPremium, limits }, importSources, params] = await Promise.all([
     listMyPortfolios(),
+    getMyAccess(),
     listMyImportSources(),
     searchParams,
   ]);
-  if (portfolios.length >= MAX_PORTFOLIOS_PER_USER) return <LimitReached />;
+  if (portfolios.length >= limits.portfolios) {
+    return <LimitReached isPremium={isPremium} limit={limits.portfolios} />;
+  }
   // A template picked in the gallery travels on to whichever path is chosen.
   const templateId = parseTemplateParam(params[TEMPLATE_PARAM]);
 

@@ -72,9 +72,9 @@ export const TERMS: LegalDocument = {
     {
       id: 'service',
       title: 'The service',
-      short: 'Free today, and offered as it is.',
+      short: 'Free to use, and offered as it is.',
       body: [
-        'Folix is free to use today. If we ever offer paid features, you will see the price before you pay, and nothing will be charged without your agreement.',
+        'Making, editing and publishing a page on Folix is free. Some things need a premium pass. Passes are not on sale yet. When they are, you will see the price before you pay, and a pass will end by itself: nothing will be charged without your agreement.',
         'We work to keep Folix running and your pages online, but we cannot promise it will never fail, change or stop. It is offered as it is, without guarantees. Keep your own copy of anything important: you can download your data in Settings at any time.',
       ],
     },

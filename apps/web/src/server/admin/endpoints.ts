@@ -11,6 +11,9 @@ import {
   overviewSchema,
   pageQuerySchema,
   pageStatusInputSchema,
+  passInputSchema,
+  premiumInterestSchema,
+  premiumQuerySchema,
   reportListSchema,
   templateInputSchema,
   templateListSchema,
@@ -32,6 +35,7 @@ import {
   setTemplateStatus,
   setUserStatus,
 } from '@/server/admin/changes';
+import { getPremiumAnswer, setUserPass } from '@/server/admin/premium-answers';
 import { getUserAnswer, listAuditAnswer, listUsersAnswer } from '@/server/admin/people-answers';
 import { getAiOverviewAnswer, getOverviewAnswer, listAiCallsAnswer } from '@/server/admin/stats-answers';
 
@@ -49,7 +53,7 @@ export const ADMIN_ENDPOINTS: readonly AdminEndpoint[] = [
     run: async (_, { scope, now }) => ({
       project: 'folix' as const,
       version: 1 as const,
-      features: ['overview', 'ai', 'users', 'templates', 'reports', 'audit'],
+      features: ['overview', 'ai', 'users', 'templates', 'reports', 'audit', 'premium'],
       scope,
       time: now.toISOString(),
     }),
@@ -106,6 +110,21 @@ export const ADMIN_ENDPOINTS: readonly AdminEndpoint[] = [
         ...by,
         note: change.note,
       }),
+  }),
+  defineEndpoint({
+    method: 'PUT',
+    path: 'users/:userId/pass',
+    input: passInputSchema,
+    output: changeSchema,
+    run: (change, { params, by }) =>
+      setUserPass(part(params, 'userId'), change, { ...by, note: change.note }),
+  }),
+  defineEndpoint({
+    method: 'GET',
+    path: 'premium',
+    input: premiumQuerySchema,
+    output: premiumInterestSchema,
+    run: ({ days }, { now }) => getPremiumAnswer(days, now),
   }),
   defineEndpoint({
     method: 'PUT',

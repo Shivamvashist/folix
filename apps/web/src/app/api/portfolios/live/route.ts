@@ -17,6 +17,7 @@ const STATUS: Partial<Record<ActionErrorCode, number>> = {
   forbidden: 403,
   notFound: 404,
   validation: 400,
+  premiumNeeded: 402,
   rateLimited: 429,
 };
 

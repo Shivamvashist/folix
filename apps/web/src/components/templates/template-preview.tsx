@@ -13,6 +13,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { Suspense, useMemo, useState } from 'react';
 
+import { TemplateTag } from '@/components/premium/template-tag';
 import { Note } from '@/components/shared/marks';
 import { ScrollRow } from '@/components/shared/scroll-row';
 import { AccentDots } from '@/components/templates/accent-dots';
@@ -81,6 +82,7 @@ export function TemplatePreview({ templateId, fontClassName, canCreate }: Templa
           {templateId === 'cameo' ? <AvatarCycle value={avatar} onChange={setAvatar} /> : null}
         </div>
 
+        <TemplateTag templateId={templateId} place="template" className="ml-2" />
         <Note className="hidden px-2 md:block">example content</Note>
         {canCreate ? (
           <Link

@@ -78,11 +78,24 @@ type PublicPortfolio = {
   snapshot: PublishedSnapshot;
   isSearchHidden: boolean;
   acceptsMessages: boolean;
+  /** "Made with Folix" is left out. */
+  hidesBadge: boolean;
 };
 
 /** What lives at a public address: a portfolio, a redirect from an old address, or nothing. */
 export type PublicPage =
   ({ kind: 'portfolio' } & PublicPortfolio) | { kind: 'redirect'; slug: string } | null;
+
+/** The shortest time a page is kept. Next.js does not store one that is kept for less. */
+const MIN_KEPT_SECONDS = 10 * 60;
+const DAY_SECONDS = 24 * 60 * 60;
+
+/** How long to keep a page that shows what a pass opens: a day as ever, but not past the end of the pass. */
+function lastUntil(end: Date | null) {
+  const left = Math.floor(((end?.getTime() ?? 0) - Date.now()) / 1000);
+  const expire = Math.max(MIN_KEPT_SECONDS, Math.min(left, 7 * DAY_SECONDS));
+  return { stale: 5 * 60, revalidate: Math.min(DAY_SECONDS, Math.floor(expire / 2)), expire };
+}
 
 /**
  * What to show at a public address, cached until the owner publishes, unpublishes, deletes or
@@ -96,7 +109,10 @@ export async function findPublicPage(slug: string): Promise<PublicPage> {
   const row = await findPublishedBySlug(db, slug);
   if (row) {
     cacheTag(getPortfolioIdTag(row.id), TEMPLATES_TAG);
-    cacheLife('days');
+    const isPremium = row.premiumEnd !== null && row.premiumEnd > new Date();
+    const hidesBadge = row.hidesBadge && isPremium;
+    if (hidesBadge) cacheLife(lastUntil(row.premiumEnd));
+    else cacheLife('days');
     const snapshot = parseStoredPortfolio(row.snapshot);
     if (!snapshot) {
       console.error('[portfolio] published snapshot could not be read', { portfolioId: row.id });
@@ -108,6 +124,7 @@ export async function findPublicPage(slug: string): Promise<PublicPage> {
       snapshot: toWorn(snapshot, await listOffTemplateIds()),
       isSearchHidden: row.isSearchHidden,
       acceptsMessages: row.acceptsMessages,
+      hidesBadge,
     };
   }
 

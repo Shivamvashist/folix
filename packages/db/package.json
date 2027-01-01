@@ -14,7 +14,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "admin": "node scripts/set-admin.mjs"
+    "admin": "node scripts/set-admin.mjs",
+    "premium": "node scripts/set-premium.mjs"
   },
   "dependencies": {
     "@folix/schema": "workspace:*",

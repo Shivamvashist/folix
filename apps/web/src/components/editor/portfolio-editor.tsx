@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReportReason } from '@folix/db';
-import { DEFAULT_TEMPLATE_ID, type TemplateId } from '@folix/schema';
+import { DEFAULT_TEMPLATE_ID, isPremiumTemplate, type TemplateId } from '@folix/schema';
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useRef, useState } from 'react';
 import { useStore } from 'zustand';
@@ -20,6 +20,7 @@ import { PanelCover } from '@/components/editor/panel-cover';
 import { PreviewDialog } from '@/components/editor/preview-dialog';
 import { ViewBar } from '@/components/editor/view-bar';
 import { LaunchScreen } from '@/components/launch/launch-screen';
+import { usePremium } from '@/components/premium/premium-provider';
 import { useTemplates } from '@/components/templates/templates-context';
 import { getPortfolioEditorRoute } from '@/config/routes';
 import { type SaveFailure, useAutosave } from '@/hooks/use-autosave';
@@ -41,6 +42,8 @@ type EditorPortfolio = EditorDocument & {
   /** The live page is the same as the draft. */
   isUpToDate: boolean;
   isSearchHidden: boolean;
+  /** Without "Made with Folix". Counts only with a pass. */
+  hidesBadge: boolean;
   acceptsMessages: boolean;
   /** Edits to the live page go live by themselves. */
   autoPublishes: boolean;
@@ -128,17 +131,35 @@ export function PortfolioEditor({ portfolio, fontClassName, isLaunch = false }: 
   const { flush } = autosave;
   // Publishing names the version it means, so a newer one from another tab never goes live unseen.
   const flushToVersion = useCallback(async () => ((await flush()) ? baseUpdatedAt.current : null), [flush]);
+  const mode = useEditorMode({ isEditingFirst: portfolio.takedown !== null });
+  const { isEditing } = mode;
+  const chooseTemplate = () => {
+    setTab('design');
+    setIsChoosingTemplate(true);
+    mode.setIsEditing(true);
+  };
+  const { isPremium, ask } = usePremium();
+  const { templateId } = document;
+  const askForPass =
+    isPremiumTemplate(templateId) && !isPremium
+      ? () =>
+          ask({
+            feature: 'templates',
+            place: 'publish',
+            templateId,
+            instead: { label: 'Pick a free template', onChoose: chooseTemplate },
+          })
+      : null;
   const livePage = useLivePage({
     portfolioId: portfolio.id,
     store,
     autoPublishes,
     canSave: autosave.state === 'saved' || autosave.state === 'unsaved' || autosave.state === 'saving',
     isPublishingBlocked: portfolio.isPublishingBlocked,
+    onNeedsPass: askForPass,
     onFlush: flushToVersion,
   });
 
-  const mode = useEditorMode({ isEditingFirst: portfolio.takedown !== null });
-  const { isEditing } = mode;
   useUndoKeys(store, isEditing);
 
   // A page without an address gets it on a screen of its own.
@@ -176,11 +197,7 @@ export function PortfolioEditor({ portfolio, fontClassName, isLaunch = false }: 
                   setOffTemplate(null);
                   store.getState().touch();
                 }}
-                onChoose={() => {
-                  setTab('design');
-                  setIsChoosingTemplate(true);
-                  mode.setIsEditing(true);
-                }}
+                onChoose={chooseTemplate}
               />
             ) : null}
             <PageStage device={device} isEditing={isEditing} acceptsMessages={acceptsMessages} />
@@ -204,6 +221,8 @@ export function PortfolioEditor({ portfolio, fontClassName, isLaunch = false }: 
               autoPublishes={autoPublishes}
               onAutoPublishesChange={setAutoPublishes}
               isInitiallySearchHidden={portfolio.isSearchHidden}
+              initialHidesBadge={portfolio.hidesBadge}
+              onNeedsPass={askForPass}
               acceptsMessages={acceptsMessages}
               onAcceptsMessagesChange={setAcceptsMessages}
               initialChangesLeft={launched?.changesLeft ?? portfolio.slugChangesLeft}

@@ -10,6 +10,7 @@ import { LiveTemplate } from '@/components/templates/live-template';
 import { PeekMeter, usePreviewPeek } from '@/components/templates/preview-peek';
 import { ScaledPreview } from '@/components/templates/scaled-preview';
 import { TemplatePoster } from '@/components/templates/template-poster';
+import { TemplateTag } from '@/components/premium/template-tag';
 import { buttonVariants } from '@/components/ui/button';
 import { getTemplatePreviewRoute, ROUTES } from '@/config/routes';
 import { useLinger } from '@/hooks/use-linger';
@@ -99,9 +100,12 @@ export function TemplateCard({
             {template.mark}
           </span>
         ) : null}
-        <h3 className={cn('font-display text-2xl font-semibold tracking-tight', isWide && 'lg:text-5xl')}>
-          {template.name}
-        </h3>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h3 className={cn('font-display text-2xl font-semibold tracking-tight', isWide && 'lg:text-5xl')}>
+            {template.name}
+          </h3>
+          <TemplateTag templateId={template.id} place="gallery" />
+        </div>
         <p className={cn('mt-1 mb-5 text-muted-foreground', isWide && 'lg:mt-3 lg:text-lg')}>
           {template.description}
         </p>

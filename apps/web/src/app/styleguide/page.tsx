@@ -21,6 +21,7 @@ import { PreviewLoading } from '@/components/templates/preview-loading';
 import { TemplatePoster } from '@/components/templates/template-poster';
 import { AdminNoticesDemo } from '@/components/styleguide/admin-notices-demo';
 import { AddressDemo } from '@/components/styleguide/address-demo';
+import { PremiumDemo } from '@/components/styleguide/premium-demo';
 import { SelectDemo } from '@/components/styleguide/select-demo';
 import { LiveNoteDemo } from '@/components/styleguide/live-note-demo';
 import { Badge } from '@/components/ui/badge';
@@ -48,6 +49,8 @@ const COLOR_ROLES = [
   { name: 'destructive', swatch: 'bg-destructive' },
   { name: 'inverse', swatch: 'bg-inverse' },
   { name: 'sidebar', swatch: 'bg-sidebar' },
+  { name: 'pass', swatch: 'bg-pass' },
+  { name: 'pass-raised', swatch: 'bg-pass-raised' },
   { name: 'border', swatch: 'bg-border' },
 ] as const;
 
@@ -200,6 +203,15 @@ export default function StyleGuidePage() {
             </Panel>
           </div>
         </section>
+        <section aria-labelledby="sg-premium" className="space-y-5">
+          <SectionHeader
+            id="sg-premium"
+            title="Premium"
+            description="Foil is on nothing else. It follows the pointer, and drifts by itself without one."
+          />
+          <PremiumDemo />
+        </section>
+
         <section aria-labelledby="sg-app" className="space-y-5">
           <SectionHeader
             id="sg-app"

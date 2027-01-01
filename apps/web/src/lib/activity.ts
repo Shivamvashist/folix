@@ -4,8 +4,8 @@
 export const ACTIVITY_RANGES = [7, 30, 90] as const;
 export type ActivityRange = (typeof ACTIVITY_RANGES)[number];
 
-/** Twice the longest range, so that every range has one of the same length before it. */
-export const ACTIVITY_DAYS = 2 * Math.max(...ACTIVITY_RANGES);
+/** How many days to read for a range: twice as many, so that it has one of the same length before it. */
+export const toActivityDays = (range: number): number => 2 * range;
 
 export type PeriodSummary = {
   /** The days of the range, oldest first. */

@@ -1,11 +1,14 @@
 'use client';
 
+import { getLimits } from '@folix/schema';
 import { type ReactNode, useState } from 'react';
 
 import { PageTable } from '@/components/dashboard/page-table';
 import { StatTile } from '@/components/dashboard/stat-tile';
 import { ViewsChart } from '@/components/dashboard/views-chart';
 import { Freshness } from '@/components/app/freshness';
+import { PremiumMark } from '@/components/premium/premium-mark';
+import { usePremium } from '@/components/premium/premium-provider';
 import { ChoicePills } from '@/components/shared/choice-pills';
 import { Panel } from '@/components/shared/panel';
 import { ACTIVITY_RANGES, type ActivityRange, addDays, sum, summarisePeriod } from '@/lib/activity';
@@ -27,6 +30,8 @@ type ActivityBoardProps = Activity & {
  * below follows them together. All days are here already, so a change needs no waiting.
  */
 export function ActivityBoard({ days, pages, children }: ActivityBoardProps) {
+  const { isPremium, ask } = usePremium();
+  const { statsDays } = getLimits(isPremium);
   const [range, setRange] = useState<ActivityRange>(30);
   const [selected, setSelected] = useState<string>(ALL);
   const shown = selected === ALL ? pages : pages.filter((page) => page.id === selected);
@@ -47,9 +52,20 @@ export function ActivityBoard({ days, pages, children }: ActivityBoardProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ChoicePills
           label="How far back"
-          options={ACTIVITY_RANGES.map((value) => ({ value, label: `${value} days` }))}
+          options={ACTIVITY_RANGES.map((value) => ({
+            value,
+            label: (
+              <>
+                {value} days
+                {value > statsDays ? <PremiumMark /> : null}
+              </>
+            ),
+          }))}
           value={range}
-          onChange={setRange}
+          onChange={(next) => {
+            if (next > statsDays) ask({ feature: 'stats', place: 'dashboard' });
+            else setRange(next);
+          }}
         />
         <Freshness className="sm:order-last" />
         {pages.length > 1 ? (

@@ -1,6 +1,7 @@
 import { and, isNull, lte, ne, sql } from 'drizzle-orm';
 
 import type { Database } from '../client';
+import { premiumEvents } from '../schema/premium';
 import { adminNonces } from '../schema/admin';
 import { sessions, verifications } from '../schema/auth';
 import { messages } from '../schema/engagement';
@@ -16,6 +17,7 @@ export type CleanupResult = {
   senderHashes: number;
   signedRequests: number;
   userDays: number;
+  premiumEvents: number;
 };
 
 /**
@@ -40,6 +42,9 @@ export async function cleanUpExpired(db: Database): Promise<CleanupResult> {
   const nonces = await db.delete(adminNonces).where(lte(adminNonces.expiresAt, now));
   // 13 months: enough to compare a month with the same one a year ago.
   const days = await db.delete(userDays).where(lte(userDays.day, sql`(now() - interval '13 months')::date`));
+  const interest = await db
+    .delete(premiumEvents)
+    .where(lte(premiumEvents.at, sql`now() - interval '13 months'`));
   return {
     sessions: ended.rowCount ?? 0,
     signInLinks: links.rowCount ?? 0,
@@ -48,5 +53,6 @@ export async function cleanUpExpired(db: Database): Promise<CleanupResult> {
     senderHashes: senders.rowCount ?? 0,
     signedRequests: nonces.rowCount ?? 0,
     userDays: days.rowCount ?? 0,
+    premiumEvents: interest.rowCount ?? 0,
   };
 }

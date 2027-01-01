@@ -19,6 +19,8 @@ export type LivePage = {
   problem: string | null;
   /** False while another page of this owner is taken down: nothing can go live. */
   canUpdate: boolean;
+  /** It wears a premium template, and there is no pass. `update` then asks for one. */
+  needsPass: boolean;
   update: () => void;
 };
 
@@ -34,6 +36,8 @@ type UseLivePageOptions = {
   /** False when the draft cannot be saved now: there is nothing to put live. */
   canSave: boolean;
   isPublishingBlocked: boolean;
+  /** Set while the template needs a pass that is not there: what to do in place of going live. */
+  onNeedsPass: (() => void) | null;
   /** Saves the draft now and names the saved version. Null when it did not save. */
   onFlush: () => Promise<string | null>;
 };
@@ -50,6 +54,7 @@ export function useLivePage({
   autoPublishes,
   canSave,
   isPublishingBlocked,
+  onNeedsPass,
   onFlush,
 }: UseLivePageOptions): LivePage | null {
   const document = useStore(store, (state) => state.document);
@@ -87,6 +92,7 @@ export function useLivePage({
     isBehind &&
     canSave &&
     !isPublishingBlocked &&
+    onNeedsPass === null &&
     !isChanging &&
     !(failure instanceof ActionFailure);
   const hasFailed = failure !== null;
@@ -138,8 +144,10 @@ export function useLivePage({
     status,
     problem: status === 'failed' ? toFailureMessage(failure) : null,
     canUpdate: !isPublishingBlocked && !isChanging,
+    needsPass: onNeedsPass !== null,
     update: () => {
-      if (!isChanging && isBehind) mutate({ isAutomatic: false });
+      if (onNeedsPass) onNeedsPass();
+      else if (!isChanging && isBehind) mutate({ isAutomatic: false });
     },
   };
 }

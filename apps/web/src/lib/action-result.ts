@@ -10,6 +10,8 @@ export type ActionErrorCode =
   | 'conflict'
   | 'rateLimited'
   | 'limitReached'
+  /** Only with a pass. The screen that gets it offers one. */
+  | 'premiumNeeded'
   | 'internal';
 
 export type ActionError = {

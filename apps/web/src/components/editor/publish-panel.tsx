@@ -7,6 +7,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { type FormEvent, use, useId, useRef, useState } from 'react';
 
 import { AddressField, AddressIdeas, AddressMessage } from '@/components/editor/address-field';
+import { BadgeSetting } from '@/components/editor/badge-setting';
 import { AutoPublishSetting } from '@/components/editor/auto-publish-setting';
 import { DeletePortfolio } from '@/components/editor/delete-portfolio';
 import { EditorStoreContext, useEditorStore } from '@/components/editor/editor-context';
@@ -33,6 +34,9 @@ type PublishPanelProps = {
   /** The live page is being updated from elsewhere in the editor. */
   isUpdating: boolean;
   isInitiallySearchHidden: boolean;
+  initialHidesBadge: boolean;
+  /** Set while the template needs a pass that is not there: what to do in place of publishing. */
+  onNeedsPass: (() => void) | null;
   /** Address changes the account has left in the current window. */
   initialChangesLeft: number;
   /** Another page of this owner is taken down, so nothing can be published. */
@@ -51,6 +55,8 @@ export function PublishPanel({
   onAutoPublishesChange,
   isUpdating,
   isInitiallySearchHidden,
+  initialHidesBadge,
+  onNeedsPass,
   initialChangesLeft,
   isPublishingBlocked,
   suggestedSlug,
@@ -113,6 +119,10 @@ export function PublishPanel({
   function handlePublish(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isPublishingBlocked || isBusy || publish.stage === 'done' || isUpToDate) return;
+    if (onNeedsPass) {
+      onNeedsPass();
+      return;
+    }
     setNotice(null);
     unpublish.reset();
     if (address.slug === '' || address.isWrong) return;
@@ -232,6 +242,9 @@ export function PublishPanel({
 
       <div className="mt-4 border-t border-border pt-3">
         <SearchVisibility portfolioId={portfolioId} initialIsSearchHidden={isInitiallySearchHidden} />
+        <div className="mt-3">
+          <BadgeSetting portfolioId={portfolioId} initialHidesBadge={initialHidesBadge} />
+        </div>
       </div>
 
       <div className="mt-4 border-t border-border pt-4">

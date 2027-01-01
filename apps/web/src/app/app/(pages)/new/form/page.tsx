@@ -1,4 +1,3 @@
-import { MAX_PORTFOLIOS_PER_USER } from '@folix/schema';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
@@ -10,6 +9,7 @@ import { parseTemplateParam, TEMPLATE_PARAM } from '@/lib/template-param';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
 import { requireUser } from '@/server/auth/session';
 import { listMyPortfolios } from '@/server/portfolio/portfolio-data';
+import { getMyAccess } from '@/server/premium/access';
 
 export const metadata: Metadata = { title: 'Quick form' };
 
@@ -24,8 +24,14 @@ export default function QuickFormPage({ searchParams }: PageProps<'/app/new/form
 async function QuickFormLoader({ searchParams }: Pick<PageProps<'/app/new/form'>, 'searchParams'>) {
   // First and alone: it is the one check that knows which page to come back to.
   const user = await requireUser(ROUTES.quickForm);
-  const [portfolios, params] = await Promise.all([listMyPortfolios(), searchParams]);
-  if (portfolios.length >= MAX_PORTFOLIOS_PER_USER) return <LimitReached />;
+  const [portfolios, { isPremium, limits }, params] = await Promise.all([
+    listMyPortfolios(),
+    getMyAccess(),
+    searchParams,
+  ]);
+  if (portfolios.length >= limits.portfolios) {
+    return <LimitReached isPremium={isPremium} limit={limits.portfolios} />;
+  }
   return (
     <LiveTemplates>
       <QuickForm

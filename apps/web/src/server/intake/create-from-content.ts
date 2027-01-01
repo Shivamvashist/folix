@@ -1,17 +1,13 @@
 import 'server-only';
 
 import { createPortfolioWithinLimit } from '@folix/db';
-import {
-  DEFAULT_THEME,
-  MAX_PORTFOLIOS_PER_USER,
-  type PortfolioContent,
-  type TemplateId,
-} from '@folix/schema';
+import { DEFAULT_THEME, type PortfolioContent, type TemplateId } from '@folix/schema';
 import { headers } from 'next/headers';
 
 import { type ActionResult, fail, ok } from '@/lib/action-result';
 import { auth } from '@/server/auth/auth';
 import { db } from '@/server/db';
+import { getAccess } from '@/server/premium/access';
 import { limitAction } from '@/server/rate-limit/limit-action';
 import { listOffTemplateIds } from '@/server/templates/template-availability';
 
@@ -40,18 +36,19 @@ export async function createFromContent({
     return fail('validation', 'That template is not available any more. Pick another one.');
   }
 
+  const { isPremium, limits } = await getAccess(user.id);
   const result = await createPortfolioWithinLimit(db, {
     userId: user.id,
     portfolioId,
-    maxPerUser: MAX_PORTFOLIOS_PER_USER,
+    maxPerUser: limits.portfolios,
     templateId,
     theme: DEFAULT_THEME,
     content,
   });
   if (!result.ok) {
     return fail(
-      'limitReached',
-      `You already have ${MAX_PORTFOLIOS_PER_USER} portfolios. Delete one to make another.`,
+      isPremium ? 'limitReached' : 'premiumNeeded',
+      `You already have ${limits.portfolios} portfolios. Delete one to make another.`,
     );
   }
 

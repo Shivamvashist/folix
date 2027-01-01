@@ -2,15 +2,19 @@ import 'server-only';
 
 import { type PortfolioRow, type PublishFailure, type PublishMode, publishPortfolio } from '@folix/db';
 import {
+  isPremiumTemplate,
   SLUG_CHANGE_WINDOW_DAYS,
   SLUG_CHANGES_PER_WINDOW,
   SLUG_HOLD_DAYS,
   SLUG_RELEASES_PER_WINDOW,
 } from '@folix/schema';
+import { getTemplate } from '@folix/templates';
 
 import { type ActionResult, fail, ok } from '@/lib/action-result';
 import { db } from '@/server/db';
 import { parseStoredPortfolio } from '@/server/portfolio/parse-stored';
+import { getAccess } from '@/server/premium/access';
+import { listOffTemplateIds, toWorn } from '@/server/templates/template-availability';
 
 const FAILURES: Record<
   Exclude<PublishFailure, 'notFound'>,
@@ -76,6 +80,12 @@ export async function publishDraft({
   if (!snapshot) return fail('validation', 'This draft has a problem and cannot be published yet.');
   if (snapshot.content.basics.name.trim() === '') {
     return fail('validation', 'Add your name before you publish. It is the title of your page.');
+  }
+
+  const { templateId } = toWorn(snapshot, await listOffTemplateIds());
+  if (isPremiumTemplate(templateId) && !(await getAccess(portfolio.userId)).isPremium) {
+    const { name } = getTemplate(templateId);
+    return fail('premiumNeeded', `${name} is a premium template. Publishing it needs a pass.`);
   }
 
   const result = await publishPortfolio(db, {

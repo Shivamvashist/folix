@@ -23,5 +23,7 @@ export const ADMIN_ACTIONS = [
   'templateSwitchedOn',
   'templateSwitchedOff',
   'aiPriceSet',
+  'passGiven',
+  'passEnded',
 ] as const;
 export type AdminAction = (typeof ADMIN_ACTIONS)[number];

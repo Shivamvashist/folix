@@ -38,6 +38,13 @@
   initial-value: 0px;
 }
 
+/* Where the light is on a strip of foil, from one end to the other. Registered, so it can move. */
+@property --foil {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.35;
+}
+
 @theme inline {
   /* Fonts (loaded in src/app/layout.tsx) */
   --font-sans: var(--t-body, var(--font-geist-sans)), ui-sans-serif, system-ui, sans-serif;
@@ -115,6 +122,10 @@
   --color-inverse: var(--inverse);
   --color-inverse-foreground: var(--inverse-foreground);
   --color-inverse-muted: var(--inverse-muted);
+  --color-pass: var(--pass);
+  --color-pass-foreground: var(--pass-foreground);
+  --color-pass-muted: var(--pass-muted);
+  --color-pass-raised: var(--pass-raised);
 
   /* Radius scale, derived from one value */
   --radius-sm: calc(var(--radius) * 0.6);
@@ -298,6 +309,17 @@
   --inverse: oklch(0.17 0.008 100);
   --inverse-foreground: oklch(0.96 0.006 95);
   --inverse-muted: oklch(0.72 0.01 100);
+
+  /* Premium: the dark paper of a pass, the same in both themes, and the four colours of its foil.
+     Foil is on nothing else, so it always means premium. */
+  --pass: oklch(0.2 0.012 115);
+  --pass-foreground: oklch(0.96 0.008 95);
+  --pass-muted: oklch(0.74 0.014 105);
+  --pass-raised: oklch(0.285 0.014 115);
+  --foil-1: oklch(0.93 0.17 120);
+  --foil-2: oklch(0.91 0.09 178);
+  --foil-3: oklch(0.86 0.085 300);
+  --foil-4: oklch(0.9 0.1 72);
 
   /* The lamp under a sheet of paper (LampGrid). */
   --lamp: oklch(0.94 0.13 113);
@@ -559,6 +581,59 @@
       transparent
     );
     opacity: calc(var(--lamp-on, 0) * 0.55);
+  }
+
+  /*
+   * Foil, as on a concert ticket. `--foil` says where the light falls: a pointer sets it (lib/foil-light.ts),
+   * and without one it drifts. The fine lines are engraved, so it does not read as a plain gradient.
+   */
+  .foil {
+    background-image:
+      repeating-linear-gradient(115deg, oklch(0.2 0.02 115 / 9%) 0 1px, transparent 1px 4px),
+      linear-gradient(
+        105deg,
+        var(--foil-1),
+        var(--foil-2) 20%,
+        var(--foil-3) 36%,
+        var(--foil-4) 50%,
+        var(--foil-1) 66%,
+        var(--foil-2) 84%,
+        var(--foil-3)
+      );
+    background-size:
+      auto,
+      280% 100%;
+    background-position:
+      0 0,
+      calc(var(--foil) * 100%) 0;
+  }
+
+  .foil-light {
+    transition: --foil 0.35s ease-out;
+  }
+
+  .foil-light:not([data-lit]) {
+    animation: foil-drift 7s ease-in-out infinite alternate;
+  }
+
+  /* A ticket: two bites taken out where the stub tears off, `--stub` from the right. */
+  .ticket {
+    --bite: 0.7rem;
+    --at: calc(100% - var(--stub, 5rem));
+    mask:
+      radial-gradient(circle at var(--at) 0, transparent var(--bite), black calc(var(--bite) + 0.5px)) top /
+        100% 51% no-repeat,
+      radial-gradient(circle at var(--at) 100%, transparent var(--bite), black calc(var(--bite) + 0.5px))
+        bottom / 100% 51% no-repeat;
+  }
+
+  @keyframes foil-drift {
+    from {
+      --foil: 0.1;
+    }
+    to {
+      --foil: 0.9;
+    }
   }
 
   /* Fine film grain over coloured panels. */

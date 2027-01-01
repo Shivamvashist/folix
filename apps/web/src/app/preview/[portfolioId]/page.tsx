@@ -9,6 +9,7 @@ import { PublicTemplate } from '@/components/public/public-template';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
 import { parseStoredPortfolio } from '@/server/portfolio/parse-stored';
 import { findMyPortfolio } from '@/server/portfolio/portfolio-data';
+import { getMyAccess } from '@/server/premium/access';
 import { listOffTemplateIds, toWorn } from '@/server/templates/template-availability';
 
 export const metadata: Metadata = {
@@ -49,6 +50,7 @@ async function Preview({ params }: Pick<PreviewPageProps, 'params'>) {
   }
 
   const content = toPublicContent(stored.content);
+  const { isPremium } = await getMyAccess();
   return (
     <>
       <main id="main" className={`grid flex-1 ${TEMPLATE_FONT_CLASS}`}>
@@ -65,6 +67,7 @@ async function Preview({ params }: Pick<PreviewPageProps, 'params'>) {
           slug={portfolio.slug ?? portfolio.id}
           ownerName={stored.content.basics.name}
           hasMessageLink={portfolio.acceptsMessages && !hasContact(content)}
+          hidesBadge={portfolio.hidesBadge && isPremium}
         />
       </div>
     </>

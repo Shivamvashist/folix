@@ -7,6 +7,7 @@ import { type CurrentUser, getCurrentUser } from '@/server/auth/session';
 import { db } from '@/server/db';
 import { readActivity } from '@/server/engagement/activity-data';
 import { readMessages, readUnreadCount } from '@/server/engagement/messages-data';
+import { getAccess } from '@/server/premium/access';
 import { listOffTemplateIds } from '@/server/templates/template-availability';
 
 /** How many messages fit beside the chart on the dashboard. */
@@ -14,13 +15,15 @@ const LATEST_MESSAGES = 5;
 
 /** For the signed-in `user`, whom the caller has looked up for this request. */
 export async function readOverview(user: CurrentUser): Promise<Overview> {
-  const [portfolios, offTemplates] = await Promise.all([
+  const [portfolios, offTemplates, { isPremium, endsAt }] = await Promise.all([
     listPortfoliosByUser(db, user.id),
     listOffTemplateIds(),
+    getAccess(user.id),
   ]);
   return {
     firstName: user.name.trim().split(/\s+/)[0] ?? '',
     offTemplates,
+    access: { isPremium, endsAt },
     portfolios: portfolios.map((portfolio) => ({
       ...portfolio,
       publishedAt: portfolio.publishedAt?.toISOString() ?? null,
@@ -32,7 +35,7 @@ export async function readOverview(user: CurrentUser): Promise<Overview> {
 /** For the signed-in `user`, whom the caller has looked up for this request. */
 export async function readPulse(user: CurrentUser): Promise<Pulse> {
   const [activity, unread, latest] = await Promise.all([
-    readActivity(user.id),
+    getAccess(user.id).then(({ limits }) => readActivity(user.id, limits.statsDays)),
     readUnreadCount(user.id),
     readMessages(user.id, { view: 'inbox' }, undefined, LATEST_MESSAGES),
   ]);

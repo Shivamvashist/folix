@@ -43,6 +43,19 @@ export {
 } from './queries/template-settings';
 export { recordSiteVisit, recordUserDay } from './queries/usage';
 export {
+  countPremiumAccounts,
+  endPasses,
+  findPremiumEnd,
+  findWantedPass,
+  getPremiumInterest,
+  givePass,
+  listPasses,
+  listWantedPasses,
+  type PremiumInterest,
+  recordPremiumEvent,
+  setHidesBadge,
+} from './queries/premium';
+export {
   createPortfolioWithinLimit,
   deletePortfolio,
   findPortfolioForUser,
