@@ -22,7 +22,7 @@ import { TourDrop } from '@/components/tour/tour-drop';
 import { TourScan } from '@/components/tour/tour-scan';
 import { TourTastes } from '@/components/tour/tour-tastes';
 import { Button } from '@/components/ui/button';
-import { TOUR, TOUR_CONTENT } from '@/content/tour';
+import { TOUR, TOUR_CONTENT, type TourEnding } from '@/content/tour';
 import { REDUCED_MOTION, useMediaQuery } from '@/hooks/use-media-query';
 import { takeTourEntry } from '@/lib/tour-entry';
 
@@ -37,6 +37,7 @@ type Stage =
 type TourProps = {
   /** The fonts of every template: the browser fetches only the ones the page uses. */
   fontClassName: string;
+  ending: TourEnding;
   /** What follows the example page. In the HTML from the start, for search engines. */
   children: ReactNode;
 };
@@ -45,7 +46,7 @@ type TourProps = {
  * What Folix does, played instead of told: a CV falls into a machine, is read inside it, the
  * visitor picks a taste, and then they are on the website it became.
  */
-export function Tour({ fontClassName, children }: TourProps) {
+export function Tour({ fontClassName, ending, children }: TourProps) {
   const [stage, setStage] = useState<Stage>({ name: 'drop' });
   const [shown, setShown] = useState<TemplateId | null>(null);
   const isStill = useMediaQuery(REDUCED_MOTION);
@@ -94,6 +95,7 @@ export function Tour({ fontClassName, children }: TourProps) {
     <MotionConfig reducedMotion="user">
       <TourBar
         current={stage.name === 'failed' ? 'build' : stage.name}
+        ending={ending}
         isInside={isInside}
         onSkip={stage.name === 'taste' || stage.name === 'failed' ? undefined : skip}
         onAgain={() => go({ name: 'taste' })}

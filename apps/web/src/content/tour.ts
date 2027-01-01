@@ -46,11 +46,9 @@ export const TOUR = {
   failed: { title: 'That page did not load.', body: 'Check your connection, then try once more.' },
   skip: 'Skip',
   again: 'Another taste',
-  cta: 'Build mine',
   outro: {
     note: 'your turn',
     title: ['That was', 'one CV.'],
-    lead: 'Yours takes a few minutes, and nothing goes online until you say so.',
     steps: [
       {
         name: 'It reads what you have',
@@ -65,12 +63,27 @@ export const TOUR = {
         text: 'Your page goes live at its own address. You can see visits, and people can write to you from it.',
       },
     ],
-    cta: 'Build my portfolio',
-    more: 'What else it does',
     /** While premium is switched off: four of the five tastes cannot be picked yet. */
     soon: 'Some of the looks in this tour are coming soon.',
   },
+  /** Where the tour leads: to an account, or back to the waitlist for somebody who came from there. */
+  endings: {
+    account: {
+      lead: 'Yours takes a few minutes, and nothing goes online until you say so.',
+      barCta: 'Build mine',
+      cta: 'Build my portfolio',
+      more: 'What else it does',
+    },
+    waitlist: {
+      lead: 'Yours could be next. Join the waitlist and we write to you as soon as Folix opens.',
+      barCta: 'Join the waitlist',
+      cta: 'Join the waitlist',
+      more: null,
+    },
+  },
 } as const;
+
+export type TourEnding = keyof typeof TOUR.endings;
 
 const say = (text: string) => ({ text, source: 'user' as const, locked: false });
 const STACK = 'Stack';

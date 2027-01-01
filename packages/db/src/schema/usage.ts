@@ -29,6 +29,13 @@ export const siteVisits = pgTable(
     area: text().$type<VisitArea>().notNull(),
     source: text().$type<VisitSource>().notNull(),
     visits: integer().notNull().default(0),
+    /**
+     * How many of those visits were by somebody new: new that day, that month, and ever. Adding up
+     * `monthVisitors` over a month gives its different visitors, which visits alone cannot say.
+     */
+    dayVisitors: integer().notNull().default(0),
+    monthVisitors: integer().notNull().default(0),
+    firstVisitors: integer().notNull().default(0),
   },
   (table) => [
     primaryKey({ columns: [table.day, table.area, table.source] }),

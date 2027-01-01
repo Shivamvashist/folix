@@ -1,6 +1,6 @@
 {
-  "id": "4bc65bb4-a5f6-4154-8269-0ef29a2b4fce",
-  "prevId": "59a88be2-cbde-46e4-b98a-7e0d723dbe3b",
+  "id": "b2a0690c-afa9-4b2b-882e-51a5011cbfa1",
+  "prevId": "73d1d04c-22be-4c74-ada3-3df06a54b753",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -454,135 +454,6 @@
       },
       "isRLSEnabled": false
     },
-    "public.custom_domains": {
-      "name": "custom_domains",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "portfolio_id": {
-          "name": "portfolio_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "hostname": {
-          "name": "hostname",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'pending'"
-        },
-        "live_at": {
-          "name": "live_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "checked_at": {
-          "name": "checked_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "held_at": {
-          "name": "held_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "broken_since": {
-          "name": "broken_since",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "custom_domains_live_hostname_idx": {
-          "name": "custom_domains_live_hostname_idx",
-          "columns": [
-            {
-              "expression": "hostname",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"custom_domains\".\"status\" = 'live'",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "custom_domains_hostname_idx": {
-          "name": "custom_domains_hostname_idx",
-          "columns": [
-            {
-              "expression": "hostname",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "custom_domains_portfolio_id_portfolios_id_fk": {
-          "name": "custom_domains_portfolio_id_portfolios_id_fk",
-          "tableFrom": "custom_domains",
-          "tableTo": "portfolios",
-          "columnsFrom": [
-            "portfolio_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "custom_domains_portfolioId_unique": {
-          "name": "custom_domains_portfolioId_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "portfolio_id"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {
-        "custom_domains_status_check": {
-          "name": "custom_domains_status_check",
-          "value": "\"custom_domains\".\"status\" in ('pending', 'live')"
-        }
-      },
-      "isRLSEnabled": false
-    },
     "public.daily_counts": {
       "name": "daily_counts",
       "schema": "",
@@ -914,20 +785,6 @@
           "notNull": true,
           "default": true
         },
-        "hides_badge": {
-          "name": "hides_badge",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "uses_subdomain": {
-          "name": "uses_subdomain",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -994,241 +851,6 @@
         "portfolios_takedown_reason_check": {
           "name": "portfolios_takedown_reason_check",
           "value": "\"portfolios\".\"takedown_reason\" in ('spam', 'impersonation', 'scam', 'offensive', 'other')"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.premium_events": {
-      "name": "premium_events",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "feature": {
-          "name": "feature",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "place": {
-          "name": "place",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "step": {
-          "name": "step",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "detail": {
-          "name": "detail",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "at": {
-          "name": "at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "premium_events_at_idx": {
-          "name": "premium_events_at_idx",
-          "columns": [
-            {
-              "expression": "at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "premium_events_user_id_idx": {
-          "name": "premium_events_user_id_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "premium_events_user_id_users_id_fk": {
-          "name": "premium_events_user_id_users_id_fk",
-          "tableFrom": "premium_events",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "premium_events_feature_check": {
-          "name": "premium_events_feature_check",
-          "value": "\"premium_events\".\"feature\" in ('templates', 'address', 'badge', 'portfolios', 'stats')"
-        },
-        "premium_events_place_check": {
-          "name": "premium_events_place_check",
-          "value": "\"premium_events\".\"place\" in ('sidebar', 'menu', 'home', 'new', 'gallery', 'template', 'editor', 'publish', 'launch', 'dashboard', 'settings', 'premium')"
-        },
-        "premium_events_step_check": {
-          "name": "premium_events_step_check",
-          "value": "\"premium_events\".\"step\" in ('seen', 'opened', 'wanted')"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.premium_passes": {
-      "name": "premium_passes",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "pass": {
-          "name": "pass",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "source": {
-          "name": "source",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "reference": {
-          "name": "reference",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "starts_at": {
-          "name": "starts_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "ends_at": {
-          "name": "ends_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "ended_early_at": {
-          "name": "ended_early_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "premium_passes_user_id_idx": {
-          "name": "premium_passes_user_id_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "premium_passes_user_id_users_id_fk": {
-          "name": "premium_passes_user_id_users_id_fk",
-          "tableFrom": "premium_passes",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "premium_passes_reference_unique": {
-          "name": "premium_passes_reference_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "reference"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {
-        "premium_passes_pass_check": {
-          "name": "premium_passes_pass_check",
-          "value": "\"premium_passes\".\"pass\" in ('month', 'quarter')"
-        },
-        "premium_passes_source_check": {
-          "name": "premium_passes_source_check",
-          "value": "\"premium_passes\".\"source\" in ('gift', 'payment')"
-        },
-        "premium_passes_order_check": {
-          "name": "premium_passes_order_check",
-          "value": "\"premium_passes\".\"ends_at\" > \"premium_passes\".\"starts_at\""
         }
       },
       "isRLSEnabled": false
@@ -1529,6 +1151,27 @@
           "primaryKey": false,
           "notNull": true,
           "default": 0
+        },
+        "day_visitors": {
+          "name": "day_visitors",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "month_visitors": {
+          "name": "month_visitors",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "first_visitors": {
+          "name": "first_visitors",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
         }
       },
       "indexes": {},
@@ -1548,7 +1191,7 @@
       "checkConstraints": {
         "site_visits_area_check": {
           "name": "site_visits_area_check",
-          "value": "\"site_visits\".\"area\" in ('home', 'tour', 'login', 'app')"
+          "value": "\"site_visits\".\"area\" in ('home', 'tour', 'waitlist', 'login', 'app')"
         },
         "site_visits_source_check": {
           "name": "site_visits_source_check",
@@ -1999,6 +1642,86 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.waitlist": {
+      "name": "waitlist",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "monthly_price_inr": {
+          "name": "monthly_price_inr",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "feedback": {
+          "name": "feedback",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "waitlist_created_idx": {
+          "name": "waitlist_created_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "waitlist_email_unique": {
+          "name": "waitlist_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "waitlist_price_check": {
+          "name": "waitlist_price_check",
+          "value": "\"waitlist\".\"monthly_price_inr\" between 0 and 1000"
+        }
+      },
       "isRLSEnabled": false
     }
   },

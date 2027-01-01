@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 
 import { ROUTES } from '@/config/routes';
 import { getVisitSource } from '@/lib/visit-source';
+import { takeNovelty } from '@/lib/visitor-novelty';
 
 /** True the first time today, in this browser session. */
 function isFirstToday(what: 'visit' | 'app'): boolean {
@@ -34,7 +35,7 @@ export function VisitBeacon({ area }: { area: VisitArea }) {
       const source = getVisitSource(document.referrer, window.location.origin);
       fetch(ROUTES.api.visits, {
         method: 'POST',
-        body: JSON.stringify({ area, source, isVisit }),
+        body: JSON.stringify({ area, source, isVisit, novelty: isVisit ? takeNovelty() : null }),
         keepalive: true,
         headers: { 'Content-Type': 'application/json' },
       }).catch(() => undefined);

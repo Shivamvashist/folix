@@ -66,7 +66,7 @@ export function Hero() {
           </p>
         </div>
 
-        <HeroMachine />
+        <HeroMachine tour={ROUTES.howItWorks} />
       </Container>
     </section>
   );

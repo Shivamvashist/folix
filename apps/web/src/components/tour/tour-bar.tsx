@@ -3,9 +3,9 @@ import Link from 'next/link';
 
 import { Logo } from '@/components/brand/logo';
 import { LinkButton } from '@/components/shared/link-button';
+import { TOUR_EXITS } from '@/components/tour/tour-exits';
 import { Button } from '@/components/ui/button';
-import { ROUTES } from '@/config/routes';
-import { TOUR } from '@/content/tour';
+import { TOUR, type TourEnding } from '@/content/tour';
 import { cn } from '@/lib/utils';
 
 export const STEPS = ['drop', 'read', 'taste', 'build', 'page'] as const;
@@ -13,6 +13,7 @@ export type TourStep = (typeof STEPS)[number];
 
 type TourBarProps = {
   current: TourStep;
+  ending: TourEnding;
   /** Inside the machine the bar is dark too. */
   isInside: boolean;
   /** Missing where there is nothing to skip: the visitor has to choose. */
@@ -21,7 +22,7 @@ type TourBarProps = {
 };
 
 /** The pill over the tour: where it is, a way past it, and on the example page what that page is. */
-export function TourBar({ current, isInside, onSkip, onAgain }: TourBarProps) {
+export function TourBar({ current, ending, isInside, onSkip, onAgain }: TourBarProps) {
   const isOnPage = current === 'page';
 
   return (
@@ -31,7 +32,7 @@ export function TourBar({ current, isInside, onSkip, onAgain }: TourBarProps) {
     >
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 rounded-full border border-border/70 bg-background/90 pr-1.5 pl-5 text-foreground shadow-soft backdrop-blur-xl">
         <Link
-          href={ROUTES.home}
+          href={TOUR_EXITS[ending].home}
           aria-label={TOUR.home}
           className="rounded-full py-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
@@ -68,8 +69,8 @@ export function TourBar({ current, isInside, onSkip, onAgain }: TourBarProps) {
                 <RotateCcw aria-hidden="true" />
                 <span className="max-sm:sr-only">{TOUR.again}</span>
               </Button>
-              <LinkButton href={ROUTES.login} variant="brand">
-                {TOUR.cta}
+              <LinkButton href={TOUR_EXITS[ending].cta} variant="brand">
+                {TOUR.endings[ending].barCta}
                 <ArrowRight aria-hidden="true" className="max-sm:hidden" />
               </LinkButton>
             </>

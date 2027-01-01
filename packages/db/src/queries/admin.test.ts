@@ -243,9 +243,9 @@ describe('the numbers', () => {
   });
 
   it('add visits up, and tell the window from the one before it', async () => {
-    await recordSiteVisit(db, 'home', 'direct');
-    await recordSiteVisit(db, 'home', 'direct');
-    await recordSiteVisit(db, 'tour', 'search');
+    await recordSiteVisit(db, { area: 'home', source: 'direct', novelty: 'ever' });
+    await recordSiteVisit(db, { area: 'home', source: 'direct', novelty: null });
+    await recordSiteVisit(db, { area: 'tour', source: 'search', novelty: 'month' });
     await db.insert(siteVisits).values({
       day: sql`(now() at time zone 'utc')::date - 1`,
       area: 'home',

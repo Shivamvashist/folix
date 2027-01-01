@@ -61,15 +61,22 @@
     {
       "idx": 8,
       "version": "7",
-      "when": 1798798660197,
-      "tag": "0008_premium_and_domains",
+      "when": 1798832705281,
+      "tag": "0008_waitlist_and_visitors",
       "breakpoints": true
     },
     {
       "idx": 9,
       "version": "7",
-      "when": 1798801565719,
-      "tag": "0009_domain_health",
+      "when": 1798833799329,
+      "tag": "0009_waitlist_price_in_rupees",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798834155539,
+      "tag": "0010_premium_and_domains",
       "breakpoints": true
     }
   ]

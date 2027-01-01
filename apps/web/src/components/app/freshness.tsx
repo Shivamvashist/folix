@@ -27,7 +27,10 @@ export function Freshness({ className }: { className?: string }) {
         aria-hidden="true"
         className={cn('size-3.5', isUpdating && 'animate-spin motion-reduce:animate-none')}
       />
-      <span aria-live="polite">{text}</span>
+      {/* On a phone only the icon, so it fits beside the filters. Unless something is wrong. */}
+      <span aria-live="polite" className={cn(!hasFailed && 'max-sm:sr-only')}>
+        {text}
+      </span>
     </button>
   );
 }

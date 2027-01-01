@@ -1,5 +1,5 @@
 import { recordSiteVisit, recordUserDay } from '@folix/db';
-import { AREAS, SOURCES } from '@folix/schema';
+import { AREAS, NOVELTIES, SOURCES } from '@folix/schema';
 import { z } from 'zod';
 
 import { getCurrentUser } from '@/server/auth/session';
@@ -13,6 +13,8 @@ const bodySchema = z.strictObject({
   source: z.enum(SOURCES),
   /** False when this visit was counted before, and only the account is new today. */
   isVisit: z.boolean(),
+  /** What the visitor is new for. Missing in a page that was opened before this existed. */
+  novelty: z.enum(NOVELTIES).nullish(),
 });
 
 const MAX_BODY_BYTES = 200;
@@ -30,10 +32,10 @@ export async function POST(request: Request): Promise<Response> {
   try {
     const parsed = bodySchema.safeParse(JSON.parse((await readSmallBody(request, MAX_BODY_BYTES)) ?? ''));
     if (!parsed.success) return noContent();
-    const { area, source, isVisit } = parsed.data;
+    const { area, source, isVisit, novelty = null } = parsed.data;
 
     if (isVisit && (await checkVisitorRateLimit('visit')).isAllowed) {
-      await recordSiteVisit(db, area, source);
+      await recordSiteVisit(db, { area, source, novelty });
     }
     const user = area === 'app' ? await getCurrentUser() : null;
     if (user && (await checkRateLimit('activeDay', user.id)).isAllowed) await recordUserDay(db, user.id);
