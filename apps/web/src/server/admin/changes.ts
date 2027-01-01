@@ -5,7 +5,7 @@ import {
   countTemplateUse,
   dismissReports,
   endTakedown,
-  findUserRecord,
+  findPageOfUser,
   listOpenReports,
   listTemplateSettings,
   setAiPrice,
@@ -55,14 +55,20 @@ export async function setPageStatus(
     expirePublicPages(pageId, [result.slug]);
     return { changed: result.hasChanged };
   }
-  const outcome = change.status === 'restored' ? 'live' : 'unpublished';
-  const result = await endTakedown(db, { ...target, outcome });
-  if (!result) {
-    if (!(await findUserRecord(db, userId))) throw missing;
-    throw new AdminError('conflict', 'That page is not taken down.');
+  const isRestored = change.status === 'restored';
+  const result = await endTakedown(db, { ...target, outcome: isRestored ? 'live' : 'unpublished' });
+  if (result) {
+    expirePublicPages(pageId, [result.slug]);
+    return { changed: true };
   }
-  expirePublicPages(pageId, [result.slug]);
-  return { changed: true };
+  const page = await findPageOfUser(db, userId, pageId);
+  if (!page) throw missing;
+  // The same change sent twice, because the first answer was lost: it is as asked already.
+  if (page.status === 'takenDown' || isRestored !== (page.status === 'published')) {
+    throw new AdminError('conflict', 'That page is not taken down any more.');
+  }
+  expirePublicPages(pageId, [page.slug]);
+  return { changed: false };
 }
 
 export async function listTemplatesAnswer() {
