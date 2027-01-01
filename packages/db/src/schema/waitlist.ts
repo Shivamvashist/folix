@@ -13,8 +13,8 @@ export const waitlist = pgTable(
     name: text().notNull(),
     /** In small letters. One address is on the list once. */
     email: text().notNull().unique(),
-    /** What they would pay, once, in US dollars. Zero is an answer. Null is none. */
-    priceUsd: integer(),
+    /** What they would pay a month, in rupees. The highest stands for that much or more. Zero is an answer. Null is none. */
+    monthlyPriceInr: integer(),
     feedback: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
@@ -22,7 +22,7 @@ export const waitlist = pgTable(
     index('waitlist_created_idx').on(table.createdAt),
     check(
       'waitlist_price_check',
-      sql`${table.priceUsd} between 0 and ${sql.raw(String(WAITLIST_LIMITS.priceMax))}`,
+      sql`${table.monthlyPriceInr} between 0 and ${sql.raw(String(WAITLIST_LIMITS.priceMax))}`,
     ),
   ],
 );

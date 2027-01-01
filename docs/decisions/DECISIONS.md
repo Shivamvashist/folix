@@ -314,7 +314,7 @@ A decision belongs here when it is hard to reverse, when someone would otherwise
 Numbers 272 to 291 belong to work that is not released yet.
 
 292. The waitlist is a page of its own at `/waitlist`, with no way to an account on it. Its tour has an address of its own too, `/waitlist/how-it-works`, so a reload or a shared link still ends at the waitlist. Search engines are sent to `/how-it-works`.
-293. A price that was not given is stored as null, never as zero or a default. The slider starts beside its scale, with a gap before $0, and a scroll over it on a phone leaves no answer.
+293. A price that was not given is stored as null, never as zero or a default. The slider starts beside its scale, with a gap before ₹0, and a scroll over it on a phone leaves no answer. It asks for rupees a month, and its end stands for ₹1,000 or more.
 294. The waitlist form posts to an address (`/api/waitlist`) and not to a server action: the page is shared widely and stays open in tabs, where an action of an older deployment may not exist any more.
 295. An address is on the waitlist once. Joining again fills in what was left out and changes nothing that was said, and the answer never tells that somebody was on it already.
 296. Different visitors are counted without knowing who they are: the browser remembers the last day it was counted on and says only whether it is new that day, that month or ever ([../engineering/numbers.md](../engineering/numbers.md)).

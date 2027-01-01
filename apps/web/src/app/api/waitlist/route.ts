@@ -46,7 +46,7 @@ export async function POST(request: Request): Promise<Response> {
       const message = 'Many people joined from your network just now. Try again in an hour.';
       return answer(fail('rateLimited', message), 429, getRetryHeaders(limit));
     }
-    await joinWaitlist(db, { name, email, priceUsd: price, feedback: feedback || null });
+    await joinWaitlist(db, { name, email, monthlyPriceInr: price, feedback: feedback || null });
   } catch (error) {
     // The code and not the message: a database error repeats the entry, and that does not belong in a log.
     const cause = error instanceof Error ? error.cause : undefined;

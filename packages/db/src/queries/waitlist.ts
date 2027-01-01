@@ -7,8 +7,8 @@ export type WaitlistEntry = {
   name: string;
   /** In small letters. */
   email: string;
-  /** Null when the question was not answered. */
-  priceUsd: number | null;
+  /** In rupees. Null when the question was not answered. */
+  monthlyPriceInr: number | null;
   feedback: string | null;
 };
 
@@ -24,7 +24,7 @@ export async function joinWaitlist(db: Database, entry: WaitlistEntry): Promise<
     .onConflictDoUpdate({
       target: waitlist.email,
       set: {
-        priceUsd: sql`coalesce(${waitlist.priceUsd}, excluded.price_usd)`,
+        monthlyPriceInr: sql`coalesce(${waitlist.monthlyPriceInr}, excluded.monthly_price_inr)`,
         feedback: sql`coalesce(${waitlist.feedback}, excluded.feedback)`,
       },
     });

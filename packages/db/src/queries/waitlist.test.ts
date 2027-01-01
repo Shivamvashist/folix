@@ -12,8 +12,8 @@ let close: () => Promise<void>;
 beforeAll(async () => ({ db, close } = await createTestDb()));
 afterAll(() => close());
 
-const entry = { name: 'Shivam', email: 'hello@example.com', priceUsd: null, feedback: null };
-const answers = { price: waitlist.priceUsd, feedback: waitlist.feedback, name: waitlist.name };
+const entry = { name: 'Shivam', email: 'hello@example.com', monthlyPriceInr: null, feedback: null };
+const answers = { price: waitlist.monthlyPriceInr, feedback: waitlist.feedback, name: waitlist.name };
 
 describe('the waitlist', () => {
   it('has an address once, and keeps no answer as no answer', async () => {
@@ -25,8 +25,8 @@ describe('the waitlist', () => {
   });
 
   it('takes answers that were left out, and never changes one that was given', async () => {
-    await joinWaitlist(db, { ...entry, priceUsd: 0 });
-    await joinWaitlist(db, { ...entry, name: 'Somebody else', priceUsd: 500, feedback: 'More fish' });
+    await joinWaitlist(db, { ...entry, monthlyPriceInr: 0 });
+    await joinWaitlist(db, { ...entry, name: 'Somebody else', monthlyPriceInr: 500, feedback: 'More fish' });
     await joinWaitlist(db, { ...entry, feedback: 'No fish' });
     expect(await db.select(answers).from(waitlist)).toEqual([
       { name: 'Shivam', price: 0, feedback: 'More fish' },
@@ -34,7 +34,9 @@ describe('the waitlist', () => {
   });
 
   it('refuses a price out of range', async () => {
-    await expect(joinWaitlist(db, { ...entry, email: 'a@example.com', priceUsd: 1001 })).rejects.toThrow();
+    await expect(
+      joinWaitlist(db, { ...entry, email: 'a@example.com', monthlyPriceInr: 1001 }),
+    ).rejects.toThrow();
   });
 });
 

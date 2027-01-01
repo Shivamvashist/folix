@@ -64,6 +64,13 @@
       "when": 1798832705281,
       "tag": "0008_waitlist_and_visitors",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798833799329,
+      "tag": "0009_waitlist_price_in_rupees",
+      "breakpoints": true
     }
   ]
 }

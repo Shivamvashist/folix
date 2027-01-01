@@ -16,9 +16,11 @@ export const WAITLIST = {
     email: 'Email',
     optional: 'optional',
     optionalNote: 'only if you feel like it',
-    price: 'What would you pay for something like this?',
-    priceHint: 'One time, in US dollars.',
+    price: 'How much would you pay for it monthly?',
+    priceHint: 'In rupees. Skip it if you are not sure.',
     noPrice: 'No answer',
+    /** After the amount, for screen readers. */
+    perMonth: 'a month',
     clearPrice: 'Clear',
     feedback: 'Suggestions or feedback',
     feedbackPlaceholder: 'An idea, a wish, something you would love to see',

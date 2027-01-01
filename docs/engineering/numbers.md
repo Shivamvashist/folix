@@ -4,15 +4,15 @@ Every number below is in the database already. Open Neon > the live project > SQ
 
 ## The waitlist
 
-One row per email address in `waitlist`. `price_usd` and `feedback` are empty (null) when somebody skipped the question. Zero dollars is an answer.
+One row per email address in `waitlist`. `monthly_price_inr` and `feedback` are empty (null) when somebody skipped the question. Zero is an answer, and 1,000 means that much or more. The price is in rupees a month.
 
 ```sql
 -- Everybody, newest first
-select created_at, name, email, price_usd, feedback from waitlist order by created_at desc;
+select created_at, name, email, monthly_price_inr, feedback from waitlist order by created_at desc;
 
 -- How many, how many gave a price, and what they said (in the middle, and on average)
-select count(*) as people, count(price_usd) as gave_a_price,
-  percentile_cont(0.5) within group (order by price_usd) as middle, round(avg(price_usd)) as average
+select count(*) as people, count(monthly_price_inr) as gave_a_price,
+  percentile_cont(0.5) within group (order by monthly_price_inr) as middle, round(avg(monthly_price_inr)) as average
 from waitlist;
 
 -- Per day

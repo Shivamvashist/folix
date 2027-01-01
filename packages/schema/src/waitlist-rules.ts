@@ -8,20 +8,17 @@ export const WAITLIST_LIMITS = {
   nameMax: MESSAGE_LIMITS.nameMax,
   emailMax: MESSAGE_LIMITS.emailMax,
   feedbackMax: 1000,
-  /** In US dollars, once. */
+  /** In Indian rupees, a month. The highest answer stands for this much or more. */
   priceMax: 1000,
 } as const;
 
 /** From, up to, and in steps of. Small amounts lie closer together: that is where answers differ. */
 const PRICE_RANGES = [
-  [0, 50, 5],
-  [60, 100, 10],
-  [125, 300, 25],
-  [350, 500, 50],
-  [600, WAITLIST_LIMITS.priceMax, 100],
+  [0, 500, 25],
+  [550, WAITLIST_LIMITS.priceMax, 50],
 ] as const;
 
-/** Every price the slider can stop at, in US dollars. */
+/** Every price the slider can stop at, in rupees a month. */
 export const WAITLIST_PRICES: readonly number[] = PRICE_RANGES.flatMap(([from, to, step]) =>
   Array.from({ length: (to - from) / step + 1 }, (_, index) => from + index * step),
 );

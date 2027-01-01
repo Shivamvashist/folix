@@ -1,23 +1,23 @@
 'use client';
 
-import { WAITLIST_PRICES } from '@folix/schema';
+import { WAITLIST_LIMITS, WAITLIST_PRICES } from '@folix/schema';
 import { useId, useRef } from 'react';
 
 import { WAITLIST } from '@/content/waitlist';
 import { cn } from '@/lib/utils';
 
 /**
- * The thumb waits beside the scale, where it means no answer. Zero dollars is this many stops away, far
+ * The thumb waits beside the scale, where it means no answer. Zero rupees is this many stops away, far
  * enough that a slip of the hand is not an answer.
  */
 const PARKED = 0;
 const ZERO = 4;
 const LAST = ZERO + WAITLIST_PRICES.length - 1;
-const MARKS = [0, 50, 100, 300, 1000];
+const MARKS = [0, 250, 500, WAITLIST_LIMITS.priceMax];
 
-const DOLLARS = new Intl.NumberFormat('en-US', {
+const RUPEES = new Intl.NumberFormat('en-IN', {
   style: 'currency',
-  currency: 'USD',
+  currency: 'INR',
   maximumFractionDigits: 0,
 });
 const toStop = (price: number | null) => (price === null ? PARKED : WAITLIST_PRICES.indexOf(price) + ZERO);
@@ -27,8 +27,11 @@ const toPrice = (stop: number) =>
 /** Where the middle of the thumb is at a stop. It is 1.75rem wide and never leaves the track. */
 const toLeft = (stop: number) => `calc(0.875rem + ${stop / LAST} * (100% - 1.75rem))`;
 
+/** The end of the scale stands for everything above it too. */
+const toWords = (price: number) => `${RUPEES.format(price)}${price === WAITLIST_LIMITS.priceMax ? '+' : ''}`;
+
 type PriceSliderProps = {
-  /** In US dollars. Null until the question is answered: an untouched slider says nothing. */
+  /** In rupees a month. Null until the question is answered: an untouched slider says nothing. */
   value: number | null;
   onChange: (value: number | null) => void;
 };
@@ -43,7 +46,7 @@ export function PriceSlider({ value, onChange }: PriceSliderProps) {
   /** The answer before a finger came down. Scrolling over the slider must not leave one behind. */
   const before = useRef<number | null>(null);
   const stop = toStop(value);
-  const words = value === null ? form.noPrice : DOLLARS.format(value);
+  const words = value === null ? form.noPrice : toWords(value);
 
   return (
     <div>
@@ -105,7 +108,7 @@ export function PriceSlider({ value, onChange }: PriceSliderProps) {
           step={1}
           value={stop}
           aria-describedby={`${id}-hint`}
-          aria-valuetext={words}
+          aria-valuetext={value === null ? words : `${words} ${form.perMonth}`}
           onKeyDown={(event) => {
             // One press of an arrow crosses the gap.
             const isUp = event.key === 'ArrowRight' || event.key === 'ArrowUp';
@@ -136,10 +139,13 @@ export function PriceSlider({ value, onChange }: PriceSliderProps) {
           <span
             key={mark}
             aria-hidden="true"
-            className={cn('absolute -translate-x-1/2', mark === 1000 && 'right-0 translate-x-0')}
-            style={mark === 1000 ? undefined : { left: toLeft(toStop(mark)) }}
+            className={cn(
+              'absolute -translate-x-1/2',
+              mark === WAITLIST_LIMITS.priceMax && 'right-0 translate-x-0',
+            )}
+            style={mark === WAITLIST_LIMITS.priceMax ? undefined : { left: toLeft(toStop(mark)) }}
           >
-            {DOLLARS.format(mark)}
+            {toWords(mark)}
           </span>
         ))}
       </div>
