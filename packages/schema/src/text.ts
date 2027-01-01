@@ -1,11 +1,28 @@
 import { z } from 'zod';
 
+/** Rarer ways to end a line, which text out of a file brings along. */
+const LINE_ENDS = /[\v\f\u0085\u2028\u2029]/g;
+/** Control characters, but not the tab and the line breaks. Half an emoji is a lone surrogate. */
+const UNSTORABLE = /(?![\t\n\r])[\p{Cc}\p{Surrogate}]/gu;
 /**
- * Text as it may be stored. Postgres refuses a null character and half an emoji inside JSON, and
- * both turn up in real life: the first in text out of a PDF, the second in text cut to length.
+ * Marks nobody sees that turn the direction of the text after them, so a name or a link can read as
+ * something else. The joiners that emoji and Indian scripts need are not among them.
+ */
+const INVISIBLE = /[\u061c\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff\ufff9-\ufffb]/g;
+/** No script stacks more than a few marks on one letter. Dozens of them draw over the whole page. */
+const PILED_MARKS = /(\p{M}{6})\p{M}+/gu;
+
+/**
+ * Text as it may be stored and shown. Postgres refuses a null character and half an emoji inside JSON,
+ * and both turn up in real life: the first in text out of a PDF, the second in text cut to length. What
+ * can only deceive or break a page goes too. Markup stays as it was typed: it is always shown as text.
  */
 export function cleanText(text: string): string {
-  return text.replace(/[\0\p{Surrogate}]/gu, '');
+  return text
+    .replace(LINE_ENDS, '\n')
+    .replace(UNSTORABLE, '')
+    .replace(INVISIBLE, '')
+    .replace(PILED_MARKS, '$1');
 }
 
 /** Cuts text to a length without leaving half an emoji at the end. */

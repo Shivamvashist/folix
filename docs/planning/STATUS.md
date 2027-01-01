@@ -4,17 +4,17 @@ The current state of the build. Update it when a milestone starts or finishes, s
 
 ## Milestones
 
-| #   | Milestone                      | State                                                                                                                                                           |
-| --- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Foundation                     | Done. Google and GitHub sign-in not yet tried (no keys)                                                                                                         |
-| 2   | Schema and first template      | Done, with two templates (Folio, Console) instead of one                                                                                                        |
-| 3   | Form intake and generation     | Intake done (quick form). AI generation not started: needs an Anthropic key                                                                                     |
-| 4   | Editor                         | Done except section-level AI rewrite (needs the AI)                                                                                                             |
-| 5   | Publish                        | Done: address history, hold and redirect, change limit, reports, search hiding, share images                                                                    |
-| 6   | CV upload                      | Done. Read by Gemini with a key, by our own rules without. Files are not stored                                                                                 |
-| 7   | AI interview                   | Screen only (a preview). The conversation needs the AI                                                                                                          |
-| 8   | Templates 2 to 4 and switching | Done: seventeen templates (Folio, Console, Canvas, Index, Reel, Deck, Ink, Nova, Alcove, Pond, Loupe, Weft, Cameo, Unfold, Chord, Kiln, Mantle), with switching |
-| 9   | Launch readiness               | Started: legal pages, account deletion, moderation, checks and Vercel setup done. Rate limits, sessions and CSP done                                            |
+| #   | Milestone                      | State                                                                                                                |
+| --- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| 1   | Foundation                     | Done. Google and GitHub sign-in not yet tried (no keys)                                                              |
+| 2   | Schema and first template      | Done, with two templates (Folio, Console) instead of one                                                             |
+| 3   | Form intake and generation     | Intake done (quick form). AI generation not started: needs an Anthropic key                                          |
+| 4   | Editor                         | Done except section-level AI rewrite (needs the AI)                                                                  |
+| 5   | Publish                        | Done: address history, hold and redirect, change limit, reports, search hiding, share images                         |
+| 6   | CV upload                      | Done. Read by Gemini with a key, by our own rules without. Files are not stored                                      |
+| 7   | AI interview                   | Screen only (a preview). The conversation needs the AI                                                               |
+| 8   | Templates 2 to 4 and switching | Done: seventeen templates, twelve of them live in version one (five held back in code), with switching               |
+| 9   | Launch readiness               | Started: legal pages, account deletion, moderation, checks and Vercel setup done. Rate limits, sessions and CSP done |
 
 ## Since the last update (11 Dec 2026)
 
@@ -122,6 +122,10 @@ Verified on a production build in Edge (30 Dec 2026): looking, editing and going
 - **Planned only:** notifications, plans, prices and payments (ADMIN-PLAN, sections 5 and 6).
 
 Verified on a production build in Edge (30 Dec 2026): about 65 requests to the API (no signature, a stranger's key, old and future times, another site, a cookie, three copies at once, a changed and a too large body, a read key that tries to change something); a takedown and a ban seen by a visitor at once, and both undone; a banned person refused at a sign-in link; a template switched off under an open editor, on the card, in the gallery, the picker and the tour, at 1440 and 390 px, light and dark. Not verified: the ban with Google and GitHub sign-in (no keys yet; it is the same check).
+
+- **Launch version one** (1 Jan 2027, on `pre-prod`): the list is [LAUNCH-V1.md](LAUNCH-V1.md).
+  - **Twelve templates** are live. Reel, Unfold, Chord, Kiln and Mantle are held back in code (decision 263).
+  - **Safety round:** limits on every action, a ceiling on what costs money, a closed sign-in door, a PDF reader that can be stopped, cleaner text (decisions 264 to 268). Tried out against a production build with about 45 hostile requests.
 
 ## What a person can do today (11 Dec 2026)
 

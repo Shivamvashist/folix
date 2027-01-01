@@ -1,17 +1,18 @@
 'use server';
 
-import { TEXT_LIMITS } from '@folix/schema';
+import { cleanText, TEXT_LIMITS } from '@folix/schema';
 import { headers } from 'next/headers';
 import { z } from 'zod';
 
 import { type ActionResult, fail, ok } from '@/lib/action-result';
 import { auth } from '@/server/auth/auth';
 import { requireUser } from '@/server/auth/session';
+import { limitAction } from '@/server/rate-limit/limit-action';
 
 const inputSchema = z.strictObject({
   name: z
     .string()
-    .transform((value) => value.replace(/\s+/g, ' ').trim())
+    .transform((value) => cleanText(value).replace(/\s+/g, ' ').trim())
     .pipe(
       z
         .string()
@@ -25,7 +26,9 @@ const inputSchema = z.strictObject({
  * signs in, so changing it needs its own verified flow.
  */
 export async function updateProfileAction(input: unknown): Promise<ActionResult<{ name: string }>> {
-  await requireUser();
+  const user = await requireUser();
+  const overuse = await limitAction('change', user.id);
+  if (overuse) return overuse;
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) {
     const message = parsed.error.issues[0]?.message ?? 'Check your details.';

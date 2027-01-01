@@ -7,6 +7,7 @@ import { type ActionResult, fail, ok } from '@/lib/action-result';
 import { requireUser } from '@/server/auth/session';
 import { db } from '@/server/db';
 import { refreshPublicPages } from '@/server/portfolio/public-cache';
+import { limitAction } from '@/server/rate-limit/limit-action';
 
 const inputSchema = z.strictObject({ portfolioId: z.uuid(), isSearchHidden: z.boolean() });
 
@@ -16,6 +17,8 @@ const inputSchema = z.strictObject({ portfolioId: z.uuid(), isSearchHidden: z.bo
  */
 export async function setSearchHiddenAction(input: unknown): Promise<ActionResult> {
   const user = await requireUser();
+  const overuse = await limitAction('change', user.id);
+  if (overuse) return overuse;
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) return fail('validation', 'That setting is not valid.');
 

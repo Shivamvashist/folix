@@ -5,10 +5,13 @@ import { headers } from 'next/headers';
 import { type ActionResult, fail, ok } from '@/lib/action-result';
 import { auth } from '@/server/auth/auth';
 import { requireUser } from '@/server/auth/session';
+import { limitAction } from '@/server/rate-limit/limit-action';
 
 /** Ends every session of the account but this one. They stop working at once. */
 export async function signOutOthersAction(): Promise<ActionResult> {
-  await requireUser();
+  const user = await requireUser();
+  const overuse = await limitAction('change', user.id);
+  if (overuse) return overuse;
   try {
     await auth.api.revokeOtherSessions({ headers: await headers() });
     return ok();

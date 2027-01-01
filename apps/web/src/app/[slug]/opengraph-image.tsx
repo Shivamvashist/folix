@@ -1,9 +1,10 @@
 import type { AccentId } from '@folix/schema';
-import { clip, normalizeSlug, SLUG_PATTERN, toPublicContent } from '@folix/schema';
+import { clip, toPublicContent } from '@folix/schema';
 import { notFound } from 'next/navigation';
 import { ImageResponse } from 'next/og';
 
 import { SITE } from '@/config/site';
+import { toLookupSlug } from '@/lib/slug-param';
 import { findPublicPage } from '@/server/portfolio/portfolio-data';
 
 /* The image renderer reads neither CSS variables nor oklch: these mirror the tokens and accents. */
@@ -33,8 +34,8 @@ function shorten(text: string, length: number): string {
  * accent colour. Built from the published snapshot only, so a draft never leaks into it.
  */
 export default async function PortfolioImage({ params }: { params: Promise<{ slug: string }> }) {
-  const slug = normalizeSlug(decodeURIComponent((await params).slug));
-  const page = SLUG_PATTERN.test(slug) ? await findPublicPage(slug) : null;
+  const slug = toLookupSlug((await params).slug);
+  const page = slug ? await findPublicPage(slug) : null;
 
   if (page?.kind !== 'portfolio') notFound();
 
@@ -114,6 +115,8 @@ export default async function PortfolioImage({ params }: { params: Promise<{ slu
         <div style={{ display: 'flex', fontSize: 26, color: MUTED }}>Made with {SITE.name}</div>
       </div>
     </div>,
-    size,
+    // Drawing it is work, and a link that spreads asks for it often. Short, so a page that was taken
+    // down does not live on here.
+    { ...size, headers: { 'Cache-Control': 'public, max-age=300, s-maxage=300' } },
   );
 }

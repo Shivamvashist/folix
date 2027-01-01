@@ -47,6 +47,7 @@ Folix stores CVs, publishes pages on a shared domain and spends money per AI cal
 - Images are re-encoded and resized on upload, which also strips metadata such as GPS location.
 - Uploaded files are never served from the app's own origin as HTML or with a type the browser might execute.
 - Uploads require a signed-in user (or a rate-limited anonymous session) and count against a per-user quota.
+- A file is unpacked with a limit before a library reads it, and a library that can be made to loop runs on a thread that can be stopped (`packages/ai/src/cv/read-pdf.ts`).
 
 ## 7. Public pages and abuse
 
@@ -63,6 +64,8 @@ Folix stores CVs, publishes pages on a shared domain and spends money per AI cal
 
 - Security headers are set for every response in `next.config.ts` (HSTS, `nosniff`, frame denial, referrer policy, permissions policy). They include a Content Security Policy that allows this site only (`config/security-headers.ts`). A new outside service must be added there.
 - Mutations happen through server actions (which check origin) or `POST` handlers. No state change on `GET`.
+- A `POST` handler for our own pages starts with `isFromOwnPage()` and reads its body with `readSmallBody()` (`server/http/request-guard.ts`).
+- A signed-in action counts its use with `limitAction()`. Whatever costs money also has a limit for everybody together.
 - Cookies are HTTP-only, secure and same-site.
 - Redirect targets from user input go through `getSafeRedirectPath()`.
 

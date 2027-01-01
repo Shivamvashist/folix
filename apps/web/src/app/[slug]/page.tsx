@@ -1,4 +1,4 @@
-import { clip, normalizeSlug, SLUG_PATTERN, toPublicContent } from '@folix/schema';
+import { clip, toPublicContent } from '@folix/schema';
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 
@@ -9,6 +9,7 @@ import { ViewBeacon } from '@/components/public/view-beacon';
 import { JsonLd } from '@/components/shared/json-ld';
 import { getPublicPortfolioRoute } from '@/config/routes';
 import { SITE } from '@/config/site';
+import { toLookupSlug } from '@/lib/slug-param';
 import { TEMPLATE_FONT_CLASS } from '@/lib/template-fonts';
 import { findPublicPage } from '@/server/portfolio/portfolio-data';
 
@@ -27,12 +28,6 @@ export const instant = false;
  * or taken down would look alive. `next dev` does not show the difference: check `next start`.
  */
 export const ensureStatic = 'navigation';
-
-/** Only well-formed slugs reach the database. Everything else is a 404 straight away. */
-function toLookupSlug(raw: string): string | null {
-  const slug = normalizeSlug(decodeURIComponent(raw));
-  return SLUG_PATTERN.test(slug) ? slug : null;
-}
 
 export async function generateMetadata({ params }: PublicPageProps): Promise<Metadata> {
   const slug = toLookupSlug((await params).slug);

@@ -8,6 +8,7 @@ import { type ActionResult, fail, ok } from '@/lib/action-result';
 import { requireUser } from '@/server/auth/session';
 import { db } from '@/server/db';
 import { refreshPublicPages } from '@/server/portfolio/public-cache';
+import { limitAction } from '@/server/rate-limit/limit-action';
 
 const inputSchema = z.strictObject({ portfolioId: z.uuid() });
 
@@ -18,6 +19,8 @@ const inputSchema = z.strictObject({ portfolioId: z.uuid() });
  */
 export async function deletePortfolioAction(input: unknown): Promise<ActionResult> {
   const user = await requireUser();
+  const overuse = await limitAction('change', user.id);
+  if (overuse) return overuse;
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) return fail('validation', 'That portfolio is not valid.');
 

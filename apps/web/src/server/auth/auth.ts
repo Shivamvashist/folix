@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { schema } from '@folix/db';
+import { cleanText, clip, TEXT_LIMITS, tidy } from '@folix/schema';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError } from 'better-auth/api';
@@ -11,11 +12,17 @@ import { env } from '@/env';
 import { banChecks } from '@/server/auth/ban-check';
 import { db } from '@/server/db';
 import { sendMagicLinkEmail } from '@/server/email/send-magic-link-email';
-import { authRateLimitStorage, checkRateLimit } from '@/server/rate-limit/rate-limit';
+import { authRateLimitStorage, checkRateLimit, EVERYONE } from '@/server/rate-limit/rate-limit';
 
 const MAGIC_LINK_TTL_SECONDS = 10 * 60;
 const HOUR = 60 * 60;
 const DAY = 24 * HOUR;
+
+/** The longest address the mail standard allows. */
+const EMAIL_MAX_LENGTH = 254;
+
+/** A name from Google, GitHub or a request, as we would have accepted it from our own form. */
+const toName = (name: string) => clip(tidy(cleanText(name)), TEXT_LIMITS.name);
 
 export const auth = betterAuth({
   baseURL: env.NEXT_PUBLIC_APP_URL,
@@ -54,7 +61,18 @@ export const auth = betterAuth({
   },
   // Read with every session, so a banned account is refused even if a session of it were left over.
   user: { additionalFields: { bannedAt: { type: 'date', required: false, input: false } } },
-  databaseHooks: { session: { create: banChecks } },
+  databaseHooks: {
+    session: { create: banChecks },
+    user: {
+      create: {
+        // Only what we use is kept. A picture from another site is never loaded, so it is not stored.
+        before: async (user) =>
+          user.email.length > EMAIL_MAX_LENGTH
+            ? false
+            : { data: { ...user, name: toName(user.name ?? ''), image: null } },
+      },
+    },
+  },
   // On in production only. Counted in our database, so all servers share one count.
   rateLimit: {
     customStorage: authRateLimitStorage,
@@ -72,8 +90,10 @@ export const auth = betterAuth({
       storeToken: 'hashed',
       sendMagicLink: async ({ email, url }) => {
         if (env.NODE_ENV === 'production') {
-          const { isAllowed } = await checkRateLimit('signInEmail', email.trim().toLowerCase());
-          if (!isAllowed) throw new APIError('TOO_MANY_REQUESTS', { message: 'Too many sign-in emails.' });
+          const own = await checkRateLimit('signInEmail', email.trim().toLowerCase());
+          const all = own.isAllowed ? await checkRateLimit('signInEmailAll', EVERYONE) : own;
+          if (!all.isAllowed)
+            throw new APIError('TOO_MANY_REQUESTS', { message: 'Too many sign-in emails.' });
         }
         await sendMagicLinkEmail({ to: email, url });
       },

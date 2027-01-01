@@ -2,7 +2,9 @@ import { z } from 'zod';
 
 import type { ActionErrorCode } from '@/lib/action-result';
 import { getCurrentUser } from '@/server/auth/session';
+import { isFromOwnPage, readSmallBody } from '@/server/http/request-guard';
 import { updateLivePage } from '@/server/portfolio/update-live-page';
+import { limitAction } from '@/server/rate-limit/limit-action';
 
 const bodySchema = z.strictObject({
   portfolioId: z.uuid(),
@@ -15,11 +17,22 @@ const STATUS: Partial<Record<ActionErrorCode, number>> = {
   forbidden: 403,
   notFound: 404,
   validation: 400,
+  rateLimited: 429,
 };
+
+const MAX_BODY_BYTES = 1_000;
 
 function errorResponse(code: ActionErrorCode, message: string): Response {
   const status = STATUS[code] ?? 409;
   return Response.json({ error: { code, message } }, { status, headers: { 'Cache-Control': 'no-store' } });
+}
+
+function parseJson(text: string | null): unknown {
+  try {
+    return JSON.parse(text ?? '');
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -27,12 +40,15 @@ function errorResponse(code: ActionErrorCode, message: string): Response {
  * send it while the editor is closing, and because actions run one at a time and would hold up saving.
  */
 export async function POST(request: Request): Promise<Response> {
+  if (!isFromOwnPage(request)) return errorResponse('forbidden', 'Update your page from the editor.');
   const user = await getCurrentUser();
   if (!user) return errorResponse('unauthenticated', 'You are signed out. Sign in to update your page.');
 
-  const raw: unknown = await request.json().catch(() => null);
-  const parsed = bodySchema.safeParse(raw);
+  const parsed = bodySchema.safeParse(parseJson(await readSmallBody(request, MAX_BODY_BYTES)));
   if (!parsed.success) return errorResponse('validation', 'That page is not valid.');
+
+  const overuse = await limitAction('publish', user.id);
+  if (overuse) return errorResponse(overuse.error.code, overuse.error.message);
 
   const result = await updateLivePage({ userId: user.id, ...parsed.data });
   if (!result.ok) return errorResponse(result.error.code, result.error.message);

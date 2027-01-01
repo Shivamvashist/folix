@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { type ActionResult, fail, ok } from '@/lib/action-result';
 import { getCurrentUser } from '@/server/auth/session';
 import { db } from '@/server/db';
+import { limitAction } from '@/server/rate-limit/limit-action';
 import { listOffTemplateIds } from '@/server/templates/template-availability';
 
 const inputSchema = z.strictObject({
@@ -30,6 +31,8 @@ export async function saveDraftAction(
   if (!user) {
     return fail('unauthenticated', 'You are signed out. Sign in in a new tab, then try again here.');
   }
+  const overuse = await limitAction('saveDraft', user.id);
+  if (overuse) return overuse;
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) {
     return fail('validation', 'Something on the page is too long or not valid. Shorten your last edit.');

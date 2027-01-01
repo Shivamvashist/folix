@@ -167,7 +167,7 @@ Still missing: a hard limit on what a day may cost. Each account can have 15 CVs
 - A banned person can make a new account with another email address. Stopping that means storing more about everybody (devices, networks), which we do not do. New accounts can be banned again.
 - Copies of a page in search engines and link previews live on for a while after a takedown.
 - An image shown when a page is shared (`opengraph-image`) follows the page, but apps keep their own copies.
-- Texts on the landing page and the tour say "seventeen templates". If one stays off for long, change the number.
+- Texts on the landing page and the tour say "twelve templates". If one stays off for long, change the number.
 - Figures by day are UTC. A day in India begins at 5:30 of it.
 
 ## 9. To switch it on

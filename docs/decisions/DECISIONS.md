@@ -301,6 +301,12 @@ A decision belongs here when it is hard to reverse, when someone would otherwise
 260. Visits to Folix are counted once a day per browser session, by area and by one of five kinds of source. The browser works out the kind and never sends the address. No analytics service.
 261. Days on which an account was used are kept for 13 months, are in the download, and go with the account.
 262. AI cost is worked out when it is asked for, from stored tokens and a price list with dates. A call without a price is reported, never counted as free.
+263. Version one goes live with twelve templates. The other five are held back in code (`HELD_TEMPLATE_IDS`), so neither an empty database nor the admin panel can bring them out.
+264. Every signed-in action has a limit for each account, and what costs money (the CV model, sign-in emails) has one for everybody together.
+265. Only the sign-in addresses we use are open. The library's other thirty or so answer 404.
+266. A PDF is read on a thread of its own and stopped after 12 seconds. A file of 2 KB can otherwise hold a server for hours, and no timer on the same thread gets a turn to end it.
+267. Files are judged by their bytes, not by what they say about themselves. A locked PDF and one with LZW packing cannot be judged, so they are refused.
+268. Text loses marks that turn its direction, unseen characters and piled-up accents before it is stored. Markup stays, because it is only ever shown as text.
 
 ## Still open
 

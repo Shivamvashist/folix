@@ -10,6 +10,31 @@ describe('cleanText', () => {
   });
 });
 
+describe('cleanText against text that deceives', () => {
+  it('takes out marks that turn text around or cannot be seen', () => {
+    expect(cleanText('Shivam\u202egpj.exe')).toBe('Shivamgpj.exe');
+    expect(cleanText('a\u200bb\ufeffc\u2066d\u2069')).toBe('abcd');
+    expect(cleanText('bell\u0007 and \u001b[31mcolour')).toBe('bell and [31mcolour');
+  });
+
+  it('keeps line breaks, joined emoji and Indian scripts whole', () => {
+    const fine = 'one\ntwo\tthree \u{1f468}\u200d\u{1f4bb} क्ष्म्य शिवम Zoë';
+    expect(cleanText(fine)).toBe(fine);
+  });
+
+  it('turns rare line ends into ordinary ones, so words do not run together', () => {
+    expect(cleanText('Shivam\u2028Designer\u000cPage two')).toBe('Shivam\nDesigner\nPage two');
+  });
+
+  it('thins out marks piled on one letter', () => {
+    expect(cleanText(`S${'\u0301'.repeat(200)}`)).toBe(`S${'\u0301'.repeat(6)}`);
+  });
+
+  it('leaves markup as text, for the page to show as it is', () => {
+    expect(cleanText('<script>alert(1)</script>')).toBe('<script>alert(1)</script>');
+  });
+});
+
 describe('clip', () => {
   it('never leaves half an emoji', () => {
     expect(clip('ab\u{1f600}', 3)).toBe('ab');

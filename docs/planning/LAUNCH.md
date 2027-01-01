@@ -53,7 +53,7 @@ Free public pages attract scams, and one bad page can get the whole address mark
 
 - [ ] **Look at `/app/moderation` every day** at first. Nothing tells you yet when a report arrives.
 - [ ] **Google Search Console:** add the domain and give it `/sitemap.xml`. It shows how people find you, and writes to you if Google finds something harmful.
-- [ ] **Vercel Firewall:** switch on its bot rules, in "log" mode first. The free plan includes one rate limit rule: use it on `/api/`.
+- [ ] **Vercel Firewall:** switch on its bot rules, in "log" mode first. The free plan includes one rate limit rule: use it on `/api/`. It is also what stops somebody asking for thousands of made-up addresses: our own limits count inside the app, the firewall stops them before they cost anything.
 
 ## 3. What the code already does
 

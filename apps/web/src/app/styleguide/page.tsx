@@ -1,6 +1,7 @@
 import { TEMPLATE_LIST } from '@folix/templates';
 import { ArrowRight, FileUp, Lock, PencilLine, Plus } from 'lucide-react';
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 
 import { ThemeSwitch } from '@/components/app/theme-switch';
 import { UserAvatar } from '@/components/app/user-avatar';
@@ -27,6 +28,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ROUTES } from '@/config/routes';
+import { env } from '@/env';
 
 export const metadata: Metadata = {
   title: 'Style guide',
@@ -54,6 +56,9 @@ const COLOR_ROLES = [
  * these, and add a new block here when one is created. Reference: docs/design/DESIGN-SYSTEM.md
  */
 export default function StyleGuidePage() {
+  // A workshop page, like the lab. Visitors have no use for it.
+  if (env.NODE_ENV === 'production') notFound();
+
   return (
     <main id="main" className="flex-1 py-12 sm:py-16">
       <Container className="space-y-20">

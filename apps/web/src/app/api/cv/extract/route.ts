@@ -1,6 +1,7 @@
 import { CV_MAX_BYTES, CV_MAX_PAGES, readCv } from '@folix/ai';
 
 import { getCurrentUser } from '@/server/auth/session';
+import { isFromOwnPage } from '@/server/http/request-guard';
 import { getCvModel } from '@/server/intake/cv-model';
 import { checkRateLimit, getRetryHeaders } from '@/server/rate-limit/rate-limit';
 
@@ -39,6 +40,7 @@ function errorResponse(status: number, code: string, message: string, headers = 
  * GEMINI_API_KEY it goes to Google Gemini to be read. Without one it never leaves this server.
  */
 export async function POST(request: Request): Promise<Response> {
+  if (!isFromOwnPage(request)) return errorResponse(403, 'forbidden', 'Upload your CV on our own page.');
   const user = await getCurrentUser();
   if (!user) return errorResponse(401, 'unauthenticated', 'Sign in to upload a CV.');
 

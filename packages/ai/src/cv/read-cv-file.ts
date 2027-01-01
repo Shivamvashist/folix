@@ -1,12 +1,11 @@
 import { cleanText, clip } from '@folix/schema';
 import mammoth from 'mammoth';
-import { getDocumentProxy } from 'unpdf';
 
 import { htmlToText } from './html-text';
 import { isSafeToUnpack } from './inflate-check';
-import { findLargestText, type PdfPiece, readPageLines } from './pdf-lines';
-
-type PdfDocument = Awaited<ReturnType<typeof getDocumentProxy>>;
+import { isSafePdf } from './pdf-check';
+import { findLargestText, readPageLines } from './pdf-lines';
+import { type PdfPage, readPdf } from './read-pdf';
 
 /**
  * Reads the text out of an uploaded CV. The file type is decided from its first bytes, not
@@ -53,6 +52,8 @@ export function detectCvFileKind(bytes: Uint8Array): CvFileKind | null {
 
 /** The most a Word file may unpack to. A CV is well under a tenth of this. */
 const MAX_UNPACKED_BYTES = 5 * 1024 * 1024;
+/** The same for a PDF, whose fonts are counted too. */
+const MAX_UNPACKED_PDF_BYTES = 100 * 1024 * 1024;
 
 /** The most text that is read. Eight full pages are about a quarter of this. */
 const MAX_TEXT_LENGTH = 100_000;
@@ -65,26 +66,12 @@ const MAX_LINKS = 40;
 
 type Contents = Pick<CvFile, 'text' | 'links' | 'largestText'>;
 
-async function readPdf(document: PdfDocument): Promise<Contents> {
-  const lines: string[] = [];
-  const links = new Set<string>();
-  let largestText = '';
-  for (let number = 1; number <= document.numPages; number += 1) {
-    const page = await document.getPage(number);
-    const [content, annotations] = await Promise.all([page.getTextContent(), page.getAnnotations()]);
-    const pieces = content.items.flatMap((item): PdfPiece[] => {
-      if (!('str' in item)) return [];
-      const [, , , , x, y] = item.transform as number[];
-      return [{ text: item.str, x: x ?? 0, y: y ?? 0, width: item.width, height: item.height }];
-    });
-    const [left = 0, , right = 0] = page.view;
-    lines.push(...readPageLines(pieces, right - left));
-    if (number === 1) largestText = findLargestText(pieces);
-    for (const annotation of annotations as { url?: unknown }[]) {
-      if (typeof annotation.url === 'string' && /^https?:/i.test(annotation.url)) links.add(annotation.url);
-    }
-  }
-  return { text: lines.join('\n'), links: [...links], largestText };
+function toContents(pages: PdfPage[]): Contents {
+  return {
+    text: pages.flatMap(({ pieces, width }) => readPageLines(pieces, width)).join('\n'),
+    links: [...new Set(pages.flatMap((page) => page.links).filter((url) => /^https?:/i.test(url)))],
+    largestText: findLargestText(pages[0]?.pieces ?? []),
+  };
 }
 
 async function readDocx(bytes: Uint8Array): Promise<Contents> {
@@ -101,14 +88,10 @@ export async function readCvFile(bytes: Uint8Array): Promise<CvReadResult> {
   try {
     let contents: Contents;
     if (kind === 'pdf') {
-      // The reader takes over the memory it is given, and the file is needed again.
-      const document = await getDocumentProxy(bytes.slice());
-      try {
-        if (document.numPages > CV_MAX_PAGES) return { ok: false, reason: 'tooManyPages' };
-        contents = await readPdf(document);
-      } finally {
-        await document.loadingTask.destroy();
-      }
+      if (!(await isSafePdf(bytes, MAX_UNPACKED_PDF_BYTES))) return { ok: false, reason: 'unreadable' };
+      const answer = await readPdf(bytes, CV_MAX_PAGES);
+      if (answer.kind === 'tooManyPages') return { ok: false, reason: 'tooManyPages' };
+      contents = toContents(answer.pages);
     } else {
       if (!isSafeToUnpack(bytes, MAX_UNPACKED_BYTES)) return { ok: false, reason: 'unreadable' };
       contents = await readDocx(bytes);

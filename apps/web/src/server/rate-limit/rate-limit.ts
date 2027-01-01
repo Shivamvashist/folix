@@ -23,6 +23,18 @@ const RATE_LIMITS = {
   cvUpload: { max: 20, windowSeconds: HOUR },
   /** Per account. Each one costs money. Past it, the built-in rules read the file. */
   cvModel: { max: 15, windowSeconds: DAY },
+  /** For everyone together, so a crowd of new accounts cannot run up the bill either. */
+  cvModelAll: { max: 500, windowSeconds: DAY },
+  /** Per account. The editor saves about a second after the last change. */
+  saveDraft: { max: 120, windowSeconds: MINUTE },
+  /** Per account. Deleting one makes room for the next, so the number of portfolios alone is no limit. */
+  createPortfolio: { max: 20, windowSeconds: DAY },
+  /** Per account, by hand and by itself. Each one makes a public page anew. */
+  publish: { max: 120, windowSeconds: HOUR },
+  /** Per account. Settings, the inbox, the profile and deleting a portfolio. */
+  change: { max: 120, windowSeconds: MINUTE },
+  /** Per account. Searching and paging through messages. */
+  listMessages: { max: 120, windowSeconds: MINUTE },
   /** Per account. One check each time typing an address pauses. */
   addressCheck: { max: 60, windowSeconds: MINUTE },
   /** Per account. Reads everything the account has. */
@@ -40,9 +52,14 @@ const RATE_LIMITS = {
   adminWrite: { max: 30, windowSeconds: MINUTE },
   /** Per email address, so nobody's inbox can be flooded from many networks. */
   signInEmail: { max: 5, windowSeconds: HOUR },
+  /** For everyone together. Protects the mail account, and strangers from letters they did not ask for. */
+  signInEmailAll: { max: 500, windowSeconds: HOUR },
 } as const;
 
-type RateLimitName = keyof typeof RATE_LIMITS;
+export type RateLimitName = keyof typeof RATE_LIMITS;
+
+/** The subject of a limit that everyone shares. */
+export const EVERYONE = 'everyone';
 
 /** Keyed, so the table of counts never says which account, visitor or address a row is about. */
 function toKey(name: string, subject: string): string {

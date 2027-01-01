@@ -10,6 +10,7 @@ import { requireUser } from '@/server/auth/session';
 import { db } from '@/server/db';
 import { refreshPublicPages } from '@/server/portfolio/public-cache';
 import { failAsStale, publishDraft } from '@/server/portfolio/publish-draft';
+import { limitAction } from '@/server/rate-limit/limit-action';
 
 const inputSchema = z.strictObject({
   portfolioId: z.uuid(),
@@ -31,6 +32,8 @@ export type PublishResult = {
  */
 export async function publishPortfolioAction(input: unknown): Promise<ActionResult<PublishResult>> {
   const user = await requireUser();
+  const overuse = await limitAction('publish', user.id);
+  if (overuse) return overuse;
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) return fail('validation', 'That address is not valid.');
 

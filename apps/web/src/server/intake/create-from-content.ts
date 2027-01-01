@@ -12,6 +12,7 @@ import { headers } from 'next/headers';
 import { type ActionResult, fail, ok } from '@/lib/action-result';
 import { auth } from '@/server/auth/auth';
 import { db } from '@/server/db';
+import { limitAction } from '@/server/rate-limit/limit-action';
 import { listOffTemplateIds } from '@/server/templates/template-availability';
 
 type CreateFromContentInput = {
@@ -33,6 +34,8 @@ export async function createFromContent({
   templateId,
   content,
 }: CreateFromContentInput): Promise<ActionResult<{ portfolioId: string }>> {
+  const overuse = await limitAction('createPortfolio', user.id);
+  if (overuse) return overuse;
   if ((await listOffTemplateIds()).includes(templateId)) {
     return fail('validation', 'That template is not available any more. Pick another one.');
   }

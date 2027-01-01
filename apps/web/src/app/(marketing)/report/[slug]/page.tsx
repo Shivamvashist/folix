@@ -1,4 +1,3 @@
-import { normalizeSlug, SLUG_PATTERN } from '@folix/schema';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -6,6 +5,7 @@ import { Suspense } from 'react';
 import { Container } from '@/components/layout/container';
 import { QueryProvider } from '@/components/providers/query-provider';
 import { ReportForm } from '@/components/public/report-form';
+import { toLookupSlug } from '@/lib/slug-param';
 
 export const metadata: Metadata = {
   title: 'Report a page',
@@ -30,8 +30,8 @@ export default function ReportPage({ params }: PageProps<'/report/[slug]'>) {
 }
 
 async function ReportFormForSlug({ params }: Pick<PageProps<'/report/[slug]'>, 'params'>) {
-  const slug = normalizeSlug(decodeURIComponent((await params).slug));
-  if (!SLUG_PATTERN.test(slug)) notFound();
+  const slug = toLookupSlug((await params).slug);
+  if (!slug) notFound();
   return (
     <QueryProvider>
       <ReportForm slug={slug} />

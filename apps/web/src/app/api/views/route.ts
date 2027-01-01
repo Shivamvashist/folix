@@ -5,9 +5,12 @@ import { z } from 'zod';
 import { getCurrentUser } from '@/server/auth/session';
 import { db } from '@/server/db';
 import { isAutomatedClient } from '@/server/engagement/visitor';
+import { isFromOwnPage, readSmallBody } from '@/server/http/request-guard';
 import { checkVisitorRateLimit } from '@/server/rate-limit/rate-limit';
 
 const bodySchema = z.strictObject({ slug: z.string().max(100) });
+const MAX_BODY_BYTES = 500;
+
 function noContent(): Response {
   return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
 }
@@ -18,11 +21,11 @@ function noContent(): Response {
  * needs the result, and a uniform answer tells a script nothing.
  */
 export async function POST(request: Request): Promise<Response> {
-  if (isAutomatedClient(request.headers)) return noContent();
+  if (isAutomatedClient(request.headers) || !isFromOwnPage(request)) return noContent();
 
   let raw: unknown;
   try {
-    raw = JSON.parse(await request.text());
+    raw = JSON.parse((await readSmallBody(request, MAX_BODY_BYTES)) ?? '');
   } catch {
     return noContent();
   }

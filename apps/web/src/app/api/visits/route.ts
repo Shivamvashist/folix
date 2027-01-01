@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { getCurrentUser } from '@/server/auth/session';
 import { db } from '@/server/db';
 import { isAutomatedClient } from '@/server/engagement/visitor';
+import { isFromOwnPage, readSmallBody } from '@/server/http/request-guard';
 import { checkRateLimit, checkVisitorRateLimit } from '@/server/rate-limit/rate-limit';
 
 const bodySchema = z.strictObject({
@@ -14,7 +15,7 @@ const bodySchema = z.strictObject({
   isVisit: z.boolean(),
 });
 
-const MAX_BODY_LENGTH = 200;
+const MAX_BODY_BYTES = 200;
 
 function noContent(): Response {
   return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
@@ -25,11 +26,9 @@ function noContent(): Response {
  * page never needs the result, and a uniform answer tells a script nothing.
  */
 export async function POST(request: Request): Promise<Response> {
-  if (isAutomatedClient(request.headers)) return noContent();
+  if (isAutomatedClient(request.headers) || !isFromOwnPage(request)) return noContent();
   try {
-    const text = await request.text();
-    if (text.length > MAX_BODY_LENGTH) return noContent();
-    const parsed = bodySchema.safeParse(JSON.parse(text));
+    const parsed = bodySchema.safeParse(JSON.parse((await readSmallBody(request, MAX_BODY_BYTES)) ?? ''));
     if (!parsed.success) return noContent();
     const { area, source, isVisit } = parsed.data;
 
