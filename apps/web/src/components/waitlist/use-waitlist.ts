@@ -38,8 +38,12 @@ export function useWaitlist() {
     setChecked((current) => new Set([...current, ...fields]));
   }
 
-  /** Returns whether the person is on the list now. */
-  async function send(): Promise<boolean> {
+  /**
+   * Returns whether the person is on the list now. A yes takes at least `showFor` milliseconds, so the
+   * machine is seen working. Bad news never waits for that.
+   */
+  async function send(showFor: number): Promise<boolean> {
+    const shown = new Promise((resolve) => setTimeout(resolve, showFor));
     setStatus({ name: 'sending' });
     try {
       const response = await fetch(ROUTES.api.waitlist, {
@@ -50,6 +54,7 @@ export function useWaitlist() {
       });
       const result = (await response.json()) as ActionResult;
       if (result.ok) {
+        await shown;
         setStatus({ name: 'joined' });
         return true;
       }

@@ -12,6 +12,7 @@ import { useWaitlistCount } from '@/components/waitlist/use-waitlist-count';
 import { WaitlistCounter } from '@/components/waitlist/waitlist-counter';
 import { WaitlistPaper } from '@/components/waitlist/waitlist-paper';
 import { WaitlistTicket } from '@/components/waitlist/waitlist-ticket';
+import { WaitlistWorking } from '@/components/waitlist/waitlist-working';
 import { WAITLIST_FORM_ID } from '@/config/routes';
 import { WAITLIST } from '@/content/waitlist';
 import { REDUCED_MOTION, useMediaQuery } from '@/hooks/use-media-query';
@@ -20,6 +21,10 @@ import { cn } from '@/lib/utils';
 const { form, ticket } = WAITLIST;
 /** How long the sheet takes to go into the slot, in seconds. */
 const SWALLOW_FOR = 0.6;
+/** The machine works at least this long: a paper in and a ticket out, in milliseconds. */
+const WORK_FOR = 1500;
+/** Bite by bite: two steps in, one step back. In pixels. */
+const BITES = [0, 16, 11, 27, 22, 38];
 
 /**
  * The waitlist form is a sheet of paper in the slot of the machine. Sent, the sheet is taken in, and a
@@ -72,7 +77,7 @@ export function WaitlistForm() {
     }
     // Held at this height, so nothing moves while the sheet goes in.
     const height = opening.current?.offsetHeight ?? 0;
-    if (!(await waitlist.send())) return;
+    if (!(await waitlist.send(isStill ? 0 : WORK_FOR))) return;
     addOne();
     if (opening.current) opening.current.style.height = `${height}px`;
     if (isStill) setHasTicket(true);
@@ -99,11 +104,13 @@ export function WaitlistForm() {
           <motion.div
             inert={isSending || hasJoined}
             initial={false}
-            animate={{ y: hasJoined ? '102%' : isSending ? 10 : 0 }}
+            animate={{ y: hasJoined ? '102%' : isSending ? (isStill ? 10 : BITES) : 0 }}
             transition={
               hasJoined
                 ? { duration: isStill ? 0 : SWALLOW_FOR, ease: [0.6, 0, 0.85, 0.4] }
-                : { type: 'spring', stiffness: 380, damping: 26 }
+                : isSending && !isStill
+                  ? { duration: WORK_FOR / 1000, ease: 'easeInOut' }
+                  : { type: 'spring', stiffness: 380, damping: 26 }
             }
             onAnimationComplete={() => {
               if (hasJoined) setHasTicket(true);
@@ -114,7 +121,19 @@ export function WaitlistForm() {
         )}
       </div>
 
-      <div className="relative z-10 -mt-6">
+      {/* It chews as it works, in time with the bites. */}
+      <motion.div
+        className="relative z-10 -mt-6 origin-bottom"
+        initial={false}
+        animate={
+          isSending && !isStill ? { scaleX: [1, 1.008, 1], scaleY: [1, 0.982, 1] } : { scaleX: 1, scaleY: 1 }
+        }
+        transition={
+          isSending && !isStill
+            ? { duration: 0.3, repeat: Infinity, ease: 'easeInOut' }
+            : { type: 'spring', stiffness: 400, damping: 12 }
+        }
+      >
         {/* The lip of the slot. The sheet goes behind it. */}
         <div className="mx-auto flex h-7 w-[calc(100%-0.5rem)] items-start rounded-t-xl bg-brand-foreground px-6 pt-2 ring-1 ring-foreground/20 sm:w-[calc(100%-2.5rem)]">
           <span
@@ -141,11 +160,17 @@ export function WaitlistForm() {
               !isReady && !hasJoined && 'opacity-45',
             )}
           >
-            {hasJoined ? form.done : isSending ? form.sending : form.submit}
-            {hasJoined ? (
-              <Check aria-hidden="true" />
+            {isSending && !isStill ? (
+              <WaitlistWorking />
             ) : (
-              <ArrowDown aria-hidden="true" className={cn(isReady && 'group-hover/key:animate-bounce')} />
+              <>
+                {hasJoined ? form.done : isSending ? form.sending : form.submit}
+                {hasJoined ? (
+                  <Check aria-hidden="true" />
+                ) : (
+                  <ArrowDown aria-hidden="true" className={cn(isReady && 'group-hover/key:animate-bounce')} />
+                )}
+              </>
             )}
           </KeyButton>
           <p className="relative mt-3 pb-1 text-sm text-balance">
@@ -165,7 +190,7 @@ export function WaitlistForm() {
             )}
           </p>
         </div>
-      </div>
+      </motion.div>
       <p role="alert" className="mt-5 min-h-5 text-center text-sm text-destructive">
         {failure}
       </p>
