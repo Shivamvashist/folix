@@ -19,6 +19,21 @@ from waitlist;
 select (created_at at time zone 'utc')::date as day, count(*) from waitlist group by 1 order by 1;
 ```
 
+**Before you open the list in Excel or Google Sheets**, export it with this one. A spreadsheet runs a cell that starts with `=`, `+`, `-` or `@`, and the feedback is whatever a stranger typed:
+
+```sql
+select created_at, name, email, monthly_price_inr,
+  case when feedback ~ '^\s*[=+@-]' then '''' || feedback else feedback end as feedback
+from waitlist order by created_at desc;
+```
+
+Nobody has proved that an address is theirs. Before writing to everybody, look for the same person several times over (`name+1@`, `name+2@`):
+
+```sql
+select regexp_replace(email, '\+[^@]*@', '@') as address, count(*)
+from waitlist group by 1 having count(*) > 1 order by 2 desc;
+```
+
 To take somebody off who asks for it: `delete from waitlist where email = 'their@address';`
 
 ## Visitors, sign-ups and the rest, by month

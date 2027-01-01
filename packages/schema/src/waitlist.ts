@@ -1,17 +1,19 @@
 import { z } from 'zod';
 
-import { EMAIL_PATTERN, MESSAGE_ERRORS } from './message-rules';
+import { MESSAGE_ERRORS } from './message-rules';
 import { cleanText } from './text';
-import { WAITLIST_ERRORS, WAITLIST_LIMITS } from './waitlist-rules';
+import { hasLink, WAITLIST_EMAIL_PATTERN, WAITLIST_ERRORS, WAITLIST_LIMITS } from './waitlist-rules';
 
 /** What the server accepts from the waitlist form. */
 export const waitlistInputSchema = z.strictObject({
+  /** On one line: a line break in a name could start a line of its own in the head of a letter. */
   name: z
     .string()
-    .overwrite(cleanText)
+    .overwrite((name) => cleanText(name).replace(/\s+/g, ' '))
     .trim()
     .min(1, MESSAGE_ERRORS.noName)
-    .max(WAITLIST_LIMITS.nameMax, MESSAGE_ERRORS.longName),
+    .max(WAITLIST_LIMITS.nameMax, { error: MESSAGE_ERRORS.longName, abort: true })
+    .refine((name) => !hasLink(name), WAITLIST_ERRORS.linkInName),
   /** In small letters, so one address is on the list once. */
   email: z
     .string()
@@ -21,7 +23,7 @@ export const waitlistInputSchema = z.strictObject({
     .min(1, { error: WAITLIST_ERRORS.noEmail, abort: true })
     // `abort`: the pattern is slow on a very long text, so it never sees one.
     .max(WAITLIST_LIMITS.emailMax, { error: MESSAGE_ERRORS.longEmail, abort: true })
-    .regex(EMAIL_PATTERN, MESSAGE_ERRORS.badEmail),
+    .regex(WAITLIST_EMAIL_PATTERN, MESSAGE_ERRORS.badEmail),
   /** Null when the question was left alone. Never turned into a number: that would be an answer. */
   price: z.int().min(0).max(WAITLIST_LIMITS.priceMax).nullable(),
   feedback: z
