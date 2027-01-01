@@ -127,6 +127,8 @@ export async function listPagesOfUser(db: Database, userId: string) {
       publishedAt: portfolios.publishedAt,
       takenDownAt: portfolios.takenDownAt,
       takedownReason: portfolios.takedownReason,
+      canBeRestored: sql<boolean>`${portfolios.status} = 'takenDown'
+        and ${portfolios.publishedSnapshot} is not null and ${portfolios.slug} is not null`,
       views: toField<number>(sql`(
         select coalesce(sum(${portfolioViews.views}), 0)::float8 from ${portfolioViews}
         where ${portfolioViews.portfolioId} = ${portfolios.id}

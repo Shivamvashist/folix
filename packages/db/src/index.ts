@@ -88,6 +88,7 @@ export {
   countReportedPages,
   dismissReports,
   endTakedown,
+  findPageOfUser,
   findPortfolioIdBySlug,
   listOpenReports,
   listTakenDownPages,

@@ -190,6 +190,8 @@ export const userDetailSchema = userRow.extend({
       updatedAt: instant,
       publishedAt: instant.nullable(),
       takedown: z.object({ at: instant.nullable(), reason: reason.nullable() }).nullable(),
+      /** Whether `restored` would bring it back online. Not when nothing was public before the takedown. */
+      canBeRestored: z.boolean(),
       views: count,
       messages: count,
       openReports: count,

@@ -19,10 +19,17 @@ import { consumeNonce, listAudit } from './admin-audit';
 import { getAiOverview, getAiUseOf, listAiCalls, recordAiUsage, setAiPrice } from './ai-usage';
 import { findBan, setBan } from './bans';
 import { createMessage, recordView } from './engagement';
-import { endTakedown, takeDownPortfolio } from './moderation';
+import {
+  dismissReports,
+  endTakedown,
+  findPageOfUser,
+  listOpenReports,
+  takeDownPortfolio,
+} from './moderation';
 import { findUserRecord, listPagesOfUser, listUsers } from './people';
 import { createPortfolioWithinLimit, findPortfolioForUser } from './portfolios';
 import { findPublishedBySlug, listPublishedSlugs, publishPortfolio } from './publishing';
+import { createReport } from './reports';
 import { countActiveUsers, getBreakdowns, getStanding, listMetrics } from './stats';
 import { countTemplateUse, listOffTemplates, setTemplateLive } from './template-settings';
 import { recordSiteVisit, recordUserDay } from './usage';
@@ -127,10 +134,38 @@ describe('a takedown from the panel', () => {
       isLive: true,
     });
     expect(await auditOf(portfolioId)).toEqual(['pageRestored', 'pageTakenDown']);
+    expect(await findPageOfUser(db, userId, portfolioId)).toEqual({ slug: 'owned', status: 'published' });
+    expect(await findPageOfUser(db, stranger, portfolioId)).toBeNull();
+  });
+
+  it('says whether the page can come back', async () => {
+    const { userId, portfolioId } = await addPage('was-public');
+    const draft = newPortfolio(userId);
+    await createPortfolioWithinLimit(db, draft);
+    const list = async () =>
+      new Map((await listPagesOfUser(db, userId)).map((page) => [page.id, page.canBeRestored]));
+    expect([...(await list()).values()]).toEqual([false, false]);
+    for (const id of [portfolioId, draft.portfolioId]) {
+      await takeDownPortfolio(db, { portfolioId: id, ownerId: userId, reason: 'spam', by: ADMIN });
+    }
+    expect((await list()).get(portfolioId)).toBe(true);
+    expect((await list()).get(draft.portfolioId)).toBe(false);
   });
 });
 
 describe('the log', () => {
+  it('names the account whose reports were dismissed', async () => {
+    const { userId, portfolioId } = await addPage('reported');
+    await createReport(db, { portfolioId, slug: 'reported', reason: 'spam', details: '', maxOpen: 5 });
+    const ids = (await listOpenReports(db, ['spam'])).flatMap((report) =>
+      report.portfolioId === portfolioId ? [report.id] : [],
+    );
+    expect(await dismissReports(db, ids, ADMIN)).toBe(1);
+    expect(await dismissReports(db, ids, ADMIN)).toBe(0);
+    const { entries } = await listAudit(db, { limit: 10, userId });
+    expect(entries).toEqual([expect.objectContaining({ action: 'reportsDismissed', target: portfolioId })]);
+  });
+
   it('cannot be changed, emptied or thinned out', async () => {
     await expect(db.update(adminAudit).set({ note: 'x' })).rejects.toThrow();
     await expect(db.delete(adminAudit)).rejects.toThrow();

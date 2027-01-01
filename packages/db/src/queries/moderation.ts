@@ -215,6 +215,19 @@ export async function endTakedown(
   });
 }
 
+/** A page of one account as it is now. Null when that account has no such page. */
+export async function findPageOfUser(
+  db: Database,
+  userId: string,
+  portfolioId: string,
+): Promise<{ slug: string | null; status: PortfolioStatus } | null> {
+  const [page] = await db
+    .select({ slug: portfolios.slug, status: portfolios.status })
+    .from(portfolios)
+    .where(isTarget({ portfolioId, ownerId: userId }));
+  return page ?? null;
+}
+
 /**
  * Closes reports that need no action. Takes the reports that were on screen, not the page, so
  * one that arrives a moment later is not closed unread. Returns how many were closed.
@@ -227,9 +240,17 @@ export async function dismissReports(db: Database, reportIds: string[], by: Admi
       .set({ status: 'dismissed', updatedAt: sql`now()` })
       .where(and(inArray(reports.id, reportIds), eq(reports.status, 'open')))
       .returning({ portfolioId: reports.portfolioId });
-    for (const target of new Set(rows.map((row) => row.portfolioId))) {
-      await writeAudit(tx, by, { action: 'reportsDismissed', target });
-    }
+    if (rows.length === 0) return 0;
+    const pages = await tx
+      .select({ target: portfolios.id, userId: portfolios.userId })
+      .from(portfolios)
+      .where(
+        inArray(
+          portfolios.id,
+          rows.map((row) => row.portfolioId),
+        ),
+      );
+    for (const page of pages) await writeAudit(tx, by, { action: 'reportsDismissed', ...page });
     return rows.length;
   });
 }
