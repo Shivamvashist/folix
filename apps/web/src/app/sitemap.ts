@@ -15,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = [
     { url: SITE.url, changeFrequency: 'weekly', priority: 1 },
     { url: `${SITE.url}${ROUTES.howItWorks}`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${SITE.url}${ROUTES.waitlist}`, changeFrequency: 'monthly', priority: 0.8 },
   ];
   // The legal pages are drafts until there is an address to write to.
   if (env.CONTACT_EMAIL) {

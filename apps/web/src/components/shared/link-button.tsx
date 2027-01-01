@@ -13,6 +13,8 @@ type LinkButtonProps = {
   variant?: LinkButtonVariant;
   size?: LinkButtonSize;
   className?: string;
+  /** For something more than going there. The link still works without it. */
+  onClick?: () => void;
   children: ReactNode;
 };
 
@@ -33,9 +35,20 @@ const SIZES: Record<LinkButtonSize, string> = {
 };
 
 /** A navigation link styled as a button. For actions (submit, toggle) use `Button`. */
-export function LinkButton({ href, variant = 'primary', size = 'md', className, children }: LinkButtonProps) {
+export function LinkButton({
+  href,
+  variant = 'primary',
+  size = 'md',
+  className,
+  onClick,
+  children,
+}: LinkButtonProps) {
   return (
-    <Link href={href as Route} className={cn(BASE, VARIANTS[variant], SIZES[size], className)}>
+    <Link
+      href={href as Route}
+      onClick={onClick}
+      className={cn(BASE, VARIANTS[variant], SIZES[size], className)}
+    >
       {children}
     </Link>
   );

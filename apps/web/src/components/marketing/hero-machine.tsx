@@ -6,18 +6,23 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { MachineScene, type MachineSceneHandle } from '@/components/machine/machine-scene';
 import { TourSheet } from '@/components/tour/tour-sheet';
-import { ROUTES } from '@/config/routes';
+import { type ROUTES } from '@/config/routes';
 import { MACHINE_WORDS } from '@/content/machine';
 import { HERO } from '@/content/marketing';
 import { TOUR } from '@/content/tour';
 import { REDUCED_MOTION, useMediaQuery } from '@/hooks/use-media-query';
 import { enterTourWithCv } from '@/lib/tour-entry';
 
+type HeroMachineProps = {
+  /** Which tour goes on inside the machine. */
+  tour: typeof ROUTES.howItWorks | typeof ROUTES.waitlistTour;
+};
+
 /**
  * The machine of the tour, already standing in the hero. Dropping the CV is the first step of the
  * tour, so the camera goes in here and comes out there, at the reading.
  */
-export function HeroMachine() {
+export function HeroMachine({ tour }: HeroMachineProps) {
   const router = useRouter();
   const scene = useRef<MachineSceneHandle>(null);
   const [isFed, setIsFed] = useState(false);
@@ -26,7 +31,7 @@ export function HeroMachine() {
   // On a touch screen pulling the sheet would stop the page from scrolling. The key works there.
   const isPullable = useMediaQuery('(hover: hover) and (pointer: fine)');
 
-  useEffect(() => router.prefetch(ROUTES.howItWorks), [router]);
+  useEffect(() => router.prefetch(tour), [router, tour]);
 
   // Next keeps this page alive after leaving it. Coming back, the machine has to be hungry again.
   useLayoutEffect(
@@ -56,7 +61,7 @@ export function HeroMachine() {
         onFed={() => setIsFed(true)}
         onEntered={() => {
           enterTourWithCv();
-          router.push(ROUTES.howItWorks);
+          router.push(tour);
         }}
         className="text-[length:clamp(10px,(100vw-2.5rem)/24,15px)] lg:text-[length:clamp(11px,min((100svh-9rem)/34.5,37vw/24),18.5px)]"
       >
