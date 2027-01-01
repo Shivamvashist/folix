@@ -11,7 +11,7 @@ export function getPrivacy({ readsCvWithGemini }: { readsCvWithGemini: boolean }
   return {
     title: 'Privacy policy',
     lead: 'What Folix keeps about you, why, and how to take it back.',
-    updated: '2026-12-30',
+    updated: '2027-01-02',
     sections: [
       {
         id: 'who',
@@ -75,7 +75,17 @@ export function getPrivacy({ readsCvWithGemini }: { readsCvWithGemini: boolean }
         title: 'Visits to Folix itself',
         short: 'Numbers per day, and nothing about you.',
         body: [
-          'We count how many visits our own pages get each day, which part of the site they begin on, and what kind of place they come from: a search engine, a social network, a portfolio, another site, or nowhere we know. Your browser works out that one word and sends only that. We never receive the address you came from through it, and we do not keep who you are.',
+          'We count how many visits our own pages get each day, and how many different people made them in a day and in a month, which part of the site they begin on, and what kind of place they come from: a search engine, a social network, a portfolio, another site, or nowhere we know. Your browser works out that one word and sends only that. We never receive the address you came from through it, and we do not keep who you are.',
+          'To count people and not only visits, your browser remembers the last day it was counted on. It tells us only whether you are new today, new this month or new altogether. There is no number or code that stands for you.',
+        ],
+      },
+      {
+        id: 'waitlist',
+        title: 'The waitlist',
+        short: 'Your name, your email and what you chose to tell us.',
+        body: [
+          'If you join the waitlist we keep your name and email address, and your answers about the price and your feedback if you gave any. A question you skip is kept as not answered.',
+          'We use this to tell you when Folix opens and to decide what to build. We do not share it, and it stays until you ask us to remove it. Being on the waitlist does not make an account.',
         ],
       },
       {
@@ -93,7 +103,7 @@ export function getPrivacy({ readsCvWithGemini }: { readsCvWithGemini: boolean }
         short: 'One cookie, to keep you signed in.',
         body: [
           'We use cookies only to sign you in and keep you signed in. There are no advertising or tracking cookies, so there is no cookie banner.',
-          'Your browser itself also remembers your light or dark choice, whether the menu is folded, that you are signed in, half-finished forms, and which visits it has already counted. This stays on your device.',
+          'Your browser itself also remembers your light or dark choice, whether the menu is folded, that you are signed in, half-finished forms, which visits it has already counted, and the last day it was counted on. This stays on your device.',
         ],
       },
       {

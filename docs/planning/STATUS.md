@@ -128,6 +128,8 @@ Verified on a production build in Edge (30 Dec 2026): about 65 requests to the A
   - **Safety round:** limits on every action, a ceiling on what costs money, a closed sign-in door, a PDF reader that can be stopped, cleaner text (decisions 264 to 268). Tried out against a production build with about 45 hostile requests.
   - **Snappy tabs:** Portfolios, Dashboard, Messages and Templates open in 35 to 120 ms with no loading screen, measured on a production build on this computer (decisions 269 and 270). Visits, messages and the unread count refresh by themselves.
   - **Portfolio cards** rebuilt, with an Edit button that opens with editing on (decision 271).
+- **Waitlist** (2 Jan 2027): `/waitlist`, with the machine, the tour with an ending of its own, and a form that goes into the slot and comes back as a ticket. Migration 0008. How to read the entries: [numbers.md](../engineering/numbers.md).
+- **Different visitors** (2 Jan 2027): counted per day, per month and ever, by area and source. Not in the admin panel yet.
 
 ## What a person can do today (11 Dec 2026)
 

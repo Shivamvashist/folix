@@ -8,6 +8,10 @@ export const ROUTES = {
   home: '/',
   /** The public tour: a CV read, a page built, and the page itself. */
   howItWorks: '/how-it-works',
+  /** For people who want to be told when Folix opens. */
+  waitlist: '/waitlist',
+  /** The same tour, which ends at the waitlist. */
+  waitlistTour: '/waitlist/how-it-works',
   login: '/login',
   appHome: '/app',
   dashboard: '/app/dashboard',
@@ -29,9 +33,14 @@ export const ROUTES = {
   api: {
     views: '/api/views',
     visits: '/api/visits',
+    waitlist: '/api/waitlist',
     accountExport: '/api/account/export',
   },
 } as const;
+
+/** The form on the waitlist page. */
+export const WAITLIST_FORM_ID = 'join';
+export const WAITLIST_FORM_ROUTE = `${ROUTES.waitlist}#${WAITLIST_FORM_ID}` as const;
 
 /** Added to the sign-in address after an account is deleted, so the page can say so. */
 export const ACCOUNT_DELETED_PARAM = 'deleted';

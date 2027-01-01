@@ -121,7 +121,7 @@ Every change needs a `note` of 3 to 500 characters. It is kept in the log and ne
 ## 6. How the figures are made
 
 - Days are UTC. Weeks start on Monday.
-- **Visits to Folix:** once a day per browser session, for the area where it began. The browser sends one word for where it came from, never the address. Bots are left out. Somebody who blocks browser storage is not counted.
+- **Visits to Folix:** once a day per browser session, for the area where it began. The browser sends one word for where it came from, never the address. Bots are left out. Somebody who blocks browser storage is not counted. Different visitors per day and month are counted as well ([numbers.md](numbers.md)), and are not in this API yet.
 - **Active people:** accounts that opened the app that day. Kept for 13 months.
 - **Sign-ups, pages made, first published, deleted:** counted by the database itself as it happens, so deleting an account does not change the past. For the time before migration 0007 only what still existed could be counted.
 - **AI cost:** the tokens Google reports, with thinking included, times the price of that moment. `unpricedCalls` had no price and are missing from the sums. `uncountedCalls` ended without a figure, such as one that ran out of time. The invoice in Google Cloud is what counts; this follows it closely.
