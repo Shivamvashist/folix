@@ -36,6 +36,7 @@ export const ROUTES = {
     views: '/api/views',
     visits: '/api/visits',
     waitlist: '/api/waitlist',
+    waitlistCount: '/api/waitlist/count',
     accountExport: '/api/account/export',
     domain: '/api/portfolios/domain',
   },

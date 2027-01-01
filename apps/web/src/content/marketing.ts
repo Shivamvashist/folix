@@ -23,6 +23,7 @@ export const HERO = {
   /** On the key of the machine. The CV in it is the example one, and it is read on the tour. */
   machineCta: 'Drop the CV',
   machineHint: 'or pull it down',
+  machineTouchHint: 'or hold it and pull',
   machineStatus: 'The CV is falling into the machine. The tour opens next.',
 } as const;
 

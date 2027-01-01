@@ -30,6 +30,12 @@ export const WAITLIST = {
     promise: 'One email when it opens. No spam, and we never share your address.',
     offline: 'That did not go through. Check your connection and try again.',
   },
+  counter: {
+    label: 'On the list so far',
+    nobody: 'Nobody yet. Be the first.',
+    spoken: (count: number) =>
+      `${count.toLocaleString('en')} ${count === 1 ? 'person is' : 'people are'} on the waitlist.`,
+  },
   ticket: {
     label: 'Folix waitlist',
     stamp: 'On the list',

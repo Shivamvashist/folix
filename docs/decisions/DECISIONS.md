@@ -339,6 +339,10 @@ Numbers 272 to 291 belong to work that is not released yet.
 295. An address is on the waitlist once. Joining again fills in what was left out and changes nothing that was said, and the answer never tells that somebody was on it already.
 296. Different visitors are counted without knowing who they are: the browser remembers the last day it was counted on and says only whether it is new that day, that month or ever ([../engineering/numbers.md](../engineering/numbers.md)).
 297. No promo video on the waitlist page. The machine is the demonstration, and it can be tried.
+298. Until Folix opens, "Build my portfolio" on the landing page (in the hero and at the end) and at the end of the tour leads to the waitlist. Signing up stays possible through "Start free" and "Sign in". To undo it: `ROUTES.login` in `hero.tsx`, `final-cta.tsx` and `tour-exits.ts`.
+299. What is on the waitlist has to be safe to write to and to export: an address is only an address, a name is one line without links, and the exported feedback cannot run in a spreadsheet. Addresses are not proved to belong to anybody until there is a sender for emails. One network can add 10 entries an hour.
+300. The counter on the waitlist page shows the real number of people and nothing else. It is served as a file made anew at most once a minute, so looking at it never reaches the database. When it cannot be counted the wheels stay blank.
+301. The CV over the machine can be taken by finger on pages that scroll too: after resting on it a moment, or by pulling it sideways. A quick swipe stays with the page, so nobody feeds the machine by scrolling. Decision 67 still holds for decorations.
 
 ## Still open
 

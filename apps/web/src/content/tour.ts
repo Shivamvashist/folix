@@ -66,7 +66,7 @@ export const TOUR = {
     /** While premium is switched off: four of the five tastes cannot be picked yet. */
     soon: 'Some of the looks in this tour are coming soon.',
   },
-  /** Where the tour leads: to an account, or back to the waitlist for somebody who came from there. */
+  /** How the tour ends: as it does for everybody, or for somebody who came from the waitlist. */
   endings: {
     account: {
       lead: 'Yours takes a few minutes, and nothing goes online until you say so.',

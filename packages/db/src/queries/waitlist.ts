@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm';
+import { count, sql } from 'drizzle-orm';
 
 import type { Database } from '../client';
 import { waitlist } from '../schema/waitlist';
@@ -28,4 +28,10 @@ export async function joinWaitlist(db: Database, entry: WaitlistEntry): Promise<
         feedback: sql`coalesce(${waitlist.feedback}, excluded.feedback)`,
       },
     });
+}
+
+/** How many people are on the waitlist. */
+export async function countWaitlist(db: Database): Promise<number> {
+  const [row] = await db.select({ total: count() }).from(waitlist);
+  return row?.total ?? 0;
 }

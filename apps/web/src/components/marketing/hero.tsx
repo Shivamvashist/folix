@@ -52,7 +52,8 @@ export function Hero() {
           </p>
 
           <div className="mt-9 flex animate-rise flex-col gap-3 [animation-delay:400ms] sm:flex-row sm:items-center">
-            <LinkButton href={ROUTES.login} variant="brand" size="lg" className="w-full sm:w-auto">
+            {/* Until Folix opens (decision 298). */}
+            <LinkButton href={ROUTES.waitlist} variant="brand" size="lg" className="w-full sm:w-auto">
               {HERO.primaryCta}
               <ArrowRight aria-hidden="true" />
             </LinkButton>
